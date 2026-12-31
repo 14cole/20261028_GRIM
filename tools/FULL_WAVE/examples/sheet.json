@@ -1,0 +1,8 @@
+{
+  "mesh": "plate.facet",
+  "units": "m",
+  "frequencies": [1],
+  "azimuths": {"start": 0, "stop": 180, "count": 91},
+  "elevations": [45],
+  "blocks": {"*": {"sheet": "resistance.csv"}}
+}

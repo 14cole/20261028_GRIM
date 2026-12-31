@@ -181,11 +181,12 @@ def _character(actions, code, n):
     return Sector(rows, (lift,), counts)
 
 
-def sectors(mesh, symmetry, a, edges):
+def sectors(mesh, symmetry, a, edges, magnetic_edges=None):
     """Real one-dimensional parities and repeated two-dimensional D4 blocks."""
     from scipy.sparse import eye, csr_matrix
     from scipy.spatial import cKDTree
-    n = a.shape[1]
+    nj = a.shape[1]
+    n = nj if magnetic_edges is None else nj+len(magnetic_edges)
     if symmetry.order==1:
         return [Sector(np.arange(n), (eye(n, format='csr'),), np.ones(n))]
     if len(np.unique(edges, axis=0))!=len(edges):
@@ -193,7 +194,16 @@ def sectors(mesh, symmetry, a, edges):
     direction = a.T @ np.repeat(mesh.triangles.mean(1), 3, axis=0)
     tree = cKDTree(mesh.points)
     def action(r):
-        return _edge_action(mesh, symmetry, r, edges, direction, tree)
+        idx, sign = _edge_action(mesh, symmetry, r, edges, direction, tree)
+        if magnetic_edges is None:
+            return idx, sign
+        # Magnetic current is axial under an improper orthogonal map.
+        lookup = np.full(nj, -1)
+        lookup[magnetic_edges] = np.arange(len(magnetic_edges))
+        mi = lookup[idx[magnetic_edges]]
+        if np.any(mi<0):
+            raise ValueError("The symmetry changes an impedance boundary")
+        return (np.r_[idx, nj+mi], np.r_[sign, np.linalg.det(r)*sign[magnetic_edges]])
     actions = []
     for i in symmetry.axes:
         r = np.eye(3)

@@ -84,7 +84,7 @@ def active_indices(mapping, nt):
 class Operator:
     """A single homogeneous Green function over a real half-function map."""
     def __init__(self, mesh, mapping, k0, *, share=0., high=False,
-                 eps=1., mu=1., both=False, sheet=None, rules=None):
+                 eps=1., mu=1., both=False, sheet=None, rules=None, damping=.25):
         self.t = np.ascontiguousarray(mesh.triangles, float)
         self.map = csr_matrix(mapping, dtype=float)
         self.nt = len(self.t)
@@ -103,7 +103,7 @@ class Operator:
         if abs(k)*h>3.5:
             raise ValueError("A panel is too long for near quadrature. Reduce the mesh spacing")
         self.par = np.array([k0, k.real, k.imag, eps.real, eps.imag, mu.real, mu.imag,
-                             share, int(high), int(both)], dtype=float)
+                             share, int(high), int(both), damping], dtype=float)
         if rules is None:
             rules = ('six', 'twelve', 6, 8) if high else ('three', 'six', 4, 6)
         data = [quadrature(q) for q in rules]

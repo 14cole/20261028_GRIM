@@ -10,14 +10,15 @@ from time import perf_counter
 
 import numpy as np
 
-from .assembly import fluxes, Operator, waves
+from .assembly import Operator, waves
+from .boundary import surface_system, boundary_values, wave_factor
 from .direct import Stats, solve_blocks
 from .files import Result, axis, frame, read_surface_blocks
 from .materials import C0, SCALES
 from .native import project
 from .remesh import fit_surface
 from .symmetry import Symmetry, detect, fold_looks, sectors, symmetric_mesh
-from .topology import Mesh, check, contacts, norm, orient, prepare_pec
+from .topology import Mesh, check, contacts, norm, orient, prepare_pec, prepare_sheets
 
 
 def _tell(message):
@@ -108,13 +109,31 @@ def _model(t, b, names, blocks, materials, root, options, cancel):
     specs = [blocks.get(name, blocks.get('*')) for name in names]
     if any(spec is None for spec in specs):
         raise ValueError("Specify both sides for every block or use a '*' default")
-    if any(spec!={'minus':'pec','plus':'air'} for spec in specs) or materials:
-        raise ValueError("This build supports only closed PEC with air outside")
-    mesh = prepare_pec(t, b, weld=options.weld_m, cancel=cancel)
-    sym = detect(mesh, cancel=cancel) if options.symmetry else Symmetry(np.zeros(3))
+    if materials:
+        raise ValueError("Bulk regions are not available in this build")
+    for spec in specs:
+        if not isinstance(spec, dict):
+            raise ValueError("Each block requires a boundary description")
+        if 'sheet' in spec:
+            if set(spec)-{'sheet', 'minus', 'plus'} or any(spec.get(key,'air')!='air' for key in ('minus','plus')):
+                raise ValueError("A sheet needs air on both sides and sheet impedance in ohms")
+        elif spec.get('minus')!='pec' or spec.get('plus')!='air' or set(spec)-{'minus','plus','impedance'}:
+            raise ValueError("A closed skin needs minus=pec and plus=air, with optional impedance")
+    sheet = np.array(['sheet' in spec for spec in specs])
+    opaque = any('impedance' in spec for spec in specs)
+    if sheet.any():
+        if opaque:
+            raise ValueError("Joining a sheet to an opaque impedance face is not supported")
+        kind = 'sheet'
+        mesh = prepare_sheets(t, b, sheet, weld=options.weld_m, cancel=cancel)
+        sym = Symmetry(np.zeros(3))
+    else:
+        kind = 'opaque' if opaque else 'pec'
+        mesh = prepare_pec(t, b, weld=options.weld_m, cancel=cancel, join=not opaque)
+        sym = detect(mesh, cancel=cancel) if options.symmetry else Symmetry(np.zeros(3))
     t = mesh.triangles
     area = .5*norm(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])).sum()
-    return Scene(mesh, sym, float(area), names, specs, materials, Path(root))
+    return Scene(mesh, sym, float(area), names, specs, materials, Path(root), kind)
 
 
 def _memory_budget(options):
@@ -156,7 +175,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress):
     start = perf_counter()
     k = 2*np.pi*1.e9*ghz/C0
     spacing, grading, minimum = options.settings()
-    h = min(2*np.pi*spacing/k, math.sqrt(3.45*scene.area/minimum))
+    values = boundary_values(scene, ghz)
+    ratio = wave_factor(values, scene.kind=='sheet')
+    h = min(2*np.pi*spacing/(k*ratio), math.sqrt(3.45*scene.area/minimum))
     if scene.mesh.size*k<1.e-3:
         raise ValueError("The electrical size is too small for stable unscaled surface currents")
     guess = int(3.45*scene.area/h**2)
@@ -169,12 +190,11 @@ def _preflight(scene, ghz, looks, options, cancel, progress):
                        max_faces=max(20000, 300000//sym.order))
     if options.fit:
         m = fit_surface(m, scene.mesh, sym, h, cancel)
-    orient(m)
+    orient(m, allow_open=scene.kind=='sheet', junctions=scene.kind=='sheet')
     if len(contacts(m, cancel)):
         raise ValueError("The remeshed skin intersects itself. Reduce spacing or disable the surface fit")
-    a, edges = fluxes(m)
-    parts = sectors(m, sym, a, edges)
-    operator = Operator(m, a, k, share=options.share, high=options.quality=='fine')
+    operator, a, magnetic, parts = surface_system(m, sym, k, scene.kind, values, options.share,
+                                                options.quality=='fine')
     n = operator.size
     sizes = [len(q.rows) for q in parts]
     rows = len(np.unique(np.concatenate([q.rows for q in parts])))
@@ -184,14 +204,20 @@ def _preflight(scene, ghz, looks, options, cancel, progress):
     alerts = []
     if dev*k>.08:
         alerts.append("Sampled geometry error exceeds 0.08 radians. Refine the mesh")
-    if options.share==0:
-        alerts.append("Pure EFIE can excite spurious interior resonances")
+    if (scene.kind=='pec' and options.share==0) or (scene.kind=='sheet' and
+            any('sheet' not in spec for spec in scene.boundaries)):
+        alerts.append("Pure EFIE on a closed conductor can excite spurious interior resonances")
+    if scene.kind=='opaque' and np.any(abs(values-1)<.03):
+        alerts.append("Nearly matched impedance. Small backscatter can be dominated by discretization error")
+    if ratio>1.6 or any((v.imag*376.73>200 and v.real*376.73<100) or
+                         (v.imag*376.73<-100 and v.real*376.73<20) for v in values):
+        alerts.append("Surface waves may return from the rims. Check a finer mesh")
     if k*h<.02:
         alerts.append("Small electrical edges can degrade current conditioning")
     info = dict(ghz=float(ghz), target_m=h, dof=n, rows=rows, sectors=sym.order, sizes=sizes,
                 estimated_bytes=mem, estimated_seconds=seconds, max_centroid_error_m=dev,
                 mesh_seconds=perf_counter()-start, notes=m.notes, alerts=alerts)
-    return Prepared(m, k, h, operator, a, None, parts, sym, info, alerts)
+    return Prepared(m, k, h, operator, a, magnetic, parts, sym, info, alerts)
 
 
 def _run(p, r, pol, transmitter, options, cancel):

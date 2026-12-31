@@ -422,3 +422,57 @@ def prepare_pec(t, block=None, *, weld=None, cancel=None, join=True):
             m = index(t[keep], m.block[keep])
             m.notes = prev+["Removed closed skins enclosed by PEC"]
     return m
+
+
+def prepare_sheets(t, block, sheet_labels, *, weld=None, cancel=None):
+    """Imprint nonmatching conducting seams. Keep only sheet pieces in air."""
+    open_side = sheet_labels[block]
+    if not np.all(open_side):
+        body = prepare_pec(t[~open_side], block[~open_side], weld=weld, cancel=cancel)
+        t = np.concatenate([body.triangles, t[open_side]])
+        block = np.r_[body.block, block[open_side]]
+    else:
+        body = None
+    mesh = index(t, block, weld)
+    tol = mesh.size*5.e-10
+    hits = contacts(mesh, cancel)
+    t, tag = mesh.triangles, mesh.block
+    if len(hits):
+        n = normals(t)
+        cuts = {}
+        for i, j in hits:
+            for a, b in ((i, j), (j, i)):
+                if norm(np.cross(n[a], n[b]))<1.e-9:
+                    if _overlap(t[a:a+1], t[b:b+1], n[a:a+1])[0]<-tol and _overlap(
+                            t[b:b+1], t[a:a+1], n[b:b+1])[0]<-tol:
+                        raise ValueError("Coplanar sheet overlap. Supply one surface per location")
+                    continue
+                cuts.setdefault(a, []).append((t[b, 0], n[b]))
+        polys, labels = [], []
+        for i, tri in enumerate(t):
+            if i%512==0:
+                check(cancel)
+            pieces = [tri]
+            for origin, normal in cuts.get(i, []):
+                pieces = [sub for poly in pieces for sub in _split_polygon(poly, origin, normal, tol)]
+            polys.extend(pieces)
+            labels.extend([tag[i]]*len(pieces))
+        mesh = _conform(polys, labels, tol, cancel)
+        mesh.notes.append("Imprinted sheet contact lines on the adjoining panels")
+    if body is not None:
+        mask = sheet_labels[mesh.block]
+        if mask.sum()*len(body.faces)>100_000_000:
+            raise ValueError("Sheet-to-body inclusion check is too large. Simplify the CAD surface")
+        inside = winding(body.triangles, mesh.triangles[mask].mean(1))
+        if (abs(inside-np.rint(inside))>.01).any():
+            raise ValueError("A sheet lies on the solid surface. Remove the overlap")
+        if (inside>.5).any():
+            keep = np.ones(len(mesh.faces), bool)
+            keep[mask] = inside<.5
+            notes = mesh.notes.copy()
+            mesh = index(mesh.triangles[keep], mesh.block[keep])
+            mesh.notes = notes+["Removed sheet panels inside PEC"]
+    if len(contacts(mesh, cancel)):
+        raise ValueError("Could not form a conforming sheet junction. Split the mesh at the contact line")
+    orient(mesh, allow_open=True, junctions=True)
+    return mesh

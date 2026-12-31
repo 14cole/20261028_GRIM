@@ -147,3 +147,16 @@ fix geometric bias. Current large sweep cost is excessive because a dense
 representative row slab is retained and copied. Windows workflow
 52962974251 passed. Next implement open and resistive sheets and
 two-current opaque boundaries, then materials, then revisit resource use.
+
+## Impedance and sheets
+
+`python -m unittest checks.test_boundary` and
+`python -m fullwave examples/sheet.json` passed. The two-current mixed
+opaque boundary stops M at a PEC rim and continues J. The sheet path uses
+the jump current in air, including zero-sum sheet-to-body seam fluxes.
+`python -m checks.impedance` produced results/impedance.jsonl on a
+coarse mesh. The +300j ohm sphere at 1.3091 GHz missed by 1.10 dB.
+At a matched impedance, exact backscatter vanishes, the measured leakage
+is reported in meters. Next build the multi-region surface operator and
+test against the solid and layered spheres. Then spatial variation,
+optimization including large-memory paths and a fresh independent audit.

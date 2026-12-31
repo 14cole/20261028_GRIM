@@ -230,9 +230,20 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
                     if(op.both){
                         z k=curl_entry(test,b->r[h],&m)/FOURPI;
                         z d=magnetic*value+dual*m.s;
+                        z twist=0.;
+                        if(i==j && sheet && (creal(impedance)!=0. || cimag(impedance)!=0.)){
+                            /* Give the fictitious interior a dissipative load.
+                               The exterior relation remains E_t = Z J. */
+                            z zi=impedance+par[10]*cabs(impedance);
+                            z weight=zi/(zi+impedance);
+                            e+=mass*(weight*impedance);
+                            d+=mass/(zi+impedance);
+                            double rot=.25*dot(a->r[l],cross(a->n,a->r[h]))/a->area;
+                            twist=(.5-weight)*rot;
+                        }
                         scatter(out,width,r,row,c,col,e);
-                        scatter(out,width,r,row,c,col+3*nt,k);
-                        scatter(out,width,r,row+3*nt,c,col,k);
+                        scatter(out,width,r,row,c,col+3*nt,k+twist);
+                        scatter(out,width,r,row+3*nt,c,col,k-twist);
                         scatter(out,width,r,row+3*nt,c,col+3*nt,-d);
                     }else{
                         z entry=(1.-op.share)*e+mass*impedance;
