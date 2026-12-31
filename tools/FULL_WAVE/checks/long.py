@@ -11,6 +11,25 @@ from .reference import fields
 
 
 class Long(unittest.TestCase):
+    @unittest.skipUnless((ROOT/'GRIM_Backend').is_dir(), 'Needs the GRIM checkout')
+    def test_release_grids(self):
+        """Run a full 360-look sweep in its own process on each platform."""
+        import json
+        import os
+        from pathlib import Path
+        import subprocess
+        import sys
+        folder = Path(__file__).resolve().parents[1]
+        env = dict(os.environ,OPENBLAS_NUM_THREADS='4',OMP_NUM_THREADS='4',MKL_NUM_THREADS='4')
+        for medium in ('pec','loaded'):
+            with self.subTest(medium=medium):
+                cmd = [sys.executable,'-m','checks.release',medium]
+                out = subprocess.check_output(cmd,cwd=folder,env=env,text=True)
+                row = json.loads(out)
+                self.assertEqual(row['medium'],medium)
+                self.assertEqual(row['looks'],720)
+                print('FULL_WAVE grid '+out.strip(),flush=True)
+
     def test_magnetic_shell_coarse_cells(self):
         # At order two the interactions of the fine conductor with
         # these coarse cells shifted both channels by more than 3 dB.

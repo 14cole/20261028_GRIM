@@ -2638,3 +2638,20 @@ reflection symmetry. The largest standard cross-polar amplitude in
 this group was 6.07e−5 m on the inductive washer. Check sharing BLAS
 workers and resolving redundant CAD rings. The physical layer repeat
 and aircraft runs remain separate from these trials.
+
+## Full-grid release regression
+
+Linux results are in results/release_linux.jsonl. Run
+`python -m checks.release pec` and `python -m checks.release loaded`
+in fresh processes with the three thread variables in METHOD.md set
+to four. Both 360-look archives round-trip through RcsGrid.load.
+The standard PEC run matched the archived fields. The packed
+impedance run changed weak samples by at most 0.0044 dB against
+the uncompressed survey mesh. These are portability and storage
+checks. Neither measures physical accuracy. Include both in
+checks.long for Windows.
+
+The first PRIME trial compared the raw INP axes with the published
+azimuths. The diagram on page one places the nose toward positive x,
+but both mesh families have a narrow nose at minimum x. Retain this
+failed control and rotate by π around z for a new comparison.
