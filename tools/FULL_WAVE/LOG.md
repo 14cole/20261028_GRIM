@@ -1296,3 +1296,16 @@ error 2.06e-6, 83.59 s at 372.52 MiB. N = 2048 accepted 6 of 14,
 74.07%, 9.25e-6, 104.20 s at 372.89 MiB. The setup time and ID
 alone are included. Try the wider layout if the workspace fits.
 Next compare vector kernels without other multi-threaded tests.
+
+## Seventeen challenge inputs
+
+See results/CHALLENGE.md for command sequence, per-run processor,
+threads, time, peak memory, errors and which controls are independent.
+The four contact and crossing cases have separately constructed
+exteriors. Of 17 inputs, 14 solved and the three expected refusals
+gave reasons. The greatest through-floor discrepancy was 1.321 dB
+on the open can. Five weak discrepancies exceeded 3 dB, all cross
+returns for the intersecting boxes at 45 degrees azimuth. Worst
+7.817 dB. This is a geometric mirror plane where leakage should be
+checked in absolute units. Preserve all these comparisons. Next
+investigate how the principal axes choose a plane on repeated moments.
