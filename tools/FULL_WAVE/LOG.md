@@ -1737,3 +1737,17 @@ results/ghost_standard.jsonl results/ghost_fine.jsonl.
 The run overlapped the large impedance task. The cyclic paths
 did not use the new signed symmetry projection. Next verify
 the projection kernels on all available vector widths.
+
+## Post-mesh cost model
+
+Replace the cubic dense estimate scaled by one discount with
+separate integration, factor and application costs. Replay
+the old and new estimates using python -m checks.forecast_report.
+The sixteen Linux calibration points, their controls and
+residuals are in results/FORECAST.md. Median absolute relative
+error fell from 69.1% to 14.1%. This is retrospective. No rank,
+memory or acceptance criteria changed. With one BLAS thread
+python -m unittest checks.test_forecast checks.test_api
+checks.test_disk checks.test_cuts checks.test_cyclic
+checks.test_symmetric passed 29 tests. Next check the source
+projection kernels and the next large merge.

@@ -792,6 +792,19 @@ bound process overhead, BLAS temporaries or the operating system file
 cache. Read [the controlled cap experiment](results/FACTORS.md) for
 column errors and both kinds of memory measurements.
 
+Estimate remaining surface time after meshing. Charge integration for
+the physical rows shared across symmetry sectors, using a partial
+reduction for reciprocal operators. Count each distinct Green function
+here. Dense factor work includes a cubic term per sector. Estimate
+hierarchical compression and factorization by the sum of squared sector
+sizes with a logarithmically growing coefficient. Charge a solve and
+radiation term for each active direction and polarization. Allow extra
+time for disk transfers and requested near-pair refinement. See
+[the replay on measured jobs](results/FORECAST.md) and the coefficients
+in `fullwave/forecast.py`. The calibration is specific to this CPU, the
+observed numerical ranks and the four-thread BLAS configuration. It
+cannot guarantee an end time on another machine.
+
 ### Separated physical row approximation
 
 The optional axial and symmetric layouts align every sector to common

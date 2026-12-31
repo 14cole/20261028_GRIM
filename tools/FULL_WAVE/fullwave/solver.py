@@ -278,11 +278,9 @@ def _memory_budget(options):
     return limit
 
 
-def cost(size, rows, sizes, looks, threads, high):
-    """Empirical wall estimate. Include array copies in the peak working set."""
-    peak = max(sizes)
+def _dense_memory(size, rows, sizes, looks, threads):
+    """Include array copies in the peak working set."""
     count = 2*looks
-    base = size*rows
     entries = sum(s*s for s in sizes)
     raw = (min(slab_rows(size), rows)*size) if len(sizes)>1 else 0
     during_assembly = entries + raw + count*size*2
@@ -291,11 +289,14 @@ def cost(size, rows, sizes, looks, threads, high):
     for n in sorted(sizes):
         during_solution = max(during_solution,remaining+n*n+count*(3*size+12*n))
         remaining -= n*n
-    memory = int(1.08*16*max(during_assembly,during_solution)+100e6+600*size*threads)
-    seconds = (1.+(4.e-7 if high else 1.8e-7)*base + (.001 if high else .0004)*rows
-               + 1.25e-10*sum(n**3 for n in sizes)
-               + 3.e-10*count*sum(n*n for n in sizes)+1.e-7*count*size)
-    return memory, seconds*4/min(threads, 4)
+    return int(1.08*16*max(during_assembly,during_solution)+100e6+600*size*threads)
+
+
+def cost(size, rows, sizes, looks, threads, high):
+    """Peak RAM and empirical wall estimate for ordinary dense assembly."""
+    from .forecast import surface_seconds
+    return (_dense_memory(size,rows,sizes,looks,threads),
+            surface_seconds(size,rows,sizes,looks,threads,high))
 
 
 def _exterior_sign(scene,mesh):
@@ -431,12 +432,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 looks = angular_plan['estimated_looks']
         sizes = [len(q.rows) for q in parts]
         rows = len(row_plan(parts)[0])
-        mem, seconds = cost(n,rows,sizes,looks,options.threads,options.quality=='fine')
-    if options.near_tolerance is not None:
-        # Includes an allowance for refining close observation pairs.
-        seconds += len(getattr(operator,'ops',[operator]))*rows*(.010+max(0.,-math.log10(options.near_tolerance)-3)*.004)
-        if options.quality!='fine':
-            seconds += 2.2e-7*n*rows
+        mem = _dense_memory(n,rows,sizes,looks,options.threads)
     alerts = []
     if scene.coating is not None and norm(scene.coating.delta).max()>5.:
         alerts.append("Long coating miter at a sharp edge. Check the modeled tip against the physical part")
@@ -455,13 +451,14 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         if any(0<abs(e-1)+abs(u-1)<.1 for e,u in scene.materials.values()):
             alerts.append("Weak material contrast. Subtraction of large currents may obscure the scattered field")
         mem += 16*n*(rows if len(sizes)==1 else min(slab_rows(n), rows))
-        seconds *= len(scene.materials)
+        if cyclic:
+            seconds *= len(scene.materials)
     if (not region and ratio>1.6) or any((v.imag*376.73>200 and v.real*376.73<100) or
                          (v.imag*376.73<-100 and v.real*376.73<20) for v in values):
         alerts.append("Surface waves may return from the rims. Check a finer mesh")
     if k*h<.02:
         alerts.append("Small electrical edges can degrade current conditioning")
-    disk = 0
+    disk = transfer = 0
     if options.scratch_dir is not None:
         folder = Path(options.scratch_dir)
         if not folder.is_dir():
@@ -477,7 +474,6 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             active = max((2+int(region))*n*width,peak*max(512,slab_rows(peak)))
             mem = int(1.12*16*(active+2*looks*(3*n+12*peak))+110e6+600*n*options.threads)
             transfer = 16*sum(v*v*(6+v/512) for v in sizes)
-            seconds += transfer/450e6
     algorithm = 'disk' if disk else 'dense'
     hierarchy = None
     if cyclic:
@@ -502,7 +498,17 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                           "Compressed blocks may exceed available storage")
         mem = hierarchy['estimate']
         algorithm = 'hierarchical' if options.algorithm=='auto' else options.algorithm
-        seconds = (1.+seconds/(1.+(max(sizes)/12500)**.9)+1.3e-7*sum(v*v for v in sizes))
+    if not cyclic:
+        from .forecast import surface_seconds
+        seconds = surface_seconds(n,rows,sizes,looks,options.threads,options.quality=='fine',
+                                  algorithm,options.precision,len(scene.materials) if region else 1)
+        if algorithm=='disk':
+            seconds += transfer/450e6
+    if options.near_tolerance is not None:
+        # Includes an allowance for refining close observation pairs.
+        seconds += len(getattr(operator,'ops',[operator]))*rows*(.010+max(0.,-math.log10(options.near_tolerance)-3)*.004)
+        if options.quality!='fine':
+            seconds += 2.2e-7*n*rows
     sign = _exterior_sign(scene,m)
     gap = None
     if clearance is not None:
