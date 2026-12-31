@@ -190,3 +190,38 @@ class Spool:
 
     def put(self,a):
         return None if a is None else Stored(self,a)
+
+
+class WaveStore:
+    """Use unused space after assembly for incident and receive arrays.
+
+    Entries live after the last matrix strip. Entries that would exceed
+    the cap are evaluated directly. Reciprocity often makes the receive
+    array identical to the illumination for monostatic reactions.
+    """
+    def __init__(self,spool,source,stats):
+        self.spool,self.source,self.stats = spool,source,stats
+        self.index = {}
+        stats.wave_cache = dict(bytes=0,hits=0,computed=0)
+
+    def __call__(self,sl):
+        from time import perf_counter
+        key = (sl.start,sl.stop)
+        report = self.stats.wave_cache
+        if key in self.index:
+            start = perf_counter()
+            p,q = self.index[key]
+            b = p.read()
+            w = b if q is None else q.read()
+            report['hits'] += 1
+            self.stats.record('wave_read',start)
+            return b,w
+        b,w = self.source(sl)
+        report['computed'] += 1
+        size = b.nbytes+(w.nbytes if b is not w else 0)
+        if size<=self.spool.limit-self.spool.end:
+            start = perf_counter()
+            self.index[key] = self.spool.put(b),self.spool.put(None if b is w else w)
+            report['bytes'] += size
+            self.stats.record('wave_write',start)
+        return b,w

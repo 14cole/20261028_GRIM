@@ -10,6 +10,41 @@ from orchestration.checks.full_wave.bodies import box
 
 
 class OutOfCore(unittest.TestCase):
+    def test_wave_store(self):
+        from fullwave.disk import Spool,WaveStore
+        with TemporaryDirectory() as folder:
+            files = Files(folder)
+            try:
+                b = np.arange(120,dtype=complex).reshape(6,20,order='F')
+                w = np.arange(120,dtype=complex).reshape(6,20)
+                def waves(sl):
+                    return b,b if sl.start==0 else w
+                stats = Stats()
+                store = WaveStore(Spool(files,3*b.nbytes),waves,stats)
+                for _ in range(2):
+                    for i in range(3):
+                        tx,rx = store(slice(i,i+1))
+                        np.testing.assert_array_equal(tx,b)
+                        np.testing.assert_array_equal(rx,w if i else b)
+                        self.assertEqual(tx is rx,i==0)
+                self.assertEqual(stats.wave_cache,dict(bytes=3*b.nbytes,hits=2,computed=4))
+            finally:
+                files.close()
+
+    def test_reuse_waves(self):
+        with TemporaryDirectory() as folder:
+            kw = dict(mesh=box([-.045]*3,[.045]*3),frequencies=[.75],
+                      azimuths=np.linspace(1.,44.,103),elevations=[18.],progress=None)
+            base = dict(minimum=160,algorithm='hierarchical',scratch_dir=folder,threads=1)
+            old = solve(**kw,options=dict(base,cache_waves=False))
+            new = solve(**kw,options=dict(base,cache_waves=True))
+            np.testing.assert_allclose(old.field,new.field,atol=2.e-13)
+            info = new.diagnostics[0]['hierarchy']
+            self.assertGreater(info['wave_cache']['hits'],0)
+            self.assertEqual(info['wave_cache']['bytes'],info['wave_allowance'])
+            self.assertLessEqual(info['piece_bytes']+info['wave_cache']['bytes'],info['disk'])
+            self.assertEqual(list(Path(folder).iterdir()),[])
+
     def test_pivoting(self):
         for n in [2,30,115,196]:
             rng = np.random.default_rng(55434)

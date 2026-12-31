@@ -288,6 +288,12 @@ and high-water marks for blocks are separate for assembly, factorization
 and substitution. These track solver arrays and omit the rest of the
 Python process, which has its own allowance in the plan.
 
+If the sweep uses several sectors and angle batches, the solver can reuse
+the incident and receive projections from disk. By default this uses only
+space left in the scratch budget after assembly. Set `cache_waves` to
+`true` to include an allowance for all these projections in the plan,
+or `false` to recompute them. The hard cap still applies.
+
 ### Reciprocal surface problems
 
 `algorithm="symmetric"` uses a complex transpose-symmetric hierarchy for

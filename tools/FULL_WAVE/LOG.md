@@ -894,3 +894,16 @@ products separately. The QR cap shrinks the final batch rather than
 raising the residual tolerance. Thirteen hierarchy, symmetry and trimming
 tests passed, plus the tight recursion test after the batch adjustment.
 Next reuse expensive wave projections between blocks when scratch permits.
+
+## Scratch reuse for incident waves
+
+In results/axial_small.jsonl the chunked 1.5 GHz profile spent 5.54 s
+of 17.51 s in excitation (timing conditions and errors in the axial
+entry above). The same waves were regenerated for every block. Reuse
+them in spare spool space. De-duplicate the receive array when it is
+the incident array. Add cache_waves=true for an explicit allowance
+and false to disable. Seven tests passed via python -m unittest
+checks.test_disk including full-field equivalence and partial cache
+with the low cap. Run python -m checks.cache_sweep on an idle CPU for
+the comparison with scratch/projected-rocket-{1.5,3}.npy. The first
+10 GHz run is still factoring the symmetry blocks.

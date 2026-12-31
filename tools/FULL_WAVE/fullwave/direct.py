@@ -27,6 +27,7 @@ class Stats:
     factors: list = field(default_factory=list)
     angular: dict | None = None
     axial: dict | None = None
+    wave_cache: dict | None = None
     hierarchy: object = None
     hierarchy_bytes: int = 0
     piece_bytes: int = 0
@@ -400,6 +401,10 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
     chunk = looks if wave_batch is None or hierarchy is None else hierarchy['chunk']
     if wave_batch is not None and chunk>=looks:
         b,w = wave_batch(slice(None))
+    elif (wave_batch is not None and files and len(blocks)>1 and hierarchy is not None
+          and hierarchy.get('cache_waves') is not False):
+        from .disk import WaveStore
+        wave_batch = WaveStore(matrices[0].cfg.spool,wave_batch,stats)
     identity = len(blocks)==1 and len(blocks[0].rows)==operator.size
     # Free smaller sectors before creating the largest factor.
     sequence = sorted(range(len(blocks)),key=lambda i:len(blocks[i].rows))

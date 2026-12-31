@@ -37,6 +37,7 @@ class Options:
     memory_gb: float = 24.
     scratch_dir: str | os.PathLike | None = None
     scratch_gb: float | None = None
+    cache_waves: bool | None = None
     symmetry: bool = True
     align: bool = True
     angular_interpolation: bool = True
@@ -67,6 +68,8 @@ class Options:
                 self.algorithm not in ('hierarchical','axial','symmetric') or
                 not .001<=self.scratch_gb<1.e6):
             raise ValueError("A scratch cap in GB requires a compressed algorithm and scratch_dir")
+        if self.cache_waves is not None and type(self.cache_waves) is not bool:
+            raise ValueError("cache_waves must be true, false or null")
         if self.near_tolerance is not None and not 1.e-8<=self.near_tolerance<=1.e-2:
             raise ValueError("Choose a near-pair tolerance between 1e-8 and 1e-2")
         if not 1.e-8<=self.rank_tolerance<=1.e-4:
@@ -434,6 +437,11 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
                                    options.leaf_size,_memory_budget(options),options.scratch_dir is not None,
                                    axial_rows=rows if options.algorithm in ('axial','symmetric') else 0,
                                    symmetric=options.algorithm=='symmetric')
+        hierarchy['cache_waves'] = options.cache_waves
+        if (hierarchy['disk'] and options.cache_waves and len(sizes)>1 and
+                hierarchy['chunk']<looks):
+            hierarchy['wave_allowance'] = n*2*looks*16*(2 if operator.share or not mono else 1)
+            hierarchy['disk'] += hierarchy['wave_allowance']
         disk = hierarchy['disk']
         if options.scratch_gb is not None and disk>options.scratch_gb*1e9:
             hierarchy['forecast_disk'] = disk
@@ -531,6 +539,8 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
                        peak_workspace=guard.peak,peak_by_phase=guard.high_water,
                        max_rank=guard.rank,low_rank_blocks=guard.compressed,
                        dense_strips=guard.dense,max_remainder=guard.remainder)
+        if stats.wave_cache:
+            summary['wave_cache'] = stats.wave_cache
         p.diagnostics['residual_type'] = 'independent signed row projection'
         if stats.axial is not None:
             summary.update(axial=stats.axial)
