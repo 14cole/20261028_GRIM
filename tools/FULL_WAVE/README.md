@@ -338,6 +338,7 @@ Choose settings in `options`. CLI switches `--quality`, `--verify` and
 | `compress_rhs`, `angular_interpolation` | Select independent excitations and check angular interpolation. Disable both for all requested columns apart from symmetry. |
 | `frequency_tolerance` | Optional checked frequency interpolation for combined-field closed PEC. Omit for direct frequency solves. Incompatible with `verify`, `strict`, material or sheet models. |
 | `interior_points` | Off-surface consistency checks on closed boundaries. Zero disables them. No finite set can detect every spurious mode. |
+| `power_check` | Optional. Use `lossless` to check energy conservation or `passive` to test for apparent gain with any input polarization. Requires solved currents at each frequency. |
 | `chief_points` | Add interior electric field equations on a closed PEC or impedance skin. Defaults to zero. See the reciprocal surface option below. |
 | `volume_cells`, `volume_extrapolate` | Select a volume grid by count across the longest side and choose whether to extrapolate. The solver can increase the count to resolve the outer wavelength. |
 
@@ -380,6 +381,26 @@ A positive change means that the finer mesh increased RCS. Near a null,
 inspect the absolute complex field as well. Monostatic cross-polar
 reciprocity, interior cancellation, linear residuals and mesh comparisons
 diagnose different errors. No single indicator is sufficient.
+
+For example, add `--power-check lossless` to a bare-metal run or
+`--power-check passive` for an absorber. This integrates radiation
+over a sphere for **one solved direction** without a second
+factorization. It checks arbitrary combinations of the two input
+polarizations. The extra directions and memory appear in
+`power_plan`. For large electrical sizes, check this cost first.
+The result appears in `power_check` in the diagnostics.
+
+With a fixed transmitter the check uses that transmitter. Otherwise
+it uses the first independent illumination after any symmetry and
+angular reduction. The `direction` vector points toward that
+transmitter. The two rows of `basis` give the corresponding electric
+vectors in the input coordinate frame. `absorption_eigenvalues_m2`
+gives the range of apparent absorption over all incident polarization
+states. A large positive value is allowed for a passive material.
+The volume checks apply before extrapolation. Frequency interpolation
+and power checks cannot be combined. See [the tests](results/POWER.md)
+for full-sphere comparisons. A power balance cannot isolate a bad
+backscatter direction.
 
 ## Tests and rebuild
 

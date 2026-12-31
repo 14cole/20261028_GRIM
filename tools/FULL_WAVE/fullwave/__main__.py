@@ -33,6 +33,8 @@ def main(argv=None):
     p.add_argument("--quality", choices=('survey', 'standard', 'fine'))
     p.add_argument("--verify", action="store_true", help="Recompute on a finer mesh")
     p.add_argument("--strict", action="store_true", help="Verify and refuse flagged results")
+    p.add_argument("--power-check",choices=('lossless','passive'),
+                   help="Check one solved illumination with both polarizations over a sphere")
     p.add_argument("--stop-file", type=Path, help="Stop when this file exists")
     args = p.parse_args(argv)
     try:
@@ -62,6 +64,8 @@ def main(argv=None):
             options['verify'] = True
         if args.strict:
             options['strict'] = True
+        if args.power_check:
+            options['power_check'] = args.power_check
         cancel = args.stop_file.exists if args.stop_file else None
         result = solve(**job, plan=args.plan, root=root, cancel=cancel)
         if args.plan:

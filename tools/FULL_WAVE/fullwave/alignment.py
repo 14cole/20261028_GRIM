@@ -115,6 +115,10 @@ class LocalFrame:
         record['working_origin_m'] = self.origin.tolist()
         record['working_axes'] = self.axes.tolist()
         record['coordinate_rounding_m'] = self.quantization
+        power = record.get('power_check')
+        if power is not None:
+            power['direction'] = (self.axes@power['direction']).tolist()
+            power['basis'] = (np.asarray(power['basis'])@self.axes.T).tolist()
         interior = record.get('interior')
         if interior and interior['worst_point_m'] is not None:
             site = self.axes@interior['worst_point_m']+self.origin

@@ -25,13 +25,16 @@ class API(unittest.TestCase):
                 self.assertEqual(main([str(job), '--plan']), 0)
                 out = job.with_suffix('.grim')
                 self.assertFalse(out.exists())
-                self.assertEqual(main([str(job)]), 0)
+                self.assertEqual(main([str(job), '--power-check', 'lossless']), 0)
                 before = out.read_bytes()
                 self.assertEqual(main([str(job), '--stop-file', str(mesh)]), 130)
                 self.assertEqual(before, out.read_bytes())
                 with np.load(out, allow_pickle=False) as data:
                     self.assertEqual(data['rcs_complex'].shape, (2, 1, 1, 4))
                     self.assertEqual(str(data['storage_domain']), 'raw_field')
+                    record, = json.loads(str(data['full_wave_diagnostics_json']))
+                    self.assertEqual(record['power_check']['law'],'lossless')
+                    self.assertGreater(record['power_plan']['samples'],1)
             self.assertIn('Estimated', stream.getvalue())
 
     def test_bistatic(self):

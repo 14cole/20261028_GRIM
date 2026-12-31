@@ -39,6 +39,7 @@ A series or controlled independent calculation can reveal physical error. An exp
 * [Preselection measurements](INVESTIGATION.md) — Initial equation, basis, quadrature and linear algebra choices.
 * [Interior continuation and a hard impedance](PROBES.md) — False resonances, hard skins and limits of interior point tests.
 * [Interior constraints on the finned body](CHIEF.md) — Interior least squares with separate validation points.
+* [Energy budget for all incident polarizations](POWER.md) — Spherical integration, energy conservation and passivity.
 * [Multipole iteration on complete current systems](FMM.md) — Full matrix-vector products, iteration, storage and far-field errors.
 * [Complementary low-rank transfer chains](BUTTERFLY.md) — Transfer costs, ranks and physical matrix tests.
 * [Interpolation on arbitrary surfaces](ANGLES.md) — Held-out illumination checks and comparison with direct fields.

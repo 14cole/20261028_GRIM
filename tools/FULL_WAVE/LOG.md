@@ -2287,3 +2287,33 @@ The first nine power and tensor-reference tests passed. Rims,
 power comparisons and variable tensor controls are now running.
 The independent angular checks can overlap because their purpose
 is error measurement. Keep crossover timings isolated.
+
+## Selection before the last three rim comparisons
+
+Use thin_rims without retuning for ordinary PEC skins in standard
+quality, except for the specialized ring mesher and explicit size
+overrides. Carry the feature choice through a finer verification.
+The four exploratory cases are fin, duct, washer and Austin IIB.
+The maximum error through the floor decreased in each comparison,
+and more importantly the 1.5 GHz example rocket lost its large
+misses. Keep explicit false available to reproduce old meshes.
+Freeze the choice before evaluating spool, skirt and channel.
+
+For the variable media test also keep the production grids and
+the two coordinate transformations fixed. Exercise new electrical
+sizes 2.03, 1.71 and 0.98 in checks.tensor_cases after the ka=1.32
+trials. Both experiments share the host, so use isolated crossover
+runs later for decisions about speed.
+
+## Power check
+
+Added --power-check lossless or passive for the first illumination
+with both polarizations. Include the extra work and storage in the
+plan. Diagonal-only tests would miss a polarization with apparent
+gain in checks.test_power. Reconstructed full matrices from another
+public bistatic solve agree within 1.47e-15 of the scale in 21 cases.
+Worst lossless violation 0.004871 came from the tensor volume grid.
+See results/POWER.md for commands, machine, settings and every case.
+Linux checks.test_power and checks.test_api passed, including the
+CLI save and readback. Next evaluate the frozen meshes, then measure
+the axial speed crossover.

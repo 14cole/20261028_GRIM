@@ -1137,6 +1137,43 @@ the dB ratio is undefined. Prefer the absolute leakage in meters.
 Neither two-grid agreement nor a small global complex error guarantees
 a relative error for any particular null.
 
+### Polarization and power
+
+For the first solved direction d retain currents for both transverse
+excitations. Reconstruct them as a sum of lifted symmetry sectors.
+For the cyclic solver the excitation transformation was an inverse
+FFT, so recover currents with the forward FFT and signed permutations.
+For CHIEF also retain the two corrected solutions by applying the
+lifted update described below. A volume solve retains the two
+polarizations and, where applicable, the associated wall currents.
+Reevaluate the forward field at −d in the **transmit** basis. This
+avoids an azimuthal sign reversal in H, even at the poles.
+
+Write A for the forward complex amplitude matrix and F(s) for the
+scattering matrix at s. Extinction, scattering and absorption are
+Hermitian cross-section forms on incident Jones vectors.
+
+```text
+X = 2πj (A − Aᴴ) / k
+S = ∫ F(s)ᴴ F(s) dΩ
+B = X − S
+```
+
+The sign follows exp(+jωt). For a unit complex vector v the apparent
+absorbed cross section is vᴴBv. Test all polarizations using the
+extreme eigenvalues of B. The lossless test uses the largest absolute
+eigenvalue. Passivity uses only the magnitude of a negative minimum.
+Normalize both by max(‖X‖₂, ‖S‖₂). The solver warns above 1%. This is a
+diagnostic threshold, with no direct conversion to a backscatter error.
+
+Use Gauss–Legendre nodes in sin(elevation) and 2m+2 periodic azimuths
+for order m. Set a to half the bounding box diagonal times k. Test
+m = max(7, ceil(a + 2.6 a^(1/3) + 2)) and repeat with at least three
+extra nodes and 15% higher order. A relative change of the integrated
+matrix above 1e−4 raises a warning. The [power comparison](results/POWER.md)
+uses another public bistatic solve, a rotated grid and four scalar
+power measurements to recover both forms independently.
+
 ### Interior constraints with reciprocal factors
 
 Optionally append the three Cartesian components of the total interior

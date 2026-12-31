@@ -63,6 +63,7 @@ class Options:
     pack_scratch: bool = False
     smooth_rings: bool = False
     fin_refine: bool = False
+    power_check: str | None = None
 
     def settings(self):
         profiles = {'survey': (.208, .8, 1000), 'standard': (.175, .65, 2600),
@@ -86,6 +87,10 @@ class Options:
             raise ValueError("gap_refine must be true or false")
         if type(self.fin_refine) is not bool:
             raise ValueError("fin_refine must be true or false")
+        if self.power_check not in (None,'lossless','passive'):
+            raise ValueError("Use power_check=passive or lossless, or leave it unset")
+        if self.power_check and self.frequency_tolerance is not None:
+            raise ValueError("Power checks require currents at every frequency. Omit frequency_tolerance")
         if type(self.smooth_rings) is not bool or self.smooth_rings and (
                 self.algorithm not in ('auto','cyclic') or not self.symmetry or
                 self.scratch_dir is not None or self.precision=='mixed' or self.volume_cells is not None):
@@ -607,8 +612,14 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             alerts.append("A sampled air gap changed by over 25%. Refine the surface resolution")
     count = options.interior_points+options.chief_points if np.any(sign) else 0
     mem_probes = 0
+    power_plan = None
+    if options.power_check:
+        from .power import plan as power_grid
+        power_plan = power_grid(k,np.ptp(m.points,axis=0),options.power_check,n,fit=options.chief_points)
+        mem_probes += power_plan['workspace_bytes']
+        seconds += power_plan['samples']*n*1.9e-7*4/min(options.threads,4)
     if count:
-        mem_probes = 3*count*16*(n*(3 if cyclic else 1)+max(sizes)+2*looks)
+        mem_probes += 3*count*16*(n*(3 if cyclic else 1)+max(sizes)+2*looks)
         if options.chief_points:
             extra = 3*options.chief_points
             mem_probes += 16*extra*(8*max(sizes)+4*looks+3*extra+3*count)
@@ -642,6 +653,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 sectors=scene.profile.count if cyclic else sym.order, sizes=sizes,
                 estimated_bytes=mem, estimated_seconds=seconds, estimated_disk_bytes=disk, max_centroid_error_m=dev,
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
+    if power_plan is not None:
+        info['power_plan'] = power_plan
     if laws is not None:
         info['surface_law'] = laws.describe()
     if stronger:
@@ -683,11 +696,16 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
         if not len(probes.x):
             probes = None
             p.alerts.append("Could not place a reliable interior field check")
+    observer = probes
+    power = None
+    if options.power_check:
+        from .power import SurfacePower
+        power = observer = SurfacePower(p,probes,options.threads,stats,cancel)
     if p.modes is not None:
         from .cyclic import cyclic_fields
         z,evaluated,active = cyclic_fields(p.mesh,p.electric,p.magnetic,p.operator,p.modes,
                                             r,pol,transmitter,options.threads,stats,cancel,
-                                            options.angular_interpolation,probes)
+                                            options.angular_interpolation,observer)
         p.diagnostics.update(active_modes=active,angular=stats.angular)
         stats.factors = ['double-cyclic']*active
     else:
@@ -695,12 +713,12 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
         # not respect its mirrors. Preserve every original illumination.
         if mono and not options.chief_points:
             r, pol, unfold = fold_looks(p.symmetry, k, r, pol)
-        if probes is not None:
-            probes.incident(r,pol) if mono else probes.incident(*transmitter)
+        if observer is not None:
+            observer.incident(r,pol) if mono else observer.incident(*transmitter)
         constraints = None
         if options.chief_points:
             from .interior import InteriorFit
-            constraints = InteriorFit(probes,p,options.chief_points,len(r))
+            constraints = InteriorFit(probes,p,options.chief_points,len(r),power)
         args = dict(magnetic=p.magnetic,threads=options.threads,cancel=cancel)
         def batch(sl):
             start = perf_counter()
@@ -718,17 +736,19 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
                              stats=stats, compress_rhs=options.compress_rhs, precision=options.precision,files=files,
                              hierarchy=p.diagnostics['hierarchy'],wave_batch=batch,looks=len(r),
                              constraints=constraints,
-                             observe=probes.observe if probes is not None else None)
+                             observe=observer.observe if observer is not None else None)
         finally:
             if files is not None:
                 files.close()
         if mono and not options.chief_points:
             z = unfold(z)
         evaluated = len(r)
-        if probes is not None:
-            probes.finish()
+        if observer is not None:
+            observer.finish()
     if probes is not None:
         probes.report(p)
+    if power is not None:
+        power.report()
     if mono:
         mismatch = float(np.max(abs(z[:, 0, 1]-z[:, 1, 0]))/max(np.max(abs(z)), 1.e-100))
         p.diagnostics['reciprocity_relative_peak'] = mismatch

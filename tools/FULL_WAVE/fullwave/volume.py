@@ -306,7 +306,7 @@ def _depths(mesh,pairs,media):
 
 
 def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, progress=None,
-            conductor=None):
+            conductor=None,info=None):
     """Left-preconditioned volume-polarization solve for each independent RHS."""
     k = kd/d
     n, count = len(points), chi.shape[1]*3
@@ -326,6 +326,24 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
     send, polar = (r,pol) if transmitter is None else frame(*transmitter)
     result = np.zeros((len(r),2,2),complex)
     iterations, worst = [], 0.
+    audit = info is not None and 'power_plan' in info and 'power_check' not in info
+    captured = []
+    def radiation(directions,receive,source,current):
+        outgoing = np.exp(1j*k*(directions@points.T))
+        factor = np.prod(np.sinc(kd*directions/(2*np.pi)),1)[:,None]
+        if conductor is not None:
+            outgoing *= factor
+            conductor.replace_phase(outgoing,directions)
+            amplitude = outgoing@source
+        else:
+            amplitude = (outgoing@source)*factor
+        electric = amplitude[:,:3]
+        if count==6:
+            electric -= np.cross(directions,amplitude[:,3:])
+        output = np.einsum('nai,ni->na',receive,electric)
+        if conductor is not None:
+            output += conductor.radiation(current,directions,receive)
+        return output
     from .direct import Stats
     stats = Stats(progress=progress)
     for l,(direction,basis) in enumerate(zip(send,polar)):
@@ -351,29 +369,23 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
             iterations.append(len(steps))
             stats.notify('Solved volume excitations',len(iterations),len(send)*2)
             source = u.reshape(n,count)
-            if conductor is not None:
-                current = conductor.check(illumination[:,j]+conductor.load(source))
+            current = None if conductor is None else conductor.check(illumination[:,j]+conductor.load(source))
+            if audit and l==0:
+                captured.append((source,current))
             wanted = slice(l,l+1) if transmitter is None else slice(None)
             for start in range(0,len(r[wanted]),32):
                 check(cancel)
                 part = slice(start,start+32)
                 directions = r[wanted][part]
                 receive = pol[wanted][part]
-                outgoing = np.exp(1j*k*(directions@points.T))
-                factor = np.prod(np.sinc(kd*directions/(2*np.pi)),1)[:,None]
-                if conductor is not None:
-                    outgoing *= factor
-                    conductor.replace_phase(outgoing,directions)
-                    amplitude = outgoing@source
-                else:
-                    amplitude = (outgoing@source)*factor
-                electric = amplitude[:,:3]
-                if count==6:
-                    electric -= np.cross(directions,amplitude[:,3:])
-                radiation = np.einsum('nai,ni->na',receive,electric)
-                if conductor is not None:
-                    radiation += conductor.radiation(current,directions,receive)
-                result[wanted, :, j][part] = radiation
+                result[wanted, :, j][part] = radiation(directions,receive,source,current)
+        if audit and l==0:
+            from .power import evaluate
+            def radiate(directions,receive):
+                f = np.stack([radiation(directions,receive,*pair) for pair in captured],axis=2)
+                return f*(k*k*d**3/(4*np.pi))
+            evaluate(info['power_plan'],k,direction,basis,radiate,info,cancel)
+            captured.clear()
     result *= k*k*d**3/(4*np.pi)
     return result[:,[0,1,0,1],[0,1,1,0]], max(iterations), worst
 
@@ -531,8 +543,22 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 extra,time = wall.plan(math.prod(shape),magnetic,illuminations,opts)
                 mem += extra
                 seconds += time
+            power_plan = None
+            if opts.power_check:
+                from .power import plan as power_grid
+                half = .5*np.asarray(shape)*d
+                bounds = np.array([center-half,center+half])
+                if hybrid:
+                    bounds = np.concatenate([bounds,wall.mesh.points])
+                power_plan = power_grid(k,np.ptp(bounds,axis=0),opts.power_check,math.prod(shape),volume=True)
+                mem += power_plan['workspace_bytes']
+                seconds += power_plan['samples']*math.prod(shape)*1.2e-7
+                if hybrid:
+                    seconds += power_plan['samples']*wall.current.shape[1]*3.8e-7*4/min(opts.threads,4)
             info = dict(ghz=float(ghz),method='hybrid' if hybrid else 'volume',cell_m=d,shape=shape,estimated_bytes=mem,
                         estimated_seconds=seconds, budget_bytes=budget, alerts=[], notes=[])
+            if power_plan is not None:
+                info['power_plan'] = power_plan
             if shield is not None:
                 info['notes'].extend(mesh.notes)
             info['mean_thickness_cells'] = {name:float(h/d) for name,h in depths.items()}
@@ -590,13 +616,13 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 conductor = Coupled(wall,points,d,chi.shape[1]*3,choice,info,cancel)
             conv = Convolution(shape,k*d,active,chi.shape[1]==2,cancel)
             if sampling is None:
-                f,it,res = _fields(points,chi,k*d,d,conv,r,pol,transmitter,2.e-7,cancel,progress,conductor)
+                f,it,res = _fields(points,chi,k*d,d,conv,r,pol,transmitter,2.e-7,cancel,progress,conductor,info)
             else:
                 from .cuts import sample
                 logs = []
                 def evaluate(directions,polarization):
                     values,steps,err = _fields(points,chi,k*d,d,conv,directions,polarization,None,
-                                               2.e-8,cancel,progress,conductor)
+                                               2.e-8,cancel,progress,conductor,info)
                     logs.append((steps,err))
                     return values
                 f,info['angular'] = sample(sampling,evaluate,cancel)
@@ -630,6 +656,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                     fields[-1] += correction
                     info['notes'].append("Used linear extrapolation in volume cell width")
                     info['extrapolation_scale'] = scale
+                    if opts.power_check:
+                        info['notes'].append("Power checks refer to the direct grids before extrapolation")
         else:
             info['alerts'].append("Experimental volume discretization. Check by increasing volume_cells")
         if transmitter is None:

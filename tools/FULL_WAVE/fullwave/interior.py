@@ -180,11 +180,12 @@ class InteriorFit:
     (I/h^2 + U^T conj(U)) a = C X + u. Accumulate the small matrix
     and the effects of Y at probes and receivers block by block.
     """
-    def __init__(self,owner,p,fit_count,looks):
+    def __init__(self,owner,p,fit_count,looks,power=None):
         if owner is None or len(owner.x)<p.probe_count:
             raise ValueError("Too few interior points for both CHIEF fitting and independent checks. "
                              "Reduce chief_points or use a combined field")
         self.owner,self.p = owner,p
+        self.power = power
         owner.fit_count = fit_count
         m = self.m = 3*fit_count
         self.gram = np.zeros((m,m),complex)
@@ -209,6 +210,8 @@ class InteriorFit:
             self.gram += u.T@(d*u.conj())
             self.update += projected@v
             self.basis.append(v)
+            if self.power is not None:
+                self.power.constraints(lift,v)
             self.extra += 2*self.m
             del u,v,projected
             stats.record('chief',start)
@@ -252,6 +255,8 @@ class InteriorFit:
         correction = contract(self.receive.T,a,mono)
         result -= correction
         owner.field -= self.update@a
+        if self.power is not None:
+            self.power.correct(a)
         expected = np.sum(a.conj()*(self.gram@a),axis=0).real
         defect = float(np.max(np.sqrt(np.maximum(expected,0.))/np.maximum(self.norm,1.e-100)))
         change = float(abs(correction).max()/max(abs(result).max(),1.e-100))
