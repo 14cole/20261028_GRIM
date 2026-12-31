@@ -38,7 +38,7 @@ class Options:
     scratch_dir: str | os.PathLike | None = None
     symmetry: bool = True
     share: float = .03
-    compress_rhs: bool = True
+    compress_rhs: bool | None = None
     precision: str = 'auto'
     fit: bool = True
     verify: bool = False

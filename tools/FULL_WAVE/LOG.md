@@ -300,3 +300,21 @@ ranks. At 1e−5 relative Frobenius tolerance, rank ranges from 16 for
 well separated axial ends to 430 near a cut through the fins. A fixed
 rank will fail. Next run the general solver on the full reference family
 and test adaptive low rank elimination before choosing its limits.
+
+## First complete metal reference family
+
+Git HTTPS briefly returned HTTP 401 after 96055fb. The GitHub connector
+published the disk change as 2fe8e2a with identical tree
+f4d76a4219be97ee69fb5abc0dd3216c2e950ada. Fetched it and matched the local
+branch to that exact commit. Windows 52968744171 passed. Git access is
+working again. For the reference bodies run `python -m checks.family
+--prefix before_rings --options '{"compress_rhs":true}'` and again with
+prefix no_subset and false. Summarize results/standard_general.jsonl and
+results/all_columns.jsonl via `python -m checks.overview FILE ...`. The
+19 cases took 124.93 and 75.61 s at 787 and 785 MiB peak respectively,
+on a four-thread Linux EPYC 9V74. Both placed 27229 of 27303 above-floor
+samples within 1 dB. One missed by 3.67 dB at 1.5 GHz on the spindle,
+VV at azimuth −84 and elevation 30. Of 209 weak samples 25 missed by
+over 3 dB, worst 20.01 dB. Deltas via checks.deltas before_rings no_subset
+results/all_columns.jsonl. Default to selecting columns only on larger
+blocks. Next study the spindle, cyclic symmetry and rank-adaptive solves.

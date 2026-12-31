@@ -342,7 +342,8 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
         tic = perf_counter()
         active = rhs if nonzero.all() else rhs[:,nonzero]
         stats.incident_columns += active.shape[1]
-        basis, reconstruction, error = rhs_subset(active, cancel, 2.e-10 if compress_rhs else 0.)
+        select = len(q.rows)>=1400 if compress_rhs is None else compress_rhs
+        basis, reconstruction, error = rhs_subset(active, cancel, 2.e-10 if select else 0.)
         stats.rhs_error = max(error, stats.rhs_error)
         stats.record('selection',tic)
         x_small = factor_and_solve(z, basis, stats, cancel, precision)
