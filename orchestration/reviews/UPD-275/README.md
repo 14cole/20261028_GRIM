@@ -133,9 +133,9 @@ Codex's disk was off only between 1, 1.5 and 2 GHz, where tests usually are. So 
 
 | Coating all over | Looks | Within 1 / 3 dB | Lowest share within 3 dB for one body, frequency and polarization | Largest difference within 20 dB of the peak |
 | --- | --- | --- | --- | --- |
-| magnetic | 69,504 | 95.6 / 99.6% | 92.3%, lens at 1.15 GHz, VV | 2.5 dB |
+| magnetic | 69,504 | 95.5 / 99.6% | 92.3%, lens at 1.15 GHz, VV | 2.5 dB |
 | dielectric | 69,504 | 95.6 / 99.3% | 87.3%, lens at 2.3 GHz, VV | 1.9 dB |
-| 377 ohm | 60,816 | 95.1 / 98.6% | 91.2%, pointed body at 2.3 GHz, HH | 2.2 dB |
+| 377 ohm | 60,816 | 95.2 / 98.6% | 91.2%, pointed body at 2.3 GHz, HH | 2.2 dB |
 
 The ball with 377 ohm isn't counted: by theory it returns nothing at all.
 
@@ -143,7 +143,7 @@ A whole vehicle, GRIM's own triangles against its own finer ones ([`band_vehicle
 
 | Vehicle and coating | Frequencies | Within 1 / 3 dB | Largest difference within 30 dB of the peak |
 | --- | --- | --- | --- |
-| Rocket with four tail fins, magnetic on the fins | 1.13, 1.27, 1.42, 1.6, 1.8 and 2.1 GHz, sides 1.4 to 1.7 times shorter | 98.5 / 99.9% | 1.8 dB |
+| Rocket with four tail fins, magnetic on the fins | 1.13, 1.27, 1.42, 1.6, 1.8 and 2.1 GHz, the finer ones with 2.1 to 2.9 times as many unknowns | 98.5 / 99.9% | 1.8 dB |
 
 ## Time and memory
 
