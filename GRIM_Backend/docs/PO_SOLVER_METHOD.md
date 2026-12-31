@@ -616,7 +616,7 @@ with 75+188j ohm. With 1.3 times as many triangles here, 99.8 to 100% of the loo
 1 GHz, and with 1.75 times as many 99.3 to 99.6% at 2 GHz.
 
 The time that is told is reckoned from some of the triangles of the body itself, which are tried against
-all of them, and from a system of 3,200 unknowns. Runs with 10,000 to 22,000 unknowns took 0.8 to 1.2 times as
+all of them, and from a system of 3,200 unknowns. Runs with 10,000 to 22,000 unknowns took 0.8 to 1.4 times as
 long as told, bare or coated.
 
 ## Azimuth steps and run time
