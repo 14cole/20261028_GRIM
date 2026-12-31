@@ -707,6 +707,56 @@ the two direct grids before extrapolation. Set
 `python -m unittest checks.test_volume`, `python -m checks.volume_runs`
 and `python -m checks.volume_convergence` with one BLAS thread.
 
+### Independent tensor controls
+
+[The anisotropy experiment](results/TENSORS.md) has a known exterior
+solution even though neither physical tensor is constant or diagonal.
+Use a virtual sphere with radial and tangential properties that are
+quadratic in its normalized radius t. For a TE wave put P = μ, Q = ε.
+For TM interchange them. With x = ka t, the Riccati radial unknown u
+and the continuous flux p satisfy
+
+```text
+p = (du/dx) / P_t
+dp/dx = [n(n+1) / (x² P_r) − Q_t] u .
+```
+
+Subscripts t and r here denote tangential and radial components. Scale
+u = x^(n+1) y and p = x^n v. Propagate the regular state (y,v) from
+near the origin with initial values (1,(n+1)/P(0)). At the boundary
+match (x y,v) to the regular Riccati–Bessel wave minus the scattering
+coefficient times the outgoing Riccati–Hankel wave. Sum in the plane
+of propagation with πₙ = Pₙ′(cos θ) and
+τₙ = n cos θ πₙ − (n+1) πₙ₋₁. For coefficients Aₙ (TM) and Bₙ (TE),
+the perpendicular component is
+
+```text
+1/(jk) Σ (2n+1) (Aₙ πₙ + Bₙ τₙ) / [n(n+1)] .
+```
+
+Interchange π and τ for the parallel component. Rotate both bases to
+GRIM V and H and apply the translation phase. Check Bessel solutions
+for constant profiles, reciprocal channels and the optical theorem
+in `checks.test_tensor_reference`.
+
+Let w be position relative to the center in units of sphere radius.
+Inside the sphere map w to the virtual coordinate
+y = w + c (1 − |w|²)^p with fixed vector c and p equal to one or two.
+Outside, take y = w. The maps agree on the surface and have positive
+Jacobian determinant throughout. If J = ∂y/∂w, the physical bulk
+tensor for either virtual tensor T is
+
+```text
+Tphys(w) = det(J) J⁻¹ T(y) J⁻ᵀ .
+```
+
+This is the coordinate transformation law of Maxwell's curl equations.
+Tangential fields agree at the outer interface. All these physical
+variants share the original virtual field outside the sphere. In
+particular, mapped air must be invisible. The solver sees the sampled
+tensors and triangles only. The faceted sphere and finite cut cells
+break the mathematical invariance slightly.
+
 ### Coupled conductor and variable volume
 
 For a PEC in or near an inhomogeneous medium solve for surface J

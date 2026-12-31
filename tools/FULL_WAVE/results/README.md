@@ -25,6 +25,7 @@ A series or controlled independent calculation can reveal physical error. An exp
 
 ## Materials and independent reference calculations
 
+* [Variable anisotropic media with known exterior fields](TENSORS.md) — Interior coordinate transformations with known external scattering.
 * [Directional and graded surface laws](DIRECTIONAL.md) — Surface tensors, local axes and circular or faceted geometry.
 * [Independent Fourier check of round surfaces](RINGS.md) — Meridian Galerkin method with a different basis from the 3-D code.
 * [A sheet meeting an impedance cylinder](FLANGE.md) — Junction between an opaque wall and a conducting or resistive sheet.
