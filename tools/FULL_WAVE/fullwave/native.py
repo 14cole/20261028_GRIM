@@ -24,6 +24,8 @@ def library():
     lib.fw_assemble.restype = I
     lib.fw_waves.argtypes = [I, P, P, P, I, D, D, P, I, I, P, P, P, P, P]
     lib.fw_waves.restype = I
+    lib.fw_probe.argtypes = [I,P,P,P,I,D,P,I,I,P,P,P]
+    lib.fw_probe.restype = I
     lib.fw_reduce.argtypes = [I, I, I, P, P, P, I, P, P]
     lib.fw_reduce.restype = I
     lib.fw_project.argtypes = [I, P, I, P, P, P, P]

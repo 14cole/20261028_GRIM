@@ -45,6 +45,7 @@ class Options:
     rank_tolerance: float = 1.e-5
     leaf_size: int = 1280
     fit: bool = True
+    interior_points: int = 20
     verify: bool = False
     strict: bool = False
     weld_m: float | None = None
@@ -73,6 +74,8 @@ class Options:
             raise ValueError("Check spacing in wavelengths, edge grading and minimum mesh size")
         if not (.05<=self.memory_gb<=1024 and 1<=self.threads<=64 and isinstance(self.threads, int)):
             raise ValueError("Check numeric memory budget in GB and integer thread count")
+        if type(self.interior_points) is not int or not 0<=self.interior_points<=64:
+            raise ValueError("Use 0 to 64 interior check points")
         if not 0<=self.share<=.5:
             raise ValueError("The magnetic share must be between zero and one half")
         return spacing, grading, minimum
@@ -104,6 +107,8 @@ class Prepared:
     diagnostics: dict
     alerts: list
     modes: object = None
+    probe_count: int = 0
+    probe_sign: object = None
 
 
 def _input(mesh, units):
@@ -349,11 +354,26 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
         mem = hierarchy['estimate']
         algorithm = 'hierarchical'
         seconds = (1.+seconds/(1.+(max(sizes)/12500)**.9)+1.3e-7*sum(v*v for v in sizes))
+    if region:
+        sign = np.array([regions.incidence_sign(pair,'air') for pair in
+                         regions.sides(scene.boundaries)])[m.block]
+    elif scene.kind=='sheet':
+        sign = np.array([int('sheet' not in s) for s in scene.boundaries])[m.block]
+    else:
+        sign = np.ones(len(m.faces),np.int8)
+    count = options.interior_points if np.any(sign) else 0
+    if count:
+        mem_probes = 3*count*16*(n*(3 if cyclic else 1)+max(sizes)+2*looks)
+        mem += mem_probes
+        if hierarchy is not None:
+            hierarchy['reserve'] += mem_probes
+            hierarchy['allocate'] -= mem_probes
+            hierarchy['estimate'] += mem_probes
     info = dict(ghz=float(ghz), target_m=h, algorithm=algorithm, hierarchy=hierarchy, dof=n, rows=rows,
                 sectors=scene.profile.count if cyclic else sym.order, sizes=sizes,
                 estimated_bytes=mem, estimated_seconds=seconds, estimated_disk_bytes=disk, max_centroid_error_m=dev,
                 mesh_seconds=perf_counter()-start, notes=m.notes, alerts=alerts)
-    return Prepared(m, k, h, operator, a, magnetic, parts, sym, info, alerts,modes)
+    return Prepared(m, k, h, operator, a, magnetic, parts, sym, info, alerts,modes,count,sign)
 
 
 def _run(p, r, pol, transmitter, options, cancel):
@@ -362,16 +382,25 @@ def _run(p, r, pol, transmitter, options, cancel):
     mono = transmitter is None
     k = p.k
     evaluated = len(r)
+    probes = None
+    if p.probe_count:
+        from .interior import Interior
+        probes = Interior(p,options.threads,stats,cancel)
+        if not len(probes.x):
+            probes = None
+            p.alerts.append("Could not place a reliable interior field check")
     if p.modes is not None:
         from .cyclic import cyclic_fields
         z,evaluated,active = cyclic_fields(p.mesh,p.electric,p.magnetic,p.operator,p.modes,
                                             r,pol,transmitter,options.threads,stats,cancel,
-                                            options.angular_interpolation)
+                                            options.angular_interpolation,probes)
         p.diagnostics.update(active_modes=active,angular=stats.angular)
         stats.factors = ['double-cyclic']*active
     else:
         if mono:
             r, pol, unfold = fold_looks(p.symmetry, k, r, pol)
+        if probes is not None:
+            probes.incident(r,pol) if mono else probes.incident(*frame(*transmitter))
         args = dict(magnetic=p.magnetic,threads=options.threads,cancel=cancel)
         def batch(sl):
             start = perf_counter()
@@ -387,13 +416,18 @@ def _run(p, r, pol, transmitter, options, cancel):
         try:
             z = solve_blocks(p.operator, p.blocks, None, None, threads=options.threads, mono=mono, cancel=cancel,
                              stats=stats, compress_rhs=options.compress_rhs, precision=options.precision,files=files,
-                             hierarchy=p.diagnostics['hierarchy'],wave_batch=batch,looks=len(r))
+                             hierarchy=p.diagnostics['hierarchy'],wave_batch=batch,looks=len(r),
+                             observe=probes.observe if probes is not None else None)
         finally:
             if files is not None:
                 files.close()
         if mono:
             z = unfold(z)
         evaluated = len(r)
+        if probes is not None:
+            probes.finish()
+    if probes is not None:
+        probes.report(p)
     if mono:
         mismatch = float(np.max(abs(z[:, 0, 1]-z[:, 1, 0]))/max(np.max(abs(z)), 1.e-100))
         p.diagnostics['reciprocity_relative_peak'] = mismatch

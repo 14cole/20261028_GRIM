@@ -274,7 +274,7 @@ def matrix_modes(operator,modes,threads,cancel,stats):
 
 
 def cyclic_fields(mesh,electric,magnetic,operator,modes,r,pol,transmitter,threads,stats,
-                  cancel=None,interpolate=True):
+                  cancel=None,interpolate=True,probes=None):
     from scipy.fft import fft,ifft
     from .assembly import waves
     from .lowrank import Dense
@@ -332,10 +332,18 @@ def cyclic_fields(mesh,electric,magnetic,operator,modes,r,pol,transmitter,thread
         result[:,active] = x
         return result
 
+    if probes is not None:
+        probes.modes(modes)
     if not mono:
         b = modes_of(projection(*frame(*transmitter),True)[0],True)
         peak = float(np.max(abs(b)))
         fixed = [currents(i,send) for i,send in enumerate(b)]
+        if probes is not None:
+            probes.incident(*frame(*transmitter))
+            for i,x in enumerate(fixed):
+                if x is not None:
+                    probes.add_mode(i,x)
+            probes.finish()
         del b
 
     def evaluate(r,pol):
@@ -344,6 +352,8 @@ def cyclic_fields(mesh,electric,magnetic,operator,modes,r,pol,transmitter,thread
         for lo in range(0,len(r),chunk):
             check(cancel)
             part = slice(lo,lo+chunk)
+            if mono and probes is not None:
+                probes.incident(r[part],pol[part])
             rhs,w = projection(r[part],pol[part],mono)
             same = mono and rhs is w
             if mono:
@@ -360,8 +370,12 @@ def cyclic_fields(mesh,electric,magnetic,operator,modes,r,pol,transmitter,thread
                 start = perf_counter()
                 testing = b[-i]*len(z) if same else receive[i]
                 out[part] += contract(testing,x,mono)
+                if mono and probes is not None:
+                    probes.add_mode(i,x)
                 del testing
                 stats.record('far_field',start)
+            if mono and probes is not None:
+                probes.finish()
             del receive
             if mono:
                 del b

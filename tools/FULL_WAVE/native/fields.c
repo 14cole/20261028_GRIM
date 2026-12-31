@@ -422,3 +422,46 @@ API int fw_reduce(int first,int end,int width,const z *input,
     }
     return 0;
 }
+
+/* Electric field in air at off-surface points. The exterior representation
+   must cancel the incident field inside a closed equivalent surface. No
+   target integration, identity jump or impedance load is used here. */
+static inline void scatter_vector(z *dst,int n,const Map *a,int row,cv value,z weight){
+    for(int u=a->start[row];u<a->start[row+1];u++){
+        z *out=dst+a->index[u];
+        z c=weight*a->value[u];
+        out[0]+=c*value.x;
+        out[n]+=c*value.y;
+        out[2*n]+=c*value.zv;
+    }
+}
+
+API int fw_probe(int nt,const vec *t,const Map *electric,const Map *magnetic,
+                 int n,double k,const Rule *rule,int first,int end,const vec *x,
+                 z *out,const volatile int *stop){
+    Params op={0};
+    op.k=op.ak=k;
+    op.high=1;
+    for(int i=0;i<nt;i++){
+        if((i&127)==0 && *stop)return 1;
+        if(electric->start[3*i]==electric->start[3*i+3] &&
+           (!magnetic || magnetic->start[3*i]==magnetic->start[3*i+3]))continue;
+        Panel p=panel(t+3*i);
+        for(int j=first;j<end;j++){
+            vec delta=sub(x[j],p.c);
+            Potential f=sq(delta)<3.24*p.h*p.h ?
+                        near_field(&p,delta,&op,1):regular(&p,delta,&op,*rule,1);
+            z *dst=out+(size_t)j*3*n;
+            for(int l=0;l<3;l++){
+                cv a=plus(f.v,cmul(p.r[l],f.s));
+                cv e=plus(scale(a,.5*k),scale(f.g,1./k));
+                scatter_vector(dst,n,electric,3*i+l,e,-I/FOURPI);
+                if(magnetic){
+                    cv h=outer(add(delta,p.r[l]),f.g);
+                    scatter_vector(dst,n,magnetic,3*i+l,h,.5/FOURPI);
+                }
+            }
+        }
+    }
+    return 0;
+}

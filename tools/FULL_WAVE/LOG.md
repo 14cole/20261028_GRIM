@@ -417,3 +417,20 @@ disk budgets of 26.19 GB and 71.56 GB respectively. These use assumed
 ranks. Next test actual compression, optimized panel evaluation and
 the angular workspace. Wait for the higher-accuracy 3 and 4 GHz
 comparisons in session 37697 before starting heavy new timings.
+
+## Exterior continuation check
+
+Use python native/build.py and python -m unittest checks.test_interior.
+The new kernel agrees with a separate direct quadrature of both
+off-surface potentials. Verify a closed object's exterior representation
+at up to 20 area-seeded interior points, checked by winding. The maximum
+field is relative to a unit incident electric vector. Alert above 0.15.
+This tests physical consistency and cannot certify any far-field sample.
+At 1.3091 GHz on a coarse sphere, the maximum went from 0.0421 for EFIE
+to 0.0127 at 3% magnetic share. Worst errors were 0.418 and 0.413 dB.
+An opaque 1+310j ohm sphere reached 0.137 and missed by 1.82 dB.
+See results/probe_sweep.jsonl via OPENBLAS_NUM_THREADS=1 python -m
+checks.probe_sweep --minimum 550. Four native threads with one BLAS
+thread on Linux EPYC 9V74, shared CPU with the 3 GHz mesh study.
+Next assess the indicator in finer frequency sweeps and quantify weak
+look discrepancies under refinement, then optimize the kernel over size.
