@@ -37,7 +37,9 @@ to it, which is exact for an infinite wedge. A look that runs along a face to th
 far end meets half the wave there: the limit of the coefficients from the lit side of the face
 holds the wave and its image in the skin, which are one at grazing. Such an edge counts half, so
 that a look from the very nose of a cylinder or a box is like the looks beside it. It fades in from
-none to all within `_ALONG_A_FACE` = 1e-4 rad to either side of the face.
+none to all within `_ALONG_A_FACE` = 1e-4 rad to either side of the face. In the plane of a wing, both faces
+beside its front edge are equally near to the look, and a body or a pod may hide the edge over one of them only.
+Each of them counts half there, as in the mean of a look from just above the plane and one from just below.
 
 A flat triangle leans from the round skin that it stands for. At the rear rim of a tube, in a mesh of
 irregular triangles, they lean away from the nose, by 1 to 2 degrees with 36 sides. A corner off the

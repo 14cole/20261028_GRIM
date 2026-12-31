@@ -272,6 +272,21 @@ class EstimateFields(unittest.TestCase):
         above, along, below = MeshBody(MeshShape(box((1.0, 0.3, 1.0)))).fields(looks, [3.0])[:, 0, :2]
         np.testing.assert_allclose(along, 0.5 * (above + below), atol=1e-3 * np.abs(along).max())
 
+    def test_a_look_in_the_plane_of_a_wing_is_like_the_looks_beside_it(self):
+        """Both faces beside the front edge are equally near there, from the front and from behind. If only one
+        of them sees past the body, half of the edge counts, however rounding falls."""
+        wing, body = prism(rounded_fin(0.006, 12, 0.25), -0.6, 0.6), box((0.1, 0.5, 0.1)) + [0.0, 0.0, 0.05]
+        wing[..., 1] -= 0.2 * wing[..., 0]
+        around, up = np.radians([20.0, 40.0, 60.0, 130.0, 150.0]), np.radians([1e-3, 0.0, -1e-3])[:, None]
+        looks = np.stack(np.broadcast_arrays(
+            np.cos(up) * np.sin(around), np.cos(up) * np.cos(around), np.sin(up)), axis=-1)
+        for turn in (np.eye(3), *Rotation.random(3, random_state=1).as_matrix()):
+            with self.subTest(turn=turn):
+                above, along, below = MeshBody(MeshShape(np.concatenate([wing, body]) @ turn.T), bounces=1).fields(
+                    (looks @ turn.T).reshape(-1, 3), [3.0]).reshape(3, 5, 3)
+                off = np.abs(along - 0.5 * (above + below)).max(axis=1)
+                self.assertLess((off / np.abs(along).max(axis=1)).max(), 2e-3)
+
     def test_the_rear_rim_in_a_mesh_of_leaning_triangles(self):
         """Near the nose it returns as much as in a mesh of straight strips, and as GHOST has it."""
         profile = [(0.0, 0.5), (0.05, 0.35), (0.05, 0.0), (0.0, 0.0)]
@@ -1164,6 +1179,14 @@ class EstimateBounces(unittest.TestCase):
         self.assertAlmostEqual(abs(vv) / peak, 1.0, delta=0.01)
         self.assertLess(abs(vh), 0.01 * peak)
         self.assertLess(np.abs(MeshBody(shape, bounces=2).fields(look, [6.0])).max(), 0.01 * peak)
+
+    def test_a_fin_that_touches_triangles_of_the_skin_at_a_corner(self):
+        """Where that is the farthest corner of a triangle, rounding must not choose how many rays start there."""
+        tube = round_mesh([(0.0, 0.5), (0.06, 0.3), (0.06, 0.13), (0.06, -0.21), (0.06, -0.5), (0.0, -0.5)], 15)
+        low, tip, top, high = np.array([(0.06, 0, -0.21), (0.12, 0, -0.21), (0.12, 0, 0.08), (0.06, 0, 0.13)])
+        mesh = np.concatenate([tube, [[low, tip, top], [low, top, high]]])
+        found = [len(MeshBody(MeshShape(turned(mesh, degrees)))._bounces.corners) for degrees in range(0, 56, 7)]
+        self.assertEqual(found, [found[0]] * len(found))
 
     def test_two_fins_with_shallow_bevels(self):
         """Flat faces reflect as flat ones, also where they meet at 6.8 degrees."""
