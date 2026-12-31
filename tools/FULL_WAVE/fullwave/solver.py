@@ -294,7 +294,7 @@ def cost(size, rows, sizes, looks, threads, high):
     return memory, seconds*4/min(threads, 4)
 
 
-def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
+def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache=None):
     start = perf_counter()
     k = 2*np.pi*1.e9*ghz/C0
     spacing, grading, minimum = options.settings()
@@ -321,22 +321,49 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
     guess = int(3.45*scene.area/h**2)
     if guess>450000:
         raise ValueError(f"About {guess:,} currents would exceed the surface mesh limit. Check units and frequency")
-    if progress:
-        progress(f"{ghz:g} GHz, targeting {h:g} m edges. Meshing about {guess:,} currents.")
     sym = scene.symmetry
-    kwargs = dict(grading=grading, cancel=cancel, max_faces=max(50000, 600000//sym.order))
-    if cyclic:
-        from .cyclic import ring_mesh
-        m = ring_mesh(scene.profile,h,grading,cancel,local=True,kind=scene.kind)
-    elif region:
-        m = regions.mesh_regions(scene, h, fit=options.fit, **kwargs)
+    key = h,grading,options.fit,cyclic
+    reused = mesh_cache is not None and key in mesh_cache
+    if progress:
+        action = "Reusing mesh for" if reused else "Meshing"
+        progress(f"{ghz:g} GHz, targeting {h:g} m edges. {action} about {guess:,} currents.")
+    if reused:
+        original,dev = mesh_cache[key]
+        # Regional orientation can reverse faces in place. Diagnostics
+        # also append notes specific to the operator at this frequency.
+        m = replace(original,faces=original.faces.copy() if region else original.faces,
+                    notes=original.notes.copy())
     else:
-        m = symmetric_mesh(scene.mesh, sym, h, **kwargs)
-        if options.fit:
-            m = fit_surface(m, scene.mesh, sym, h, cancel)
-        orient(m, allow_open=scene.kind=='sheet', junctions=scene.kind=='sheet')
-    if len(contacts(m, cancel)):
-        raise ValueError("The remeshed skin intersects itself. Reduce spacing or disable the surface fit")
+        kwargs = dict(grading=grading, cancel=cancel, max_faces=max(50000, 600000//sym.order))
+        if cyclic:
+            from .cyclic import ring_mesh
+            m = ring_mesh(scene.profile,h,grading,cancel,local=True,kind=scene.kind)
+        elif region:
+            m = regions.mesh_regions(scene, h, fit=options.fit, **kwargs)
+        else:
+            m = symmetric_mesh(scene.mesh, sym, h, **kwargs)
+            if options.fit:
+                m = fit_surface(m, scene.mesh, sym, h, cancel)
+            orient(m, allow_open=scene.kind=='sheet', junctions=scene.kind=='sheet')
+        if len(contacts(m, cancel)):
+            raise ValueError("The remeshed skin intersects itself. Reduce spacing or disable the surface fit")
+        centers = m.triangles.mean(1)
+        # A nearby layer can be closer than the actual supporting surface.
+        # Keep block labels in the geometry error diagnostic.
+        if region and len(scene.boundaries)>1:
+            dev = 0.
+            original = scene.mesh.triangles
+            for tag in np.unique(m.block):
+                check(cancel)
+                target = centers[m.block==tag]
+                mapped = project(original[scene.mesh.block==tag],target)[0]
+                dev = max(dev,float(norm(mapped-target).max()))
+        else:
+            dev = float(norm(project(scene.mesh.triangles, centers)[0]-centers).max())
+        if mesh_cache is not None:
+            mesh_cache.clear()
+            mesh_cache[key] = replace(m,faces=m.faces.copy() if region else m.faces,
+                                      notes=m.notes.copy()),dev
     def system(sym):
         if region:
             return regions.transmission_system(m, sym, k, regions.sides(scene.boundaries),
@@ -385,19 +412,6 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
         seconds += len(getattr(operator,'ops',[operator]))*rows*(.010+max(0.,-math.log10(options.near_tolerance)-3)*.004)
         if options.quality!='fine':
             seconds += 2.2e-7*n*rows
-    centers = m.triangles.mean(1)
-    # A nearby layer can be closer than the actual supporting surface.
-    # Keep block labels in the geometry error diagnostic.
-    if region and len(scene.boundaries)>1:
-        dev = 0.
-        original = scene.mesh.triangles
-        for tag in np.unique(m.block):
-            check(cancel)
-            target = centers[m.block==tag]
-            mapped = project(original[scene.mesh.block==tag],target)[0]
-            dev = max(dev,float(norm(mapped-target).max()))
-    else:
-        dev = float(norm(project(scene.mesh.triangles, centers)[0]-centers).max())
     alerts = []
     if scene.coating is not None and norm(scene.coating.delta).max()>5.:
         alerts.append("Long coating miter at a sharp edge. Check the modeled tip against the physical part")
@@ -488,7 +502,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
     info = dict(ghz=float(ghz), target_m=h, algorithm=algorithm, hierarchy=hierarchy, dof=n, rows=rows,
                 sectors=scene.profile.count if cyclic else sym.order, sizes=sizes,
                 estimated_bytes=mem, estimated_seconds=seconds, estimated_disk_bytes=disk, max_centroid_error_m=dev,
-                mesh_seconds=perf_counter()-start, notes=m.notes, alerts=alerts)
+                mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
     return Prepared(m, k, h, operator, a, magnetic, parts, sym, info, alerts,modes,count,sign)
 
 
@@ -683,6 +697,10 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     world = t
     t,local = align(t,opts)
     scene = None
+    # No cache crosses a solve call. Bulk tables can create or remove
+    # an interface where two media coincide. Rebuild such scenes.
+    dispersive = any(isinstance(v,dict) and 'table' in v for v in (materials or {}).values())
+    mesh_caches = [{},{}] if len(freq)>1 and not dispersive else [None,None]
     r, pol = frame(np.repeat(az, len(el)), np.tile(el, len(az)))
     tx_frame = frame(*transmitter) if transmitter is not None else None
     data = None if plan else np.empty(shape, complex)
@@ -701,7 +719,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     for i in order:
         ghz = freq[i]
         check(cancel)
-        if scene is None or materials:
+        if scene is None or dispersive:
             scene = _model(t, labels, names, blocks, materials or {}, root, opts, cancel, ghz)
         if scene is None:
             if opts.chief_points:
@@ -723,8 +741,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                                 grading=max(.15, grade*.9), quality='fine'))
         fields = []
         records = []
-        for choice in runs:
-            prepared = _preflight(scene, ghz, looks, choice, cancel, progress,transmitter is None)
+        for choice,cache in zip(runs,mesh_caches):
+            prepared = _preflight(scene, ghz, looks, choice, cancel, progress,transmitter is None,cache)
             info = prepared.diagnostics
             records.append(info)
             limit = _memory_budget(opts)

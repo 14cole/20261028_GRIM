@@ -73,6 +73,39 @@ class Frequency(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'verify'):
             solve(**args,options=dict(opts,strict=True))
 
+    def test_mesh_reuse(self):
+        t = box([-.023,-.025,-.02],[.023,.025,.02])
+        opts = dict(threads=1,minimum=60,interior_points=3,verify=True)
+        kwargs = dict(mesh=t,azimuths=[0.,23.],options=opts,progress=None)
+        for model in [{},dict(blocks={'*':dict(minus='resin',plus='air')},
+                             materials={'resin':dict(eps=[2.1,-.08])})]:
+            out = solve(frequencies=[.29,.32],**kwargs,**model)
+            once = solve(frequencies=[.32],**kwargs,**model)
+            np.testing.assert_allclose(out.field[:,:,1],once.field[:,:,0],atol=1.e-13)
+            a,b = out.diagnostics
+            self.assertFalse(a['mesh_reused'])
+            self.assertTrue(b['mesh_reused'] and b['coarser']['mesh_reused'])
+            self.assertIsNot(a['notes'],b['notes'])
+            self.assertNotEqual(b['target_m'],b['coarser']['target_m'])
+        plan = solve(frequencies=[.3,5.],plan=True,**kwargs)
+        self.assertFalse(any(p['mesh_reused'] for p in plan))
+
+    def test_table_can_remove_a_boundary(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as folder:
+            Path(folder,'media.csv').write_text(
+                'FrequencyGHz,eps_real,eps_imag,mu_real,mu_imag\n'
+                '.4,2,-.05,1,0\n.5,1,0,1,0\n.6,3,-.2,1,0\n')
+            out = solve(box([0.]*3,[.05]*3),[.4,.5,.6],[10.],root=folder,
+                        blocks={'*':dict(minus='a',plus='air')},
+                        materials={'a':{'table':'media.csv'}},
+                        options=dict(minimum=44,threads=1),progress=None)
+            self.assertFalse(out.diagnostics[2]['mesh_reused'])
+            self.assertEqual(out.diagnostics[1]['dof'],0)
+            self.assertEqual(abs(out.field[:,:,1]).max(),0.)
+            self.assertGreater(abs(out.field[:,:,2]).max(),0.)
+
 
 if __name__=='__main__':
     unittest.main()

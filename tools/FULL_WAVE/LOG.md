@@ -1109,3 +1109,19 @@ partition without a conductor, so keep that comparison open for the
 volume method. A separately identified split coating on a metal core
 tested a type 5 material junction successfully. Next check the fin
 at higher resolution and the same controls without cyclic sectors.
+
+## Exact mesh reuse within a sweep
+
+Run python -m unittest checks.test_frequency. All five passed including
+independent coarse and verified meshes, frequency-dependent removal
+of a whole region and unchanged constant-media fields. Keep one mesh
+per refinement level when the target and geometry are identical.
+Rebuild the operator and its integrals. Bulk tables can change topology
+and bypass this cache. For results/frequency_mesh.jsonl repeat the
+previous profile on EPYC 9V74 Linux one thread with tags reused and
+interpolated, both with --reference direct and the latter also with
+--tolerance .001. Elapsed times fell to 11.40 and 3.80 s, peaks 67.38
+and 67.29 MiB. Meshing and setup took 0.609 and 0.240 s, respectively.
+The reference difference was unchanged at 0.31633 dB worst. No complex
+change for the direct run. Next check the new reciprocal constrained
+sweep and the narrow-gap references.
