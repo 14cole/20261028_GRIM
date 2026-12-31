@@ -49,3 +49,12 @@ frequency conversion, complex interpolation and refusal of extrapolation,
 active loss, duplicate frequencies, bad quantities, headers and widths.
 An initial test compared interpolated floats bitwise. Changed the assertion
 to allow rounding in NumPy's complex interpolation.
+
+## Geometry checks for reference and candidate meshes
+
+`python -m unittest checks.test_topology` verifies plane-cut union of the
+crossing and stacked boxes by exact volume, rechecks manifold closure and
+geometric intersections on both fin fixtures, keeps gaps open, removes a
+buried PEC sphere and refuses point or edge-only solid contacts. This
+operation is for closed PEC parts. Arbitrary junctions need field-aware
+connectivity. Generalized CAD remeshing and equation selection remain.
