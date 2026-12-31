@@ -33,7 +33,7 @@ What you will notice:
 
 Earlier changes: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-31 17:19 UTC.
+Last updated 2026-12-31 17:36 UTC.
 
 ## Submissions
 
@@ -100,7 +100,7 @@ The latest 30 of 275, newest first. [All of them](https://github.com/14cole/2026
 
 ## Questions for the owner
 
-None.
+- Accuracy goal: should results be judged against 3 dB only down to a floor, -30 dBsm for vehicles 84 to 100 in long, while weaker looks only have to stay below it? Gaps and fasteners would be judged by what they add to the vehicle. Recommended ([figures](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/README.md)).
 
 **Decided by the owner**
 
