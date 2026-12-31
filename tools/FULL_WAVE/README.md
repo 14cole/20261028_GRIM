@@ -150,8 +150,14 @@ and [its table](examples/resistance.csv).
 Use [coated.json](examples/coated.json) for physical shells. List layers
 in order from metal toward air. Each has a bulk `material` and positive
 `thickness_m` in meters regardless of mesh units. The offset constructor
-adds termination walls. For ambiguous offsets or adjacent different
-stacks supply distinct interfaces. An impedance is a model for a local
+adds termination walls. Adjacent stacks can differ in depth and material.
+At the seam, each material faces its actual neighbor or air. Mitered
+corners share the least-squares offset of the covered faces. Inspect the
+modeled shape if an actual coating has rounded edges or gaps. For
+ambiguous or inverted offsets supply separate, labeled interfaces.
+A uniform stack can follow a joined PEC exterior. Fuse intersecting
+parts before assigning different stacks to the common surface.
+An impedance is a model for a local
 field ratio. It cannot generally represent scattering by a resolved
 dielectric shell over a sweep of incidence angles.
 

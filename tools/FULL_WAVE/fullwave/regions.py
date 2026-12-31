@@ -274,73 +274,146 @@ def _edge_groups(mesh):
         yield order[i:j]
 
 
-def coat(t, labels, specs, materials, *, weld=None, cancel=None):
-    """Build explicit shell interfaces and rim walls for PEC-backed layers."""
+def _coating_offsets(base,covered):
+    """One common miter vector per vertex shared by all covered faces."""
+    delta = np.zeros_like(base.points)
+    if not covered.any():
+        return delta
+    f = base.faces[covered]
+    n = normals(base.triangles[covered])
+    a = np.zeros((len(base.points),3,3))
+    b = np.zeros_like(base.points)
+    for i in range(3):
+        np.add.at(a,f[:,i],n[:,:,None]*n[:,None,:])
+        np.add.at(b,f[:,i],n)
+    used = np.unique(f)
+    delta[used] = (np.linalg.pinv(a[used],rcond=.03)@b[used,:,None])[...,0]
+    if (norm(delta[used])>5.).any() or np.min(np.einsum('bti,bi->bt',delta[f],n))<.5:
+        raise ValueError("Coating offset is ambiguous at a fold or tip. Draw explicit layer interfaces")
+    return delta
+
+
+def _termination_walls(base,delta,groups,heights,media,append,cancel):
+    """Make one interface per seam, subdividing all incident vertical edges.
+
+    Stacks with different breakpoints require the union of the two sets
+    of heights. At a corner a third stack can introduce an extra vertex
+    on just one end of a wall. Triangulate between the two ordered lists
+    to preserve such knots without propagating them to unrelated walls.
+    """
+    f = base.faces
+    _,order,off = edge_index(f)
+    if not np.all(np.diff(off)==2):
+        raise ValueError("Coatings require a closed metal support")
+    left,right = order[off[:-1]],order[off[:-1]+1]
+    g,h = groups[left//3],groups[right//3]
+    hit = g!=h
+    if not hit.any():
+        return
+    pairs = np.column_stack([g[hit],h[hit]])
+    first = np.where(pairs[:,0]<pairs[:,1],left[hit],right[hit])
+    types,ids = np.unique(np.sort(pairs,axis=1),return_inverse=True,axis=0)
+    knots = defaultdict(set)
+    walls = []
+    for j,(s,t) in enumerate(types):
+        check(cancel)
+        rim = first[ids.ravel()==j]
+        u,v = f[rim//3,(rim+1)%3],f[rim//3,(rim+2)%3]
+        unique = np.unique(np.r_[u,v])
+        levels = np.union1d(heights[s],heights[t])
+        for lo,hi in zip(levels,levels[1:]):
+            a,b = (media[k][np.searchsorted(heights[k],lo,side='right')-1] for k in (s,t))
+            if a==b:
+                continue
+            # For an exposed riser use the bounded medium on the minus side.
+            walls.append((u,v,lo,hi,a,b) if a!='air' else (v,u,lo,hi,b,a))
+            for p in unique:
+                knots[p].update((lo,hi))
+    levels = {k:np.array(sorted(stack)) for k,stack in knots.items()}
+    def chain(p,lo,hi):
+        depth = levels[p]
+        h = depth[np.searchsorted(depth,lo):np.searchsorted(depth,hi)+1]
+        return h,base.points[p]+h[:,None]*delta[p]
+    for u,v,lo,hi,a,b in walls:
+        triangles = []
+        for j,(p,q) in enumerate(zip(u,v)):
+            if j%512==0:
+                check(cancel)
+            t,x = chain(p,lo,hi)
+            r,y = chain(q,lo,hi)
+            l = m = 0
+            while l+1<len(t) or m+1<len(r):
+                if m+1==len(r) or (l+1<len(t) and t[l+1]<r[m+1]):
+                    triangles.append([x[l],y[m],x[l+1]])
+                    l += 1
+                else:
+                    triangles.append([x[l],y[m],y[m+1]])
+                    m += 1
+        append(np.array(triangles),a,b)
+
+
+def coat(t,labels,specs,materials,*,weld=None,cancel=None):
+    """Explicit PEC-backed layer surfaces, common interfaces and rim walls."""
     from .topology import prepare_pec
-    base = prepare_pec(t, labels, weld=weld, cancel=cancel, join=False)
     stacks = []
     for spec in specs:
         if (set(spec)-{'minus','plus','layers'} or spec.get('minus')!='pec' or
-                spec.get('plus')!='air' or not isinstance(spec.get('layers', []), list)):
+                spec.get('plus')!='air' or not isinstance(spec.get('layers',[]),list)):
             raise ValueError("Drawn layers require a PEC substrate with air outside")
         stack = []
-        for item in spec.get('layers', []):
-            if not isinstance(item, dict) or set(item)!={'material','thickness_m'}:
+        for item in spec.get('layers',[]):
+            if not isinstance(item,dict) or set(item)!={'material','thickness_m'}:
                 raise ValueError("Each layer needs a material name and thickness_m")
-            name, depth = item['material'], float(item['thickness_m'])
+            name,depth = item['material'],float(item['thickness_m'])
             if name not in materials or not 0<depth<np.inf:
                 raise ValueError("Each coating needs a defined bulk material and positive thickness")
-            stack.append((name, depth))
+            if stack and stack[-1][0]==name:
+                depth += stack.pop()[1]
+            stack.append((name,depth))
         stacks.append(tuple(stack))
-    tags = []
-    pieces = []
-    out = []
-    def append(t, a, b):
-        if len(t):
-            spec = dict(minus=a, plus=b)
+    unique = list(dict.fromkeys(stacks))
+    # A uniform stack can follow a fused exterior. With unlike stacks the
+    # assignment on a shared coplanar patch would be ambiguous.
+    base = prepare_pec(t,labels,weld=weld,cancel=cancel,join=len(unique)==1)
+    groups = np.array([unique.index(s) for s in stacks])[base.block]
+    heights = [np.cumsum([0.]+[depth for name,depth in s]) for s in unique]
+    media = [[name for name,depth in s]+['air'] for s in unique]
+    # Canonicalize cumulative sums that differ by arithmetic rounding.
+    scale = max(base.size,max(h[-1] for h in heights))
+    eps = 64*np.finfo(float).eps*scale
+    levels = np.unique(np.concatenate(heights))
+    levels = levels[np.r_[True,np.diff(levels)>eps]]
+    for h in heights:
+        actual = levels[np.searchsorted(levels,h+eps,side='right')-1]
+        if np.any(np.diff(actual)<=eps):
+            raise ValueError("A layer is too thin to separate its interfaces")
+        h[:] = actual
+    tags,pieces,out = [],[],[]
+    def append(tri,a,b):
+        if len(tri):
+            spec = dict(minus=a,plus=b)
             if spec not in out:
                 out.append(spec)
-            tags.append(np.full(len(t), out.index(spec), int))
-            pieces.append(t)
-    assigned = set()
-    for stack in dict.fromkeys(stacks):
+            tags.append(np.full(len(tri),out.index(spec),int))
+            pieces.append(tri)
+    delta = _coating_offsets(base,np.array(list(map(bool,unique)))[groups])
+    for i,stack in enumerate(unique):
         check(cancel)
-        keep = np.array([stacks[b]==stack for b in base.block])
-        if not keep.any():
+        f = base.faces[groups==i]
+        if not len(f):
             continue
+        append(base.points[f],'pec',media[i][0])
         if not stack:
-            append(base.triangles[keep], 'pec', 'air')
             continue
-        f = base.faces[keep]
-        used = np.unique(f)
-        if assigned.intersection(used):
-            raise ValueError("Adjacent patches with different layer stacks need explicit interface meshes")
-        assigned.update(used)
         n = normals(base.points[f])
-        a = np.zeros((len(base.points), 3, 3))
-        b = np.zeros_like(base.points)
-        for i in range(3):
-            np.add.at(a, f[:, i], n[:, :, None]*n[:, None, :])
-            np.add.at(b, f[:, i], n)
-        delta = np.zeros_like(b)
-        delta[used] = (np.linalg.pinv(a[used], rcond=.03)@b[used, :, None])[..., 0]
-        if (norm(delta[used])>5.).any() or np.min(np.einsum('bti,bi->bt', delta[f], n))<.5:
-            raise ValueError("Coating offset is ambiguous at a fold or tip. Draw explicit layer interfaces")
-        edges, order, off = edge_index(f)
-        rim = order[off[:-1][np.diff(off)==1]]
-        u, v = f[rim//3, (rim+1)%3], f[rim//3, (rim+2)%3]
-        lower = base.points
-        append(lower[f], 'pec', stack[0][0])
-        for j, (name, depth) in enumerate(stack):
-            upper = lower+depth*delta
-            tri = upper[f]
-            if np.any(np.sum(normals(tri)*n, axis=1)<.5):
+        for j,depth in enumerate(heights[i][1:]):
+            check(cancel)
+            tri = base.points[f]+depth*delta[f]
+            if np.any(np.sum(normals(tri)*n,axis=1)<.5):
                 raise ValueError("Coating would invert or fold a face. Draw explicit layer interfaces")
-            append(tri, name, stack[j+1][0] if j+1<len(stack) else 'air')
-            append(np.stack([lower[u], lower[v], upper[v]], 1), name, 'air')
-            append(np.stack([lower[u], upper[v], upper[u]], 1), name, 'air')
-            lower = upper
-    return np.concatenate(pieces), np.concatenate(tags), out
+            append(tri,media[i][j],media[i][j+1])
+    _termination_walls(base,delta,groups,heights,media,append,cancel)
+    return np.concatenate(pieces),np.concatenate(tags),out
 
 
 def _component_orbits(mesh,group,count,sym,cancel):

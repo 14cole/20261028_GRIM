@@ -31,6 +31,16 @@ def subject(name):
         names = ('left','right','contact')
         mats = dict(left=dict(eps=1.8,mu=1.4),right=dict(eps=2.2))
         return (t,b,names),dict(blocks=dict(zip(names,spec)),materials=mats),False
+    if name in ('step','step_loss'):
+        t,b,_ = divided_box()
+        t = t[:-2]
+        b = np.where(t.mean(1)[:,2]>.049,b[:-2]+1,0)
+        stacks = dict(base=[],thick=[('a',.01),('b',.02)],thin=[('c',.02)])
+        specs = {key:dict(minus='pec',plus='air',layers=[
+                    dict(material=m,thickness_m=h) for m,h in value]) for key,value in stacks.items()}
+        loss = -.25j if name=='step_loss' else 0.
+        mats = dict(a=dict(eps=2.2+loss),b=dict(eps=2.8,mu=1.1+loss),c=dict(eps=1.9+loss))
+        return (t,b,tuple(specs)),dict(blocks=specs,materials=mats),bool(loss)
     spec = dict(minus='pec',plus='air')
     media = {}
     if name in ('loaded','reactive','hard'):
@@ -83,9 +93,10 @@ if __name__=='__main__':
     p.add_argument('--minimum',type=int,default=480)
     p.add_argument('--ghz',type=float,default=.69)
     p.add_argument('--order',type=int,default=13)
+    p.add_argument('--threads',type=int,default=4)
     p.add_argument('--names',nargs='+',default=['sphere','can','sheet','resistive','loaded','reactive',
                                                'hard','solid','loss','layer','joint','tensor'])
     a = p.parse_args()
     for name in a.names:
         start = perf_counter()
-        report('energy',start,**balance(name,a.minimum,a.ghz,a.order))
+        report('energy',start,**balance(name,a.minimum,a.ghz,a.order,threads=a.threads))

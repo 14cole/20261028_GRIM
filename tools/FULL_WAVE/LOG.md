@@ -818,3 +818,19 @@ interior checks and 38.05 GB disk. This host has a smaller budget.
 Next profile real coated blocks, address high-rank recompression and
 use bounded factor storage. The 10 GHz metal survey is still running
 from 49b7cd2 at this step.
+
+## Adjacent layer stacks and risers
+
+A common vertex offset on covered faces now joins stacks of different
+depths. Intersect the two sets of vertical material intervals at each
+seam. Split both ends of each riser at all incident height breakpoints,
+including third stacks. A uniform coating can follow a joined solid.
+python -m unittest checks.test_stacks checks.test_regions passed. The
+tests check three different stack heights at a corner, a stepped planar
+coating, exact enclosed volumes, reciprocity and a fused metal support.
+Reproduce results/stack_balance.jsonl with OPENBLAS_NUM_THREADS=1
+python -m checks.balance --names step step_loss --threads 1 --minimum 100.
+Linux EPYC 9V74 during the disk run. Lossless optical theorem mismatch
+0.086% or smaller. With loss, absorption fractions 11.70% and 5.12%.
+Added the two shapes to checks.long. Next evaluate the coated survey
+and improve large-factor memory limits.

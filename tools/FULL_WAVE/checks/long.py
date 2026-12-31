@@ -42,7 +42,7 @@ class Long(unittest.TestCase):
     def test_power(self):
         from .balance import balance
         for name in ['sphere','can','sheet','resistive','loaded','reactive','hard',
-                     'solid','loss','layer','joint','tensor','aperture','film','film_loss']:
+                     'solid','loss','layer','joint','tensor','aperture','film','film_loss','step','step_loss']:
             with self.subTest(name=name):
                 result = balance(name)
                 self.assertLess(result['violation'],.012)
