@@ -1,11 +1,12 @@
-"""near_ends.py CHECKOUT BODY [GHZ=10] [SIDES=180] [EXACT=FOLDER] [old] [full]
+"""near_ends.py CHECKOUT BODY [GHZ=10] [SIDES=180] [EXACT=FOLDER] [old] [nose]
 
 A very small metal half sphere (0.02 wavelengths) on the skin of a metal round body, as Assembly puts it there, against the exact answer of exact_round.py. The bodies stand upright, sizes in meters:
   tube:RADIUS       a tube 0.36 long with flat ends, the part 0.25, 0.5, 1, 2 and 6 wavelengths below its upper edge
-  cone:RADIUS:DEG   a cone of this half angle on a tube 0.2 long; the part at a quarter, half and three quarters of the cone, and half a wavelength below and above the bend
-  ogive:RADIUS:LENGTH  an ogive on a tube 0.2 long; the part at a quarter, half and three quarters of the ogive
+  cone:RADIUS:DEG   a cone of this half angle on a tube 0.2 long; the part at a quarter, half and three quarters of the cone, half a wavelength above the bend, and 0.5, 1, 2 and 4 wavelengths below it
+  ogive:RADIUS:LENGTH  an ogive on a tube 0.2 long; the part at a quarter, half and three quarters of the ogive, and two wavelengths behind it
 Told for the looks above the part's own horizon: the share within 3 dB for E in the plane of incidence and for E square to it, all together and in the lowest 20 degrees by the side the radar is on (toward
-the upper end, around the body, toward the lower end; medians in dB, Assembly less exact). EXACT keeps the exact answers. old: the part's file without the skin's impedance (nothing is corrected)."""
+the upper end, around the body, toward the lower end; medians in dB, Assembly less exact). EXACT keeps the exact answers. old: the part's file without the skin's impedance (nothing is corrected).
+nose: only looks within 20 degrees of the upper end, from 0.5 degrees on, told by the look's angle off that end, for the VV and HH of a body that lies level."""
 import inspect, os, sys, tempfile, time
 import numpy as np
 tree, name = os.path.abspath(sys.argv[1]), sys.argv[2]; opt = dict(a.split('=') for a in sys.argv[3:] if '=' in a); here = os.path.dirname(os.path.abspath(__file__))
@@ -23,11 +24,11 @@ if kind == 'tube':
     corners = [(0, .18), (radius, .18), (radius, -.18), (0, -.18)]; places = [(f'{d:g} wavelengths below the edge', (radius, .18 - d * wave), (1., 0.)) for d in (.25, .5, 1, 2, 6)]
 elif kind == 'cone':
     lean = np.radians(sizes[1]); long = radius / np.tan(lean); corners = [(0, long), (radius, 0), (radius, -.2), (0, -.2)]; out = (np.cos(lean), np.sin(lean))
-    places = [(f'{f:g} of the cone from its tip', (radius * f, long * (1 - f)), out) for f in (.25, .5, .75)] + [('half a wavelength before the bend', (radius - .5 * wave * np.sin(lean), .5 * wave * np.cos(lean)), out), ('half a wavelength behind the bend', (radius, -.5 * wave), (1., 0.))]
+    places = [(f'{f:g} of the cone from its tip', (radius * f, long * (1 - f)), out) for f in (.25, .5, .75)] + [('half a wavelength before the bend', (radius - .5 * wave * np.sin(lean), .5 * wave * np.cos(lean)), out), *((f'{d:g} wavelengths behind the bend', (radius, -d * wave), (1., 0.)) for d in (.5, 1, 2, 4))]
 else:
     long = sizes[1]; big = (radius ** 2 + long ** 2) / (2 * radius); z = np.linspace(long, 0, 61); r = np.sqrt(big ** 2 - z ** 2) - (big - radius); r[0] = 0.; corners = [*zip(r, z), (radius, -.2), (0, -.2)]
-    places = [(f'{f:g} of the ogive from its tip', (np.sqrt(big ** 2 - (long * (1 - f)) ** 2) - (big - radius), long * (1 - f)), (np.sqrt(1 - (long * (1 - f) / big) ** 2), long * (1 - f) / big)) for f in (.25, .5, .75)]
-thetas, turns = np.arange(5., 176., 5.), np.arange(0., 111., 5.); kept = os.path.join(opt['EXACT'], f'{name.replace(":", "_")}_{ghz:g}.npz') if 'EXACT' in opt else None
+    places = [(f'{f:g} of the ogive from its tip', (np.sqrt(big ** 2 - (long * (1 - f)) ** 2) - (big - radius), long * (1 - f)), (np.sqrt(1 - (long * (1 - f) / big) ** 2), long * (1 - f) / big)) for f in (.25, .5, .75)] + [('two wavelengths behind the ogive', (radius, -2 * wave), (1., 0.))]
+nose = 'nose' in sys.argv; thetas, turns = (np.array([.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 20]), np.arange(0., 91., 5.)) if nose else (np.arange(5., 176., 5.), np.arange(0., 111., 5.)); kept = os.path.join(opt['EXACT'], f'{name.replace(":", "_")}_{ghz:g}{"_nose" if nose else ""}.npz') if 'EXACT' in opt else None
 if kept and os.path.exists(kept): right = np.load(kept)['right']
 else:
     line = panels(corners, wave, fine=[p for _, p, _ in places]); fields, _ = currents(line, ghz, thetas, [p for _, p, _ in places], np.radians(-turns)); right = small_part(fields) * (k0 * small) ** 3 / k0          # (place, theta, turn, VV HH VH)
@@ -53,6 +54,11 @@ for (title, (r, z), out), exact in zip(places, right):
     e = exact.transpose(1, 0, 2).reshape(-1, 3); rise = np.degrees(np.arcsin(np.clip(look @ normal, -1, 1))); lit = rise > .5
     way = unit(look - (look @ normal)[:, None] * normal + 1e-12); across = np.cross(normal, way); inside = np.cross(look, across); turned = np.stack([np.stack([(inside * v).sum(1), (inside * h).sum(1)], 1), np.stack([(across * v).sum(1), (across * h).sum(1)], 1)], 1)
     mine, true = (np.einsum('npi,nij,nqj->npq', turned, two(f), turned) for f in (got, e)); up = np.degrees(np.arctan2(way @ [-out[1], 0, out[0]], np.abs(way[:, 1])))          # 90: toward the upper end, 0: around the body, -90: toward the lower end
+    if nose:
+        # The part on top of a level body whose nose is the upper end: the two waves in the plane of the part and the axis, and across it.
+        a = level(got[:, :2]) - level(e[:, :2]); at_theta = np.degrees(T).ravel(); strong = level(e[:, :2]) > level(e[:, :2])[lit].max(axis=0) - 20; print(f'   {title}, {lit.sum()} looks; within 20 dB of the strongest there, within 3 dB: ' + ', '.join(f'{n} {np.mean(np.abs(a[lit & strong[:, p], p]) < 3):.0%}' for p, n in enumerate(('E along the axis plane', 'E square to it'))))
+        for p, n in enumerate(('E in the plane of look and axis', 'E square to it')): print(f'      {n}, median and worst by degrees off the nose: ' + ' '.join(f'{low}-{high}: {np.median(a[s, p]):+.1f} {a[s, p][np.abs(a[s, p]).argmax()]:+.1f} ({np.median(level(e[s, p])):.0f});' for low, high in ((0, 2), (2, 5), (5, 10), (10, 20)) for s in [lit & (at_theta > low) & (at_theta <= high)] if s.any()))
+        continue
     words = []
     for p, pol in enumerate(('in the plane', 'square to it')):
         d = level(mine[:, p, p]) - level(true[:, p, p]); parts = []

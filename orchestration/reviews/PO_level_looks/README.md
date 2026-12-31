@@ -1,6 +1,6 @@
 # PO Solver: looks that lie exactly in the plane of a wing
 
-Found on 2026-12-30 while [UPD-267](../UPD-267/README.md) was reviewed. In `main` too, and not a fault of that update. With [a patch](half_each.diff); not in GRIM yet.
+Found on 2026-12-30 while [UPD-267](../UPD-267/README.md) was reviewed. Not a fault of that update: it was in `main` before. [The patch](half_each.diff) is in `main` since 2026-12-31, with [UPD-272](../UPD-272/README.md); "`main`" below is the version without it.
 
 **At elevation 0 rounding decides which side of a level wing counts, piece by piece.** An edge counts if nothing stands between it and the radar. GRIM asks this over the nearer of the two faces beside the edge. In the plane of a wing both are equally near, and they differ by some 1e-15 radians. Where a fuselage or a pod hides the edge on one side only, some pieces of the edge then count and others don't.
 
