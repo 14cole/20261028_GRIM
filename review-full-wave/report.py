@@ -80,7 +80,10 @@ def plot(name, results, panels, x=np.arange(181)):
             b.plot(x, y - r, lw=1.2)
         a.set_title(f"{body}   {freq:.5g} GHz   " + ["HH", "VV"][p])
         a.legend(fontsize=8)
-        b.axhspan(-3, 3, color="#aaaaaa", alpha=0.18)
+        if name in ("D2", "B6"):
+            b.axhline(0, lw=0.8, color="k")
+        else:
+            b.axhspan(-3, 3, color="#aaaaaa", alpha=0.18)
         b.set_xlabel("Azimuth (degrees)")
         for z in [a, b]:
             z.set_xlim(x[0], x[-1])
