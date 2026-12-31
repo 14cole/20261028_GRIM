@@ -11,7 +11,7 @@ If the wide end of a boat tail or nose cone is 0.1 to 2 mm wider than the tube a
 | What | Result |
 | --- | --- |
 | The change, read completely, with its test and the guide | right |
-| Ends 1 mm narrower to 2 mm wider than the tube, 0 to 12 mm inside, slopes of 10, 23, 40 and 60 degrees, front and rear ([`wider_end.py`](../UPD-216/wider_end.py)) | all 728 right. Before UPD-266 18 of 91 at one slope were refused, with it 16 of 546 |
+| Ends 1 mm narrower to 2 mm wider than the tube, 0 to 12 mm inside, slopes of 10, 23, 40 and 60 degrees, front and rear ([`wider_end.py`](../UPD-216/wider_end.py)) | 727 of 728 right, none wrong. One is still refused: a boat tail of 60 degrees that is 0.3 mm wider and goes 0.3 mm into the tube. `main` before refuses 5 of the 91 boat tails of 23 degrees and 2 of the 91 of 60 degrees |
 
 ## The guide
 
