@@ -154,7 +154,7 @@ class Operator:
         if abs(k)*h>3.5:
             raise ValueError("A panel is too long for near quadrature. Reduce the mesh spacing")
         self.par = np.array([k0, k.real, k.imag, eps.real, eps.imag, mu.real, mu.imag,
-                             share, int(high), int(both), damping, 0.], dtype=float)
+                             share, int(high), int(both), damping, 0., 384., 1.], dtype=float)
         if rules is None:
             rules = ('six', 'twelve', 6, 8) if high else ('three', 'six', 4, 6)
         self.par[11] = float(rules[0]=='three')
@@ -166,6 +166,8 @@ class Operator:
         self.cols = active_indices(self.map, self.nt)
         self.cm = _Map(self.map)
         self.native = library()
+        self.cache = True
+        self._panels = None
 
     def submatrix(self, rows, columns=None, *, threads=1, cancel=None):
         """Requested global row and column indices, one writer per row."""
@@ -176,6 +178,15 @@ class Operator:
             cols = active_indices(c.a, self.nt)
         width = c.a.shape[1]
         result = np.zeros((len(rows), width), complex)
+        check(cancel)
+        panels = None
+        if self.cache:
+            if self._panels is None:
+                stride = self.native.fw_panels(0,None,None)
+                storage = np.empty((self.nt,stride),np.uint8)
+                self.native.fw_panels(self.nt,self.t.ctypes.data,storage.ctypes.data)
+                self._panels = storage
+            panels = self._panels.ctypes.data
         stop = I(0)
         check(cancel)
         def block(i, j):
@@ -184,7 +195,7 @@ class Operator:
             status = self.native.fw_assemble(self.nt, self.t.ctypes.data, len(tris), tris.ctypes.data,
                 len(cols), cols.ctypes.data, ct.byref(r), ct.byref(c), width, result[i:j].ctypes.data,
                 self.par.ctypes.data, self.rules, None if self.sheet is None else self.sheet.ctypes.data,
-                ct.byref(stop))
+                ct.byref(stop),panels)
             if status<0:
                 raise MemoryError("Panel assembly ran out of memory")
             if status>0:

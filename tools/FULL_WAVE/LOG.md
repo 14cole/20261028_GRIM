@@ -446,3 +446,20 @@ Warn about differences over 1 dB through 40 dB down and over 3 dB from
 there to 80 dB down. Further null discrepancies are still in the file.
 Use NumPy array streams in a ZIP with interrupt checks during long writes.
 Next use physical invariants and held-out targets to test the solver.
+
+## Cache descriptors and use affine source moments
+
+Windows 52972801285 and 52972972299 passed the interior and archive
+changes. At 3 GHz the 61260-current fine comparison took 623.94 s
+and 2517 MiB on Linux EPYC 9V74, four threads. Assembly used 488.09 s.
+The worst difference above −40 dB from the external run was 4.65 dB
+when scored with the external fields as reference. Score in the reverse
+direction for comparing the solvers with the finer mesh. The 4 GHz
+case is still running. Cache immutable face descriptors across all
+slabs, skip unsupported test halves and form three local source entries
+as affine functions of the opposite vertex. Run OPENBLAS_NUM_THREADS=1
+python -m checks.cache_trial for results/cache_trial.jsonl. With one native
+and BLAS thread, Linux EPYC 9V74, 131.1 MiB peak, the median time per
+48-row strip fell from 1.987 s to 1.212 s with tiles of 384. Relative
+matrix error below 5.4e−16. Time was noisy during the fine 4 GHz run.
+Repeat in isolation. Next target the cost of higher order quadrature.

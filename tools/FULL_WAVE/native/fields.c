@@ -9,6 +9,7 @@
 typedef double _Complex z;
 typedef struct { z x,y,zv; } cv;
 static inline cv cmul(vec a,z s){return (cv){s*a.x,s*a.y,s*a.z};}
+static inline cv cscale(cv a,z w){return (cv){a.x*w,a.y*w,a.zv*w};}
 static inline cv scale(cv a,double w){return (cv){a.x*w,a.y*w,a.zv*w};}
 static inline cv plus(cv a,cv b){return (cv){a.x+b.x,a.y+b.y,a.zv+b.zv};}
 static inline z inner(vec a,cv b){return a.x*b.x+a.y*b.y+a.z*b.zv;}
@@ -279,9 +280,44 @@ static inline void scatter(z *out,int width,const Map *r,int i,const Map *c,int 
     }
 }
 
+/* The same immutable descriptors can serve every worker and row slab.
+   A zero-count call queries the native size without duplicating the ABI. */
+API int fw_panels(int nt,const vec *t,Panel *out){
+    for(int i=0;i<nt;i++)out[i]=panel(t+3*i);
+    return (int)sizeof(Panel);
+}
+
+/* For fixed test half the dependence on the opposite source vertex is
+   affine. Form constant and linear coefficients once, then scatter the
+   three entries. The scalar potential needs no vertex information. */
+static inline void air_rows(int i,int j,const Panel *a,const Panel *b,const Moments *m,
+        const Map *r,const Map *c,int width,z *out,const double *sheet,
+        z electric,z scalar,double rotation,double share){
+    for(int l=0;l<3;l++){
+        int row=3*i+l;
+        if(r->start[row]==r->start[row+1])continue;
+        vec x=a->r[l];
+        z offset=electric*(m->w+inner(x,m->v))+scalar*m->s;
+        cv slope=cscale(plus(m->u,cmul(x,m->s)),electric);
+        if(share>0.){
+            vec test=cross(x,a->n);
+            offset+=rotation*(m->curl+inner(test,m->h));
+            slope=plus(slope,scale(plus(m->j,outer(test,m->g)),rotation));
+        }
+        for(int h=0;h<3;h++){
+            z value=offset+inner(b->r[h],slope);
+            if(i==j){
+                z impedance=sheet==NULL?0.:sheet[2*i]+I*sheet[2*i+1];
+                value+=(impedance+.5*share)*gram(a,l,h);
+            }
+            scatter(out,width,r,row,c,3*j+h,value);
+        }
+    }
+}
+
 API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int *cols,
                     const Map *r,const Map *c,int width,z *out,const double *par,
-                    const Rule *rules,const double *sheet,const volatile int *stop){
+                    const Rule *rules,const double *sheet,const volatile int *stop,const Panel *cache){
     Params op={0};
     op.k0=par[0]; op.k=par[1]+I*par[2];
     op.eps=par[3]+I*par[4]; op.mu=par[5]+I*par[6];
@@ -289,21 +325,35 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
     op.ak=cabs(op.k);
     op.far=rules[0]; op.mid=rules[1]; op.near=rules[2]; op.self=rules[3];
     op.fast=par[11]!=0. && op.far.n==3 && cimag(op.k)==0.;
-    Panel *panels=malloc((size_t)nt*sizeof(Panel));
-    if(!panels)return -1;
-    for(int i=0;i<nt;++i)panels[i]=panel(t+3*i);
+    Panel *temporary=NULL;
+    if(!cache){
+        temporary=malloc((size_t)nt*sizeof(Panel));
+        if(!temporary)return -1;
+        fw_panels(nt,t,temporary);
+        cache=temporary;
+    }
     const z electric=I*op.k0*op.mu/FOURPI;
     const z scalar=-I/(op.k0*op.eps*FOURPI);
     const z magnetic=I*op.k0*op.eps/FOURPI;
     const z dual=-I/(op.k0*op.mu*FOURPI);
-    for(int ii=0;ii<nr;ii++){
+    const z e0=electric*(.25*(1.-op.share)),s0=scalar*(1.-op.share);
+    const double rot0=-op.share*(.25/FOURPI);
+    const int tile=par[12]>0.?(int)par[12]:nc;
+    const int affine=!op.both && par[13]!=0.;
+    for(int lo=0;lo<nc;lo+=tile){
+      int end=lo+tile<nc?lo+tile:nc;
+      for(int ii=0;ii<nr;ii++){
         int i=rows[ii];
-        const Panel *a=panels+i;
-        for(int jj=0;jj<nc;jj++){
-            if((jj&255)==0 && *stop){free(panels);return 1;}
+        const Panel *a=cache+i;
+        for(int jj=lo;jj<end;jj++){
+            if(((jj-lo)&255)==0 && *stop){free(temporary);return 1;}
             int j=cols[jj];
-            const Panel *b=panels+j;
+            const Panel *b=cache+j;
             Moments m=moments(a,b,&op,i==j);
+            if(affine){
+                air_rows(i,j,a,b,&m,r,c,width,out,sheet,e0,s0,rot0,op.share);
+                continue;
+            }
             for(int l=0;l<3;l++){
                 int row=3*i+l;
                 vec test=op.both?a->r[l]:cross(a->r[l],a->n);
@@ -341,7 +391,8 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
             }
         }
     }
-    free(panels);
+    }
+    free(temporary);
     return 0;
 }
 

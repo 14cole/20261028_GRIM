@@ -58,3 +58,20 @@ class Metal(unittest.TestCase):
         f = solve(t)
         np.testing.assert_allclose(solve(t+offset), f*np.exp(2j*k*(r@offset))[:, None, None], atol=1.e-10)
         np.testing.assert_allclose(f[:, 0, 0], bodies.ball_field(.1, .5), rtol=.06)
+
+    def test_cached_rows(self):
+        m = prepare_pec(bodies.ball_mesh(.12,1))
+        a,_ = fluxes(m)
+        idx = np.arange(a.shape[1])
+        for share in [0.,.03,.5]:
+            for sheet in [None,np.full(len(m.faces),.12+.09j)]:
+                op = Operator(m,a,16.,share=share,sheet=sheet)
+                op.par[12:] = [0,0]
+                op.cache = False
+                raw = op.submatrix(idx,threads=2)
+                op.cache = True
+                op.par[12:] = [7,1]
+                fast = op.submatrix(idx,threads=3)
+                np.testing.assert_allclose(fast,raw,rtol=1.e-11,atol=1.e-13)
+                np.testing.assert_allclose(op.submatrix(idx[::4],idx[::3]),raw[::4,::3],
+                                           rtol=1.e-11,atol=1.e-13)
