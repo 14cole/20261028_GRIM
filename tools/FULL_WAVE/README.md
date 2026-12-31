@@ -11,7 +11,8 @@ answer near an edge, a resonance or a null. Check the warnings and
 per-direction changes. Verify a new class of targets against independent
 data. There is no universal per-look accuracy guarantee. See the
 [support and refusal table](SUPPORT.md) for a guide by shape and
-material and [METHOD.md](METHOD.md) for the equations and experiments.
+material, [METHOD.md](METHOD.md) for the equations and the
+[evidence index](results/README.md) for benchmarks and experiments.
 
 ## First run
 

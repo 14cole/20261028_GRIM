@@ -1,0 +1,157 @@
+"""Build the review index and check linked evidence. Uses only the standard library."""
+from argparse import ArgumentParser
+from pathlib import Path
+import csv
+import json
+import re
+
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT/'results'
+INDEX = DATA/'README.md'
+GROUPS = [
+    ('External controls and the comparison solver', {
+        'FAMILY':'Sphere series, round-body controls and the external dense solver',
+        'AUSTIN':'Published computations and measured RCS, separated by source',
+        'MATCHED':'Fresh processes, same host and common finer-mesh controls',
+        'ROCKET':'Earlier timings and the three common rocket controls',
+        'CHALLENGE':'Awkward input meshes, independent exteriors, orientation and refusals',
+        'MERIDIANS':'GHOST checks on a duct, thin disk, coatings and material junctions',
+        'GAPS':'Independent vector multipole translations between two spheres',
+        'RIMS':'Rim sizing against meridian and rectangular plate controls',
+    }),
+    ('Largest models and sensitivity to the mesh', {
+        'LARGE_PEC':'Resource use, consistency and cancellation inside the metal',
+        'LARGE_SKIN':'Impedance boundary, resource use and comparison with the time goal',
+        'COATING':'Keep the local surface model separate from the resolved dielectric',
+        'MITER':'Corner offsets, physical displacement and resource limits',
+        'EDGES':'Mesh and equation choices, including cases with misleading agreement',
+        'FINS':'Training results for the inward thickness test and crease refinement',
+    }),
+    ('Materials and independent reference calculations', {
+        'TENSORS':'Interior coordinate transformations with known external scattering',
+        'DIRECTIONAL':'Surface tensors, local axes and circular or faceted geometry',
+        'RINGS':'Meridian Galerkin method with a different basis from the 3-D code',
+        'FLANGE':'Junction between an opaque wall and a conducting or resistive sheet',
+        'EMBEDDED':'Radial transfer for a sheet in a homogeneous host',
+        'WALL':'Radial and junction checks for a wall behind a material shell',
+        'PARTITION':'Sensitivity of the transmission and volume methods at a shared interface',
+        'HYBRID':'Coupling a conductor to the volume equation, including rejected schemes',
+        'CELLS':'Graded host with films, walls and sheets, including large failures',
+    }),
+    ('Model decisions and numerical checks', {
+        'INVESTIGATION':'Initial equation, basis, quadrature and linear algebra choices',
+        'PROBES':'False resonances, hard skins and limits of interior point tests',
+        'CHIEF':'Interior least squares with separate validation points',
+        'POWER':'Spherical integration, energy conservation and passivity',
+        'FMM':'Full matrix-vector products, iteration, storage and far-field errors',
+        'BUTTERFLY':'Transfer costs, ranks and physical matrix tests',
+        'ANGLES':'Held-out illumination checks and comparison with direct fields',
+        'CROSSOVER':'Isolated dense and axial timings on the same current bases',
+        'FORECAST':'Preflight estimates compared with measured runtimes',
+        'CANCEL':'Measured stop latency during a range approximation',
+    }),
+    ('Assembly kernels and processor paths', {
+        'PORTABLE':'Baseline CPU execution in emulation and comparison with vector paths',
+        'WIDE':'Vectorization across source triangles',
+        'DAMPED':'Absorbing media and evanescent factors',
+        'SIX':'Higher-order integration at different SIMD widths',
+        'MATERIAL_KERNEL':'Avoiding repeated operations for coupled currents',
+        'PROJECTIONS':'Symmetry projection, sparse maps and gathers',
+        'SHARED':'Dispatch through the SciPy BLAS worker pool',
+    }),
+    ('Compression, joins and storage', {
+        'SPLIT':'Separate the far part of an interval before integration',
+        'FOLD':'Share a spatial basis across sectors',
+        'COMPACT':'Recompress a projected basis after symmetry reduction',
+        'STACKS':'Physical matrix stacks, alternative range finders and row selection',
+        'BANDS':'Approximate the distant columns first and handle the near end separately',
+        'CHAIN':'Effects of column bands on the parent rank and factor',
+        'EARLY':'Disk savings and extra work from merging before factorization',
+        'PACKING':'Reduced-precision scratch files and lifted field differences',
+        'LEAVES':'Local symmetric factors with a stability check and LU fallback',
+        'FACTORS':'Moving arrays between scratch and RAM in a factor tree',
+    }),
+]
+
+
+def index():
+    seen = set()
+    lines = ['# Evidence for review','',
+             'Start with the [coverage table](../SUPPORT.md) and the '
+             '[method and conventions](../METHOD.md). The [work log](../LOG.md) '
+             'records decisions in run order. Use the commands in the reports to '
+             'regenerate individual results from tools/FULL_WAVE.','',
+             'A series or controlled independent calculation can reveal physical error. '
+             'An experimental measurement also contains target, material and range '
+             'uncertainties. A change between two meshes measures sensitivity. '
+             'A field comparison on the same mesh isolates the algorithm, and a '
+             'matrix comparison alone has no direct dB interpretation. Earlier '
+             'experiments include rejected methods and earlier code revisions.','']
+    for title,items in GROUPS:
+        lines.extend(['## '+title,''])
+        for key,note in items.items():
+            path = DATA/(key+'.md')
+            if not path.is_file():
+                continue
+            assert path.name not in seen
+            seen.add(path.name)
+            name = path.read_text(encoding='utf8').splitlines()[0].removeprefix('# ')
+            lines.append(f'* [{name}]({path.name}) — {note}.')
+        lines.append('')
+    missing = set(p.name for p in DATA.glob('*.md'))-seen-{INDEX.name}
+    if missing:
+        raise ValueError('Unindexed reports '+str(sorted(missing)))
+    lines += ['## Raw records','',
+              'JSON lines files contain one measurement per line. CSV files store '
+              'angular data, fields or exceptions. A count over 3 dB below the floor '
+              'is separate from the count through the floor. Check the treatment of '
+              'mathematical zeros in the corresponding report.','',
+              'Run `python -m checks.catalog --check` to verify the index, local links, '
+              'CSV row widths and JSON syntax without rerunning any solver.','']
+    return '\n'.join(lines)
+
+
+def bad_constant(text):
+    raise ValueError('Nonfinite JSON number '+text)
+
+
+def check():
+    if not INDEX.exists() or INDEX.read_text(encoding='utf8')!=index():
+        raise ValueError('Stale index. Regenerate with python -m checks.catalog')
+    for p in sorted([*ROOT.glob('*.md'),*DATA.glob('*.md')]):
+        for target in re.findall(r'\]\(([^)\s]+)\)',p.read_text(encoding='utf8')):
+            base = target.split('#')[0]
+            if not base or '://' in base:
+                continue
+            if not (p.parent/base).exists():
+                raise ValueError(f'Missing local link from {p.name} to {target}')
+    for p in sorted(DATA.glob('*.jsonl')):
+        with p.open(encoding='utf8') as f:
+            count = 0
+            for count,row in enumerate(f,1):
+                try:
+                    record = json.loads(row,parse_constant=bad_constant)
+                    if not isinstance(record,dict):
+                        raise ValueError('Expected an object')
+                except ValueError as exc:
+                    raise ValueError(f'{p.name} line {count} — {exc}') from exc
+            if not count:
+                raise ValueError(f'Empty result set {p.name}')
+    for p in sorted(DATA.glob('*.csv')):
+        with p.open(encoding='utf-8-sig',newline='') as f:
+            rows = csv.reader(f,strict=True)
+            width = len(next(rows))
+            for i,row in enumerate(rows,2):
+                if len(row)!=width:
+                    raise ValueError(f'{p.name} row {i} has {len(row)} fields, expected {width}')
+    print('Verified report index, local file links, JSON lines and CSV structure.')
+
+
+if __name__=='__main__':
+    p = ArgumentParser()
+    p.add_argument('--check',action='store_true')
+    if p.parse_args().check:
+        check()
+    else:
+        INDEX.write_text(index(),encoding='utf8')

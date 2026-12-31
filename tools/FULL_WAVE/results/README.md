@@ -1,0 +1,73 @@
+# Evidence for review
+
+Start with the [coverage table](../SUPPORT.md) and the [method and conventions](../METHOD.md). The [work log](../LOG.md) records decisions in run order. Use the commands in the reports to regenerate individual results from tools/FULL_WAVE.
+
+A series or controlled independent calculation can reveal physical error. An experimental measurement also contains target, material and range uncertainties. A change between two meshes measures sensitivity. A field comparison on the same mesh isolates the algorithm, and a matrix comparison alone has no direct dB interpretation. Earlier experiments include rejected methods and earlier code revisions.
+
+## External controls and the comparison solver
+
+* [Supplied sphere, can, disk and spindle](FAMILY.md) — Sphere series, round-body controls and the external dense solver.
+* [Austin RCS Benchmark Suite](AUSTIN.md) — Published computations and measured RCS, separated by source.
+* [Common finned-body comparison](ROCKET.md) — Earlier timings and the three common rocket controls.
+* [Geometry challenge](CHALLENGE.md) — Awkward input meshes, independent exteriors, orientation and refusals.
+* [Independent meridian controls](MERIDIANS.md) — GHOST checks on a duct, thin disk, coatings and material junctions.
+* [Narrow gaps with four polarizations](GAPS.md) — Independent vector multipole translations between two spheres.
+
+## Largest models and sensitivity to the mesh
+
+* [10 GHz PEC sweep](LARGE_PEC.md) — Resource use, consistency and cancellation inside the metal.
+* [10 GHz impedance sweep](LARGE_SKIN.md) — Impedance boundary, resource use and comparison with the time goal.
+* [Loaded skin and explicit layer on the finned body](COATING.md) — Keep the local surface model separate from the resolved dielectric.
+* [Sharp layer at the fin root](MITER.md) — Corner offsets, physical displacement and resource limits.
+* [Rechecking every look on a finer finned-body mesh](EDGES.md) — Mesh and equation choices, including cases with misleading agreement.
+* [Local sizing on the assembly rocket](FINS.md) — Training results for the inward thickness test and crease refinement.
+
+## Materials and independent reference calculations
+
+* [Directional and graded surface laws](DIRECTIONAL.md) — Surface tensors, local axes and circular or faceted geometry.
+* [Independent Fourier check of round surfaces](RINGS.md) — Meridian Galerkin method with a different basis from the 3-D code.
+* [A sheet meeting an impedance cylinder](FLANGE.md) — Junction between an opaque wall and a conducting or resistive sheet.
+* [Current sheet inside one dielectric](EMBEDDED.md) — Radial transfer for a sheet in a homogeneous host.
+* [Impedance boundary behind a material shell](WALL.md) — Radial and junction checks for a wall behind a material shell.
+* [Two lossy materials meeting on a disk](PARTITION.md) — Sensitivity of the transmission and volume methods at a shared interface.
+* [Variable media near conductors](HYBRID.md) — Coupling a conductor to the volume equation, including rejected schemes.
+* [Sheet and impedance currents coupled to volume polarization](CELLS.md) — Graded host with films, walls and sheets, including large failures.
+
+## Model decisions and numerical checks
+
+* [Preselection measurements](INVESTIGATION.md) — Initial equation, basis, quadrature and linear algebra choices.
+* [Interior continuation and a hard impedance](PROBES.md) — False resonances, hard skins and limits of interior point tests.
+* [Interior constraints on the finned body](CHIEF.md) — Interior least squares with separate validation points.
+* [Multipole iteration on complete current systems](FMM.md) — Full matrix-vector products, iteration, storage and far-field errors.
+* [Complementary low-rank transfer chains](BUTTERFLY.md) — Transfer costs, ranks and physical matrix tests.
+* [Interpolation on arbitrary surfaces](ANGLES.md) — Held-out illumination checks and comparison with direct fields.
+* [Surface time estimate calibration](FORECAST.md) — Preflight estimates compared with measured runtimes.
+* [Cancellation inside range compression](CANCEL.md) — Measured stop latency during a range approximation.
+
+## Assembly kernels and processor paths
+
+* [x64 instruction set checks](PORTABLE.md) — Baseline CPU execution in emulation and comparison with vector paths.
+* [Source-panel SIMD](WIDE.md) — Vectorization across source triangles.
+* [Parallel evaluation of damped waves](DAMPED.md) — Absorbing media and evanescent factors.
+* [Fine quadrature on x64](SIX.md) — Higher-order integration at different SIMD widths.
+* [Two-current integration profile](MATERIAL_KERNEL.md) — Avoiding repeated operations for coupled currents.
+* [Projecting physical rows into symmetry sectors](PROJECTIONS.md) — Symmetry projection, sparse maps and gathers.
+* [Hierarchical BLAS measurements](SHARED.md) — Dispatch through the SciPy BLAS worker pool.
+
+## Compression, joins and storage
+
+* [Partly separated source intervals](SPLIT.md) — Separate the far part of an interval before integration.
+* [Compression after symmetry projection](FOLD.md) — Share a spatial basis across sectors.
+* [Projected strips in a complete sweep](COMPACT.md) — Recompress a projected basis after symmetry reduction.
+* [Recompressing the off-diagonal strips](STACKS.md) — Physical matrix stacks, alternative range finders and row selection.
+* [Recompressing spatially ordered columns](BANDS.md) — Approximate the distant columns first and handle the near end separately.
+* [When to merge the row strips](EARLY.md) — Disk savings and extra work from merging before factorization.
+* [Precision of temporary matrix storage](PACKING.md) — Reduced-precision scratch files and lifted field differences.
+* [Packed block LDL transpose](LEAVES.md) — Local symmetric factors with a stability check and LU fallback.
+* [Bounds on live factor storage](FACTORS.md) — Moving arrays between scratch and RAM in a factor tree.
+
+## Raw records
+
+JSON lines files contain one measurement per line. CSV files store angular data, fields or exceptions. A count over 3 dB below the floor is separate from the count through the floor. Check the treatment of mathematical zeros in the corresponding report.
+
+Run `python -m checks.catalog --check` to verify the index, local links, CSV row widths and JSON syntax without rerunning any solver.
