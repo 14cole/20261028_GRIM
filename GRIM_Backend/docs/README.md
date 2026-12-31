@@ -50,14 +50,17 @@ finishing a cut creates no dataset. The boundary stays selected after a cut, and
 each shape remembers its own while Mask Cut is open. **Save Mask…** and
 **Load Mask…** store and reuse a boundary in physical coordinates. Loading widens
 the view if the mask lies outside it, and a message says if the mask reaches
-beyond the image.
+beyond the image. A loaded mask keeps its place on the body: Flip X and Flip Y correct
+how a file's samples are placed there, so they do not mirror the mask.
 
 A cut works on the measured samples, not on the plotted pixels, so the method,
 taper window, and pixel size of the plot do not matter. A complex image is fitted
 to the samples, and the part of it inside the boundary is turned back into samples.
 That is Include; Exclude is the source minus Include. The two add up to the source
 as complex fields; powers and dB values do not add. The fit reaches beyond the
-plotted area, so noise and targets outside the plot are not forced into the mask.
+plotted area, so noise and targets outside the plot are not forced into the mask,
+not even by a boundary around the whole plot. Only a boundary around all that the
+samples can tell apart returns them unchanged.
 It has to reproduce the samples to 0.1%, or no dataset is created. Missing samples
 stay missing. A sweep of 81 angles by 201 frequencies takes about a second, and one
 of 401 by 401 about 5 to 10 seconds; noise, a wide sector, and a very wide band take
@@ -80,10 +83,20 @@ the mask can also fold into it if it lies about twice the supported distance awa
 
 A sharp boundary cannot separate better than the image resolves. Inside the band
 and sector, an isolated target several resolution cells from the boundary keeps
-its level; a cut through a target splits it. At the first and last few
-percent of the angles and frequencies the cut's levels are uncertain by several
-dB, because a target there shares its energy with its surroundings. The taper
-window hides that when the cut is plotted in ISAR again, but not in Azimuth or
+its level; a cut through a target splits it. A much stronger neighbor outside the
+boundary still adds to Include. In this example, the target to keep lies in the middle
+of the mask, and the neighbor to its side as far outside the edge as the target lies
+inside:
+
+| Distance to the edge in resolution cells | Alone | Neighbor 20 dB stronger | Neighbor 40 dB stronger |
+|---|---|---|---|
+| 2 | −0.6 dB | +2.4 dB | +20 dB |
+| 4 | −0.3 dB | +1.3 dB | +16 dB |
+| 8 | −0.1 dB | +0.8 dB | +14 dB |
+
+These are errors of Include's average level. At the first and last few percent of the
+angles and frequencies the cut's levels are uncertain by several dB, because a target
+there shares its energy with its surroundings. The taper window hides that when the cut is plotted in ISAR again, but not in Azimuth or
 Frequency plots. The boundary, the fit error, and the settings are kept with the
 new dataset.
 
@@ -375,9 +388,11 @@ produce different scores even when the reduction domain is the same.
 Native-cut measurements report mean and median in physical linear units
 (m² for 3-D RCS, m for 2-D width), including valid zero returns. Displayed
 standard deviation, peak-to-peak spread, crossings, and peak-drop widths retain
-their displayed-unit meaning. When a plotted trace is in dB, **Mean** is the
-average linear power converted back to that dB unit, and includes zero returns.
-A dBke frequency sweep averages the frequency-normalized powers it plots.
+their displayed-unit meaning. Crossings and widths follow the curve as it is drawn,
+so none lies between sectors selected apart or across missing samples. When a
+plotted trace is in dB, **Mean** is the average linear power converted back to that
+dB unit, and includes zero returns. A dBke frequency sweep averages the
+frequency-normalized powers it plots.
 **Mean of dB** is the plain average of the plotted levels; nulls pull it below
 the average power. Other statistics of a trace, and the mean of a linear or
 phase trace, describe its ordinate. Polarization-ratio medians average
@@ -488,7 +503,9 @@ many scattered missing samples. Markers, hover, statistics and numerical
 exports read the full-resolution samples. Large images instead show the
 maximum of each block (peaks remain visible, narrow nulls may not); hover
 reports the native cell value. On polar plots hover and marker azimuths use
-the plotted angular unit and the tick-label convention (−180, 180].
+the plotted angular unit and the tick-label convention (−180, 180], and two markers
+differ by the shortest way around. Curves stand at the center where they are below
+the smallest level of a polar plot, and markers there are hidden.
 
 RF Compare uses one explicit selected azimuth, elevation, or
 frequency sector per dataset and matches coordinates one-to-one. Its 0–100 RF
@@ -499,15 +516,16 @@ acronyms. The strong-return and full-pattern measures judge errors against the
 pattern's own variation, or against 3 dB when the traces vary less than that.
 Nearly constant responses such as spheres and calibration cylinders therefore
 score by their level error. It also reports the typical first-minus-second level difference,
-average level error, a bound containing 95% of point errors, peak-coordinate
-shift, and the active statistics range. Statistics
+average level error, the smallest bound that holds for at least 95% of the points,
+peak-coordinate shift, and the active statistics range. Statistics
 use every common finite sample even when the displayed lines are decimated.
 Phase comparisons are labeled as overall phase match, average phase alignment,
 difference consistency, average phase difference, typical phase error, and the
-weakest sub-sector, with wrap-safe calculations at the ±180° seam. Phase match
-and alignment are 100 for identical phase and zero for unrelated or opposed
-phase. A constant phase offset lowers them as well: 60° gives 50 and 90° gives 0.
-A phase
+weakest sub-sector, with wrap-safe calculations at the ±180° seam. The average phase
+difference is not defined if the differences cancel, such as 0° and 180° in equal
+numbers. Phase match and alignment are 100 for identical phase and zero for unrelated
+or opposed phase. A constant phase offset lowers them as well: 60° gives 50 and 90°
+gives 0. A phase
 comparison with undeclared phase-center/time/basis metadata remains viewable
 for legacy data, but the status message states the physical assumption.
 
@@ -738,8 +756,10 @@ around. If you turned on Flip Y to correct them, turn it off.
 - **Recommended**, the default, is backprojection. If **Interp Az** places an ISAR
   sector below 90 degrees on an azimuth grid, it is Accurate PFA instead.
 - **Coherent backprojection** sums the measured samples at their own angles and
-  frequencies. A target anywhere in the shown area has its level to about 0.2 dB. A
-  401 by 401 sweep takes about half a second.
+  frequencies. A target anywhere in the shown area has its level to about 0.2 dB in a
+  sector of up to 180 degrees. In a wider one, or with the Rectangular window, a target
+  between two pixels can read up to 0.6 dB low. A 401 by 401 sweep takes about
+  half a second.
 - **Accurate PFA** resamples to a Cartesian grid first. Near the edge of the image
   it can read several dB low, mostly if a sweep has fewer than 80 angles or
   frequencies. It keeps only the cross-range detail that the lowest frequency
@@ -764,17 +784,32 @@ rectangle; in a wide one its corners are missing and stay blank. For **ISAR**, t
 status line states the largest cross-range and range of the area. A point outside
 it reads too low and appears again elsewhere.
 
-If parts of a sweep have different steps, the coarsest part sets the area: three or
-more equal coarse steps in a row are such a part. A missing sector or band is a gap
-instead and leaves the area as it is, and so do single missing looks and uneven steps.
-In a joined file, each look counts with the frequencies that it has. Two or three
+If parts of a sweep have different steps, each look counts with the steps around it, so
+the coarsest part limits the area most. Such a part is three or more equal coarse steps
+in a row, or eight uneven ones that are larger on average. In a **Composite**, every
+look adds the area that it supports itself. A missing sector or band is a gap
+instead and leaves the area as it is, and so do single missing looks, uneven steps,
+and an even sweep whose azimuths or frequencies were rounded. If rounding explains
+the uneven steps of a sweep, ISAR, Composite, and Az. vs D.R. use the even steps, and the
+status line says so with the unit of the rounding. The whole sweep in the file decides
+that, not only the selected part. An exact sweep that lacks every tenth sample, for
+example, stays as it is.
+In a joined file, each look counts with the frequencies that it has, also if some of
+its samples are missing. Two or three
 passes with a small azimuth offset form one image together, with the area of one pass.
+Az. vs D.R. shows each azimuth up to `c/(4 df)` in the same way. If its frequency steps
+differ, it also sums the samples at their own frequencies, each with the share of the
+band that its steps cover. If the frequencies scatter around even ones by up to about
+0.4 of a step, it first computes what an even sweep would have measured, which can raise
+the noise by up to 3 dB. That works for looks without missing samples and up to 2,001
+frequencies. Other scattered looks also show each target weakly at all ranges, 12 to
+40 dB below it: the more scatter, the stronger.
 
 For apertures of 90 degrees or more the plot is a square that every look supports. To
 image another area, enter the
 cross-range and range half extents in meters in **Plot Settings → Advanced**; that
-scene is shown whole. Each image's plan, made from the acquired samples, is recorded
-with the result. Passing a sampling check is not a guarantee of interpolation
+scene is shown whole, in a Composite as far as its looks support it. Each image's plan,
+made from the acquired samples, is recorded with the result. Passing a sampling check is not a guarantee of interpolation
 accuracy; upsampling cannot recover missing measurements.
 **Fit Both** returns to the supported area. Panels whose samples have
 different steps each open at their own limits, and the status line states them in
@@ -822,7 +857,16 @@ takes no longer than even spacing.
 The optional azimuth interpolation grid (**Interp Az**) is not used by backprojection. At a
 full circle the angular weights are uniform, avoiding an arbitrary seam taper;
 the chosen frequency window still applies. Sectors use both selected windows.
-These are weights per acquired sample, not angular-density compensation.
+
+If parts of a sweep have finer steps, backprojection gives every sample the weight of
+the part of the sweep that it stands for, half the way to its neighbors on both sides.
+Otherwise the finer part would count more and leave a false return beside a strong
+target. In a joined file each look goes by the frequencies that it has. A gap or a
+missing look counts as the smaller step beside it, so an even sweep has equal weights
+also with gaps, and the taper goes by the part that was measured. Unequal weights
+raise the noise a little, typically by about 1 dB. The part with the coarse steps now
+has its full share, so what it alone would show away from a target can stand out a
+little more.
 
 Full-circle images use the fixed 0-degree body frame unless an aperture center
 is explicitly supplied. Other sectors use their mean-look frame. Advanced scene
@@ -938,9 +982,10 @@ cap; the application, raw source arrays and plotting also consume memory.
 
 <a id="azimuth-ranges-and-the-seam"></a>
 **Azimuth ranges and the seam.** Crop, statistics, Sector Stats, RF Compare, CDF
-sectors, Measure means, PPT statistics and ISAR share one rule. A range runs from start up to stop, so 350 to 10,
-or -10 to 10 on a 0–359 axis, passes through the seam. A difference between two
-angles is the shortest way around. A direction stored twice, such as 0 and 360
+sectors, means in Measure and Waterfall, PPT statistics, ISAR and Composite share one
+rule. A range runs from start up to stop, so 350 to 10, or -10 to 10 on a 0–359
+axis, passes through the seam. A difference between two angles is the shortest way
+around. A direction stored twice, such as 0 and 360
 degrees, counts once: its first sample is used, and the repeat only fills cells
 that the first one is missing. Maximum and minimum use both samples, and GRIM
 says when the two differ by more than 0.1 dB. This holds for a sector as well:
@@ -1004,7 +1049,8 @@ Input order is significant for the priority policies:
   available in single-source cells and becomes unknown in cells with multiple
   contributors.
 - `coherent-mean` averages usable complex fields. Samples with finite power but
-  missing phase are masked individually and counted. Missing or conflicting
+  missing phase are masked individually and counted. Files that declare opposite
+  time conventions are refused, as by **Coherent +**. Other missing or conflicting
   phase-reference and time-convention annotations are recorded as advisories
   without changing the supplied samples.
 
@@ -1210,8 +1256,9 @@ controls cap phase error at 90 degrees and provide a one-click reset to the
 
 Shadowing is geometric blockage accelerated on the full source mesh; it
 does not add diffraction, creeping waves, or body-feature multiple scattering.
-Line shadow rays start just above the highest skin under each line piece, so a
-faceted curved surface does not hide the line lying on it. A straight segment
+Line shadow rays start just above the highest skin under each line piece, and
+level with the corners of the triangles there (at most 1/16 wavelength higher),
+so a faceted curved surface does not hide the line lying on it. A straight segment
 with a constant normal on flat skin is traced once, with exact visible lengths;
 other segments use pieces of at most 1/20 wavelength.
 Assembly is a coherent first-order reduced model. Production confidence still
@@ -1241,8 +1288,10 @@ of all added parts together is `4π|ΔF|²`; it is not the dB difference between
 and body, which **Show the change from the body alone** draws instead. Saved results
 can be added for comparison. Use the plot toolbar to save a figure.
 
-Opposite declared time conventions (`exp(+jωt)` vs `exp(-jωt)`) stop a coherent sum
-or subtraction.
+Opposite declared time conventions (`exp(+jωt)` vs `exp(-jωt)`) stop a coherent sum,
+subtraction, division, or mean (`coherent-mean` of **Join / Merge**). The convention
+counts in `time_convention`, `phase_reference` and `amplitude_convention`, with `i` or
+`j`, `ω` or `2πf`, and `exp(...)` or `e^{...}`. All tools read it the same way.
 
 GHOST 2-D `amplitude_version` is provenance, not an eligibility requirement.
 Subtraction uses the supplied complex samples even with mixed or absent
@@ -1304,7 +1353,10 @@ HH plots in the same report instead of requiring a second export:
   samples are excluded and noted on the panel. Frequencies are not pooled.
   Each statistical panel states its number of common azimuths and their range.
   GRIM warns when a dataset has directions the others lack, and counts them.
-  Different steps and partial sweeps cause this.
+  Different steps and partial sweeps cause this. Because every sample counts the
+  same, a part with finer steps, such as the nose, weighs more than its angle.
+  GRIM warns of such uneven steps, here and for sectors and azimuth bands, and
+  names the part. The statistics themselves stay those of the samples.
 - **Azimuth sector statistics**: summarize those common directions in
   equal-width sectors starting at the common azimuth minimum. On a full circle
   a look stored again at the end belongs to the first sector. Choose mean
@@ -1350,11 +1402,14 @@ distribution levels. Distribution probability axes stay at 0–100%, and
 tick settings change only the view—not the dataset samples. Dataset legends
 can appear once across the slide header, inside every plot, or not at all; the
 master header legend is the default and follows the dataset order above.
+From the seventh dataset on, the default colors repeat with another line
+pattern, unless you chose one for that dataset.
 Dataset rows can be dragged only to insertion positions; reordering preserves
 every row, check state, and stable dataset identity. Slide footer/page furniture
 is left to the selected PowerPoint master rather than duplicated by GRIM.
 Azimuth-band percentiles are sample-weighted across the finite common stored
-angles; the plot title reports the common sample count. A direction stored
+angles; the plot title reports the common sample count and, if some samples are
+invalid, how many each frequency has left. A direction stored
 twice, such as 0° and 360°, counts once, and limits outside the dataset's
 stored angular convention are rejected instead of silently reinterpreted.
 
@@ -1373,14 +1428,21 @@ adds the figure last drawn in the Plotting tab, such as a waterfall, delta map,
 range plot, or ISAR image, as one full-size slide. It is redrawn at slide size
 on a white page; a plot background chosen under **Plot Colors** is kept. If the
 last plot chosen was refused or interrupted, the canvas still shows an older
-one, so GRIM asks for it to be drawn first instead of copying the wrong plot.
+one, even if both are of the same type, so GRIM asks for it to be drawn first
+instead of copying the wrong plot.
 **Preview deck** shows every section, and both exports write what the preview
 shows. **Build Preview** returns to the current settings without changing the
 deck. Sections are finished slides: each keeps the data, title, and vertical
 scale it was added with, and is marked if its datasets later change. A figure
-is marked if they changed after it was drawn, so draw it again in the Plotting
-tab before adding it again. Recipes store the current settings, not the deck,
-and closing GRIM discards it.
+is marked if they changed or were renamed after its plot was chosen, so draw it
+again in the Plotting tab before adding it again. Recipes store the current settings, not the deck,
+and it is lost when GRIM closes. If no PowerPoint file or PNG folder that GRIM
+wrote holds the deck as it is now, GRIM asks before it closes: slides were added,
+removed or moved, or a later export has replaced the file. **Export deck** writes
+the PowerPoint report and then closes GRIM. **Keep GRIM open** ends the wait, for
+instance if PowerPoint doesn't answer, and the export goes on. GRIM also stays
+open with the deck if that export fails or is canceled, or if it has a warning
+about the report.
 
 **Build Preview** renders the real 16:9 slide geometry used by export. Review
 pages with Previous/Next, choose either a fresh blank deck or a widescreen 16:9
@@ -1404,14 +1466,19 @@ only reduces the font size of a title that would overflow it;
 layouts without one use the documented GRIM title rectangle. Keep the title
 placeholder above 1.05 in from the top of the slide, where GRIM's legend and
 plots begin. The title boxes of PowerPoint's own designs often reach lower, and
-**Check PowerPoint and template** tells you if yours does. Legend and plot
+**Check PowerPoint and template** tells you if yours does, or if its text
+doesn't wrap. After an export GRIM names the slides whose title still runs past
+the title box of the template. Legend and plot
 rectangles retain their fixed coordinates. Report any desired coordinate
 changes after tuning the examples.
 
 Export writes to a staging file and replaces the requested output only after
 PowerPoint succeeds. A report that is open in PowerPoint or read-only can't be
-replaced; GRIM says so before it starts. A slide title that is too long for its
-line gets a smaller font, in the preview as well as in the report.
+replaced; GRIM says so before it starts. If an export fails and its staging file
+can't be deleted, the message names that file. A warning names GRIM's temporary
+folder if the pictures of the plots can't be deleted. A slide title that is too
+long for its line gets a smaller font, in the preview as well as in the report.
+A warning beside the preview names a title that doesn't fit even then.
 An existing output requires explicit replacement confirmation. If another program
 saves a file there during the export, GRIM keeps that file, even if you agreed to
 replace the earlier one. The preview
@@ -1704,9 +1771,10 @@ load directly as azimuth and elevation, and export writes the selected
 elevation as the PTM pitch; no coordinate conversion happens in either
 direction. Header roll/tilt are kept as PTM metadata only and are never
 applied as rotations. PTM I/Q is `exp(+jwt)` and the header has no field for
-another convention: exporting a dataset that declares `exp(-jwt)` conjugates
-the samples on write and emits a `UserWarning`; an unrecognized declaration is
-refused. PIO has no such field either, and its export does the same. PTM
+another convention: exporting a dataset that declares `exp(-jwt)`, in any field
+where ISAR reads it, conjugates the samples on write and emits a `UserWarning`;
+an unrecognized or contradictory declaration is refused. PIO has no such field
+either, and its export does the same. PTM
 samples are stored as float32, so a sample with |I| or |Q| above the float32
 maximum (about 3.4e38) is refused rather than written as infinity.
 Because no formal PTM
@@ -1740,7 +1808,7 @@ calibration, or exact reference with no known nonzero complex sample
 (magnitude-only data) is refused. Incompatible axes, units,
 quantities, or an explicit opposite phase sign (time convention, or a positive
 two-way range phase declared through `range_phase_convention`/`phase_law`)
-still fail. The calculation runs in GRIM's dataset
+still fail, and so does a `time_convention` that GRIM does not recognize. The calculation runs in GRIM's dataset
 worker so large sweeps do not block the GUI, and GRIM will not close while it is
 active. Selecting the measured and exact roles expresses the calibration intent.
 Unavailable acquisition or phase-center metadata is recorded as assumed rather
@@ -1810,8 +1878,9 @@ the line-expansion placement workflow. When inputs do not declare a phase
 center, time convention, or polarization basis, coherent work uses the
 available complex samples, masks unusable cells, and records missing facts
 without fabricating values. The channels are matched by name, so their order may
-differ. Conflicting convention annotations are also
-advisory; the arithmetic applies no inferred field conversion. Only a declared
+differ. Opposite declared time conventions are refused. Other conflicting
+convention annotations are also advisory; the arithmetic applies no inferred
+field conversion. Only a declared
 V direction opposite to the first input's changes samples: the sign of VH and HV
 (see **Join / Merge**).
 `--attest-coherent-metadata` can record a stronger user statement but is not

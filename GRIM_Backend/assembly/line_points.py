@@ -210,7 +210,8 @@ class Skin:
         off by up to half its angle to the next. Here it is that of the mean slope within a small
         circle, unless an edge of the body is near, or the round surface would be more than twice
         ``limit`` off the triangle. Then the triangle is meant as it is. From once to twice
-        ``limit`` the turn fades out, by the same share all over a triangle.
+        ``limit`` the turn fades out, by the same share all over a triangle. Triangles that taper
+        toward a pointed nose or tail get a circle that tapers with them.
         """
 
         if self.surface is None:
@@ -219,16 +220,20 @@ class Skin:
         outward = flat.copy()
         # As wide as the triangle is at its narrowest: one flat piece of a tube, however long it is.
         sides = np.roll(self.surface.triangles[faces], -1, axis=1) - self.surface.triangles[faces]
-        radius = np.linalg.norm(np.cross(sides[:, 0], sides[:, 1]), axis=1) / np.linalg.norm(sides, axis=2).max(axis=1)
+        longest = np.linalg.norm(sides, axis=2).max(axis=1)
+        radius = np.linalg.norm(np.cross(sides[:, 0], sides[:, 1]), axis=1) / longest
+        # And as wide as it is at this place, seen from its nearest corner.
+        tapered = np.linalg.norm(self.surface.triangles[faces] - places[:, None], axis=2).min(axis=1) * radius / longest
         across = np.cross(flat, np.eye(3)[np.argmin(np.abs(flat), axis=1)])
         across /= np.linalg.norm(across, axis=1)[:, None]
         turn = 2.0 * np.pi * np.arange(_AROUND) / _AROUND
         rays = (np.cos(turn)[:, None] * across[:, None] + np.sin(turn)[:, None] * np.cross(flat, across)[:, None])
         left = np.arange(len(places))
-        for share in (1.0, 0.5, 0.25):
+        for sizes in (radius, 0.5 * radius, 0.25 * radius, tapered, 0.5 * tapered):
+            left = left[sizes[left] > 1e-9]
             if not len(left):
                 break
-            size, up = share * radius[left], flat[left]
+            size, up = sizes[left], flat[left]
             around = places[left, None] + size[:, None, None] * rays[left]
             _distances, feet, facing, _faces = self.surface.nearest(
                 around.reshape(-1, 3), normal_hints=np.repeat(up, _AROUND, axis=0))
@@ -573,13 +578,13 @@ def right_of_drawing(points, facing, *, flipped=False):
 
 
 def direction_words(direction) -> str:
-    """A direction as axes, the strongest first, such as "+x and \u2212z"."""
+    """A direction as axes, the strongest first, such as "+x and \u2212z"; "" for none."""
 
     named = []
     for axis, words in enumerate((("+x", "\u2212x"), ("+y", "\u2212y"), ("+z", "\u2212z"))):
         part = float(direction[axis])
         named.append((-abs(part), axis, words[part < 0.0]))
-    *most, last = [word for size, _axis, word in sorted(named) if -size > _WORTH_A_WORD]
+    *most, last = [word for size, _axis, word in sorted(named) if -size > _WORTH_A_WORD] or [""]
     return f"{', '.join(most)} and {last}" if most else last
 
 

@@ -81,6 +81,8 @@ def _pair(form, a, b):
 
 def _touchstone(path):
     scale, form, order, seen = 1.0, 'MA', ('s11', 's21', 's12', 's22'), False
+    version_2 = False  # only version 2 files have [keywords]
+    declared = noise = None  # (line, number of frequencies); line where version 1 noise data begin
     rows = {name: [] for name in ('f', *order)}
     with open(path, encoding='utf-8-sig', errors='replace') as stream:
         for line_no, line in enumerate(stream, 1):
@@ -89,12 +91,17 @@ def _touchstone(path):
                 continue
             where = f'{path.name}: line {line_no}'
             if text.startswith('['):
+                version_2 = True
                 key, _, value = text[1:].partition(']')
                 key, value = key.strip().lower(), value.strip().lower()
                 if key == 'number of ports' and value != '2':
                     raise ValueError(f'{where}: only two-port data are supported.')
                 if key == 'matrix format' and value != 'full':
                     raise ValueError(f'{where}: only full matrices are supported.')
+                if key == 'number of frequencies':
+                    if not value.isdecimal():
+                        raise ValueError(f'{where}: the number of frequencies must be a whole number.')
+                    declared = line_no, int(value)
                 if key == 'two-port data order' and value == '12_21':
                     order = ('s11', 's12', 's21', 's22')
                 if key in ('noise data', 'end'):
@@ -115,17 +122,26 @@ def _touchstone(path):
                     elif word != 's':
                         raise ValueError(f'{where}: {word.upper()} data are not S-parameters.')
                 continue
+            words = text.split()
+            if noise:
+                if len(words) == 9:  # S-parameters go on, so that row was a damaged one
+                    raise ValueError(f'{path.name}: line {noise}: expected 9 numbers for two ports, found 5.')
+                continue
             try:
-                numbers = [float(word) for word in text.split()]
+                numbers = [float(word) for word in words]
             except ValueError:
                 raise ValueError(f'{where} contains a non-numeric value.') from None
-            if len(numbers) == 5 and rows['f'] and numbers[0]*scale <= rows['f'][-1]:
-                break  # noise parameters follow the S-parameters
+            if len(numbers) == 5 and not version_2 and rows['f'] and numbers[0]*scale <= rows['f'][-1]:
+                noise = line_no  # noise parameters follow the S-parameters
+                continue
             if len(numbers) != 9:
                 raise ValueError(f'{where}: expected 9 numbers for two ports, found {len(numbers)}.')
             rows['f'].append(numbers[0]*scale)
             for i, name in enumerate(order):
                 rows[name].append(_pair(form, numbers[1 + 2*i], numbers[2 + 2*i]))
+    if declared and declared[1] != len(rows['f']):
+        raise ValueError(f'{path.name}: line {declared[0]} names {declared[1]} frequencies, '
+                         f"but the file holds {len(rows['f'])}.")
     return rows
 
 
@@ -294,33 +310,48 @@ def extract(data: SParameters, setup: SampleSetup) -> Extraction:
     if steps.size and steps.max() > 2.0:
         notes.append(f'The phase changes by up to {math.degrees(steps.max()):.0f}° between rows. Above 180° the '
                      'result is wrong: use a finer frequency step.')
-    branch, note = _choose_branch(f, phase, -np.log(np.abs(through))/d, kc, d, setup.branch)
-    if note:
-        notes.append(note)
-    phase = phase - 2*math.pi*branch
 
-    def solve(s11, s21):
+    def solve(s11, s21, branch, nonmagnetic):
         g, t = _interface_and_transmission(s11, s21)
         angle = np.angle(t)
-        angle += 2*math.pi*np.round((phase - angle)/(2*math.pi))
+        angle += 2*math.pi*np.round((phase - 2*math.pi*branch - angle)/(2*math.pi))
         propagation = (-np.log(np.abs(t)) - 1j*angle)/d
         product = (kc*kc - propagation**2)/(k0*k0)
-        if setup.nonmagnetic:
+        if nonmagnetic:
             return _fit_nonmagnetic(f, product, s11, s21, d, setup.cutoff_ghz)
         mu = (1 + g)/(1 - g)*propagation/(1j*beta0)
         return product/mu, mu
 
-    with np.errstate(all='ignore'):
-        eps, mu = solve(s11, s21)
-        spread_eps = spread_mu = 0.0
-        for change in (setup.s_error, 1j*setup.s_error):
-            for a, b in ((change, 0), (0, change)):
-                e, m = solve(s11 + a, s21 + b)
-                spread_eps = spread_eps + np.abs(e - eps)**2
-                spread_mu = spread_mu + np.abs(m - mu)**2
+    def solve_with_spread(branch, nonmagnetic):
+        with np.errstate(all='ignore'):
+            eps, mu = solve(s11, s21, branch, nonmagnetic)
+            spread_eps = spread_mu = 0.0
+            for change in (setup.s_error, 1j*setup.s_error):
+                for a, b in ((change, 0), (0, change)):
+                    e, m = solve(s11 + a, s21 + b, branch, nonmagnetic)
+                    spread_eps = spread_eps + np.abs(e - eps)**2
+                    spread_mu = spread_mu + np.abs(m - mu)**2
+        return eps, mu, *(np.nan_to_num(np.sqrt(x), nan=np.inf) for x in (spread_eps, spread_mu))
+
+    def strange(branch):
+        """Large for a branch with rows that show gain, small for one with μ within 0.3 of 1.
+
+        A wrong branch often gives gain. It gives μ = 1 across the sweep only by
+        chance, while most samples have it. Neither may decide alone, because a
+        small error in the thickness or the reference planes changes both.
+        """
+        eps, mu, spread_eps, spread_mu = solve_with_spread(branch, False)
+        with np.errstate(all='ignore'):
+            gain = (eps.imag > 3*spread_eps + 0.01*np.abs(eps)) | (mu.imag > 3*spread_mu + 0.01*np.abs(mu))
+            magnetic = np.nan_to_num(np.minimum(np.abs(mu - 1)/0.3, 1.0), nan=1.0)
+        return float((1 + 10*np.mean(gain))*(0.1 + 0.9*np.mean(magnetic)))
+
+    branch, note = _choose_branch(f, phase, -np.log(np.abs(through))/d, kc, d, setup.branch, strange)
+    if note:
+        notes.append(note)
+    eps, mu, spread_eps, spread_mu = solve_with_spread(branch, setup.nonmagnetic)
     if not (np.all(np.isfinite(eps)) and np.all(np.isfinite(mu))):
         raise ValueError('The extraction is singular at some frequencies. Check the thickness and reference planes.')
-    spread_eps, spread_mu = (np.nan_to_num(np.sqrt(x), nan=np.inf) for x in (spread_eps, spread_mu))
     if setup.nonmagnetic:
         a, b = sample_response(f, eps, mu, d, setup.cutoff_ghz)
         miss = np.sqrt((np.abs(a - s11)**2 + np.abs(b - s21)**2)/2)
@@ -351,11 +382,13 @@ def extract(data: SParameters, setup: SampleSetup) -> Extraction:
     return replace(result, notes=tuple(notes))
 
 
-def _choose_branch(f, phase, loss, kc, d, wanted):
+def _choose_branch(f, phase, loss, kc, d, wanted, strange):
     """Pick the whole turns for which phase delay and group delay agree.
 
     ``loss`` is the attenuation per meter, which below the sample's own cutoff
-    is the main part of the propagation constant.
+    is the main part of the propagation constant. The delays tell little near a
+    resonance or in a very lossy sample, so ``strange(branch)``, which judges ε
+    and μ of a branch, multiplies their disagreement.
     """
     # Noise can turn the small phase of a thin or cut-off sample slightly positive.
     least = max(0, math.ceil(np.median(phase)/(2*math.pi) - 0.05))
@@ -374,6 +407,7 @@ def _choose_branch(f, phase, loss, kc, d, wanted):
         errors.append(float(np.median(np.abs(rest[apart:] - rest[:-apart]))))
         if len(errors) > 2 and errors[-1] > errors[-2] > errors[-3]:
             break
+    errors = [error*strange(least + number) for number, error in enumerate(errors)]
     ranked = np.argsort(errors)
     best = least + int(ranked[0])
     note = ''

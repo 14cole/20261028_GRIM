@@ -294,6 +294,8 @@ class RegionReport:
     near_misses: List[NearMiss]
     tolerance: float
     mode: str
+    # {row: (regions on its left, regions on its right)}, left of travel as drawn
+    sides: Dict[int, Tuple[set, set]] = field(default_factory=dict)
 
     def error_items(self) -> List[ErrorItem]:
         """Conflicts and closure failures not already explained by another finding.
@@ -693,6 +695,11 @@ def analyze_regions(
             regions[container].holes.append(list(zip(cx.tolist(), cy.tolist())))
             regions[container].area += cycle_area[c]      # net fillable area
 
+    sides: Dict[int, Tuple[set, set]] = defaultdict(lambda: (set(), set()))
+    for h in range(count):
+        if edges[h >> 1][2] != AXIS_EDGE:
+            sides[prims[edges[h >> 1][2]].row][h & 1].add(face_of_cycle[cycle_of[h]])
+
     # ---- B. media declared around each face
     declared: Dict[int, Dict[Medium, Dict[str, Any]]] = defaultdict(dict)
     open_rows: set = set()
@@ -886,7 +893,7 @@ def analyze_regions(
                     break
     for failure in failures:
         _describe_closure(failure, prims)
-    return RegionReport(regions, conflicts, failures, near_misses, tol, mode)
+    return RegionReport(regions, conflicts, failures, near_misses, tol, mode, dict(sides))
 
 
 def _near_misses(dangling, verts, edges, at_vertex, prims, types,

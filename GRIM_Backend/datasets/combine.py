@@ -279,7 +279,7 @@ class GridCombineMixin:
         metadata_assumptions = {}
         preserved_conventions = {}
         for key, label, canonicalize in convention_fields:
-            values = [grid._declared_scalar_metadata(key) for grid in grids]
+            values = [grid._declared_convention(key) for grid in grids]
             values = [
                 "" if grid._metadata_placeholder(value) else value
                 for grid, value in zip(grids, values)
@@ -317,6 +317,7 @@ class GridCombineMixin:
             ref._assert_coherent_metadata_compatible(
                 *grids[1:], metadata_attested=bool(metadata_attested)
             )
+            ref._assert_coherent_time_conventions_agree(*grids[1:], operation="coherent overlap merge")
 
         expected_shapes = []
         coherent_missing_phase_count = 0
@@ -865,11 +866,7 @@ class GridCombineMixin:
                 if attested_history is not None
                 else str(ref.history or "").strip()
             )
-            output_extra = (
-                dict(attested_extra)
-                if attested_extra is not None
-                else scalar_convention_extra()
-            )
+            output_extra = {**scalar_convention_extra(), **(attested_extra or {})}
         else:
             base_history = str(ref.history or "").strip()
             output_extra = scalar_convention_extra()
@@ -1087,7 +1084,7 @@ class GridCombineMixin:
 
         metadata_assumptions = {}
         for key, label, canonicalize in scalar_metadata_fields:
-            declared = [grid._declared_scalar_metadata(key) for grid in grids]
+            declared = [grid._declared_convention(key) for grid in grids]
             declared = [
                 "" if grid._metadata_placeholder(value) else value
                 for grid, value in zip(grids, declared)
@@ -1121,7 +1118,7 @@ class GridCombineMixin:
 
         preserved_scalar_extra = {}
         for key, _label, canonicalize in scalar_metadata_fields:
-            declared = [grid._declared_scalar_metadata(key) for grid in grids]
+            declared = [grid._declared_convention(key) for grid in grids]
             declared = [
                 "" if grid._metadata_placeholder(value) else value
                 for grid, value in zip(grids, declared)

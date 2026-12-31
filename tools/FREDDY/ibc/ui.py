@@ -20,7 +20,7 @@ import numpy as np
 import scipy.optimize as _scipy_optimize
 
 try:
-    from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QTimer, Signal
+    from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, Qt, QTimer, Signal
     from PySide6.QtGui import QAction, QColor, QFont, QPainter, QPen
     from PySide6.QtWidgets import (
         QApplication,
@@ -417,6 +417,7 @@ from .ui_options import (
     MIX_PROP_SOURCE_OPTIONS,
     MIX_RULE_LABEL_OPTIONS,
     MIX_SCORE_MODE_OPTIONS,
+    SETUP_CHANGED,
 )
 # Material Mix predicts a single homogeneous effective layer. Its performance
 # target is therefore deliberately narrower than the separate multilayer-stack
@@ -477,6 +478,7 @@ from .analysis_data import (CsvExport, SweepResult, grid_metrics, impedance_resu
 from .impedance_rows import MAX_ADDED_ROWS, ROW_TOLERANCE, refine_stack_rows
 from .particle_shape import component_shape, shape_fields
 from .inverse_performance import band_performance
+from .worst_case import SharedBox, highest_scales
 
 
 from .project_state import ProjectStateMixin
@@ -730,6 +732,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self._mix_active = False
         self._mix_progress = None
         self._mix_input_revision = 0
+        self._mix_files: dict[str, str] = {}  # contents that the shown results were computed with
         self.mix_target_start_entry = None
         self.mix_target_stop_entry = None
         self.mix_target_step_entry = None
@@ -855,6 +858,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             "Replace all listed files?",
             parent=self,
         )
+
+    def event(self, event) -> bool:
+        if event.type() in (QEvent.WindowActivate, QEvent.Show) and self.isVisible():
+            self._refresh_notice()  # a material file may have been edited in the meantime
+        return super().event(event)
 
     def closeEvent(self, event) -> None:  # noqa: N802 - Qt callback name
         """Keep standalone FREDDY alive until its background write finishes."""
@@ -1648,6 +1656,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         mix_layout.addWidget(self.mix_results_frame)
         mix_results_body = QVBoxLayout(self.mix_results_frame.body)
         mix_results_body.setContentsMargins(0, 0, 0, 0)
+        self.mix_notice = QLabel(SETUP_CHANGED)
+        self.mix_notice.hide()
+        mix_results_body.addWidget(self.mix_notice)
         self.mix_results_list = QListWidget()
         self.mix_results_list.setMinimumHeight(110)
         self.mix_results_list.itemSelectionChanged.connect(self._update_plot)
@@ -1881,15 +1892,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         )
         if p:
             self.ibc_batch_output_dir_var.set(p)
-
-    def _coerce_bool(self, value: object) -> bool:
-        if isinstance(value, bool):
-            return value
-        if isinstance(value, (int, float)):
-            return bool(value)
-        if isinstance(value, str):
-            return value.strip().lower() in {"1", "true", "yes", "on"}
-        return False
 
 
     def _save_project(self) -> bool:
@@ -2375,9 +2377,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             self.layer_list.addItem(desc)
         self.layer_preview.update()
         self._refresh_thickness_layers()
-        panel = self._active_analysis_panel()
-        if panel is not None:
-            panel.show_notice()
+        self._refresh_notice()
 
     def _thickness_layer_choices(self) -> list[tuple[int, str]]:
         """Layers whose thickness can be swept, as (index, label) pairs. Sheet
@@ -2830,7 +2830,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         thickness_scale: float = 1.0,
         eps_scale: float = 1.0,
         mu_scale: float = 1.0,
+        scales: np.ndarray | None = None,
     ) -> dict[str, list[list[float]] | list[float]]:
+        """``scales`` holds own thickness, epsilon and mu factors for each angle and frequency."""
         if freqs is None:
             f_start = float(self.f_start_var.get().strip())
             f_stop = float(self.f_stop_var.get().strip())
@@ -2854,6 +2856,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         prepared_properties = prepare_layer_properties_many(freqs, loaded_layers)
         grids = {k: np.zeros((len(freqs), len(angles)), dtype=float) for k in HEATMAP_METRIC_KEYS}
         for j, a in enumerate(angles):
+            if scales is not None:
+                thickness_scale, eps_scale, mu_scale = scales[j].T
             col = compute_angle_metrics_many(
                 freqs,
                 a,
@@ -3036,6 +3040,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 )
                 accumulate_grid_bounds(out, envelope_min, envelope_max, s_out)
                 del s_out
+            box = SharedBox(freqs, loaded_layers, uncertainty)
+            for metric in ('metal_loss_db', 'air_loss_db'):
+                scales = highest_scales(freqs, angles, wave_pol, box, metric)
+                accumulate_grid_bounds(out, envelope_min, envelope_max, self._compute_heatmap_data(
+                    loaded_layers, wave_pol, angles, freqs=freqs, scales=scales))
 
         summary = self._summarize_angle_run(out, wave_pol, envelope_enabled)
         return out, envelope_min, envelope_max, summary
@@ -3256,6 +3265,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 'scales': build_uncertainty_scales(uncertainty_cfg),
                 'case_count': completed['case_count'],
                 'nominal_case_index': completed['nominal_case_index'],
+                'worst_reflection': completed['worst_reflection'],
                 'polarizations': list(pols),
                 'manufacturing': score_mode in MANUFACTURING_OBJECTIVES,
                 'robust_setup': request.robust_setup,
@@ -3672,6 +3682,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
 
     def _preview_mix(self) -> None:
         try:
+            files = self._mix_file_contents()
             loaded = self._load_mix_components()
             rule = self.mix_rule_var.get()
             normalize_mix_rule(rule)
@@ -3718,6 +3729,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.mix_candidates = []
         self.mix_plot_data = []
         self.mix_preview = display
+        self._mix_files = files
         self._refresh_mix_results_list()
         if self.mix_summary_label is not None:
             self.mix_summary_label.setText(self._mix_display_summary(display))
@@ -3774,6 +3786,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             self._preview_mix()
             return
         try:
+            files = self._mix_file_contents()
             comp_snapshot = [
                 self._coerce_mix_component(component)
                 for component in self.mix_components
@@ -3877,6 +3890,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 return
             self.mix_candidates, self.mix_plot_data, message = result
             self.mix_preview = None
+            self._mix_files = files
             self._refresh_mix_results_list()
             if self.mix_results_list is not None:
                 self.mix_results_list.setCurrentRow(0)
@@ -4171,6 +4185,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.canvas.draw_idle()
 
     def _update_mix_plot(self) -> None:
+        self._refresh_notice()
         if self.heatmap_cbar is not None:
             self.heatmap_cbar.remove()
             self.heatmap_cbar = None

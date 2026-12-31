@@ -1442,7 +1442,7 @@ def _check_segment_orientation_or_raise(
 
     tolerance_m = max(1.0e-12, 1.0e-9 * max(diagonal_m, 1.0))
     findings = check_orientation_consistency(
-        chains, tol=tolerance_m / meters_scale
+        chains, tol=tolerance_m / meters_scale, stitched_winding=mode != "bor"
     )
     report = analyze_regions(
         primitives_from_snapshot_segments(segments, mode=mode),
@@ -2538,11 +2538,14 @@ def _build_panels(
         # The hp elements are graded like the P1 panels. Where that adds nothing
         # they are stretched toward the vertex: at slight outward bends, at the
         # end of a thin dielectric plate (which looks regular from elements this
-        # long) and where a sheet meets a dielectric. At the inner corners of a
+        # long) and, on coarsened meshes, where a sheet meets a dielectric. At
+        # full density only grading helps there: on GHOST's dielectric bridge
+        # the VV error is 0.003 % instead of 0.2 %. At the inner corners of a
         # conductor the field is smooth, and stretching only lengthens the other
         # elements: it raised the error of a 2 m cavity at 6 GHz from 5e-6 to 1e-4.
-        for key in [key for key, vertex in sharp.items() if vertex[3] == 'sheet']:
-            del sharp[key]
+        if float(geometry_snapshot['_2d_hp_coarsening']) > 1:
+            for key in [key for key, vertex in sharp.items() if vertex[3] == 'sheet']:
+                del sharp[key]
         protected = protected_vertices(geometry_snapshot, meters_scale, lambda point: (
             sharp.at(point) is not None or sharp.smooth_at(point) or junctions.at(point)))
         if protected:

@@ -67,6 +67,19 @@ def body_size(x, y, units, *, round_body=False):
 HALF_OUTLINE = 'This looks like the half outline of a round body. Choose BoR as the solver.'
 
 
+FASTENER = 'This looks like a fastener in a flat skin. Choose that as the outline on the Solver page.'
+
+
+def looks_like_fastener(snapshot, meters_per_unit):
+    """Whether the outline ends on a piece of level skin at Y = 0, off the axis."""
+    from ghost_backend.bor.fastener import read_drawing
+    try:
+        skin = read_drawing(snapshot, meters_per_unit)
+    except (IndexError, KeyError, TypeError, ValueError):
+        return False
+    return skin.right > skin.radius * (1 + 1e-9)
+
+
 def looks_like_half_outline(snapshot):
     """Whether the drawing has open ends, all of them on X = 0, and nothing left of that line."""
     ends = [(float(pair[a]), float(pair[b])) for seg in snapshot.get('segments', [])
@@ -133,7 +146,7 @@ class RunSetupMixin:
             aspects = radar_grid_aspects(grid['azimuths_deg'], grid['elevations_deg'],
                                          grid['axis_az_deg'], grid['axis_el_deg'])
             return validate_bor_setup(dict(schema='grim.bor-run-setup', version=1,
-                frequencies_ghz=freq, aspects_deg=aspects.tolist(), radar_grid=grid,
+                frequencies_ghz=freq, aspects_deg=aspects.tolist(), radar_grid=grid, fastener=self.solves_fastener(),
                 units=self.cmb_units.currentText(),
                 mesh_certification=self._mesh_check_enabled(),
                 accuracy=self.cmb_accuracy_target.currentData(),

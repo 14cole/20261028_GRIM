@@ -15,7 +15,9 @@ def aperture_indices(indices, degrees, center=None):
     """
     if center is None:
         return list(indices)
-    return [indices[i] for i in distinct_directions(np.asarray(degrees, dtype=float)[indices], every_turn=True)]
+    stored = np.sort(np.asarray(indices, dtype=int))  # The body frame turns azimuth around.
+    first = set(stored[distinct_directions(np.asarray(degrees, dtype=float)[stored], every_turn=True)].tolist())
+    return [index for index in indices if index in first]
 
 
 def aperture_bands(indices, degrees):
@@ -23,20 +25,49 @@ def aperture_bands(indices, degrees):
 
     Sectors ending at 360 (or 180) and starting at 0 (or -180) are one
     aperture. Its center selects the continuous angle branch; other bands need
-    none and return ``None``.
+    none and return ``None``, and so does a full circle.
     """
     bands = angular_bands(indices, degrees)
-    centers = [None] * len(bands)
+    looks = [look for band in bands for look in band]
     angles = np.asarray(degrees, dtype=float)
-    if len(bands) < 2 or angles[bands[-1][-1]] - angles[bands[0][0]] > 360. + 1e-6:
-        return bands, centers
-    joined = aperture_indices(bands[0] + bands[-1], angles, 0.)
-    middle = (angles[bands[-1][0]] + angles[bands[0][-1]] + 360.) / 2
-    values = unwrap(angles[joined], middle)
-    if len(angular_bands(range(len(joined)), values)) > 1:
-        return bands, centers
-    order = np.argsort(values)
-    return bands[1:-1] + [[joined[i] for i in order]], centers[1:-1] + [float(np.mean(values))]
+    if len(looks) < 2 or angles[looks[-1]] - angles[looks[0]] > 360. + 1e-6:
+        return bands, [None] * len(bands)
+    sectors = _sectors_of_a_turn(looks, angles)
+    if sectors is None:
+        return [looks], [None]
+    # Only one sector can run through the seam. It comes last.
+    sectors.sort(key=lambda sector: (angles[sector[0]] > angles[sector[-1]], angles[sector[0]]))
+    centers, last = [None] * len(sectors), angles[sectors[-1]]
+    if last[0] > last[-1]:
+        centers[-1] = float(np.mean(unwrap(last, (last[0] + last[-1] + 360.) / 2)))
+    return sectors, centers
+
+
+def _sectors_of_a_turn(looks, angles):
+    """The sectors of ``looks``, each in the order of its sweep, or None for a full circle.
+
+    ``looks`` increase in angle, over one turn at most. Whether a step is a gap
+    depends on the steps around it, also on those beyond the seam.
+    """
+    looks = np.asarray(aperture_indices(looks, angles, 0.))
+    steps = np.diff(angles[looks], append=angles[looks[0]] + 360.)
+
+    def starting_after(step, *rows):
+        return [np.roll(row, -step - 1) for row in rows]
+
+    # The widest step, at the seam if others are as wide, is where a sweep starts and ends.
+    widest = len(steps) - 1 if steps[-1] >= steps.max() - 1e-6 else int(np.argmax(steps))
+    looks, steps = starting_after(widest, looks, steps)
+    largest = np.abs(angles[looks]).max()
+    gaps = missing_steps(steps[:-1], largest)
+    # In a full circle even that one is no gap beside the six steps on each side, and at most 90 degrees.
+    around = missing_steps(steps[np.arange(-6, len(steps) + 6) % len(steps)], largest)[6:-6]
+    if steps[-1] <= 90. and not around[-1]:
+        if not around.any():
+            return None
+        looks, gaps = starting_after(int(np.flatnonzero(around)[-1]), looks, around)
+        gaps = gaps[:-1]
+    return [sector.tolist() for sector in np.split(looks, np.flatnonzero(gaps) + 1)]
 
 
 def angular_bands(indices, degrees):
@@ -58,7 +89,7 @@ def angular_bands(indices, degrees):
     steps = np.diff(angles)
     if np.any(steps <= 0):
         raise ValueError("Selected ISAR azimuths must be distinct")
-    cuts = np.flatnonzero(missing_steps(steps)) + 1
+    cuts = np.flatnonzero(missing_steps(steps, np.abs(angles).max())) + 1
     return [part.tolist() for part in np.split(ids, cuts)]
 
 
@@ -80,15 +111,15 @@ def angular_sublooks(indices, degrees, *, maximum_span=10.0, overlap=0.75):
     if not np.isfinite(overlap) or not 0 <= overlap < 1:
         raise ValueError("Sublook overlap must be in [0, 1)")
     angles = np.asarray(degrees, dtype=float)
-    looks = []
-    for band in angular_bands(indices, angles):
-        sector = np.asarray(band)
-        closed = False
-        if np.ptp(angles[sector]) <= 360. + 1e-6:
-            sector = sector[distinct_directions(angles[sector])]
-            joint = np.r_[angles[sector[-4:]], angles[sector[:4]] + 360.]
-            closed = len(angular_bands(range(len(joint)), joint)) == 1
+    looks, sectors = [], angular_bands(indices, angles)
+    every, closed = [look for band in sectors for look in band], False
+    if len(every) > 1 and angles[every[-1]] - angles[every[0]] <= 360. + 1e-6:
+        sectors = _sectors_of_a_turn(every, angles)
+        closed = sectors is None
+        sectors = [aperture_indices(every, angles, 0.)] if closed else sectors
+    for sector in map(np.asarray, sectors):
         values, count = angles[sector], len(sector)
+        values = np.where(values < values[0], values + 360., values)
         if closed:
             sector, values = np.r_[sector, sector], np.r_[values, values + 360.]
         near = np.diff(values) <= maximum_span + 1e-10
@@ -179,11 +210,11 @@ def shown_extent(band):
 
 def blank_unsupported(band, display):
     """Take out of ``display`` what the samples do not support, unless a scene was entered."""
-    area = band.get("supported_area")
-    if area is not None and band.get("accuracy_plan", {}).get("scene_extent_source") != "requested":
+    outline = band.get("supported_area")
+    if outline is not None and band.get("accuracy_plan", {}).get("scene_extent_source") != "requested":
         x, y = (band[key] if edges is None else (edges[:-1] + edges[1:]) / 2 for key, edges in (
             ("x_range", band.get("display_x_edges")), ("y_range", band.get("display_y_edges"))))
-        display[~is_supported(x, y, area["limits"], area["sector_degrees"])] = np.nan
+        display[~is_supported(x, y, outline)] = np.nan
     return display
 
 

@@ -1169,9 +1169,7 @@ def _coeffs_from_tables(tab, frequency_ghz, tol_ghz, label, slant_correction=Fal
     if slant_correction:
         # Lower stored frequencies, then this one, for looks slanted along the line.
         rows = [i for i in np.argsort(fr) if fr[i] < fr[j]] + [j]
-        slant = dict(slant_frequencies_ghz=fr[rows],
-                     slant_tm=tab["tables"]["TM"][:, rows].T,
-                     slant_te=tab["tables"]["TE"][:, rows].T)
+        slant = dict(slant_frequencies_ghz=fr[rows], slant_te=tab["tables"]["TE"][:, rows].T)
     return SeamCoefficients(float(fr[j]), phi, a_tm, a_te, label=label, **slant)
 
 
@@ -1191,7 +1189,6 @@ def _signed_seam(coefficients: 'SeamCoefficients', delta_sign: 'float'
         label=coefficients.label,
         convention=coefficients.convention,
         slant_frequencies_ghz=coefficients.slant_frequencies_ghz,
-        slant_tm=None if coefficients.slant_tm is None else -coefficients.slant_tm,
         slant_te=None if coefficients.slant_te is None else -coefficients.slant_te,
     )
 
@@ -1206,7 +1203,7 @@ def load_seam_from_grim(path: 'str', frequency_ghz: 'float',
     Any featured-minus-clean 2-D response in the physical 2-D convention is
     accepted. Both physical channels are required.  HH is the accepted alias
     for TM and VV is the accepted alias for TE.
-    ``slant_correction`` also keeps the file's lower frequencies, which
+    ``slant_correction`` also keeps TE at the file's lower frequencies, which
     ``expand_perimeter`` then uses for looks slanted along the line.
     """
     g = _load_grim(path) if _grim_payload is None else _grim_payload
@@ -1251,7 +1248,7 @@ def one_for_all(advisories):
     for dataset_id, messages in advisories.items():
         for message in messages:
             _name, text = message.split(": ", 1)
-            alike.setdefault(re.sub(r"[\d.]+|\bT[EM]\b", "#", text), []).append((dataset_id, text))
+            alike.setdefault(re.sub(r"[\d.]+", "#", text), []).append((dataset_id, text))
     result = []
     for same in alike.values():
         names = ", ".join(repr(dataset_id) for dataset_id, _text in same)
@@ -1263,7 +1260,7 @@ def one_for_all(advisories):
 
 def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
                           enabled):
-    """Say what slanted looks do to one line response in this build.
+    """Say what slanted looks do to TE of one line response in this build.
 
     ``payload`` is the loaded 2-D response and ``maximum_slant_deg`` the largest
     lit slant out of the plane across any line that uses it.
@@ -1274,7 +1271,7 @@ def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
     tab = _amp_tables([dict(payload)])
     order = np.argsort(tab["frequencies"])
     stored = np.asarray(tab["frequencies"], dtype=float)[order]
-    tables = [np.asarray(table)[:, order] for table in tab["tables"].values()]
+    table = np.asarray(tab["tables"]["TE"])[:, order]
     requested = np.unique(np.asarray(requested_ghz, dtype=float))
     # How far each requested frequency can be corrected with the stored ones.
     limits = np.degrees(np.arccos(np.clip(stored[0] / requested, 0.0, 1.0)))
@@ -1291,9 +1288,8 @@ def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
                 f"{slant:.0f} deg.")
         low = np.searchsorted(stored, requested[0] * math.cos(math.radians(slant)), "right") - 1
         for i in range(max(low, 0), int(np.searchsorted(stored, requested[-1], "right")) - 1):
-            if any(np.linalg.norm(table[:, i + 1] - table[:, i])
-                   > max(np.linalg.norm(table[:, i + 1]), np.linalg.norm(table[:, i]))
-                   for table in tables):
+            if (np.linalg.norm(table[:, i + 1] - table[:, i])
+                    > max(np.linalg.norm(table[:, i + 1]), np.linalg.norm(table[:, i]))):
                 messages.append(
                     f"{name}: the slant correction interpolates between {stored[i]:g} and "
                     f"{stored[i + 1]:g} GHz, where the response turns by more than about "
@@ -1304,26 +1300,20 @@ def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
     angle = min(slant, float(limits[index]))
     if angle < 1.0:
         return [f"{name}: looks reach {maximum_slant_deg:.0f} deg from broadside to the "
-                "line, where a small bare-metal feature reads too strong. The file holds no "
-                "lower frequency to tell by how much, or to correct it. Solving the feature down "
+                "line, where a gap reads too strong in TE. The file holds no "
+                "lower frequency to tell by how much, or to correct it. Solving the gap down "
                 f"to {requested[0] * math.cos(math.radians(slant)):.3g} GHz would allow both."]
     lower = requested[index] * math.cos(math.radians(angle))
-    change, channel = 0.0, ""
-    for key, table in zip(tab["tables"], tables):
-        full, reduced = (
-            np.sqrt(np.mean([np.interp(frequency, stored, np.abs(row)) ** 2 for row in table]))
-            for frequency in (requested[index], lower))
-        if full > 0.0 and reduced > 0.0:
-            ratio = 20.0 * math.log10(full / reduced)
-            if abs(ratio) > abs(change):
-                change, channel = ratio, key
+    full, reduced = (
+        np.sqrt(np.mean([np.interp(frequency, stored, np.abs(row)) ** 2 for row in table]))
+        for frequency in (requested[index], lower))
+    change = 20.0 * math.log10(full / reduced) if full > 0.0 and reduced > 0.0 else 0.0
     if abs(change) < 1.0:
         return []
     return [f"{name}: looks reach {maximum_slant_deg:.0f} deg from broadside to the line and "
-            f"are not corrected for that. If the feature is bare metal, it reads about "
+            f"are not corrected for that. If the feature is a gap, it reads about "
             f"{abs(change):.1f} dB too {'strong' if change > 0 else 'weak'} at {angle:.0f} "
-            f"deg in {channel}, where the error is largest, and \"Bare metal: correct "
-            "slanted looks\" should be checked."]
+            "deg in TE, and \"Gap: correct slanted looks\" should be checked."]
 
 
 def _stitch_chains(chains):
@@ -2616,9 +2606,9 @@ def _pick_body(bor_result, freq_ghz):
         return None
     if isinstance(bor_result, dict) and "theta_deg" not in bor_result \
             and "amp_vv" not in bor_result:
-        for k, v in bor_result.items():
-            if abs(float(k) - float(freq_ghz)) < 1e-6:
-                return v
+        nearest = min(bor_result, key=lambda k: abs(float(k) - float(freq_ghz)), default=None)
+        if nearest is not None and abs(float(nearest) - float(freq_ghz)) < 1e-6:
+            return bor_result[nearest]
         raise ValueError(f"no BoR body for {freq_ghz} GHz (have {list(bor_result)}).")
     return bor_result
 
@@ -2642,21 +2632,28 @@ def _point_shadow_facing_normals(points):
     ).reshape(len(points), 3)
 
 
-def _point_visibility(points, directions, occluder, cancel_check=None, progress_callback=None):
-    """Which looks see each point past the body, as (points, directions).
+def _wavelengths_m(frequencies_ghz):
+    return C0 / (1e9 * np.asarray(frequencies_ghz, dtype=float))
 
-    An edge-on look runs along the skin of the point. Its ray starts at
-    ``edge_on_shadow_location``, clear of that skin, and stays level with it.
+
+def _point_visibility(points, directions, frequencies_ghz, occluder, cancel_check=None, progress_callback=None):
+    """Which looks see each point past the body, ``at`` each of the frequencies.
+
+    An edge-on look runs along the skin of the point. Its ray starts
+    ``edge_on_shadow_rise_wavelengths`` above ``edge_on_shadow_location`` on that skin,
+    and stays level with it.
     """
     locations = np.asarray([point.get("shadow_location", point["location"])
                             for point in points], dtype=float).reshape(len(points), 3)
     level = np.asarray([point.get("edge_on_shadow_location", start)
                         for point, start in zip(points, locations)], dtype=float).reshape(len(points), 3)
+    heights = np.outer(_wavelengths_m(frequencies_ghz), [
+        float(point.get("edge_on_shadow_rise_wavelengths", 0.0)) for point in points])
     normals = np.asarray([point["aperture_normal"] for point in points], dtype=float).reshape(len(points), 3)
     normals /= np.linalg.norm(normals, axis=1)[:, None]
     return occluder.visible_many_packed(
         locations, directions, facing_normals=_point_shadow_facing_normals(points),
-        edge_on=(level, normals, EDGE_ON_DEG),
+        edge_on=(level, normals, heights, EDGE_ON_DEG),
         cancel_check=cancel_check, progress_callback=progress_callback)
 
 
@@ -2807,7 +2804,8 @@ def sum_features(bor_result: 'Dict[str, Any]',
             occluder=occluder,
             shadow_points=pl.get("shadow_points"),
             segment_normals=segment_normals,
-            edge_on_shadow_rise_m=float(pl.get("edge_on_shadow_rise_m", 0.0)),
+            edge_on_shadow_rise_m=float(
+                pl.get("edge_on_shadow_rise_wavelengths", 0.0) * _wavelengths_m(frequency_ghz)),
             cancel_check=cancel_check,
             progress_callback=lambda done, total, label=line_label: (
                 _component_progress(f"Expanding line {label}", done, total)
@@ -2835,7 +2833,7 @@ def sum_features(bor_result: 'Dict[str, Any]',
                     "(n_points, n_directions)."
                 )
         elif occluder is not None:
-            point_visibility = _point_visibility(points, dirs, occluder, cancel_check)
+            point_visibility = _point_visibility(points, dirs, [frequency_ghz], occluder, cancel_check).at(0)
     for point_index, pt in enumerate(points, 1):
         _check_cancel(cancel_check)
         point_label = str(pt.get("placement_id", "")).strip() or str(point_index)
@@ -2963,7 +2961,7 @@ def _reusable_line_shadow_inputs(
         starts = starts + (origins - midpoints)
         prepared.append((origins, sampled_normals, label,
                          starts, starts + path_tangents * piece_lengths[:, None],
-                         float(placement.get("edge_on_shadow_rise_m", 0.0))))
+                         float(placement.get("edge_on_shadow_rise_wavelengths", 0.0))))
     _check_cancel(cancel_check)
     return tuple(prepared)
 
@@ -2971,12 +2969,13 @@ def _reusable_line_shadow_inputs(
 def _precompute_line_shadow_visibility(
     prepared_inputs,
     directions,
+    frequencies_ghz,
     occluder,
     *,
     cancel_check=None,
     progress_callback=None,
 ):
-    """Return each cacheable line's visibility from every look, for all frequencies.
+    """Return each cacheable line's visibility from every look, ``at`` each of the frequencies.
 
     Whole pieces are traced, so partly shadowed ones keep their visible parts.
     """
@@ -3029,7 +3028,8 @@ def _precompute_line_shadow_visibility(
                 )
 
         visibility = occluder.visible_lines(
-            starts, ends, dirs, facing_normals=normals, edge_on=(edge_on_rise, EDGE_ON_DEG),
+            starts, ends, dirs, facing_normals=normals, edge_on=(
+                edge_on_rise * _wavelengths_m(frequencies_ghz), EDGE_ON_DEG),
             cancel_check=cancel_check, progress_callback=line_progress,
         )
         _check_cancel(cancel_check)
@@ -3419,7 +3419,7 @@ def export_radar_grim(out_path: 'str', *,
                 "Preparing reusable point body-shadow visibility",
             )
 
-        point_visibility = _point_visibility(points, d_v_flat, occluder, cancel_check, shadow_progress)
+        point_visibility = _point_visibility(points, d_v_flat, freqs, occluder, cancel_check, shadow_progress)
     line_visibility = (None,) * len(placements)
     if has_line_shadow:
         _report_progress(
@@ -3448,6 +3448,7 @@ def export_radar_grim(out_path: 'str', *,
         line_visibility = _precompute_line_shadow_visibility(
             line_shadow_inputs,
             d_v_flat,
+            freqs,
             occluder,
             cancel_check=cancel_check,
             progress_callback=line_shadow_progress,
@@ -3478,8 +3479,8 @@ def export_radar_grim(out_path: 'str', *,
                            retain_feature_amplitudes=False,
                            cancel_check=cancel_check,
                            progress_callback=frequency_progress,
-                           _point_visibility_matrix=point_visibility,
-                           _line_visibility_matrices=line_visibility,
+                           _point_visibility_matrix=point_visibility and point_visibility.at(fi),
+                           _line_visibility_matrices=[each and each.at(fi) for each in line_visibility],
                            _line_frame_cache=line_frame_cache)
         S = np.zeros((len(d_v_flat), 2, 2), dtype=complex)
         S[:, 0, 0] = res["amp_vv"]
@@ -3740,6 +3741,42 @@ def save_monostatic_grim(
     from ghost_backend.io.grim import _save_grim_npz
     _save_grim_npz(payload, destination)
     return destination
+
+
+def save_fastener_grim(bodies, out_path, *, source_path="", history="", solver_diagnostics=None) -> 'str':
+    """Publish a round part's response in its own axes, +z out of the skin, for a copy at each point.
+
+    ``bodies`` holds what the part adds to its skin, at aspects from the axis: elevation 90 looks
+    straight at the skin. A round part looks the same from every azimuth and has no cross-pol.
+    """
+    from ghost_backend.io.grim import _save_grim_npz
+    frequencies = sorted(float(value) for value in bodies)
+    aspects = np.asarray(bodies[frequencies[0]]["theta_deg"], dtype=float)
+    around = np.arange(0.0, 361.0, 90.0)
+    amplitude = np.zeros((len(around), len(aspects), len(frequencies), 3), dtype=complex)
+    for index, frequency in enumerate(frequencies):
+        body = bodies[frequency]
+        if not np.array_equal(body["theta_deg"], aspects):
+            raise ValueError("The frequencies of a fastener must share one set of elevations.")
+        amplitude[:, :, index, 0], amplitude[:, :, index, 1] = body["amp_vv"][::-1], body["amp_hh"][::-1]
+    payload = {
+        "azimuths": around, "elevations": np.round(90.0 - aspects[::-1], 9), "frequencies": np.asarray(frequencies),
+        "polarizations": np.asarray(["VV", "HH", "VH"], dtype=str),
+        "polarization_alias_primary": "VV", "polarization_aliases_json": json.dumps(["VV", "HH", "VH"]),
+        "combine_role": np.asarray("coherent"),
+        "rcs_power": (4.0 * math.pi * np.abs(amplitude) ** 2).astype(np.float32),
+        "rcs_phase": np.angle(amplitude).astype(np.float32),
+        "rcs_amp_real": amplitude.real, "rcs_amp_imag": amplitude.imag, "raw_complex_amplitude_preserved": True,
+        "rcs_domain": "power_phase", "power_domain": "linear_rcs", "source_path": source_path,
+        "history": f"{history} | round fastener in a flat skin, less the skin".strip(" |"),
+        "units": json.dumps({"azimuth": "deg", "elevation": "deg", "frequency": "GHz", "rcs_log_unit": "dBsm",
+                             "rcs_linear_quantity": "sigma_3d", "angular_coordinate_system": "conic"}),
+        "time_convention": "exp(+jwt)", "polarization_basis": "cavity theta/phi",
+        **point_pattern_convention_metadata(),
+    }
+    if solver_diagnostics is not None:
+        payload["solver_metadata_json"] = np.asarray(_body_solver_metadata_json(solver_diagnostics, frequencies))
+    return os.path.abspath(_save_grim_npz(payload, out_path))
 
 
 def _validate_declared_coherent_base(base_payload, label):

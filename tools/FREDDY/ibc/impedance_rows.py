@@ -106,15 +106,21 @@ def stack_test_points(frequencies, layers):
     nodes = nodes[(nodes >= first) & (nodes <= last)]
     if nodes.size < 2 or not bulk:
         return nodes[1:-1]
-    phase, sharpness = np.zeros(nodes.size - 1), 1.
+    phase, sharpness, impedance = np.zeros(nodes.size - 1), 1., 0.
     for layer in bulk:
         eps, mu = (np.abs(v) for v in layer_properties_many(layer, nodes.tolist()))
         turns = nodes * np.sqrt(eps * mu)
         phase += (np.abs(np.diff(turns)) + np.diff(nodes)) * 2e9 * np.pi / C0 * layer.thickness_m
         sharpness = max(sharpness, np.sqrt(np.max(np.maximum(eps / mu, mu / eps))))
-    travelled = np.concatenate(([0.], np.cumsum(phase)))
-    count = min(MAX_TEST_POINTS, int(np.ceil(travelled[-1] * sharpness / PHASE_STEP)) + 1)
-    return np.union1d(nodes, np.interp(np.linspace(0, travelled[-1], count + 1), travelled, nodes))[1:-1]
+        impedance = max(impedance, ETA0 * np.sqrt(np.max(mu / eps)))
+    # A sheet of low resistance reflects too. The impedance behind it lies between 0 and its
+    # resistance, which changes nothing below a resistance that the layers can't raise enough.
+    felt = ETA0 * ROW_TOLERANCE / 2 / sharpness**2
+    sharpness = max([sharpness, *(1 + impedance / layer.sheet_resistance for layer in layers
+                                  if layer.is_sheet and layer.sheet_resistance > felt)])
+    traveled = np.concatenate(([0.], np.cumsum(phase)))
+    count = min(MAX_TEST_POINTS, int(np.ceil(traveled[-1] * sharpness / PHASE_STEP)) + 1)
+    return np.union1d(nodes, np.interp(np.linspace(0, traveled[-1], count + 1), traveled, nodes))[1:-1]
 
 
 def refine_stack_rows(frequencies, layers, **options) -> RefinedRows:

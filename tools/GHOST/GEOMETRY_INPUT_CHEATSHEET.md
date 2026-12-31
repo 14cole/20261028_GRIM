@@ -145,11 +145,11 @@ keeps the per-segment values defined above.
 base/fine complex-field mesh-convergence check.
 It uses the same nominal density as `N = -20`, rather than searching for an
 optimal value of `N`. The actual panel count depends on primitive length,
-frequency, materials, and geometry refinement rules. In the GUI, the **Automatic**
-mesh is the default for 2D monostatic runs and can
-adapt the mesh and polynomial order. **Fixed, compared with a finer mesh**
-compares the mesh of the geometry with a finer copy; it is the default for BoR and bistatic
-runs. **Fixed, not checked** skips that comparison. These checks preserve
+frequency, materials, and geometry refinement rules. In the GUI, **Fixed, not checked**
+is the default for 2D monostatic runs. It solves the mesh of the geometry as it is.
+**Fixed, compared with a finer mesh**
+compares that mesh with a finer copy; it is the default for BoR and bistatic
+runs. **Automatic** can adapt the mesh and polynomial order of 2D monostatic runs. These checks preserve
 the drawn geometry, so they do not repair an overly coarse polygon used to
 represent a curved surface.
 There is no longer an implicit 2,000-element-per-primitive cap; explicit
@@ -679,6 +679,57 @@ Dielectrics:
 The outer TYPE 3 contour provides the air interface. A standalone TYPE 5 line
 is only a boundary-definition fragment, not a complete scattering geometry.
 Close each intended material region or join its boundaries consistently.
+
+## BoR: a fastener in a flat skin
+
+Draw half of the fastener's outline from the axis outward, with the outer end up, and end it on the skin
+around it at Y = 0. Choose **Fastener in a flat skin** under **Outline** on the Solver page. GHOST adds the
+rest of the skin.
+
+A bare rivet with a drive hole and an open gap around its head, in inches:
+
+```
+Title: rivet
+Segment: outline 2
+properties: 2 0 0 0 0
+0      -0.08  0.1    -0.08
+0.1    -0.08  0.1     0
+0.1     0     0.1875  0
+0.1875  0     0.1875 -0.06
+0.1875 -0.06  0.1995 -0.06
+0.1995 -0.06  0.1995  0
+0.1995  0     0.35    0
+IBCS_Resistances:
+Dielectrics:
+```
+
+On a coated skin, end every line of the skin at the same X: TYPE 3 on top, TYPE 5 between layers, TYPE 4 at the
+metal. The Y = 0 line can be any of them. It is where the points of Assembly lie, so take the
+one that the body's mesh follows. A coating with little loss must be thinner than about 0.08 wavelengths in it.
+Otherwise it guides a wave that comes back from the plates' edges, and GHOST stops with a message.
+The same rivet in a coated skin, its gap still open:
+
+```
+Title: rivet in a coated skin
+Segment: outline 2
+properties: 2 0 0 0 0
+0      -0.08  0.1    -0.08
+0.1    -0.08  0.1     0
+0.1     0     0.1875  0
+0.1875  0     0.1875 -0.1
+0.1875 -0.1   0.1995 -0.1
+0.1995 -0.1   0.1995 -0.04
+Segment: coat 3
+properties: 3 0 0 1 0
+0.1995 -0.04  0.1995  0
+0.1995  0     0.35    0
+Segment: metal 4
+properties: 4 0 0 1 0
+0.1995 -0.04  0.35   -0.04
+IBCS_Resistances:
+Dielectrics:
+1 8 -0.5 1.5 -0.8
+```
 
 ## 2D versus BoR support
 

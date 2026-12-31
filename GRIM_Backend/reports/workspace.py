@@ -15,6 +15,7 @@ import tempfile
 import time
 import weakref
 from collections import Counter
+from contextlib import suppress
 from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
@@ -34,6 +35,7 @@ from GRIM_Backend.reports.plot_data import (
 from GRIM_Backend.reports.report import (
     DEFAULT_AZIMUTH_TEMPLATE_LAYOUT,
     DEFAULT_FREQUENCY_TEMPLATE_LAYOUT,
+    PlotRenderStyle,
     PlotSpec,
     PresentationPlan,
     POINTS_PER_INCH,
@@ -50,11 +52,12 @@ from GRIM_Backend.reports.report import (
     plan_frequency_slides,
     render_master_legend_png,
     render_plot_png,
+    slide_title_warnings,
     wrap_text,
 )
 from GRIM_Backend.reports.statistics import (
-    DISTRIBUTION_KINDS, STATISTICAL_KINDS, azimuth_coverage_warnings, level_samples,
-    build_statistical_specs,
+    DISTRIBUTION_KINDS, STATISTICAL_KINDS, azimuth_coverage_warnings,
+    build_statistical_specs, level_samples, uneven_azimuth_warnings,
 )
 
 
@@ -63,6 +66,7 @@ _MAX_AZIMUTH_REPORT_FREQUENCIES = 60
 # Interference nulls sit within roughly 40 dB of a curve's median. A level this
 # much lower is a numerically zero field, not a feature worth scaling to.
 _NUMERICAL_NULL_DROP_DB = 60.0
+_LINE_PATTERNS = ("-", "--", ":", "-.")
 DEFAULT_POWERPOINT_TEMPLATE = (
     Path(__file__).resolve().parent / "templates" / "GRIM_Report_Template.pptx"
 )
@@ -181,6 +185,24 @@ def _finite_common_y_limits(plots: Sequence[PlotSpec]) -> tuple[float, float]:
     if rounded_high <= rounded_low:
         rounded_high = rounded_low + step
     return float(rounded_low), float(rounded_high)
+
+
+def _line_patterns(chosen: Sequence[str | None], own_color: Sequence[bool], usual: str) -> list[str]:
+    """Return the line pattern of each dataset. ``chosen`` holds the user's own, or None.
+
+    The default colors repeat after the last one. A dataset that gets one again
+    takes a pattern that no other dataset in this color has.
+    """
+
+    colors = len(PlotRenderStyle().default_colors)
+    order = (usual, *(pattern for pattern in _LINE_PATTERNS if pattern != usual))
+    patterns = list(chosen)
+    for index, pattern in enumerate(chosen):
+        if pattern is None:
+            taken = {patterns[other] for other in range(index % colors, len(patterns), colors)
+                     if not own_color[other]} if index >= colors and not own_color[index] else ()
+            patterns[index] = next((free for free in order if free not in taken), usual)
+    return patterns
 
 
 def _automatic_scale_warnings(plots: Sequence[PlotSpec]) -> tuple[str, ...]:
@@ -349,6 +371,8 @@ if GUI_AVAILABLE:
             self._template_path = template_path
             self._template_layouts = dict(template_layouts)
             self._overwrite = overwrite
+            self.notes: list[str] = []      # What the user should know about a saved report.
+            self.deck: tuple[int, ...] | None = None    # The sections it exports, if it exports the deck.
 
         @Slot()
         def run(self) -> None:
@@ -359,6 +383,7 @@ if GUI_AVAILABLE:
                 if self._template_path is not None:
                     kwargs["template_path"] = self._template_path or None
                     kwargs["overwrite"] = self._overwrite
+                    kwargs["notes"] = self.notes
                 if self._template_layouts:
                     kwargs["template_layouts"] = self._template_layouts
                 from GRIM_Backend.datasets.result_storage import configured_working_folder
@@ -1767,11 +1792,18 @@ if GUI_AVAILABLE:
             global_style = str(self.global_line_style_combo.currentData() or "-")
             values: list[PlotSpec] = []
             for plot in plots:
+                dataset_ids = [
+                    entries[index].dataset_id if index < len(entries) else ""
+                    for index in range(len(plot.series))
+                ]
+                patterns = _line_patterns(
+                    [self._series_line_styles.get(dataset_id) for dataset_id in dataset_ids],
+                    [bool(self._series_line_colors.get(dataset_id, series.color))
+                     for dataset_id, series in zip(dataset_ids, plot.series)],
+                    global_style,
+                )
                 styled_series = []
-                for index, series in enumerate(plot.series):
-                    dataset_id = (
-                        entries[index].dataset_id if index < len(entries) else ""
-                    )
+                for dataset_id, pattern, series in zip(dataset_ids, patterns, plot.series):
                     styled_series.append(
                         replace(
                             series,
@@ -1782,10 +1814,7 @@ if GUI_AVAILABLE:
                                     global_width,
                                 )
                             ),
-                            line_style=self._series_line_styles.get(
-                                dataset_id,
-                                global_style,
-                            ),
+                            line_style=pattern,
                         )
                     )
                 values.append(replace(plot, series=tuple(styled_series)))
@@ -1886,7 +1915,15 @@ if GUI_AVAILABLE:
             if not missing:
                 self._selection_notices.pop("frequencies", None)
                 return
-            listed = ", ".join(_format_number(value) for value in missing[:4])
+            shown = self._display_axis_values(
+                self._availability.frequencies, str(self._availability.frequency_unit), "frequency"
+            )
+            count = Counter(map(_format_number, (*missing, *shown)))
+            # More digits, as in the list, where two frequencies would read the same.
+            listed = ", ".join(
+                f"{value:.12g}" if count[_format_number(value)] > 1 else _format_number(value)
+                for value in missing[:4]
+            )
             more = ", …" if len(missing) > 4 else ""
             self._selection_notices["frequencies"] = (
                 f"{len(missing)} of {len(self._wanted_frequencies or ())} chosen "
@@ -2707,7 +2744,8 @@ if GUI_AVAILABLE:
                     horizontal_value(plot, value)
                     for plot in plots
                     for series in plot.series
-                    for value in series.x
+                    # The ends of a distribution's curve are no samples.
+                    for value in (level_samples(plot, series) if plot.kind in DISTRIBUTION_KINDS else series.x)
                 ),
                 x_limits,
                 "horizontal-axis",
@@ -2887,6 +2925,11 @@ if GUI_AVAILABLE:
                 )
                 if kind in STATISTICAL_KINDS:
                     self._last_plan_warnings += azimuth_coverage_warnings(datasets)
+                    sectors = kind == "sector_stats"
+                    # A maximum has no weights.
+                    if not sectors or self.sector_statistic_combo.currentData() != "max":
+                        self._last_plan_warnings += uneven_azimuth_warnings(
+                            datasets, sector_width_deg=self.sector_width_spin.value() if sectors else None)
                     self._last_plan_warnings += repeated_look_warnings(
                         datasets, elevation=elevation, polarization=polarization,
                         frequencies=frequencies)
@@ -2954,6 +2997,7 @@ if GUI_AVAILABLE:
                     y_tick_step=y_tick_step,
                 )
                 if azimuth_band is not None:
+                    self._last_plan_warnings += uneven_azimuth_warnings(datasets, azimuth_band=azimuth_band)
                     self._last_plan_warnings += repeated_look_warnings(
                         datasets, elevation=elevation, polarization=polarization,
                         azimuth_band=azimuth_band)
@@ -3041,6 +3085,7 @@ if GUI_AVAILABLE:
                         " This preview is not part of the deck. Add it to the deck, "
                         "or choose Preview deck to export the deck."
                     )
+            warnings += slide_title_warnings(plan)
             if warnings:
                 warning_text = "\n".join(f"• {warning}" for warning in warnings)
                 self.axis_warning_label.setText(warning_text)
@@ -3070,15 +3115,22 @@ if GUI_AVAILABLE:
             )
             self._update_navigation()
 
+        def _turn_to_slide(self, slide_index: int) -> None:
+            shown = self._current_slide_index
+            self._current_slide_index = slide_index
+            try:
+                self._render_current_slide()
+            except Exception as exc:
+                self._current_slide_index = shown
+                with suppress(Exception):
+                    self._render_current_slide()    # Its images are there already.
+                self._show_error(str(exc))
+
         @Slot()
         def previous_slide(self) -> None:
             if self._preview_plan is None or self._current_slide_index <= 0:
                 return
-            self._current_slide_index -= 1
-            try:
-                self._render_current_slide()
-            except Exception as exc:
-                self._show_error(str(exc))
+            self._turn_to_slide(self._current_slide_index - 1)
 
         @Slot()
         def next_slide(self) -> None:
@@ -3086,11 +3138,7 @@ if GUI_AVAILABLE:
                 return
             if self._current_slide_index >= len(self._preview_plan.slides) - 1:
                 return
-            self._current_slide_index += 1
-            try:
-                self._render_current_slide()
-            except Exception as exc:
-                self._show_error(str(exc))
+            self._turn_to_slide(self._current_slide_index + 1)
 
         def _update_navigation(self) -> None:
             usable = self._preview_plan is not None and self._preview_is_current
@@ -3212,6 +3260,7 @@ if GUI_AVAILABLE:
 
         def _start_export(self, worker: _ExportWorker, operation: str,
                           message: str, succeeded: Callable[[str], None]) -> bool:
+            worker.deck = self._deck_keys() if self._preview_is_deck else None
             thread = QThread(self)
             worker.moveToThread(thread)
             thread.started.connect(worker.run)
@@ -3235,8 +3284,9 @@ if GUI_AVAILABLE:
         def _export_succeeded(self, path: str) -> None:
             self._last_error = ""
             self._last_exported_presentation = path
+            self._remember_export(path)
             self.open_presentation_button.setEnabled(True)
-            self._set_status(f"PowerPoint report saved: {path}")
+            self._set_status(" ".join((f"PowerPoint report saved: {path}", *getattr(self._worker, "notes", ()))))
             self.report_exported.emit(path)
 
         @Slot(str)
@@ -3247,6 +3297,7 @@ if GUI_AVAILABLE:
         def _images_export_succeeded(self, path: str) -> None:
             self._last_error = ""
             self._last_exported_images = path
+            self._remember_export(path)
             self._set_status(f"PNG images saved: {path}")
             self.images_exported.emit(path)
 

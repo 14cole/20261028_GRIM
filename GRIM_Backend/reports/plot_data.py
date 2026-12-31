@@ -1203,17 +1203,19 @@ def repeated_look_warnings(
 
 def _power_percentile_columns(
     values: np.ndarray, percentile: float, *, interpolate: bool = False
-) -> np.ndarray:
-    """Score valid linear powers, retaining zeros and all-missing frequencies."""
+) -> tuple[np.ndarray, np.ndarray]:
+    """Score valid linear powers, retaining zeros and all-missing frequencies.
+
+    Also return how many samples of each frequency are valid.
+    """
 
     matrix = np.asarray(values, dtype=float)
     if matrix.ndim != 2:
         raise ValueError("Azimuth-band percentile input must be a 2-D sample matrix.")
-    result, _counts = reduce_power(
+    return reduce_power(
         matrix,
         {"mode": "percentile", "percentile": percentile, "interpolate": interpolate},
     )
-    return result
 
 
 def build_frequency_spec(
@@ -1309,6 +1311,7 @@ def build_frequency_spec(
     primary_angle_label = "Azimuth"
     secondary_angle_label = "Elevation"
     series: list[PlotSeries] = []
+    valid_counts: set[int] = set()
     for dataset, azimuth_indices in zip(selected, azimuth_rows):
         grid = dataset.grid
         elevation_index = _exact_index(
@@ -1348,10 +1351,11 @@ def build_frequency_spec(
                 source[azimuth_indices, elevation_index, :, polarization_index],
                 dtype=float,
             )[:, order]
-            power_score = _power_percentile_columns(
+            power_score, valid = _power_percentile_columns(
                 _power_once(raw_band, grid.azimuths[azimuth_indices], band_period),
                 band_request[1], interpolate=azimuth_interpolate
             )
+            valid_counts.update(valid.tolist())
             if not np.any(np.isfinite(power_score)):
                 raise ValueError(
                     f"Dataset {dataset.name!r} has no valid linear-power samples "
@@ -1377,11 +1381,15 @@ def build_frequency_spec(
         display_band = _convert_angles(native_band, native_azimuth_unit, angle_unit)
         wrap_label = " (wrap)" if native_band[0] > native_band[1] else ""
         method_label = "interpolated" if azimuth_interpolate else "nearest rank"
+        fewest, most = min(valid_counts), max(valid_counts)
+        valid_label = "" if fewest == band_directions else (
+            f", {fewest} valid" if fewest == most else f", {fewest} to {most} valid"
+        )
         azimuth_title = (
             f"P{_format_value(percentile)} across {primary_angle_label} "
             f"[{_format_value(display_band[0])}, {_format_value(display_band[1])}] "
             f"{angle_unit}{wrap_label} "
-            f"({band_directions} common samples; linear power, {method_label})"
+            f"({band_directions} common samples{valid_label}; linear power, {method_label})"
         )
         azimuth_id = (
             f"band_{_format_value(display_band[0])}_"

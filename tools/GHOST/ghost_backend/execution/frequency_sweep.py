@@ -32,7 +32,7 @@ _BISTATIC_SOLVERS = _BISTATIC_FIXED_SOLVERS + ('solve_bistatic_rcs_2d_certified'
 _ALLOWED_SOLVERS = ('solve_monostatic_rcs_2d', 'solve_monostatic_rcs_2d_survey',
                     'solve_monostatic_rcs_2d_certified') + _BISTATIC_SOLVERS
 _BOR_SOLVERS = ('solve_monostatic_rcs_bor', 'solve_monostatic_rcs_bor_survey',
-                'solve_monostatic_rcs_bor_certified')
+                'solve_monostatic_rcs_bor_certified', 'solve_fastener_rcs_bor')
 
 
 class _StopFlag:
@@ -54,6 +54,12 @@ def _initialize(stop, progress):
     os.environ['GHOST_TILE_PROCESSES'] = '0'
 
 
+def _bor_solvers():
+    from ghost_backend.bor import dispatch
+    from ghost_backend.bor.fastener import solve_fastener_rcs_bor
+    return {**{name: getattr(dispatch, name) for name in _BOR_SOLVERS[:-1]}, _BOR_SOLVERS[-1]: solve_fastener_rcs_bor}
+
+
 def _compute(payload):
     recovery = None
     if payload.get('recovery_directory'):
@@ -61,9 +67,7 @@ def _compute(payload):
         recovery = RecoveryRun.open(payload['recovery_directory'])
         recovery.verify_inputs()
     is_bor = payload['solver'] in _BOR_SOLVERS
-    if is_bor:
-        from ghost_backend.bor import dispatch as solver
-    else:
+    if not is_bor:
         from ghost_backend.twod import solver
     from ghost_backend.twod.checkpoints import FrequencyCheckpoints
     from ghost_backend.twod.preparation import preparation_scope, sweep_mesh_scope
@@ -100,7 +104,8 @@ def _compute(payload):
             execution_scope(worker_options, limit_blas=True,
                             assembly_threads=payload['cpus'], memory_budget_gib=payload['memory_gib']), \
             batch_selection_scope(payload['selection']):
-        result = getattr(solver, payload['solver'])(**arguments)
+        solve = _bor_solvers()[payload['solver']] if is_bor else getattr(solver, payload['solver'])
+        result = solve(**arguments)
     profile = result.get('metadata', {}).get('runtime_profile')
     result.setdefault('metadata', {})['frequency_worker'] = dict(
         cpus=payload['cpus'], memory_reservation_gib=payload['memory_gib'])
@@ -123,16 +128,16 @@ def _solver_name(solve):
     name = getattr(solve, '__name__', '')
     if name in _ALLOWED_SOLVERS and getattr(solver, name) is solve:
         return name
-    if name in _BOR_SOLVERS:
-        from ghost_backend.bor import dispatch
-        if getattr(dispatch, name) is solve:
-            return name
+    if name in _BOR_SOLVERS and _bor_solvers()[name] is solve:
+        return name
     return None
 
 
-def _plan_bor(arguments, options, certified, frequencies, workers, budget, cores, output_frequency_count=None):
+def _plan_bor(arguments, options, certified, frequencies, workers, budget, cores, output_frequency_count=None,
+              fastener=False):
     """Use the solve's resource preview; convert decimal BoR GB to scheduler GiB."""
     from ghost_backend.bor.dispatch import estimate_bor_resources
+    from ghost_backend.bor.fastener import estimate_fastener_resources
     from ghost_backend.runs.quality import validate_mesh_convergence_policy
     from ghost_backend.execution.options import execution_scope
     cpus = max(1, cores // workers)
@@ -149,7 +154,8 @@ def _plan_bor(arguments, options, certified, frequencies, workers, budget, cores
             raise InterruptedError('Frequency sweep planning canceled.')
         try:
             with execution_scope({}, assembly_threads=cpus, memory_budget_gib=budget):
-                candidate = estimate_bor_resources(arguments['geometry_snapshot'], frequency,
+                estimate = estimate_fastener_resources if fastener else estimate_bor_resources
+                candidate = estimate(arguments['geometry_snapshot'], frequency,
                     arguments['elevations_deg'], workers=mode_workers, mesh_certification=certified,
                     frequency_count=(len(arguments['frequencies_ghz']) if output_frequency_count is None
                                      else output_frequency_count), bor_options=options, **controls)
@@ -356,6 +362,8 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                       else min(64*1024**2, max(0., budget)*1024**3*.02))
     planner = _plan_bor if is_bor else _plan
     planning = {'output_frequency_count': 1} if is_bor and recovery_directory is not None else {}
+    if name == 'solve_fastener_rcs_bor':
+        planning['fastener'] = True
     if is_bistatic:
         from ghost_backend.twod.samples import compact_samples_enabled
         # In-memory Python callers can request ordinary row dictionaries.

@@ -11,12 +11,14 @@ from unittest import mock
 
 import numpy as np
 
-from GRIM_Backend.assembly.calculation import workflow
+from GRIM_Backend.assembly.calculation import placed_response, workflow
 from GRIM_Backend.assembly.calculation.body_axes import recorded_azimuth
 from GRIM_Backend.assembly.pieces import piece_problem
 from GRIM_Backend.assembly.calculation.inspector import ContributionInspector, part_cut
+from GRIM_Backend.assembly.calculation.pieces import Piece, cross_pol_note
 from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
-from GRIM_Backend.assembly.gaps import made_from, response_traits, subtract_gap
+from GRIM_Backend.assembly.calculation.ring_gaps import RingGap, gap_places
+from GRIM_Backend.assembly.gaps import made_from, response_traits, sort_pair, subtract_gap
 from GRIM_Backend.assembly.line_points import Skin
 from GRIM_Backend.assembly.placed_points import check_points, lay_points, point_rows, read_points
 from GRIM_Backend.datasets.grid import RcsGrid
@@ -658,6 +660,109 @@ class RingGaps(RoundBodies):
         self.features(plan)
         np.testing.assert_allclose(amplitude(load(plan.output_path)), amplitude(load(self.dir / "notched.grim")), atol=1e-12)
 
+    def test_a_shallow_gap_beside_a_deep_one(self):
+        """The body has the shallow one already, so the pair with both would add it again."""
+        shallow = [(0.1, -0.28), (0.0995, -0.28), (0.0995, -0.3), (0.1, -0.3)]
+        self.round("both.grim", [*self.notched[:-2], *shallow, *self.notched[-2:]], 0.05)
+        self.round("shallow.grim", [*self.TUBE[:2], *shallow, *self.TUBE[2:]], 0.03)
+        both = self.pair("both.grim", "tube.grim")
+        self.assertEqual(len(self.ringed("tube.grim", both).ring_paths_cad_m["Joint"]), 2)
+        for body in ("shallow.grim", "notched.grim"):
+            with self.subTest(body), self.assertRaisesRegex(ValueError, "already in the shape of the body.* count twice"):
+                self.ringed(body, both)
+        self.assertEqual(len(self.ringed("shallow.grim", self.pair("both.grim", "shallow.grim")).ring_paths_cad_m), 1)
+        # A nose that is drawn with other points is no gap.
+        nose = lambda count: [(0.1 * np.sin(turn), 0.3 + 0.2 * np.cos(turn)) for turn in np.linspace(0.0, np.pi / 2, count)]
+        gaps = gap_places(np.array([*nose(40), *self.notched[2:]]), np.array([*nose(33), *self.TUBE[2:]]))
+        self.assertEqual([round(gap["depth"], 6) for gap in gaps], [0.01])
+
+    def test_a_shallow_gap_without_a_sharp_corner(self):
+        """It goes in and out again, however slowly. A curve that is drawn with other points does not."""
+        ramps = [(0.1, -0.26), (0.0995, -0.27), (0.0995, -0.3), (0.1, -0.31)]
+        self.round("both.grim", [*self.notched[:-2], *ramps, *self.notched[-2:]], 0.05)
+        self.round("shallow.grim", [*self.TUBE[:2], *ramps, *self.TUBE[2:]], 0.03)
+        with self.assertRaisesRegex(ValueError, "already in the shape of the body.* count twice"):
+            self.ringed("shallow.grim", self.pair("both.grim", "tube.grim"))
+
+        def skin(height):       # a rounded nose, a tube, a flare and a tail that narrows
+            return np.where(height > 1.6, 0.1 * np.sqrt(np.maximum(1.0 - ((height - 1.6) / 0.4)**2, 0.0)), np.where(
+                height > 0.8, 0.1, np.where(height > 0.4, 0.1 + 0.15 * (0.8 - height),
+                                            0.13 + 0.03 * np.cos(np.pi * (0.4 - height) / 0.4))))
+
+        def drawn(count, *changes):
+            heights = np.unique(np.concatenate([1.6 + 0.4 * np.sin(np.linspace(0.0, np.pi / 2, count)), np.linspace(
+                0.0, 0.4, count), [0.8]]))
+            for change in changes:
+                heights = np.concatenate([heights[(heights < change[0, 0]) | (heights > change[-1, 0])], change[:, 0]])
+            heights = np.sort(heights)[::-1]
+            off = sum((np.interp(heights, *change.T, left=0.0, right=0.0) for change in changes), np.zeros(len(heights)))
+            return np.concatenate([[[0.0, 2.0]], np.stack([skin(heights) + off, heights], axis=1)[1:], [[0.0, 0.0]]])
+
+        deep = np.array([(1.2, 0.0), (1.2 + 1e-9, -0.01), (1.22, -0.01), (1.22 + 1e-9, 0.0)])
+        for count, other in ((60, 60), (60, 47), (60, 200)):
+            clean = drawn(other)
+            self.assertEqual(len(gap_places(drawn(count, deep), clean)), 1, (count, other))
+            for middle in (1.8, 1.58, 0.83, 0.6, 0.3):
+                for depth in (-0.0009, 0.0004):
+                    for wide, shape in ((0.02, [(-1, 0), (0, 1), (1, 0)]), (0.04, [(-1, 0), (-0.5, 1), (0.5, 1), (1, 0)]), (
+                            0.03, [(turn / np.pi, (1.0 + np.cos(turn)) / 2.0) for turn in np.linspace(-np.pi, np.pi, 17)])):
+                        change = np.array([(middle + wide / 2.0 * along, depth * share) for along, share in shape])
+                        with self.subTest(count=count, other=other, middle=middle, depth=depth, points=len(shape)):
+                            found = gap_places(drawn(count, deep, change), clean)
+                            self.assertEqual(len(found), 2)
+                            shallow = min(found, key=lambda gap: gap["depth"])
+                            self.assertAlmostEqual(shallow["deepest"][1], middle, delta=wide / 2.0)
+
+    def test_a_wide_shallow_gap_that_ends_where_a_flare_begins(self):
+        """Beside a deep one, and whether or not the other outline has a point in it."""
+        front, deep = [(0.0, 0.5), (0.1, 0.5)], [(0.1, 0.2), (0.09, 0.19), (0.1, 0.18)]
+        shallow = [(0.1, 0.02), (0.0995, 0.0), (0.1, -0.02)]
+        for before in (0.0001, 0.001, 0.005, 0.015):
+            tail = [(0.1, -0.02 - before), (0.12, -0.05), (0.12, -0.5), (0.0, -0.5)]
+            for between in ([], [(0.1, -0.01)], [(0.1, 0.0)], [(0.1, 0.01)]):
+                with self.subTest(before=before, between=between):
+                    gaps = gap_places(np.array([*front, *deep, *shallow, *tail]), np.array([*front, *between, *tail]))
+                    self.assertEqual([round(gap["depth"], 6) for gap in gaps], [0.01, 0.0005])
+
+    def test_a_wide_shallow_gap_with_one_end_in_the_corner_of_a_flare(self):
+        """Beside a deep one. The skin can get wider or narrower there, behind the gap or in front of it."""
+        deep, shallow = [(0.1, 0.2), (0.09, 0.19), (0.1, 0.18)], [(0.1, 0.02), (0.0995, 0.0), (0.1, -0.02)]
+        for far in (0.12, 0.08):
+            with_gap = np.array([(0.0, 0.5), (0.1, 0.5), *deep, *shallow, (far, -0.05), (far, -0.5), (0.0, -0.5)])
+            clean = np.array([(0.0, 0.5), (0.1, 0.5), (0.1, -0.02), (far, -0.05), (far, -0.5), (0.0, -0.5)])
+            for name, turn in (("behind", 1), ("in front", -1)):
+                with self.subTest(far=far, corner=name):
+                    gaps = gap_places(with_gap[::turn] * [1, turn], clean[::turn] * [1, turn])
+                    self.assertEqual(sorted(round(gap["depth"], 6) for gap in gaps), [0.0005, 0.01])
+
+    def test_a_joint_drawn_with_few_decimals_keeps_its_two_files_apart(self):
+        """An ogive on a tube, each file with points of its own to 0.1 mm or 0.001 in."""
+        def drawn(count, *joint, unit):
+            nose = [(0.15 * (1.0 - share**2), 0.2 + 0.7 * share) for share in np.linspace(1.0, 0.0, count)]
+            path = np.array([*nose, *joint, (0.15, -0.37), (0.11, -0.4), (0.0, -0.4)])
+            return np.round(path / unit) * unit
+
+        groove = [(0.15, 0.1), (0.145, 0.1), (0.145, 0.0873), (0.15, 0.0873)]
+        for unit in (1e-4, 0.0254e-3):
+            for count, other in ((41, 38), (60, 47), (80, 113), (25, 90)):
+                with self.subTest(unit=unit, count=count, other=other):
+                    self.round("joint.grim", drawn(count, *groove, unit=unit), 0.02)
+                    self.round("clean.grim", drawn(other, unit=unit))
+                    names = str(self.dir / "joint.grim"), str(self.dir / "clean.grim")
+                    self.assertEqual((sort_pair(names), sort_pair(names[::-1])), (names, names))
+                    self.assertEqual(len(RingGap("", *names).gaps), 1)
+
+    def test_frequencies_close_to_each_other_are_told_apart(self):
+        bodies = {2.0: "first", 2.0000005: "second", 3.0: "third"}
+        for wanted in (*bodies, 2.0000004):
+            self.assertEqual(fields._pick_body(bodies, wanted), bodies.get(wanted, "second"))
+        self.round("high.grim", self.notched, frequency=GHZ + 2e-6)
+        with self.assertRaisesRegex(ValueError, "high.grim was not solved at 3 GHz"):
+            self.ringed("tube.grim", self.pair("high.grim", "tube.grim"))
+        self.round("tube_high.grim", self.TUBE, frequency=GHZ + 2e-6)
+        with self.assertRaisesRegex(ValueError, r"notched.grim was not solved at 3\.000002 GHz"):
+            self.ringed("tube_high.grim")
+
     def test_what_does_not_fit_is_refused(self):
         shutil.copy(self.dir / "tube.grim", self.dir / "same.grim")
         self.body("other.grim", self.AZIMUTHS)
@@ -763,6 +868,34 @@ class SolvedPieces(RoundBodies):
         few = dict(study_azimuths_deg=(60.0, 330.0), study_elevations_deg=(20.0,))
         np.testing.assert_allclose(amplitude(self.features(self.with_piece("order.grim", **few))),
                                    self.added[[2, 11]][:, [2]], atol=1e-12)
+
+    def test_the_two_ends_of_a_full_turn_are_one_look(self):
+        def closed(share):
+            def rewrite(payload):
+                for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase"):
+                    payload[key] = np.concatenate([payload[key], payload[key][:1]])
+                payload["azimuths"] = np.append(payload["azimuths"], 360.0)
+                payload["rcs_amp_real"][-1] *= share
+                payload["rcs_amp_imag"][-1] *= share
+                payload["rcs_power"][-1] *= share**2
+            return rewrite
+
+        self.rewrite(self.inlet, "closed.grim", closed(1.0))
+        self.rewrite(self.inlet, "torn.grim", closed(1.5))
+        np.testing.assert_allclose(amplitude(self.features(self.with_piece("closed.grim"))), self.added, atol=1e-12)
+        with self.assertRaisesRegex(ValueError, "torn.grim holds different fields at azimuths 0 and 360 deg, which are the same"):
+            self.with_piece("torn.grim")
+
+        def weak(payload):      # at another frequency, where the field is a thousandth of this one's
+            torn = dict(payload)
+            closed(1.0)(payload), closed(1.5)(torn)
+            for key, scale in (("rcs_amp_real", 1e-3), ("rcs_amp_imag", 1e-3), ("rcs_power", 1e-6), ("rcs_phase", 1.0)):
+                payload[key] = np.concatenate([payload[key], scale * torn[key]], axis=2)
+            payload["frequencies"] = np.append(payload["frequencies"], 2.0 * GHZ)
+
+        self.rewrite(self.inlet, "weak.grim", weak)
+        with self.assertRaisesRegex(ValueError, "weak.grim holds different fields at azimuths 0 and 360 deg"):
+            Piece("Inlet", self.dir / "weak.grim")
 
     def test_a_piece_that_phase_center_moved(self):
         """Solved about another origin than the body, and moved to that of the body."""
@@ -1126,6 +1259,21 @@ class PlacedParts(BuildFiles):
             self.rewrite(self.dir / "sweep.grim", f"{name}.grim", change)
             self.assertNotIn("on its side", response_traits(self.dir / f"{name}.grim"))
 
+    def test_a_fastener_from_ghost_stands_already(self):
+        """GHOST's own run for a fastener in a flat skin gives a file that needs nothing but its points."""
+        level = np.arange(0.0, 91.0, 5.0)
+        vv, hh = bolt(level)
+        fields.save_fastener_grim({GHZ: dict(theta_deg=level, amp_vv=vv, amp_hh=hh)}, str(self.dir / "latch.grim"))
+        self.assertEqual(response_traits(self.dir / "latch.grim"), {"3-D", "own axes"})
+        placed = load_placed_response(self.dir / "latch.grim")
+        stood = load_placed_response(write_round_part(self.dir / "sweep.grim", level, [0.0]), stand_up=True)
+        np.testing.assert_allclose(placed.elevations, level)
+        np.testing.assert_allclose(placed.amplitude[0], stood.amplitude[0][stood.elevations >= 0.0], atol=1e-12)
+        _, plan = self.built("x,y,z\n0.05,0.2,0.1\n", box())
+        self.assertNotIn("lying on its side", " ".join([str(plan.validation_warnings), *plan.record_notes]))
+        with self.assertRaisesRegex(ValueError, "Uncheck Stand it up"):
+            load_placed_response(self.dir / "latch.grim", stand_up=True)
+
     def test_what_a_part_needs_to_be_stood_up(self):
         write_latch(self.dir / "latch.grim")
         write_round_part(self.dir / "short.grim", np.arange(0.0, 61.0, 5.0), [0.0])
@@ -1137,10 +1285,18 @@ class PlacedParts(BuildFiles):
             payload["rcs_power"] = (4.0 * np.pi * (payload["rcs_amp_real"] ** 2 + payload["rcs_amp_imag"] ** 2)).astype(np.float32)
             payload["rcs_phase"] = np.angle(payload["rcs_amp_real"] + 1j * payload["rcs_amp_imag"]).astype(np.float32)
 
+        def weak(payload):      # at another frequency, where the field is a thousandth of this one's
+            torn = {key: np.array(value) for key, value in payload.items()}
+            one_side(torn)
+            for key, scale in (("rcs_amp_real", 1e-3), ("rcs_amp_imag", 1e-3), ("rcs_power", 1e-6), ("rcs_phase", 1.0)):
+                payload[key] = np.concatenate([payload[key], (scale * torn[key]).astype(payload[key].dtype)], axis=2)
+            payload["frequencies"] = np.append(payload["frequencies"], 2.0 * GHZ)
+
         self.rewrite(full, "lopsided.grim", one_side)
+        self.rewrite(full, "weak.grim", weak)
         for name, wrong in (("latch", "latch.grim doesn't say that GHOST solved it lying on its side. Uncheck Stand it up"),
                             ("short", "can't be stood up. That takes azimuths 0 to 90 deg at elevation 0"),
-                            ("lopsided", "isn't of a round part")):
+                            ("lopsided", "isn't of a round part"), ("weak", "isn't of a round part")):
             with self.subTest(name), self.assertRaisesRegex(ValueError, wrong):
                 load_placed_response(self.dir / f"{name}.grim", stand_up=True)
         with self.assertRaisesRegex(ValueError, "azimuths 0 to 90 deg. For a part that lies on its side that isn't enough: "
@@ -1321,6 +1477,63 @@ class PlacedParts(BuildFiles):
             self.assertTrue(np.isnan(skin.at_tips(place, limit=1e-3)).all())
         beside = Skin(TriangleSurface(nose)).at_tips(tip + [[1e-5, -1e-5, 0.0], [0.02, -0.06, 0.0]], limit=1e-3)
         self.assertEqual(np.isnan(beside).all(axis=1).tolist(), [False, True])
+
+    def test_vh_and_hv_that_differ_are_told(self):
+        """The average of the two is used, of a part at points as of one that stays where it was solved."""
+        around, level = np.arange(0.0, 361.0, 30.0), np.arange(0.0, 91.0, 10.0)
+        write_latch(self.dir / "latch.grim", around, level[:-1])
+
+        def with_hv(share):
+            def rewrite(payload):
+                field = payload["rcs_amp_real"] + 1j * payload["rcs_amp_imag"]
+                field = np.concatenate([field, share * field[..., 2:]], axis=-1)
+                payload.update(polarizations=np.array(["VV", "HH", "VH", "HV"]), rcs_amp_real=field.real,
+                               rcs_amp_imag=field.imag, rcs_phase=np.angle(field).astype(np.float32),
+                               rcs_power=(4.0 * np.pi * np.abs(field) ** 2).astype(np.float32))
+            return rewrite
+
+        for share, said, recorded in ((1.0, "", False), (0.5, "Their average is used.", True), (
+                -1.0, "VH and HV have opposite signs in both.grim, so its cross-pol mostly cancels. "
+                "Save it with the same sign for both.", False)):
+            self.rewrite(self.dir / "latch.grim", "both.grim", with_hv(share))
+            parts = {"placed": self.built("x,y,z\n0,0.2,0.1\n", box(), "both.grim")[1], "stays": self.plan(
+                self.dir / "body.grim", line_locations_csv=None, line_datasets={}, study_azimuths_deg=(0.0, 60.0),
+                study_elevations_deg=(60.0,), pieces=(dict(name="Latch", response=str(self.dir / "both.grim")),))}
+            for route, plan in parts.items():
+                with self.subTest(route, share=share):
+                    told = [text for text in plan.validation_warnings if "VH and HV" in text]
+                    self.assertEqual([text.endswith(said) for text in told], [True] * bool(said), told)
+                    self.assertEqual(bool(set(told) & set(plan.record_notes)), recorded)
+        # Straight down it shows in VV and HH too, once they are turned.
+        write_latch(self.dir / "latch.grim", around, level)
+        self.rewrite(self.dir / "latch.grim", "both.grim", with_hv(-1.0))
+        with self.assertRaisesRegex(ValueError, "all azimuths are the same look, .* VH and HV have opposite signs in both.grim"):
+            load_placed_response(self.dir / "both.grim")
+        # At one frequency only, whatever the field is at another one. Rounding is no difference.
+        one, noise = np.exp(1j * np.arange(5.0)), 1e-5 * np.exp(1j * np.arange(5.0)**2)
+        note = lambda *compared: cross_pol_note("a.grim", compared, str.upper)
+        self.assertIsNone(note((one, one, 1.0), (noise, -noise, 1.0)))
+        self.assertIn("opposite signs", note((one, one, 1.0), (1e-3 * one, -1e-3 * one, 1e-3)))
+        self.assertIn("AVERAGE", note((one, one, 1.0), (1e-3 * one, 9e-4 * one, 1e-3)))
+
+    def test_the_look_straight_down_is_read_at_each_frequency_by_itself(self):
+        """One that is a thousand times weaker than another, and turns with the azimuth as that one does not."""
+        around = np.arange(90.0, 451.0, 30.0)
+        cos, sin = np.cos(np.radians(around)), np.sin(np.radians(around))
+        turned = np.stack([4 * cos**2 + sin**2, cos**2 + 4 * sin**2, -3 * cos * sin], axis=-1).astype(complex)
+        wanted = np.array([4.0, 1.0, 0.0])
+        level = np.tile(np.array([1.0, 1.0, 0.0], complex), (len(around), 1))
+        fixed = np.tile(wanted.astype(complex), (len(around), 1))
+        for strong, weak in ((level, turned), (level, fixed), (fixed, turned), (turned, fixed), (turned, turned)):
+            rows = np.stack([strong, 1e-4 * weak], axis=1)
+            most = np.abs(rows).max(axis=(0, 2))
+            seen = placed_response._straight_down(rows, around, 90.0, "part.grim", most)
+            for index, (held, scale) in enumerate(((strong, 1.0), (weak, 1e-4))):
+                np.testing.assert_allclose(seen[:, index], np.tile(
+                    scale * (level[0] if held is level else wanted), (len(around), 1)), atol=1e-12)
+        for torn in ((0.1, 0.1), (0.0, 0.1), (0.1, 0.0)):
+            with self.subTest(torn=torn), self.assertRaisesRegex(ValueError, "all azimuths are the same look"):
+                placed_response._straight_down(rows * (1.0 + cos[:, None] * torn)[..., None], around, 90.0, "part.grim", most)
 
     def test_what_a_placed_part_needs(self):
         level = np.arange(0.0, 91.0, 10.0)
@@ -1646,6 +1859,74 @@ class MirrorImages(BuildFiles):
                     self.build(**self.MIRROR)
                 self.build(point_response_settings=self.MIRROR["point_response_settings"], shadow=False,
                            enabled_line_ids=())
+
+    def test_a_stretch_counts_once(self):
+        """Of two lines with the same response, or of one that runs over itself."""
+        def told(lines, parts=None, **options):
+            self.place(lines=lines)
+            if parts:
+                text = (self.dir / "lines.csv").read_text().splitlines()
+                (self.dir / "lines.csv").write_text("\n".join(
+                    [text[0], *(row.replace(",seam,", f",{part},", 1) for row, part in zip(text[1:], parts))]))
+            try:
+                self.build(point_locations_csv=None, point_datasets={}, **options)
+            except ValueError as exc:
+                return str(exc)
+            return ""
+
+        inch, mirror = 0.0254, dict(line_response_settings=self.MIRROR["line_response_settings"])
+        long = ["a", (0.1, -0.4), (0.1, 0.0)]
+        for shared, said in ((0.0, ""), (0.5e-3, ""), (0.2 * inch, "for 0.2 in"), (5 * inch, "for 5 in")):
+            for other in (["b", (0.1, -shared), (0.1, 0.4)], ["b", (0.1, 0.4), (0.1, 0.2), (0.1, -shared)]):
+                with self.subTest(shared=shared, other=other):
+                    self.assertIn(said, answer := told([long, other]))
+                    self.assertEqual(bool(answer), bool(said), answer)
+            # What is on both sides already, and what Mirror adds to it.
+            other = ["b", (-0.1, 0.4), (-0.1, -shared)]
+            self.assertEqual(told([long, other]), "")
+            self.assertEqual("Mirror" in told([long, other], **mirror), bool(said), shared)
+        self.assertEqual(told([long, ["b", (0.1, 0.4), (0.1, -inch)]]),
+                         "Lines a and b overlap for 1 in near x 3.937, y -0.5, z 5.906 in, so this stretch would count "
+                         "twice. Draw it in one of them only.")
+        # 2 of its 10 in, which is less than what tells a line that crosses the plane from one that runs over its image.
+        self.assertRegex(told([long, ["b", (-0.1, 0.4), (-0.1, -0.01)]], **mirror),
+                         r"^Lines b and a \(mirror\) overlap for 0.394 in .* Draw it in one of them only, or uncheck Mirror\.$")
+        around = [(0.1, 0.0), (0.2, 0.0), (0.2, 0.1), (0.1, 0.1), (0.1, 0.0)]
+        for lines, said in (
+                ([["a", *around]], ""), ([["a", *around, (0.15, 0.0)]], "Line a overlaps itself for .* Draw it once"),
+                ([["a", *around], ["b", (0.1, 0.1), (0.1, 0.3), (0.05, 0.3)]], ""),
+                ([["a", *around], ["b", (0.05, 0.1), (0.3, 0.1)]], "Lines a and b overlap"),
+                ([["a", *around], ["b", (0.05, 0.05), (0.3, 0.05)]], ""),
+                ([["a", *around], ["b", (0.05, 0.102), (0.3, 0.102)]], "")):
+            with self.subTest(lines=lines):
+                self.assertRegex(told(lines), said or "^$")
+        # The rounded corner of a door leaves its straight edge slowly. A seam that ends where it begins shares nothing.
+        for radius, count in ((0.012, 18), (0.05, 18), (0.05, 45), (0.09, 30)):
+            turn = np.linspace(0.0, np.pi / 2, count + 1)
+            corner = [(0.1 - radius * (1.0 - np.cos(each)), 0.1 + radius * np.sin(each)) for each in turn]
+            for door in (["b", (0.1, 0.0), *corner], ["b", *corner[::-1], (0.1, 0.0)]):
+                for past in (0.0, 0.5 * inch):
+                    with self.subTest(radius=radius, count=count, past=past, start=door[1]):
+                        answer = told([["a", (0.1, 0.4), (0.1, 0.1 - past)], door])
+                        self.assertEqual(bool(answer), past > 0.0, answer)
+                        if past:
+                            self.assertAlmostEqual(float(answer.split(" for ")[1].split()[0]), 0.5, delta=0.1)
+        # Parts with the same response, and with another one.
+        write_line_response(self.dir / "other.grim", [0.0, 90.0, 180.0], [GHZ], np.ones((3, 1)), np.ones((3, 1)))
+        shutil.copy(self.dir / "seam.grim", self.dir / "again.grim")
+        for name, twice in (("again", True), ("other", False)):
+            answer = told([long, ["b", (0.1, -0.1), (0.1, 0.4)]], ("seam", "door"), line_datasets={
+                "seam": str(self.dir / "seam.grim"), "door": str(self.dir / f"{name}.grim")})
+            self.assertEqual(answer.startswith("Lines a of seam and b of door overlap for 3.94 in"), twice, answer)
+        for mirrored in (False, True):          # a part with one line has it under the name of the part
+            side = -1.0 if mirrored else 1.0
+            answer = told([["seam", (0.1, -0.4), (0.1, 0.0)], ["upper_door", (side * 0.1, -0.1), (side * 0.1, 0.4)]],
+                          ("seam", "Upper_door"), line_datasets={
+                              name: str(self.dir / "seam.grim") for name in ("seam", "Upper_door")},
+                          line_response_settings={"Upper_door": {"mirror": "x"}} if mirrored else {})
+            self.assertIn(f"Lines seam and Upper door{' (mirror)' * mirrored} overlap", answer)
+        # One that is left out does not count.
+        self.assertEqual(told([long, ["b", (0.1, -0.1), (0.1, 0.4)]], enabled_line_ids=("a",)), "")
 
     def test_a_left_out_placement_stays_out(self):
         self.place([["right", 0.1, 0.1], ["left", -0.1, 0.1]], [["l", (0.1, 0.0), (0.1, 0.1)]])
@@ -2120,7 +2401,7 @@ class FullBuild(BuildFiles):
         checks = [text for text in plan.validation_warnings if text not in plan.record_notes]
         self.assertEqual(len(checks), 2, checks)
         self.assertIn("does not say how it counts azimuth", checks[0])
-        self.assertIn("Solving the feature down to 1.5 GHz", checks[1])
+        self.assertIn("Solving the gap down to 1.5 GHz", checks[1])
         # Everything stays in the saved record, whichever group it is in.
         workflow.execute_feature_assembly(plan)
         record = json.loads(str(load(plan.output_path)["feature_provenance_json"]))
@@ -2157,29 +2438,29 @@ class FullBuild(BuildFiles):
             self.assertEqual(plan.radar_grid["axis_az_deg"], azimuth or 30.0)       # blank: as the first ones
 
     def test_slant_correction_reaches_the_saved_vehicle(self):
-        # A small gap scales as frequency squared, so a look slanted by tau
-        # returns cos(tau)^2 of the uncorrected field.
+        # A small gap scales as frequency squared. A look slanted by tau returns cos(tau)^2
+        # of the uncorrected field with the electric field across the gap, and all of it along the gap.
         angles, stored = np.arange(0.0, 181.0, 5.0), np.arange(1.0, 3.01, 0.05)
         small = 0.01 * np.ones((len(angles), 1)) * (stored[None, :] / GHZ) ** 2
-        write_line_response(self.dir / "small.grim", angles, stored, small, 2.0 * small)
         write_lines(self.dir / "one.csv", [
             ["top", "small", 1, 0.0, -0.05, 0.1, 0.0, 0.05, 0.1, 0, 0, 1, 0, 0, 1]])
         body = self.body("body.grim", [20.0, 45.0, 90.0], elevations=(30.0,))
-        built, plans = {}, {}
-        for corrected in (False, True):
-            plans[corrected] = self.plan(
-                body, f"slant_{corrected}.grim", nose_azimuth_deg=0.0,
-                line_locations_csv=str(self.dir / "one.csv"),
-                line_datasets={"small": str(self.dir / "small.grim")},
-                line_response_settings={"small": {"slant_correction": corrected}})
-            built[corrected] = amplitude(self.features(plans[corrected]))[:, 0, 0]
-        along = np.cos(np.radians(30.0)) * np.cos(np.radians([20.0, 45.0, 90.0]))
-        self.assertGreater(np.abs(built[False]).min(axis=0)[0], 0.0)
-        np.testing.assert_allclose(
-            built[True], built[False] * (1.0 - along ** 2)[:, None],
-            atol=2e-3 * np.abs(built[False]).max())
+        slant = 1.0 - (np.cos(np.radians(30.0)) * np.cos(np.radians([20.0, 45.0, 90.0]))) ** 2
+        for name, along, across, expected in ("along", 1.0, 0.0, np.ones(3)), ("across", 0.0, 1.0, slant):
+            write_line_response(self.dir / "small.grim", angles, stored, along * small, across * small)
+            built, plans = {}, {}
+            for corrected in (False, True):
+                plans[corrected] = self.plan(
+                    body, f"slant_{name}_{corrected}.grim", nose_azimuth_deg=0.0,
+                    line_locations_csv=str(self.dir / "one.csv"),
+                    line_datasets={"small": str(self.dir / "small.grim")},
+                    line_response_settings={"small": {"slant_correction": corrected}})
+                built[corrected] = amplitude(self.features(plans[corrected]))[:, 0, 0]
+            self.assertGreater(np.abs(built[False]).max(axis=1).min(), 0.0)
+            np.testing.assert_allclose(
+                built[True], built[False] * expected[:, None], atol=2e-3 * np.abs(built[False]).max())
         advice = [" ".join(plans[key].validation_warnings) for key in (False, True)]
-        self.assertIn("correct slanted looks", advice[0])
+        self.assertIn('"Gap: correct slanted looks" should be checked', advice[0])
         self.assertNotIn("correct slanted looks", advice[1])
         record = json.loads(str(load(plans[True].output_path)["feature_provenance_json"]))
         self.assertIn('"slant_correction": true', json.dumps(record))
@@ -2199,7 +2480,7 @@ class FullBuild(BuildFiles):
 
 
 class SlantedLooks(Files):
-    """A strip along a line must match the same plate's 3-D physical optics."""
+    """Across a line, the field of a strip must match the same plate's 3-D physical optics."""
 
     WIDTH, LENGTH = 0.03, 0.01
 
@@ -2213,7 +2494,7 @@ class SlantedLooks(Files):
     def test_slanted_strip_equals_the_flat_plate(self):
         angles, stored = np.arange(0.0, 181.0, 1.0), np.arange(1.0, 10.01, 0.25)
         path = self.dir / "strip.grim"
-        write_line_response(path, angles, stored, *plate_strip(self.WIDTH, angles, stored))
+        both = plate_strip(self.WIDTH, angles, stored)
         ends = np.array([[[-self.LENGTH / 2, 0, 0], [self.LENGTH / 2, 0, 0]]])
         up = np.broadcast_to([0.0, 0.0, 1.0], (1, 2, 3))
         slant, turn = (part.ravel() for part in np.radians(np.meshgrid(
@@ -2221,23 +2502,26 @@ class SlantedLooks(Files):
         looks = np.column_stack([np.sin(slant), np.cos(slant) * np.cos(turn),
                                  np.cos(slant) * np.sin(turn)])
         truth = self.plate(10.0, looks)
-        errors = {}
-        for corrected in (False, True):
-            seam = fields.load_seam_from_grim(str(path), 10.0, slant_correction=corrected)
-            one, many = (expand_perimeter(
-                ends, seam, None, looks, segment_normals=up, grazing_taper_deg=0.0,
-                _look_batch_size=size) for size in (1, 8))
-            for key in one:
-                np.testing.assert_allclose(one[key], many[key], atol=1e-15)
-            # A flat PEC plate returns the same VV and HH, and no cross-pol.
-            np.testing.assert_allclose(np.abs(one["F_vh"]), 0.0, atol=1e-9)
-            np.testing.assert_allclose(one["F_vv"], one["F_hh"], atol=1e-9)
-            errors[corrected] = np.abs(one["F_vv"] - truth) / np.abs(truth).max()
-            flat = np.sin(slant) == 0.0
-            np.testing.assert_allclose(one["F_vv"][flat], truth[flat],
-                                       atol=1e-3 * np.abs(truth).max())
-        self.assertLess(errors[True].max(), 5e-3)
-        self.assertGreater(errors[False].max(), 0.1)
+        flat = np.sin(slant) == 0.0
+        # VV and HH together are the field along the line and the one across it. A flat plate returns the same of both.
+        for name, along, across in ("along", 1.0, 0.0), ("across", 0.0, 1.0):
+            write_line_response(path, angles, stored, along * both[0], across * both[1])
+            errors, found = {}, {}
+            for corrected in (False, True):
+                seam = fields.load_seam_from_grim(str(path), 10.0, slant_correction=corrected)
+                one, many = (expand_perimeter(
+                    ends, seam, None, looks, segment_normals=up, grazing_taper_deg=0.0,
+                    _look_batch_size=size) for size in (1, 8))
+                for key in one:
+                    np.testing.assert_allclose(one[key], many[key], atol=1e-15)
+                found[corrected] = one["F_vv"] + one["F_hh"]
+                errors[corrected] = np.abs(found[corrected] - truth) / np.abs(truth).max()
+                self.assertLess(errors[corrected][flat].max(), 1e-3)
+            self.assertGreater(errors[False].max(), 0.1)
+            if name == "across":
+                self.assertLess(errors[True].max(), 5e-3)
+            else:
+                np.testing.assert_array_equal(found[True], found[False])
 
     def test_slant_tables_at_and_beyond_the_stored_band(self):
         angles, stored = np.arange(0.0, 181.0, 30.0), np.array([4.0, 6.0, 10.0])
@@ -2245,9 +2529,10 @@ class SlantedLooks(Files):
         path = self.dir / "gap.grim"
         write_line_response(path, angles, stored[::1], tm, 2.0 * tm)
         seam = fields.load_seam_from_grim(str(path), 10.0, slant_correction=True, delta_sign=-1.0)
-        got, _ = seam.sample(np.full(5, 90.0), np.array([1.0, 0.8, 0.6, 0.4, 0.1]))
-        np.testing.assert_allclose(got / -(1.0 + 1j), [100.0, 68.0, 36.0, 16.0, 16.0], rtol=1e-12)
-        np.testing.assert_allclose(seam.as_electric_line().sample(90.0, 0.6)[0], (1 + 1j) * 36.0)
+        along, across = seam.sample(np.full(5, 90.0), np.array([1.0, 0.8, 0.6, 0.4, 0.1]))
+        np.testing.assert_allclose(along / -(1.0 + 1j), np.full(5, 100.0), rtol=1e-12)
+        np.testing.assert_allclose(across / -(2.0 + 2j), [100.0, 68.0, 36.0, 16.0, 16.0], rtol=1e-12)
+        np.testing.assert_allclose(seam.as_electric_line().sample(90.0, 0.6), [(1 + 1j) * 100.0, -(2 + 2j) * 36.0])
         plain = fields.load_seam_from_grim(str(path), 10.0)
         np.testing.assert_array_equal(plain.sample(45.0, 0.5), plain.sample(45.0))
 
@@ -2262,11 +2547,11 @@ class SlantedLooks(Files):
                 fields._load_grim(str(path)), "gap", requested, slant, enabled))
 
         self.assertIn("about 12.0 dB too strong at 60 deg", advice(80.0, False))
-        self.assertIn("60 deg in TE, where the error is largest", advice(
-            80.0, False, across=small * stored[None, :]))
+        self.assertIn("about 18.1 dB too strong at 60 deg in TE", advice(80.0, False, across=small * stored[None, :]))
+        self.assertEqual(advice(80.0, False, across=np.ones_like(small)), "")       # along the gap nothing is corrected
         self.assertEqual(advice(10.0, False), "")
         self.assertEqual(advice(80.0, False, table=np.ones_like(small)), "")
-        self.assertIn("Solving the feature down to 6.43 GHz",
+        self.assertIn("Solving the gap down to 6.43 GHz",
                       advice(50.0, False, table=small[:, :1], axis=[10.0]))
         self.assertEqual(advice(80.0, True), "")
         self.assertIn("at 5 GHz the slant correction stops at 37 deg",
@@ -2277,9 +2562,9 @@ class SlantedLooks(Files):
     def test_one_warning_for_several_lines(self):
         say = lambda name, slant, much: [
             f"Line response {name!r}: looks reach {slant} deg from broadside to the line and are not corrected for "
-            f"that. If the feature is bare metal, it reads about {much} dB too strong at 60 deg in TE, where the "
-            "error is largest, and \"Bare metal: correct slanted looks\" should be checked."]
-        one, two = say("lower", 90, 13.0), [say("rear", 86, 13.8)[0].replace("in TE", "in TM")]
+            f"that. If the feature is a gap, it reads about {much} dB too strong at 60 deg in TE, and "
+            "\"Gap: correct slanted looks\" should be checked."]
+        one, two = say("lower", 90, 13.0), say("rear", 86, 13.8)
         self.assertEqual(fields.one_for_all({"lower": one, "rear": [], "front": []}), one)
         together, = fields.one_for_all({"lower": one, "rear": two})
         self.assertTrue(together.startswith("Line responses 'lower', 'rear': looks reach 86 deg"), together)
@@ -2519,10 +2804,10 @@ class LineShadows(Files):
                     None, np.cos(rise) * np.asarray(looks) + np.sin(rise) * up, occluder=occluder,
                     segment_normals=placement["segment_normals"], shadow_points=placement["shadow_points"],
                     max_piece_length_m=placement["max_piece_length_m"],
-                    edge_on_shadow_rise_m=placement["edge_on_shadow_rise_m"], **options).values()])
+                    edge_on_shadow_rise_m=placement["edge_on_shadow_rise_wavelengths"] * C0 / (self.GHZ * 1e9), **options).values()])
 
             with self.subTest(name):
-                self.assertAlmostEqual(placement["edge_on_shadow_rise_m"], C0 / (self.GHZ * 1e9) / 16.0)
+                self.assertEqual(placement["edge_on_shadow_rise_wavelengths"], 1.0 / 16.0)
                 along_the_skin = field(0.0)
                 self.assertGreater(np.abs(along_the_skin).max(axis=0).min(), 1e-6)
                 if name == "ring":
@@ -2553,9 +2838,73 @@ class LineShadows(Files):
                     None, [looks], segment_normals=placement["segment_normals"], **options)["F_vv"][0]) for options in (
                         dict(occluder=Occluder(triangles), shadow_points=placement["shadow_points"],
                              max_piece_length_m=placement["max_piece_length_m"],
-                             edge_on_shadow_rise_m=placement["edge_on_shadow_rise_m"]), {}))
+                             edge_on_shadow_rise_m=placement["edge_on_shadow_rise_wavelengths"] * C0 / (self.GHZ * 1e9)), {}))
                 with self.subTest(height=height, looks=looks):
                     self.assertAlmostEqual(shadowed / free, share, places=6)
+
+    def test_a_frequency_is_the_same_whatever_others_are_built_with_it(self):
+        """Beside a wall of 2.8 mm: 1/16 of a wavelength is higher at 5 GHz, 3.7 mm, and lower at 10 GHz, 1.9 mm."""
+        wall = box((0.4, 0.02, 0.0028)) + [0.0, 0.3, 0.1014]
+        triangles = np.concatenate([box(), wall])
+        place, up, along = np.array([0.0, 0.0, 0.1]), np.array([0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0])
+        placement = self.prepare(triangles, [place - 0.1 * along, place + 0.1 * along], [up] * 2)
+        write_line_response(self.dir / "two.grim", *(np.arange(0.0, 181.0, 45.0), [5.0, 10.0]), *[np.full((5, 2), 0.02)] * 2)
+        placement["delta"] = str(self.dir / "two.grim")
+        fastener = dict(location=place, aperture_normal=up, shadow_location=place, edge_on_shadow_location=place,
+                        edge_on_shadow_rise_wavelengths=placement["edge_on_shadow_rise_wavelengths"])
+        looks, occluder = np.array([[0.0, 1.0, 0.0], [0.0, -1.0, 0.0]]), Occluder(triangles)
+
+        def line(name, chosen):
+            path = fields.export_radar_grim(
+                str(self.dir / name), bor_result=None, placements=[placement],
+                azimuths_deg=[90.0, 270.0], elevations_deg=[0.0, 20.0], frequencies_ghz=chosen, occluder=occluder)
+            return np.abs(amplitude(load(path)))
+
+        def point(chosen):
+            seen = fields._point_visibility([fastener], looks, chosen, occluder)
+            return [seen.at(i).to_dense()[0].tolist() for i in range(len(chosen))]
+
+        self.assertEqual(point([5.0, 10.0]), [[True, True], [False, True]])
+        self.assertEqual(point([5.0]) + point([10.0]), point([5.0, 10.0]))
+        together, low, high = line("both.grim", [5.0, 10.0]), line("low.grim", [5.0]), line("high.grim", [10.0])
+        np.testing.assert_allclose(together, np.concatenate([low, high], axis=2), atol=1e-15)
+        behind = together.max(axis=-1).min(axis=(0, 1))         # of the two sides, the one with the wall
+        self.assertGreater(behind[0], 1e-6)
+        self.assertEqual(behind[1], 0.0)
+
+    def test_a_line_along_a_tube_is_seen_alike_from_both_sides(self):
+        """Its flat triangle doesn't hide it from the side toward which the round skin is higher; a wall does."""
+        around = np.radians(15.0 * np.arange(25))
+        ring = 0.05 * np.column_stack([np.cos(around), np.sin(around), 0.0 * around])
+        low, high = ring - [0.0, 0.0, 0.5], ring + [0.0, 0.0, 0.5]
+        tube = np.concatenate([np.stack(each, axis=1) for each in (
+            (low[:-1], low[1:], high[1:]), (low[:-1], high[1:], high[:-1]),
+            (np.full((24, 3), [0.0, 0.0, 0.5]), high[:-1], high[1:]),
+            (np.full((24, 3), [0.0, 0.0, -0.5]), low[1:], low[:-1]))])
+        surface = TriangleSurface(tube)
+        wall = box((0.02, 0.6, 0.05))[..., [2, 0, 1]] + [0.06, 0.03, 0.0]
+        for angle in np.radians([0.0, 1.0, 2.5, 4.0, 7.0, 11.0]):
+            up, right = np.array([np.cos(angle), np.sin(angle), 0.0]), np.array([-np.sin(angle), np.cos(angle), 0.0])
+            place = surface.nearest(0.05 * up[None])[1][0]
+            points = [[*place[:2], -0.2], [*place[:2], 0.2]]
+            rise = np.radians([0.26, 0.5, 1.0, 2.0, 4.0, 8.0])[:, None]
+            for walled in (False, True):
+                triangles = np.concatenate([tube, wall]) if walled else tube
+                placement = self.prepare(triangles, points, [up] * 2)
+                self.assertLessEqual(np.max((placement["shadow_points"] - place) @ up), C0 / (self.GHZ * 1e9) / 16.0 * 1.001)
+                self.assertEqual(len(placement["shadow_points"]), 1)        # still one piece
+                start = placement["shadow_points"] - 0.5 * np.diff(placement["perimeter"][0], axis=0)
+                for side in (1.0, -1.0):
+                    seen = Occluder(triangles).visible_lines(
+                        start, start + np.diff(placement["perimeter"][0], axis=0), np.cos(rise) * side * right + np.sin(rise) * up,
+                        facing_normals=up[None]).looks(0, len(rise))
+                    with self.subTest(angle=np.degrees(angle), side=side, walled=walled):
+                        self.assertEqual(len(seen[1]), 0)
+                        self.assertEqual(seen[0].all(), not walled or side < 0.0)
+                        self.assertEqual(seen[0].any(), not walled or side < 0.0)
+        # On a flat skin nothing is lifted, so a low step hides as before.
+        flat = self.prepare(box(), [[0.0, -0.3, 0.1], [0.0, 0.3, 0.1]], [[0.0, 0.0, 1.0]] * 2)
+        np.testing.assert_allclose(flat["shadow_points"][:, 2], 0.1, atol=1e-6)
 
 
 def scattered_triangles(count=400, seed=2):
@@ -2715,6 +3064,30 @@ class SurfaceSearch(unittest.TestCase):
             np.testing.assert_array_equal(np.concatenate([part[column] for part in parts]), values)
         with self.assertRaises(InterruptedError):
             occluder.visible_lines(starts, ends, looks, cancel_check=lambda: True)
+        # Edge-on looks, from three heights at once and from each one: along the skin, from that height.
+        up = rng.normal(size=starts.shape)
+        up /= np.linalg.norm(up, axis=1)[:, None]
+        heights, angle = np.array([0.0, 0.1, 0.4]), 8.0
+        rise = up @ looks.T
+        level = np.abs(rise) <= np.sin(np.radians(angle))
+        self.assertGreater(level.sum(), 50)
+        middle = 0.5 * (starts + ends)
+        with patches[0], patches[1], patches[2], patches[3]:
+            lines = occluder.visible_lines(starts, ends, looks, facing_normals=up, edge_on=(heights, angle))
+            points = occluder.visible_many_packed(
+                middle, looks, facing_normals=up, edge_on=(middle, up, np.outer(heights, np.ones(len(up))), angle))
+        for i, height in enumerate(heights):
+            expected = np.array([[not blocked(middle[row] + height * up[row], look - (look @ up[row]) * up[row])
+                                  if level[row, column] else rise[row, column] > 0 and not blocked(middle[row], look)
+                                  for column, look in enumerate(looks)] for row in range(len(up))])
+            whole, piece, look, low, high = lines.at(i).looks(0, len(looks))
+            traced, inside = whole.copy(), (low < 0.5) & (0.5 < high)
+            traced[piece[inside], look[inside]] = True
+            np.testing.assert_array_equal(traced, expected)
+            np.testing.assert_array_equal(points.at(i).to_dense(), expected)
+            alone = occluder.visible_lines(starts, ends, looks, facing_normals=up, edge_on=(height, angle))
+            for column, values in zip(alone.looks(0, len(looks)), (whole, piece, look, low, high)):
+                np.testing.assert_allclose(column, values, atol=1e-12)
 
 
 if __name__ == "__main__":

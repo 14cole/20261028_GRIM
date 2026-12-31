@@ -708,6 +708,7 @@ def _geometry_tolerance(chains: 'List["ChainSpec"]') -> 'float':
 def check_orientation_consistency(
     chains: 'List[ChainSpec]',
     tol: 'Optional[float]' = None,
+    stitched_winding: 'bool' = True,
 ) -> 'List[Tuple[str, int, str]]':
     """
     Validate winding and air-side consistency of a set of segment chains.
@@ -738,7 +739,10 @@ def check_orientation_consistency(
        air|dielectric wall chained to an air|PEC wall the wrong way around).
     4. A closed loop stitched head-to-tail from open TYPE 2/3 chains whose
        overall winding is inside-out for its nesting depth (consistent with
-       each other, but all reversed together).
+       each other, but all reversed together). Skipped without
+       ``stitched_winding``: an outline of open chains around the loop does
+       not count as nesting here, so an air pocket under the coating of a
+       round body looks inside-out. The region check judges both cases.
     5. A closed TYPE 2-5 chain (or stitched loop) that passes through one
        vertex twice. Its winding is judged from the whole chain's signed
        area, so a figure-8 or bow-tie lobe drawn the other way around hides
@@ -993,7 +997,7 @@ def check_orientation_consistency(
                 "into one closed boundary per loop at that vertex.",
             ))
             continue
-        if abs(_chain_area2(stitched)) <= 0.0:
+        if not stitched_winding or abs(_chain_area2(stitched)) <= 0.0:
             continue
         drawn_ccw = _chain_area2(stitched) > 0.0
         depth = _depth(_rep_point(stitched), set(loop))

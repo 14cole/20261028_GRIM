@@ -19,17 +19,22 @@ from matplotlib.colors import to_hex
 from matplotlib.figure import Figure
 from matplotlib.image import imread
 from matplotlib.lines import Line2D
+from matplotlib.mathtext import MathTextParser
+from matplotlib.text import Text
+from matplotlib.transforms import Bbox
 import numpy as np
 from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
 from PySide6.QtGui import QColor, QFontDatabase, QFontMetrics
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QStyle, QStyleOptionToolButton, QWidget
 
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.execution.plot_jobs import PlotJobRunner
 from GRIM_Backend.isar.source_frame import GHOST_FRAME
 from GRIM_Backend.plotting.analysis_preparation import nearest_sample
 from GRIM_Backend.plotting.image_analysis import compare_records, records_from_figure
-from GRIM_Backend.plotting.low_plots import panel_title
+from GRIM_Backend.plotting.low_plots import _times_too_long, panel_title
 from GRIM_Backend.plotting.modes import isar_mode
+from GRIM_Backend.plotting.sweep_analysis import sector_text
 from GRIM_Backend.reports.figure_capture import PlotFigureSource
 from GRIM_Backend.reports.report import PlotSeries, PlotSpec, render_plot_png
 from GRIM_Backend.scripting.plotting import plot_datasets
@@ -55,9 +60,9 @@ def dual_band_dataset():
                    units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"})
 
 
-def flat_dataset(level_db):
-    return RcsGrid(np.arange(-10.0, 11.0), [0.0], [8.0, 9.0], ["HH"],
-                   rcs=np.full((21, 1, 2, 1), 10.0 ** (level_db / 20.0), complex),
+def flat_dataset(level_db, azimuths=np.arange(-10.0, 11.0)):
+    return RcsGrid(azimuths, [0.0], [8.0, 9.0], ["HH"],
+                   rcs=np.full((len(azimuths), 1, 2, 1), 10.0 ** (level_db / 20.0), complex),
                    units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"})
 
 
@@ -467,6 +472,46 @@ class SeveralPanels(WindowTestCase):
                         self.assertEqual(len(self.window.plot_axes), rows)
                         self.assertApart()
 
+    def test_the_title_beside_one_image(self):
+        """The color bar of a narrow window hid the end of the frequency above the vertical cut."""
+        window, controls = self.window, self.window.image_analysis_controls
+        azimuth, frequency = np.arange(-20.0, 21.0), np.linspace(8.0, 12.0, 22)
+        self.add(RcsGrid(azimuth, [0.0], frequency, ["HH"], rcs=np.ones((41, 1, 22, 1), complex),
+                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "one")
+        for combo, axis in ((controls.combo_x, "frequency"), (controls.combo_y, "azimuth")):
+            combo.setCurrentIndex(combo.findData(axis))
+        for size in ((1000, 673), (1163, 673), (1550, 900)):
+            window.resize(*size)
+            self.use_normal_letters()
+            self.select(len(self.NAMES))
+            for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev):
+                listing.selectAll()
+            self.click("waterfall")
+            shared, vertical = window.chk_colorbar_shared, controls.check_vertical
+
+            def cut(frequency):
+                window.plot_figure._grim_linked_cuts.update(frequency, 0.0)
+            for name, change in (("new", lambda: cut(10.1)),
+                                 ("a color bar of its own", lambda: shared.setChecked(False)),
+                                 ("the shared one", lambda: shared.setChecked(True)),
+                                 ("without the cut", lambda: vertical.setChecked(False)),
+                                 ("with it", lambda: vertical.setChecked(True)),
+                                 ("another place", lambda: cut(8.2))):
+                with self.subTest(name, size=size):
+                    change()
+                    self.settle()
+                    self.assertApart()
+                    titles = [axes.get_title() for axes in window.plot_figure.axes]
+                    place = "8.19048" if name == "another place" else "10.0952"
+                    self.assertEqual(f"Vertical cuts\nfrequency = {place} GHz" in titles, name != "without the cut")
+
+    def test_only_a_plot_beside_a_title_makes_it_smaller(self):
+        """The tail of a y reaches a little into the height of the plots below."""
+        title = Bbox.from_extents(100.0, 99.3, 300.0, 130.0)
+        for top, smaller in ((100.0, False), (130.0, True)):
+            plots = Bbox.from_extents(120.0, 0.0, 240.0, 100.0), Bbox.from_extents(260.0, 0.0, 400.0, top)
+            self.assertEqual(_times_too_long(title, [], plots, 1000.0, 4.0) > 1.0, smaller)
+
     def test_letters_are_still_when_nothing_changes(self):
         """The room for titles depends on their size, so they could grow and shrink in turn."""
         self.plot("isar", "isar_image", 2)
@@ -861,6 +906,22 @@ class PlottedDatasets(WindowTestCase):
             self.click("clear")
             clear.assert_called_once()
         self.assertEqual(self.window._plot_marker_list(), [])
+
+    def test_two_markers_on_a_polar_plot_differ_by_the_shortest_way_around(self):
+        self.add(flat_dataset(-40.0, azimuths=np.arange(-179.0, 180.0, 2.0)), "circle")
+        self.select(3)
+        self.window.list_az.selectAll()
+        for control, first, second, expected in (
+                ("azimuth_polar", 179.0, -179.0, "+2"), ("azimuth_polar", -179.0, 179.0, "-2"),
+                ("azimuth_polar", -179.0, 1.0, "+180"), ("azimuth_polar", 1.0, 31.0, "+30"),
+                ("azimuth_rect", 179.0, -179.0, "-358")):
+            with self.subTest(control, first=first, second=second):
+                self.click(control)
+                self.window._clear_plot_markers()
+                for azimuth in (first, second):
+                    self.window._add_plot_marker(self.window._marker_lines()[0], round((azimuth + 179.0) / 2.0))
+                text = self.window._plot_marker_list()[1]["text"].get_text()
+                self.assertIn(f"Δ M1: {expected}, +0", text)
 
     def test_markers_survive_on_plots_that_need_more_than_a_dataset(self):
         for control, rows, sweep in (("compare", (0, 1), "az"), ("phase_analysis", (0,), "freq"),
@@ -1391,6 +1452,29 @@ class Legends(WindowTestCase):
                 self.assertEqual({line.get_label().split(" | ")[0] for line in lines}, {"full turn"})
                 window.btn_hold.setChecked(False)
                 self.assertEqual(plot(mode, 9, 10, 11), [alone])
+
+    def test_a_direction_stored_at_both_ends_of_the_circle_counts_once_in_a_sector_name(self):
+        def names(azimuth, *sectors, unit="deg"):
+            grid = RcsGrid(azimuth, [0.0], [10.0], ["HH"], rcs=np.ones((len(azimuth), 1, 1, 1), complex),
+                           units={"azimuth": unit, "elevation": "deg", "frequency": "GHz"})
+            return [sector_text(grid, np.asarray(azimuth)[rows]) for rows in sectors]
+        closed, signed, tenths = np.arange(0.0, 361.0), np.arange(-180.0, 181.0), np.arange(3600) * 0.1
+        for azimuth, through, seam in ((closed, (closed <= 10.0) | (closed >= 350.0), "350 to 10"),
+                                       (signed, np.abs(signed) >= 170.0, "170 to -170"),
+                                       (tenths, (tenths < 10.05) | (tenths > 349.95), "350 to 10")):
+            beside = np.abs(azimuth - 90.0) < 10.01
+            circle = f"{azimuth[0]:.6g} to {azimuth[-1]:.6g}"
+            self.assertEqual(names(azimuth, through, azimuth < 1000.0, beside),
+                             [f"Az {text} deg" for text in (seam, circle, "80 to 100")])
+        self.assertEqual(names(closed, [0, 360]), ["Az 0 deg"])
+        # The other end of the circle beside a sector that starts or ends there.
+        self.assertEqual(names(closed, (closed <= 10.0) | (closed == 360.0), (closed >= 350.0) | (closed == 0.0),
+                               (closed <= 10.0) | (np.abs(closed - 175.0) <= 5.0) | (closed == 360.0)),
+                         ["Az 0 to 10 deg", "Az 350 to 0 deg", "Az 0 to 180 deg"])
+        self.assertEqual(names(signed, (signed <= -170.0) | (signed == 180.0)), ["Az -180 to -170 deg"])
+        self.assertEqual(names(closed, closed != 359.0, closed % 10.0 == 0.0), ["Az 0 to 360 deg"] * 2)
+        turned = names(np.deg2rad(closed), (closed <= 10.0) | (closed >= 350.0), closed < 1000.0, unit="rad")
+        self.assertEqual(turned, ["Az 6.10865 to 0.174533 rad", "Az 0 to 6.28319 rad"])
 
     def test_every_run_has_a_dot_that_can_be_seen(self):
         self.click("phase_analysis")
@@ -2852,6 +2936,103 @@ class LargeSelections(WindowTestCase):
         self.assertEqual([(row[0], row[5]) for row in rows], [("A", 21 * 41), ("B", 21 * 41)])
         self.assertAlmostEqual(rows[1][6], 10.0 * np.log10((100.0 + 20.0) / 21.0), places=6)
 
+    def test_a_plot_is_finished_while_another_main_tab_is_open(self):
+        """It was dropped without a word, and the status bar went on saying "Preparing ..."."""
+        window, go, submit = self.window, threading.Event(), PlotJobRunner.submit
+        plotting = window.main_tabs.currentIndex()
+
+        def shown():
+            self.settle()
+            return window.last_plot_mode, [
+                (ax.get_title(), ax.get_xlabel(), ax.get_ylabel(), ax.get_xlim(), ax.get_ylim(),
+                 [np.nan_to_num(line.get_ydata()).tolist() for line in ax.lines],
+                 [np.ma.filled(mesh.get_array(), -999.0).tolist() for mesh in ax.collections if mesh.get_array() is not None])
+                for ax in window.plot_figure.axes]
+        others = [window.main_tabs.indexOf(tab) for tab in (window.tab_python, window.ppt_workspace)]
+        self.addCleanup(go.set)
+        for button, other in zip(("waterfall", "frequency", "delta_map"), 2 * others):
+            with self.subTest(button):
+                self.click(button)
+                expected = shown()
+                window._clear_plot()
+                go.clear()
+                with patch.object(PlotJobRunner, "submit", lambda runner, compute, publish: submit(
+                        runner, lambda cancel: (go.wait(20.0), compute(cancel))[1], publish)):
+                    window._plot_controls_by_tab["plotting"][button].click()
+                self.assertTrue(window._ordinary_plot_pending)
+                window.main_tabs.setCurrentIndex(other)
+                self.app.processEvents()
+                go.set()
+                self.settle()
+                self.assertTrue(window._plot_is_drawn())
+                self.assertNotIn("Preparing", window.status.currentMessage())
+                window.main_tabs.setCurrentIndex(plotting)
+                self.assertEqual(shown(), expected)
+
+
+class DollarSigns(WindowTestCase):
+    """Matplotlib takes text between two dollar signs for a formula. In GRIM it is part of a name."""
+
+    def setUp(self):
+        super().setUp()
+        azimuth, frequency = np.arange(-30.0, 31.0), np.linspace(8.0, 12.0, 21)
+        for number, name in enumerate(("cost $A__B$", "run $5 to $6")):       # The first is no valid formula.
+            self.add(RcsGrid(azimuth, [-1.0, 0.0, 1.0], frequency, ["VV"],
+                             rcs=np.full((61, 3, 21, 1), 1.0 + number, complex),
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        self.set_auto_plot(False)
+
+    def test_names_stand_in_every_plot_as_they_are(self):
+        window = self.window
+        self.select(0, 1)
+        for tab, plots in (
+                ("plotting", ("azimuth_rect", "azimuth_polar", "frequency", "elevation_sweep", "waterfall", "compare",
+                              "delta_map")),
+                ("isar", ("isar_image", "isar_composite", "az_vs_range"))):
+            window._show_plot_workspace(tab)
+            for listing in (window.list_az, window.list_freq, window.list_elev, window.list_pol):
+                listing.selectAll()
+            for plot in plots:
+                with self.subTest(plot), patch.object(MathTextParser, "parse", autospec=True) as formula:
+                    formula.side_effect = RuntimeError("read as a formula")
+                    window._plot_controls_by_tab[tab][plot].click()
+                    self.settle()
+                    window.plot_canvas.draw()
+                    formula.assert_not_called()
+                    self.assertEqual(window.last_plot_mode, plot)
+                    self.assertTrue(any("$" in text.get_text() for text in window.plot_figure.findobj(Text)))
+                    if plot == plots[-1]:
+                        self.assertTrue(PlotFigureSource(window).capture(tab)[1].image_png)
+                        formula.assert_not_called()
+
+    def test_the_name_of_an_image_to_compare(self):
+        dialog = open_image_comparison(self.window)
+        self.addCleanup(dialog.close)
+        self.window._show_plot_workspace("isar")
+        self.select(0)
+        self.window.list_az.selectAll()
+        self.window.list_freq.selectAll()
+        with patch.object(MathTextParser, "parse", autospec=True) as formula:
+            formula.side_effect = RuntimeError("read as a formula")
+            self.window._plot_controls_by_tab["isar"]["isar_image"].click()
+            self.settle()
+            dialog.capture("a")
+            self.assertTrue(self.wait(lambda: len(dialog.figure.axes) == 3), len(dialog.figure.axes))
+            dialog.canvas.draw()
+            formula.assert_not_called()
+        self.assertTrue(any("$" in text.get_text() for text in dialog.figure.findobj(Text)))
+
+    def test_powers_of_ten_on_an_axis(self):
+        """The toolbars of the analysis windows, GHOST and FREDDY offer logarithmic axes."""
+        axes = Figure().add_subplot()
+        axes.set_title("cost $A__B$")
+        axes.plot((1.0, 1000.0), (1.0, 2.0))
+        axes.set_xscale("log")
+        axes.figure.canvas.draw()
+        labels = [label for label in axes.get_xticklabels() if label.get_text()]
+        self.assertTrue(labels and all("$" in label.get_text() and label.get_parse_math() for label in labels))
+        self.assertFalse(axes.title.get_parse_math())
+
 
 class MeasuredMean(WindowTestCase):
     """Measure reports the average power of a plotted trace, including zero returns."""
@@ -2887,6 +3068,109 @@ class MeasuredMean(WindowTestCase):
                     measured = self.table()
                     self.assertAlmostEqual(float(measured["Mean"]), expected, places=5)
                     self.assertEqual("Mean of dB" in measured, scale == "dbsm")
+
+
+class MeasuredGaps(WindowTestCase):
+    """Measure finds no crossing and no width where the curve is not drawn."""
+
+    AZIMUTH = np.arange(-60.0, 61.0)
+    LEVEL = -20.0 + 15.0 * np.exp(-((AZIMUTH - 25.0) / 2.0) ** 2)
+    SECTORS = (AZIMUTH <= -50.0) | (AZIMUTH >= 25.0)      # The second one starts at the peak of the lobe.
+
+    def setUp(self):
+        super().setUp()
+        self.set_auto_plot(False)
+
+    def show_sweep(self, name, axis="azimuth", missing=None):
+        """One sweep with a lobe at 25 whose lower half can be missing."""
+        field = 10.0 ** (self.LEVEL / 20.0) + 0j
+        if missing is not None:
+            field[missing] = np.nan
+        axes = {"azimuth": [0.0, 1.0], "elevation": [0.0, 1.0], "frequency": [9.0, 10.0]}
+        axes[axis] = self.AZIMUTH + (100.0 if axis == "frequency" else 0.0)
+        number = ("azimuth", "elevation", "frequency").index(axis)
+        shape = [2, 2, 2, 1]
+        shape[number] = len(self.AZIMUTH)
+        samples = np.broadcast_to(np.moveaxis(field[:, None, None, None], 0, number), shape).copy()
+        self.add(RcsGrid(*axes.values(), ["HH"], rcs=samples,
+                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        self.select(self.window.table.rowCount() - 1)
+        self.lists = {"azimuth": self.window.list_az, "elevation": self.window.list_elev,
+                      "frequency": self.window.list_freq}
+        for each, widget in self.lists.items():
+            widget.clearSelection()
+            for row in range(widget.count() if each == axis else 1):
+                widget.item(row).setSelected(True)
+        self.settle()
+
+    def measure(self, native_cut, gap=None):
+        self.click("measure")
+        panel = self.window.inline_analysis
+        panel.trace_combo.setCurrentIndex(0 if native_cut else 1)
+        self.assertEqual(panel.trace_combo.currentData() is None, native_cut)
+        panel.crossing_level.setValue(-10.0)
+        panel.gap.setValue(gap or 1.0)
+        panel.gap_enabled.setChecked(gap is not None)
+        panel._mark_measurement("peak")
+        self.settle()
+        result = panel._measurement[2]
+        marker = self.window._plot_marker_list()[-1]
+        return result, self.window._marker_point(marker), marker["line"]
+
+    def check(self, control, shift=0.0, gap=None):
+        for native_cut in (False, True):
+            with self.subTest(control, native_cut=native_cut, gap=gap):
+                self.click(control)
+                result, (x, y), line = self.measure(native_cut, gap)
+                self.assertEqual(np.round(np.subtract(result["crossings"], shift), 2).tolist(), [26.27])
+                self.assertIsNone(result["bandwidth"])
+                self.assertIn("not bracketed", result["bandwidth_note"])
+                self.assertAlmostEqual(result["peak"]["x"], 25.0 + shift)
+                if line.axes.name == "polar":
+                    x = np.rad2deg(x)
+                self.assertAlmostEqual(x, 25.0 + shift, places=5)     # The marker is on the peak.
+                self.assertAlmostEqual(y, -5.0, places=4)
+                self.assertTrue(np.isnan(np.asarray(line.get_ydata(), float)).any())
+                self.window._clear_plot_markers()
+                self.window.inline_analysis.gap_enabled.setChecked(False)
+                self.window.inline_analysis.deactivate()
+
+    def test_sectors_selected_apart(self):
+        for axis, controls in (("azimuth", ("azimuth_rect", "azimuth_polar")), ("elevation", ("elevation_sweep",)),
+                               ("frequency", ("frequency",))):
+            self.show_sweep(axis, axis)
+            for row in np.flatnonzero(~self.SECTORS):
+                self.lists[axis].item(int(row)).setSelected(False)
+            for control in controls:
+                self.check(control, 100.0 if axis == "frequency" else 0.0)
+        self.show_sweep("again")
+        for row in np.flatnonzero(~self.SECTORS):
+            self.lists["azimuth"].item(int(row)).setSelected(False)
+        self.check("azimuth_rect", gap=2.0)
+
+    def test_samples_that_are_missing(self):
+        self.show_sweep("missing", missing=~self.SECTORS)
+        self.check("azimuth_rect")
+
+    def test_an_edge_of_a_percentile_band(self):
+        self.show_sweep("band")
+        self.window.list_freq.selectAll()
+        for row in np.flatnonzero(~self.SECTORS):
+            self.window.list_az.item(int(row)).setSelected(False)
+        self.window.btn_pbp.setChecked(True)
+        self.settle()
+        self.click("azimuth_rect")
+        result, _point, _line = self.measure(native_cut=False)
+        self.assertEqual(np.round(result["crossings"], 2).tolist(), [26.27])
+        self.assertIsNone(result["bandwidth"])
+
+    def test_a_whole_lobe_keeps_its_width(self):
+        self.show_sweep("whole")
+        for native_cut in (False, True):
+            self.click("azimuth_rect")
+            result, _point, _line = self.measure(native_cut)
+            self.assertAlmostEqual(result["bandwidth"]["width"], 1.81, places=2)
+            self.window.inline_analysis.deactivate()
 
 
 if __name__ == "__main__":

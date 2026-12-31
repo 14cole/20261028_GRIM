@@ -76,7 +76,8 @@ budgets.
 
 Use **Mesh** above **Run Solver** to choose how GHOST selects and checks the mesh.
 
-- **Fixed, not checked** runs one mesh per frequency. For a manual 2D
+- **Fixed, not checked**, the usual choice for 2D monostatic runs, keeps every drawn
+  point and runs one mesh per frequency. For a manual 2D
   monostatic or bistatic run, choose **Polynomial order** and **Mesh density** directly
   above the run button. For example, select **P3 (cubic)**, **Panels per
   wavelength**, and enter **10**. **Use geometry settings** uses the file's
@@ -133,10 +134,10 @@ Both 2-D monostatic batch scripts expose the same choices in their CONFIG blocks
 | Setting | Recommended default | Alternatives and behavior |
 | --- | --- | --- |
 | `FACTORIZATION` | `"automatic"` | Selects an admitted backend for each mesh using its size, formulation and storage forecast. Explicit `"dense"` and `"compressed"` stay fixed. Legacy `"auto"` means Dense. |
-| `MESH_STRATEGY` | `"adaptive"` | Adaptive certification selects polynomial meshes. `"local"` and `"global"` use the manual order. |
-| `BASIS_ORDER` | `1` | Choose 1, 2, or 3 for local/global meshes. Ignored for adaptive meshes; the GUI displays **Automatic**. |
+| `MESH_STRATEGY` | `"local"` | A fixed mesh: the materials on its two sides set the panels of a segment. `"global"`: the shortest wavelength of all materials sets them everywhere. `"adaptive"` with `MESH_CERTIFICATION = True` selects polynomial meshes. |
+| `BASIS_ORDER` | `3` | Choose 1, 2, or 3 for local/global meshes, and 1 with thin dielectric layers. Ignored for adaptive meshes; the GUI displays **Automatic**. |
 | `MESH_GRADING` | `True` | Grades corners, open ends, and material junctions. |
-| `MESH_CERTIFICATION` | `True` | Checks mesh convergence before certifying a result. `False` is **Survey — mesh convergence not checked**; adaptive survey uses a single P1 reference mesh. Other quality checks still apply. |
+| `MESH_CERTIFICATION` | `False` | `True` checks mesh convergence before certifying a result. `False` is **Survey — mesh convergence not checked**; adaptive survey uses a single P1 reference mesh. Other quality checks still apply. |
 | `PANELS_PER_WAVELENGTH` | `None` | Positive run-only wavelength density on all primitives, such as 10. |
 | `PANELS_PER_PRIMITIVE` | `None` | Positive run-only panel count for each primitive before grading. Use only one density override. |
 | `ENFORCE_MESH_DENSITY` | `True` | Keep the minimum panel density. Disabling it or overriding a density requires an uncertified global or local mesh. |
@@ -172,6 +173,10 @@ toward azimuth 0. Elevation defaults to 0 for a single horizontal cut.
 The setup check reports the output grid size. The solve computes all unique
 body aspects needed by that grid, then exports one monostatic `.grim` with
 the requested azimuth/elevation axes and radar-frame VV, HH, and VH channels.
+For a fastener or another small round part in a flat skin, choose **Fastener in a flat skin** under
+**Outline** and [draw its outline up to the skin](GEOMETRY_INPUT_CHEATSHEET.md#bor-a-fastener-in-a-flat-skin).
+The saved `.grim` holds the fastener alone, for all looks from outside the skin, and goes to Assembly
+with a CSV of points. [How it is solved](NUMERICAL_METHODS.md#fastener-in-a-flat-skin).
 The embedded body model and geometry remain available for feature placement.
 Assembly consumes this completed grid; it does not solve additional elevations.
 

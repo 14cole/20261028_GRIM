@@ -47,7 +47,7 @@ def select_exploratory_mesh(snapshot, frequency_ghz, *, mesh_mode='certification
     """Return an independent geometry, execution options, and selection record.
 
     Base/fine refer to the initial candidates, not an accepted or subsequently
-    refined certification result. Eligible inputs use the same coarsened P2/P3
+    refined certification result. Eligible inputs use the same initial P2/P3
     pair as certification. Other inputs retain its linear base/fine pair.
     Global requires panels_per_wavelength; primitive requires panels_per_primitive.
     Geometry mode preserves the file's N values. Global and primitive apply one
@@ -57,7 +57,7 @@ def select_exploratory_mesh(snapshot, frequency_ghz, *, mesh_mode='certification
     """
     from ghost_backend.execution.options import efficient_defaults, validate_options
     from ghost_backend.runs.quality import validate_mesh_convergence_policy
-    from ghost_backend.twod.adaptive_geometry import candidate_meshes, eligible_snapshot
+    from ghost_backend.twod.adaptive_geometry import candidate_meshes, starting_coarsening
     from ghost_backend.twod.preparation import prepare_geometry
 
     if mesh_mode not in MESH_MODES:
@@ -109,7 +109,7 @@ def select_exploratory_mesh(snapshot, frequency_ghz, *, mesh_mode='certification
         polynomial = '_2d_hp_coarsening' in candidate
         strategy = 'local' if polynomial else 'global'
         reason = ('Initial higher-order candidate used by mesh certification.' if polynomial else
-                  eligible_snapshot(snapshot, materials, [frequency], scale)[1])
+                  starting_coarsening(snapshot, materials, [frequency], scale)[1])
         options.update(mesh_strategy=strategy, basis_order=degree)
         record.update(candidate=phase, basis_order=degree, mesh_strategy=strategy,
                       coarsening_factor=float(candidate.get('_2d_hp_coarsening', 1.)),

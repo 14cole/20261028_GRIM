@@ -114,6 +114,54 @@ class CopiedFigureTests(FigureCase):
                 self.draw_azimuth()
                 self.assertEqual(self.copied(), "RCS Report — Azimuth")
 
+    def test_a_refused_plot_of_the_same_type(self):
+        """The picture of the click before stays on the canvas, and it isn't what was asked for."""
+        def offered():
+            return self.report._figure_source.choices()
+
+        self.canvas.analysis_controls._sector_boxes = BOXES
+        for hold in (False, True):
+            for mode, label in {"azimuth_rect": "Azimuth", **LABELS}.items():
+                with self.subTest(mode=mode, hold=hold):
+                    self.window._clear_plot()
+                    self.window._plot_async_threshold = 10 ** 9
+                    self.window.btn_hold.setChecked(False)
+                    rows = (0, 1) if mode in ("delta_map", "compare") else (0,)
+                    chosen = dict(elevations=None if mode == "elevation_sweep" else [0],
+                                  frequencies=[3] if mode in ("azimuth_rect", "azimuth_polar", "compare",
+                                                              "elevation_sweep") else None)
+                    self.choose(*rows, **chosen)
+                    self.window._render_plot_mode(mode)
+                    self.settle()
+                    self.assertEqual(offered(), (("plotting", label),))
+                    self.window.btn_hold.setChecked(hold)
+                    self.choose(*rows, elevations=[], frequencies=[])
+                    self.window._render_plot_mode(mode)
+                    self.settle()
+                    # Delta Map clears the canvas if it can't draw.
+                    self.assertIn("has no plot" if mode == "delta_map" else f"{label}, was not drawn", self.copied())
+                    self.choose(*rows, **chosen)
+                    self.window._render_plot_mode(mode)
+                    self.settle()
+                    self.assertEqual(offered(), (("plotting", label),))
+
+    def test_changes_to_a_drawn_plot_do_not_make_it_an_older_one(self):
+        """They restyle the plot or draw a part of it anew without another click."""
+        self.window._plot_async_threshold = 10 ** 9
+        self.choose(0, elevations=[0])
+        self.window._plot_waterfall()
+        self.settle()
+        self.window.chk_colorbar.setChecked(not self.window.chk_colorbar.isChecked())
+        self.window._fit_both()
+        self.settle()
+        self.assertEqual(self.copied(), "RCS Report — Waterfall")
+        self.choose(0, elevations=[0])
+        self.window._plot_cdf()
+        self.canvas.analysis_controls.spin_cdf_threshold.setValue(-20.0)
+        self.canvas.analysis_controls.chk_cdf_threshold.setChecked(True)
+        self.settle()
+        self.assertEqual(self.copied(), "RCS Report — CDF")
+
     def test_opening_the_ppt_tab_while_a_plot_is_prepared(self):
         prepared = set()
         self.canvas.analysis_controls._sector_boxes = BOXES
@@ -144,6 +192,20 @@ class CopiedFigureTests(FigureCase):
         self.settle()
         self.assertIn("ISAR composite, was not drawn", self.copied("isar"))
 
+    def test_a_refused_isar_image_of_the_same_type(self):
+        for draw, label in ((self.window._plot_isar_image, "ISAR image"),
+                            (self.window._plot_isar_composite, "ISAR composite")):
+            with self.subTest(label=label):
+                for elevations in ([0], [], [0]):
+                    self.choose(0, elevations=elevations, tab="isar")
+                    draw()
+                    self.settle()
+                    shown = self.copied("isar")
+                    if elevations:
+                        self.assertEqual(shown, f"RCS Report — {label}")
+                    else:
+                        self.assertIn(f"{label}, was not drawn", shown)
+
     def test_analysis_plots_are_copied_only_while_shown(self):
         self.draw_azimuth()
         self.window._show_engineering_tool().render_plot_mode("phase")
@@ -154,6 +216,23 @@ class CopiedFigureTests(FigureCase):
         self.window._plot_waterfall()
         self.settle()
         self.assertIn("Waterfall, was not drawn", self.copied())
+
+    def test_an_analysis_refused_with_hold_keeps_older_curves(self):
+        """Without Hold it clears the canvas. A slope needs the frequency axis."""
+        drawn = "RCS Report — Engineering phase"
+        for hold, message in ((True, "Engineering phase, was not drawn"), (False, "has no plot")):
+            with self.subTest(hold=hold):
+                self.window.btn_hold.setChecked(False)
+                self.choose(0, elevations=[0])
+                panel = self.window._show_engineering_tool()
+                panel.phase_view.setCurrentIndex(panel.phase_view.findData("slope"))
+                for axis, wanted in (("frequency", drawn), ("azimuth", message), ("frequency", drawn)):
+                    self.window._show_plot_workspace("plotting")
+                    panel.axis_combo.setCurrentIndex(panel.axis_combo.findData(axis))
+                    panel.render_plot_mode("phase")
+                    self.settle()
+                    self.assertIn(wanted, self.copied())
+                    self.window.btn_hold.setChecked(hold)
 
 
 class SetupTests(FigureCase):
@@ -551,6 +630,54 @@ class FigureDatasetTests(FigureCase):
         self.window.table.item(0, 0).setText(" ")
         self.draw("azimuth_rect", 0)
         self.assertFalse(self.marked_when_added())
+
+    def test_renamed_while_the_plot_is_prepared(self):
+        """The picture shows the name of the click, so a new name leaves it behind, as after drawing."""
+        self.window._plot_async_threshold = 1
+        self.window.btn_auto_plot.setChecked(False)
+        item, prepared = self.window.table.item(0, 0), set()
+        for number, mode in enumerate(("waterfall", "frequency", "cdf", "az_vs_range", "range_freq", "isar")):
+            with self.subTest(mode=mode):
+                canvas = "isar" if mode == "isar" else "plotting"
+                self.choose(0, 1, elevations=[0], tab=canvas)
+                if canvas == "isar":
+                    self.window._plot_isar_image(composite=False)
+                    prepared |= {mode} if self.window._isar_busy else set()
+                else:
+                    self.window._render_plot_mode(mode)
+                    prepared |= {mode} if self.window._ordinary_plot_pending else set()
+                before = item.text()
+                item.setText(f"Name {number}")
+                self.settle()
+                self.assertTrue(self.marked_when_added(canvas))
+                names = {name for _row, name, _data in self.report._figure_source.datasets(canvas)}
+                self.assertEqual(names, {before, "D1"})
+                if canvas == "plotting":
+                    self.draw(mode, 0, 1)
+                    names = {name for _row, name, _data in self.report._figure_source.datasets(canvas)}
+                    self.assertEqual(names, {item.text(), "D1"})
+        self.assertLessEqual({"waterfall", "frequency", "cdf", "az_vs_range", "isar"}, prepared)
+
+    def test_renamed_while_an_analysis_is_prepared(self):
+        panel = self.window._show_engineering_tool()
+        panel._analysis_async_threshold = 0
+        self.window.btn_auto_plot.setChecked(False)
+        item = self.window.table.item(0, 0)
+        for view in ("phase", "iq", "residual"):
+            with self.subTest(view=view):
+                item.setText("Before")
+                self.choose(0, 1, elevations=[0], frequencies=[3])
+                panel.phase_view.setCurrentIndex(panel.phase_view.findData(view))
+                panel.render_plot_mode("phase")
+                self.assertTrue(panel._analysis_runner.busy)
+                item.setText("After")
+                deadline = time.monotonic() + 20.0
+                while panel._analysis_runner.busy and time.monotonic() < deadline:
+                    self.app.processEvents()
+                self.settle()
+                self.assertTrue(self.marked_when_added())
+                item.setText("Before")
+                self.assertFalse(self.marked_when_added())
 
     def test_datasets_that_were_left_out_do_not_count(self):
         self.window._add_dataset_row(dataset(3, start=2.0), "Other band", "", file_name="other.grim")

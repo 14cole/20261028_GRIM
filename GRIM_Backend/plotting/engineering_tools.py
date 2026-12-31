@@ -69,7 +69,7 @@ def dataset_cut(dataset, axis="frequency", *, azimuth_index=0, elevation_index=0
     frequencies = x if axis == "frequency" else float(dataset.frequencies[frequency_index])
     with np.errstate(divide="ignore", invalid="ignore"):
         db = np.asarray(dataset.linear_to_default_db(power, frequencies, eps=0.), dtype=float)
-    declaration = dataset._declared_scalar_metadata("time_convention")
+    declaration = dataset._time_convention()
     notes = []
     for key in ("time_convention", "phase_reference", "polarization_basis"):
         evidence = dataset.inspect_scalar_metadata(key)

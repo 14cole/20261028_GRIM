@@ -910,8 +910,8 @@ def build_uncertainty_scales(cfg: UncertaintyConfig) -> list[tuple[float, float,
     # responses (a quarter-wave resonance inside a +-10% thickness band peaks
     # near nominal, not at the corners). Each axis is therefore also sampled
     # at UNCERTAINTY_AXIS_SAMPLES evenly spaced points across [-delta, +delta]
-    # with the other two scales held at nominal. The envelope is a sampled
-    # bound, not a certified one: off-axis interior points are not visited.
+    # with the other two scales held at nominal. worst_case.py searches the
+    # rest of the box for the highest reflection.
     # All layers share one scale per axis (systematic, fully correlated).
     scales = set(product(t_vals, e_vals, m_vals))
     for axis, delta in enumerate((dt, de, dm)):
@@ -957,7 +957,8 @@ def describe_uncertainty_sampling(cfg: UncertaintyConfig) -> str:
         f"({', '.join(active)}): the ±δ box corners plus "
         f"{UNCERTAINTY_AXIS_SAMPLES} evenly spaced points along each scale "
         "axis (other scales nominal); one scale per axis applies to all layers. "
-        "Sampled, not a certified bound."
+        "The highest reflection is also searched with all scales moving together. "
+        "Not a certified bound."
     )
 
 
@@ -1148,7 +1149,7 @@ def compute_stack_impedance_many(
         t = np.tanh(1j * kz * thickness)
         z_next = zc * (z_next + zc * t) / (zc + z_next * t)
         waves.insert(0, (kz * zc, kz / zc, kz, thickness))
-    if sum(lossless_decay(kz) * thickness for _b, _c, kz, thickness in filter(None, waves)) > CANCEL_DECAY:
+    if sum(lossless_decay(kz) * np.max(thickness) for _b, _c, kz, thickness in filter(None, waves)) > CANCEL_DECAY:
         refuse_cancelled_decay(f_ghz, [wave and _scaled_layer_matrix_many(*wave) for wave in waves],
                                [layer.sheet_resistance for layer in layers], (z_load,))
     return z_next.tolist()
@@ -1527,7 +1528,7 @@ def refuse_cancelled_decay(f_ghz, layer_terms, layer_sheet_rs, loads, ambient=ET
     """
     rounding = np.finfo(float).eps
     for load in loads:
-        size = math.hypot(abs(load) / ETA0, 1.0)
+        size = np.hypot(np.abs(load) / ETA0, 1.0)
         p, q = load / ETA0 / size, 1.0 / size
         direction = magnitude = 0.0
         with np.errstate(all='ignore'):  # nothing at all may be left
@@ -1545,10 +1546,10 @@ def refuse_cancelled_decay(f_ghz, layer_terms, layer_sheet_rs, loads, ambient=ET
                 magnitude = magnitude + gain * (direction + rounding)
                 direction = direction * determinant / size ** 2 + gain * rounding
                 p, q = p / size, q / size
-            ratio = abs(ambient) / ETA0
+            ratio = np.abs(ambient) / ETA0
             total = np.abs(p + ratio * q)
             error = np.maximum(2.0 * ratio * direction / total ** 2,
-                               magnitude + direction * math.hypot(1.0, ratio) / total)
+                               magnitude + direction * np.hypot(1.0, ratio) / total)
         if not np.all(error <= CANCEL_ERROR):
             worst = int(np.argmax(np.nan_to_num(error, nan=np.inf))) % len(f_ghz)
             raise ValueError(
@@ -1649,7 +1650,7 @@ def _metric_chain_terms(
         layer_terms.append(_scaled_layer_matrix_many(
             upper, lower, kz, layer.thickness_m * thickness_scale
         ))
-        decay += lossless_decay(kz) * layer.thickness_m * thickness_scale
+        decay += lossless_decay(kz) * layer.thickness_m * np.max(thickness_scale)
 
     if decay > CANCEL_DECAY:
         refuse_cancelled_decay(f_ghz, layer_terms, layer_sheet_rs, (0.0, z0), z0)

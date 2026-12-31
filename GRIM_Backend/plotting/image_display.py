@@ -115,7 +115,7 @@ def update_waterfall_display(owner):
             if ax in figure.axes:
                 figure.delaxes(ax)
         axes, meshes, records = state["axes"], state["meshes"], state["records"]
-        need_height(figure, axes, 200 if horizontal else 130)
+        need_height(figure, axes, 200 if horizontal else 130, beside=vertical)
         columns = min(3, int(np.ceil(np.sqrt(len(axes)))))
         rows = int(np.ceil(len(axes) / columns))
         outer = figure.add_gridspec(rows, columns + int(shown and shared),

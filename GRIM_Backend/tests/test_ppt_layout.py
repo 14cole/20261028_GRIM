@@ -1,21 +1,26 @@
-"""Check that titles stay in their place, that plots show every sample, that the preview has the slide's shape, and that a held report is explained."""
+"""Check that titles stay in their place, that plots show every sample, that the preview has the slide's shape, and that exported files are complete or a reason is given."""
+from contextlib import nullcontext
+import json
 import os
 from pathlib import Path
+import re
+import shutil
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
-from matplotlib import image as plt_image
+from matplotlib import image as plt_image, rc_context
 from matplotlib.figure import Figure
+from matplotlib.mathtext import MathTextParser
 from PySide6.QtWidgets import QApplication
 
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.reports import report
-from GRIM_Backend.reports.plot_data import build_frequency_spec
+from GRIM_Backend.reports import report, workspace
+from GRIM_Backend.reports.plot_data import DUAL_COPOLARIZATION, build_frequency_spec
 from GRIM_Backend.reports.workspace import DatasetCatalogEntry, PptWorkspace
 
 WORDS = "Monostatic RCS of the coated and uncoated body at every measured elevation and polarization "
@@ -52,6 +57,20 @@ class PlotTitleTests(unittest.TestCase):
         self.assertTrue(text.endswith("| HH"), text)
         self.assertGreaterEqual(title.x0, 0)
         self.assertLessEqual(title.x1, width)
+
+
+class DollarSigns(unittest.TestCase):
+    def test_a_name_is_no_formula(self):
+        for name in ("cost $A__B$", "run $5 to $6"):       # The first is no valid formula.
+            plot = report.PlotSpec("p", "frequency", name, "x", "y",
+                                   (report.PlotSeries((1.0, 2.0), (1.0, 2.0), label=name),), show_legend=True)
+            with (self.subTest(name), tempfile.TemporaryDirectory() as folder, rc_context({"text.parse_math": True}),
+                  patch.object(MathTextParser, "parse", autospec=True) as formula):
+                report.render_plot_png(plot, Path(folder) / "plot.png", width_points=400, height_points=300)
+                formula.assert_not_called()
+                report.render_master_legend_png([report.LegendEntry(name, 0)], Path(folder) / "legend.png",
+                                                width_points=400, height_points=30)
+                formula.assert_not_called()
 
 
 class LoneSampleTests(unittest.TestCase):
@@ -181,6 +200,33 @@ class SlideTitleTests(unittest.TestCase):
         size, _lines = report.fit_slide_title("x" * 500, self.box, 21.0)
         self.assertGreater(size, 0)
 
+    def test_a_title_that_cannot_fit_is_named(self):
+        for title, named in (("RCS Azimuth Sweeps", ()), ((WORDS * 5)[:400].strip(), ()),
+                             ("x" * 100, ()), ("x" * 500, ("x" * 40 + "…",))):
+            with self.subTest(length=len(title)):
+                warnings = report.slide_title_warnings(report.plan_frequency_slides([a_plot()], slide_titles=title))
+                self.assertEqual(len(warnings), len(named), warnings)
+                for shown, warning in zip(named, warnings):
+                    self.assertIn(f"“{shown}” is too long for its box", warning)
+                size, lines = report.fit_slide_title(title, self.box, 21.0)
+                fits = (max(report._text_width(line, size, "Arial") for line in lines.split("\n")) <= self.box.width
+                        and ("\n" not in lines or 1.2 * size * (lines.count("\n") + 1) <= self.box.height))
+                self.assertEqual(fits, not warnings)
+
+    def test_a_template_title_that_leaves_its_box_is_found(self):
+        """A box that doesn't wrap has one long line, and the height of that fits."""
+        for left, top, width, height, leaves in (
+                (0.0, 0.0, 449.0, 34.0, False), (0.0, 0.0, 850.5, 57.0, False), (0.0, 0.0, 900.0, 34.0, True),
+                (0.0, 0.0, 800.0, 90.0, True),
+                # It starts inside the box, or before it.
+                (10.0, 11.0, 840.5, 46.7, False), (10.0, 0.0, 846.0, 34.0, True), (0.0, 30.0, 449.0, 34.0, True),
+                (-6.0, 0.0, 449.0, 34.0, True), (0.0, -6.0, 449.0, 34.0, True), (-0.5, -0.5, 449.0, 34.0, False)):
+            with self.subTest(left=left, top=top, width=width, height=height):
+                text = SimpleNamespace(BoundLeft=55.0 + left, BoundTop=30.0 + top, BoundWidth=width, BoundHeight=height)
+                shape = SimpleNamespace(TextFrame=SimpleNamespace(TextRange=text), Left=55.0, Top=30.0, Width=850.0, Height=57.2)
+                self.assertEqual(report.PowerPointComBridge._leaves_its_shape(shape), leaves)
+        self.assertFalse(report.PowerPointComBridge._leaves_its_shape(SimpleNamespace()))      # can't be measured
+
     def test_the_export_uses_the_fitted_size(self):
         added = []
 
@@ -260,6 +306,46 @@ class PreviewTests(unittest.TestCase):
                     self.tab.preview_canvas.resize(*size)
                     self.app.processEvents()
                     self.check_page()
+
+    def test_a_page_that_could_not_be_drawn_can_be_turned_to_again(self):
+        """The first page of a polarization has six plots, the second one."""
+        self.tab.select_frequencies(np.linspace(8.0, 12.0, 7))
+        both = self.tab.polarization_combo
+        both.setCurrentIndex(both.findData(DUAL_COPOLARIZATION))
+        self.assertTrue(self.tab.build_preview(), self.tab.last_error)
+        figure = self.tab.preview_canvas.figure
+
+        def state():
+            return (self.tab.page_label.text(), self.tab.previous_slide_button.isEnabled(),
+                    self.tab.next_slide_button.isEnabled(), len(figure.axes))
+
+        first = state()
+        full = OSError(28, "No space left on device")
+        with patch.object(workspace, "render_plot_png", side_effect=full) as render:
+            self.tab.next_slide_button.click()
+            render.assert_called_once()
+        self.assertIn("No space left on device", self.tab.last_error)
+        self.assertEqual(state(), first, "the first page is still shown, with all its plots")
+        self.tab.next_slide_button.click()
+        second = state()
+        self.assertEqual((first[0], second), ("Slide 1 of 4", ("Slide 2 of 4", True, True, first[-1] - 5)))
+        self.tab.next_slide_button.click()
+        self.assertEqual(state(), ("Slide 3 of 4", True, True, first[-1]))
+        self.tab.previous_slide_button.click()
+        self.assertEqual(state(), second)
+        with patch.object(self.tab.preview_canvas, "render_slide", side_effect=full):     # Not even the second page.
+            self.tab.previous_slide_button.click()
+        self.assertEqual(state(), second)
+        self.tab.previous_slide_button.click()
+        self.assertEqual(state(), first)
+
+    def test_a_name_with_dollar_signs_is_no_formula(self):
+        self.tab.set_dataset_catalog([DatasetCatalogEntry("d", "cost $A__B$", sweep())])
+        self.tab.deck_title_edit.setText("cost $A__B$")
+        with rc_context({"text.parse_math": True}), patch.object(MathTextParser, "parse", autospec=True) as formula:
+            self.assertTrue(self.tab.build_preview(), self.tab.last_error)
+            self.tab.preview_canvas.draw()
+            formula.assert_not_called()
 
     def test_messages_keep_their_size_on_screen(self):
         canvas, heights = self.tab.preview_canvas, []
@@ -352,9 +438,34 @@ class HeldReportTests(unittest.TestCase):
             with self.subTest(code=code), self.assertRaises(RuntimeError) as caught, \
                     patch.object(report.os, "replace", side_effect=refusal), patch.object(Path, "unlink", unlink):
                 self.export()
+            left, = (path for path in self.output.parent.iterdir() if path != self.output)
+            self.assertIn(f"could not delete its temporary file {left.name} in {self.output.parent}. Delete it yourself.",
+                          str(caught.exception))
+            left.unlink()
             self.assertIn(message, str(caught.exception))
-            self.assertEqual(str(self.output.parent) in str(caught.exception), code == 5)
+            self.assertEqual(str(self.output.parent) in str(caught.exception).split("GRIM could not delete")[0], code == 5)
             self.assertIn("The old report is unchanged.", str(caught.exception))
+
+    def test_a_file_left_by_a_failed_job_is_named(self):
+        """Whatever the reason was, it comes first. Without a file left behind it stays as it is."""
+        def fail(plan, images, output, **options):
+            if writes:
+                output.write_bytes(b"half a report")
+            raise ValueError("PowerPoint went away")
+
+        for writes, refuses in ((False, True), (True, False), (True, True)):
+            held = patch.object(Path, "unlink", side_effect=PermissionError(13, "In use")) if refuses else nullcontext()
+            with self.subTest(writes=writes, refuses=refuses), patch.object(self, "write", fail), held, \
+                    self.assertRaises((ValueError, RuntimeError)) as caught:
+                self.export()
+            left = [path for path in self.output.parent.iterdir() if path != self.output]
+            self.assertEqual(len(left), writes and refuses)
+            if left:
+                self.assertRegex(str(caught.exception), "^PowerPoint went away. GRIM could not delete its "
+                                 f"temporary file {re.escape(left[0].name)} in ")
+                left[0].unlink()
+            else:
+                self.assertEqual(str(caught.exception), "PowerPoint went away")
 
     def test_a_file_that_is_released_in_a_moment_is_waited_for(self):
         replace, refusals = os.replace, [1, 2, 3]
@@ -423,6 +534,87 @@ class HeldReportTests(unittest.TestCase):
     def test_a_free_report_is_replaced(self):
         self.export()
         self.assertEqual(self.output.read_bytes(), b"new report")
+
+    def test_nothing_is_replaced_unasked(self):
+        with self.assertRaisesRegex(RuntimeError, "GRIM left it unchanged"):
+            report.export_powerpoint_report(self.plan, self.output, writer=SimpleNamespace(write=self.write))
+        self.assertEqual(self.output.read_bytes(), b"old report")
+
+    def test_pictures_that_cannot_be_deleted_are_named(self):
+        """Another program holds one for a moment, or for good."""
+        remove, scratch = shutil.rmtree, self.output.parent / "scratch"
+
+        def held(path, *args, **options):
+            if refusals and Path(path).parent == scratch:
+                refusals.pop()
+            else:
+                remove(path, *args, **options)
+
+        for refusals in ([], [1] * 3, [1] * 100):
+            notes, told = [], len(refusals) > 3
+            # The tempfile of some Pythons keeps shutil.rmtree under a name of its own.
+            with (self.subTest(refusals=len(refusals)), patch.object(shutil, "rmtree", held),
+                  patch.object(tempfile, "_rmtree", held, create=True)):
+                report.export_powerpoint_report(
+                    self.plan, self.output, overwrite=True, temporary_parent=scratch, notes=notes,
+                    writer=SimpleNamespace(write=lambda *args, **options: self.write(*args, **options) or ("A remark.",)))
+                self.assertEqual(self.output.read_bytes(), b"new report")
+                left = list(scratch.iterdir())
+                self.assertEqual((len(left), len(list(scratch.rglob("*.png"))) > 0), (told, told))
+                self.assertEqual(notes, [f"Warning: GRIM could not delete its temporary folder {folder}, which holds "
+                                         "pictures of the plots. Delete it yourself." for folder in left] + ["A remark."])
+
+
+class ImageExportTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.output = Path(folder.name).resolve() / "images"
+        plots = [report.PlotSpec(name, "frequency", "P | VV", "Frequency (GHz)", "RCS (dBsm)",
+                                 (report.PlotSeries((1.0, 2.0), (1.0, 2.0), label="D"),)) for name in ("a", "b")]
+        self.plan = report.plan_frequency_slides(plots, slide_titles="Two: plots", master_legend=True)
+
+    def check_images(self):
+        self.assertEqual(list(self.output.parent.iterdir()), [self.output])
+        manifest = json.loads((self.output / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual((manifest["schema"], manifest["slide_count"], manifest["plot_count"]),
+                         ("grim.report_images.v1", 2, 2))
+        listed = [self.output / "manifest.json"]
+        for slide in manifest["slides"]:
+            plot, = slide["plots"]
+            self.assertEqual((plot["title"], plot["units"]), ("P | VV", {"x": "GHz", "y": "dBsm"}))
+            listed += [self.output / picture["relative_path"] for picture in (plot, slide["legend"])]
+        self.assertEqual(set(listed), {path for path in self.output.rglob("*") if path.is_file()})
+        for path in listed[1:]:
+            self.assertEqual(path.read_bytes()[:4], b"\x89PNG")
+
+    def test_the_manifest_lists_every_picture(self):
+        report.export_report_images(self.plan, self.output)
+        self.check_images()
+
+    def test_a_last_look_that_fails_does_not_make_it_an_error(self):
+        """The folder has its name by then, so nothing is left to delete."""
+        remove, refused = shutil.rmtree, []
+
+        def fails(path, *args, **options):
+            if self.output.exists():
+                refused.append(path)
+                raise OSError(5, "Input/output error")
+            remove(path, *args, **options)
+
+        # The tempfile of some Pythons keeps shutil.rmtree under a name of its own.
+        with patch.object(shutil, "rmtree", fails), patch.object(tempfile, "_rmtree", fails, create=True):
+            self.assertEqual(report.export_report_images(self.plan, self.output), self.output)
+        self.assertEqual(len(refused), 1)
+        self.check_images()
+
+    def test_a_failed_export_leaves_nothing(self):
+        for when, fault in (("while the plots are drawn", {"renderer": Mock(side_effect=ValueError("No plot"))}),
+                            ("at the end", {})):
+            with (self.subTest(when), patch.object(report.os, "rename", side_effect=ValueError("No plot")),
+                  self.assertRaisesRegex(ValueError, "No plot")):
+                report.export_report_images(self.plan, self.output, **fault)
+            self.assertEqual(list(self.output.parent.iterdir()), [])
 
 
 if __name__ == "__main__":

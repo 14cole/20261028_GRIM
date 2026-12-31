@@ -9,12 +9,13 @@ samples. It is not an image, because one scatterer is shared among many cells.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from copy import deepcopy
 import json
 
 import numpy as np
 from matplotlib.path import Path
+from matplotlib.transforms import Bbox
 
 from GRIM_Backend.datasets.operations import keep_estimate_mark
 from GRIM_Backend.datasets.result_storage import allocate_result, operation_result_storage, result_blocks
@@ -26,7 +27,7 @@ RECONSTRUCTION_NOTE = (
     "to the original samples before masking. It reaches beyond the plotted area, so noise and targets "
     "outside the plot do not end up inside the mask. Include is the forward projection of the "
     "selected coefficients; Exclude is original minus Include and retains the fit residual. "
-    "A full-scene mask is an exact pass-through. Missing samples stay unknown. "
+    "A mask that covers all that the samples can tell apart is an exact pass-through. Missing samples stay unknown. "
     "The fit is checked on all finite native samples (relative complex error <=0.1%). "
     "A good data fit does not establish unique scattering attribution or calibrated component RCS."
 )
@@ -84,6 +85,7 @@ def native_source(dataset, azimuth_ids, frequency_ids, elevation_index, polariza
     """
     from GRIM_Backend.datasets.phase_conventions import plot_phase_conventions
     azimuth_ids, frequency_ids = np.asarray(azimuth_ids), np.asarray(frequency_ids)
+    stored = getattr(dataset, 'stored', dataset)  # A cut keeps azimuths that were rounded.
     if samples is None:
         samples = allocate_result((len(azimuth_ids), len(frequency_ids)), np.complex128)
         for block in result_blocks(samples.shape):
@@ -96,7 +98,7 @@ def native_source(dataset, azimuth_ids, frequency_ids, elevation_index, polariza
         native_frequency_hz=np.array(frequency_hz, float), look_center_degrees=float(center),
         image_turn_degrees=float(turn), elevation_degrees=elevation_degrees, distance_scale_per_metre=scale,
         conjugate_time=plot_phase_conventions(dataset)[0] == '-jwt',
-        azimuths=np.asarray(dataset.azimuths)[azimuth_ids], frequencies=np.asarray(dataset.frequencies)[frequency_ids],
+        azimuths=np.asarray(stored.azimuths)[azimuth_ids], frequencies=np.asarray(dataset.frequencies)[frequency_ids],
         elevations=np.asarray(dataset.elevations)[[elevation_index]],
         polarizations=[str(dataset.polarizations[polarization_index])],
         units=dict(dataset.units or {}), extra=reconstruction_extra(dataset),
@@ -202,6 +204,18 @@ def _fit_places(source, vertices):
     return places @ [[np.cos(turn), np.sin(turn)], [-np.sin(turn), np.cos(turn)]]
 
 
+def _covers_the_fit(source, vertices):
+    """Whether ``vertices`` contain everything that a fit of the samples can hold, also outside the image."""
+    from .mask_operator import fit_half_extents
+    context = source.inverse
+    (x, y), _alike = fit_half_extents(
+        context['native_azimuth_degrees'] - context['look_center_degrees'], context['native_frequency_hz'],
+        context['elevation_degrees'], np.isfinite(context['native_samples']))
+    places = _fit_places(source, vertices)
+    mask = Path(np.vstack((places, places[:1])))
+    return bool(mask.contains_point((x, y))) and not mask.intersects_bbox(Bbox([[-x, -y], [x, y]]), filled=False)
+
+
 def support_note(source, vertices):
     """What to know before a cut if some look does not support the whole mask, or an empty text.
 
@@ -226,8 +240,7 @@ def support_note(source, vertices):
             shown = float(f"{limit[~near].min() * context['distance_scale_per_metre']:.3g}")
             text += f"The {steps} steps support only {shown:g} {source.metadata['unit']} {where} the center. "
         supported &= near
-    ends = [(across, along) for across in source.x[[0, -1]] for along in source.y[[0, -1]]]
-    if not text or Path(vertices).contains_points(ends).all():  # a mask of the whole image passes the samples on
+    if not text or _covers_the_fit(source, vertices):  # then the samples are passed on
         return ''
     if not supported.any():
         return text + 'Part of the mask lies farther out at every azimuth, so Include reads too low.'
@@ -290,14 +303,15 @@ def _cut_results(source, vertices, *, name, cancel=None, mask_definition=None):
         raise ValueError('Plot the image again before cutting: the original native samples are required.')
     if source.metadata.get('cuts'):
         raise ValueError('Plot the cut dataset before applying another mask.')
-    # A unity image tests geometry independently of zero or missing image values.
-    membership = cut_image(replace(source, magnitude=np.ones(source.magnitude.shape), complex_image=None),
-                           vertices, include=True, name=name, cancel=cancel).magnitude != 0
+    # These also refuse a mask without any area or pixel, before the fit.
+    images = [cut_image(source, vertices, include=suffix == 'include', name=f'{name}_{suffix}', cancel=cancel)
+              for suffix in ('include', 'exclude')]
     measured = np.asarray(source.inverse['native_samples'], complex)
     valid = np.isfinite(measured)
     definition = (validate_definition(source, vertices, mask_definition) if mask_definition is not None
                   else define_mask(source, vertices))
-    if membership.all():
+    if _covers_the_fit(source, vertices):
+        # A mask of the image alone still leaves out what lies beside it.
         report = dict(method='full_scene_identity_v1', relative_complex_residual=0.,
                       residual_policy='original_minus_include_retained_in_exclude')
         inside = np.array(measured, copy=True)
@@ -307,9 +321,8 @@ def _cut_results(source, vertices, *, name, cancel=None, mask_definition=None):
     outside = measured - inside
     outside[~valid] = complex(np.nan, np.nan)
     results = []
-    for include, suffix, samples in ((True, 'include', inside), (False, 'exclude', outside)):
+    for include, result, samples in zip((True, False), images, (inside, outside)):
         _check(cancel)
-        result = cut_image(source, vertices, include=include, name=f'{name}_{suffix}', cancel=cancel)
         result.metadata['mask_definition'] = deepcopy(with_operation(definition, include))
         result.inverse = dict(source.inverse, native_fit=report, native_cut_samples=samples)
         results.append((result, _radar_dataset(result, samples)))

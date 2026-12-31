@@ -12,8 +12,11 @@ def export_solver_result(result, output_path, *, source_path='', history='', con
         raise ValueError('The BoR solve context is unavailable; re-run the body before exporting it.')
     from ghost_backend.assembly.fields import (
         bodies_from_bor_solver_result, bor_solver_diagnostics_by_frequency,
-        bor_output_profile, bor_output_profile_metadata, save_monostatic_grim,
+        bor_output_profile, bor_output_profile_metadata, save_fastener_grim, save_monostatic_grim,
     )
+    if result.get('metadata', {}).get('geometry_kind') == 'fastener':
+        return [save_fastener_grim(bodies_from_bor_solver_result(result), output_path, source_path=source_path,
+                                   history=history, solver_diagnostics=bor_solver_diagnostics_by_frequency(result))]
     grid = context.get('radar_grid')
     if grid is None:
         raise ValueError('The BoR radar grid is unavailable; re-run the body before exporting it.')

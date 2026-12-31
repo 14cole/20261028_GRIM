@@ -202,7 +202,7 @@ The window asks for the **3-D response** and a **Points CSV**. The CSV decides w
 | Points CSV | The part | Solve it |
 | --- | --- | --- |
 | Empty | Stays where it was solved, such as an inlet | On the vehicle, or on a piece of it |
-| Chosen | Has a copy at each point, such as latches | Once, on a small flat piece of skin |
+| Chosen | Has a copy at each point, such as latches | Once, on a flat piece of skin |
 
 ### A part that stays where it was solved
 
@@ -225,8 +225,30 @@ long as it stays where it is on the vehicle and is the same in both.
 Solve the part once, on a small flat piece of skin: the outer face of the skin at z = 0, the outside
 toward +z, and the part centered at x = 0, y = 0. Give a part that is not round its length along +x.
 Solve all azimuths and the elevations from 0 to 90 degrees, with VV, HH and VH. Solve the same piece of
-skin without the part, about the same origin. The part's file is the first less the second. The edges of
-the skin must be the same in both, so that they cancel.
+skin without the part, about the same origin and with the same mesh around it. The part's file is the
+first less the second.
+
+For a round part, such as a fastener, GHOST does all of this and removes the effect of the skin's edges:
+
+1. Draw half of its outline on GHOST's Geometry page, from the axis outward, with the outer end up and
+   the outer face of the skin at Y = 0. End it on the skin. A coating of the skin belongs to the drawing.
+2. On the Solver page choose **BoR**, and **Fastener in a flat skin** under **Outline**.
+3. Use the saved file with the CSV of points as it is. It stands out of the skin already.
+
+For any other part the edges of the piece matter, though they are the same in both solves. They
+weaken the waves that run along the skin and return those that the part sends to them. A small metal
+dome on a metal plate that reaches 2 to 2.75 wavelengths past it shows how much:
+
+| Seen from | One plate | Average of four plates |
+| --- | --- | --- |
+| Straight above | up to 6 dB off | within 0.1 dB |
+| 20 to 80 degrees above the skin | up to 9 dB off, usually 3 | within 2.7 dB |
+| 5 to 15 degrees above the skin, VV | 3 to 9 dB too low | 2 to 8 dB too low |
+| 5 to 15 degrees above the skin, HH | up to 11 dB too high | up to 10 dB too high |
+
+So solve four pieces of skin. Each reaches a quarter of a wavelength farther than the one before on every
+side. Take the four differences, add them with **Coherent +** in Plotting, and lower the sum with
+**Offset** by -12.04 dB. For a band of frequencies, use the wavelength in its middle.
 
 The origin of the solve goes on each point of the CSV, so it sets the phase of every copy. With the
 skin at z = 0.1 in, the phase at 10 GHz is off by up to 61 degrees, and the build cannot tell. If the
@@ -234,13 +256,13 @@ part was solved elsewhere, select the subtracted file in Plotting, choose **Phas
 where the middle of the part meets the outer skin in that solve, such as 0, 0, 0.1 in. Save the new
 dataset and use that file. The build says how far it was moved.
 
-For a round part, GHOST's round-body page is enough. Draw it with the skin at z = 0 and its outer end up,
-and solve azimuths 0 to 90 degrees at elevation 0, with and without the part. GHOST lays the axis of
-the part flat, while on the vehicle it has to point out of the skin. GRIM says "GHOST solved this part
+If you solved the round plates yourself, as whole bodies in GHOST at elevation 0, the axis of the part
+lies flat, while on the vehicle it has to point out of the skin. GRIM says "GHOST solved this part
 lying on its side." and never turns it by itself: check **Stand it up** next to the message. The top of the
-drawing, azimuth 0 in GHOST, then points outward, and the one sweep gives all looks. The box is
-on the part's page too. Leave it unchecked if you turned the part already. If the skin is not at z = 0 in
-the drawing, move the subtracted file with **Phase Center…** along x, as the axis of the part lies there.
+drawing, azimuth 0 in GHOST, then points outward, and one sweep over azimuths 0 to 90 degrees gives all
+looks. The box is on the part's page too. Leave it unchecked if you turned the part already. If the skin is
+not at z = 0 in the drawing, move the subtracted file with **Phase Center…** along x, as the axis of the
+part lies there.
 
 The CSV has one row per copy, in the vehicle's units and the axes of the mesh:
 
@@ -288,6 +310,10 @@ A copy does not know what is around it. The response of the flat piece stands in
 and nothing bounces between the part and the vehicle. For a large part, or one beside a wing, solve it
 where it is.
 
+The skin of a fastener from GHOST has no end. Seen along it, HH is therefore zero, and VV too if the
+skin is coated: the wave has faded out on its way. A coated skin that begins only a few wavelengths ahead
+of the fastener leaves more of it.
+
 ## Line expansions
 
 A gap, a seam, the outline of a door or panel, a step: anything long and thin is one kind of
@@ -313,13 +339,15 @@ seam,0,10,-4
 - `line` is a name for each line. Leave the column out if there is only one.
 - A line that ends at its first point is a closed loop, as the door above.
 - Between two points GRIM bends the line with the surface. A door needs its four corners and the
-  first one again, no matter how round the body is.
+  first one again, no matter how round the body is. A curve within a flat panel, such as a round
+  hatch, needs more: the straight pieces should stay within 1/100 of a wavelength of the curve.
 - The outward direction comes from the surface: on round skin that of the round shape, not that of
   the flat triangle. Columns `nx, ny, nz` give it where the body has no mesh, and decide at a thin
   edge and on which side of a fin without thickness the line is.
 - Other columns are left out. A file with three numbers per row needs no names.
 - A line that is on the vehicle already with the same response is not added again, as it would
-  count twice.
+  count twice. Nor may two lines with the same response share a stretch: the build stops and says
+  where. If two doors share an edge, draw it in one of them only.
 
 Export the points from CAD, or save them from a spreadsheet as CSV. If the file is changed later,
 the part says so and **Read it again** takes the new points. A saved vehicle keeps the points
@@ -332,6 +360,10 @@ settings the same. The first less the second is what the gap adds. Use that diff
 in Plotting with **Coherent -**. Or choose the one with the gap: GRIM then asks for the
 other, subtracts them, and saves the difference beside the first one as
 `<with>_minus_<without>.grim`.
+
+With **Mesh** on **Automatic**, what a narrow gap adds can be several dB off if it lies about 80 dB or
+more below the return of the panel itself. Then solve both with **Fixed, not checked** and P3, as in
+[GHOST's guide](../../tools/GHOST/RUN_PROFILES.md#the-mesh-in-the-gui).
 
 The origin of the drawing runs along the line and sets the phase. Draw the outer face of the skin at
 y = 0, the outside toward +y, and the middle of the gap at x = 0, or move the difference there with
@@ -440,17 +472,28 @@ The line response supplies coherent feature-minus-skin TE/TM coefficients. Its
 expansion follows the points of the CSV; choosing a full-body or point response does
 not make it a valid line response. Backend validation still checks compatibility.
 A line response is solved for looks square to the line. For a look slanted along
-the line, a small feature returns less than that: a gap much narrower than a
-wavelength reads about 2.5 dB too strong at 30 degrees of slant and 12 dB at 60.
-**Bare metal: correct slanted looks**, in the window that adds a line and on its page,
-reads the response at frequency × cos(slant) instead.
+the line, a gap returns less than that in TE, which is VV of the 2-D run, with the electric field
+across the gap: it reads about 2.5 dB too strong at 30 degrees of slant and 12 dB at 60.
+**Gap: correct slanted looks**, in the window that adds a line and on its page, reads TE
+at frequency × cos(slant) instead. TM, which is HH of the 2-D run, stays as it is. For an empty
+gap it is too weak by 2 dB at 30 degrees, 3.5 dB at 45 and 5 dB at 60. Most filled gaps come closer.
 
-- Check it for bare-metal features, where it is exact for a long line. Leave it off
-  for coated, filled, or dielectric features.
+- Check it for gaps, empty or filled, up to a tenth of a wavelength wide (3 mm at 10 GHz) and a sixth of a
+  wavelength deep, measured in the filling: 5 mm for air at 10 GHz, 2.7 mm for a resin of permittivity 3.4. TE is
+  then typically within 1 dB up to 45 degrees of slant and 2 dB at 60, and in nine of ten cases within 3.5 and
+  4.5 dB, compared with exact solutions of gaps 60 to 120 mm long.
+- A gap twice as wide is off by 4 to 8 dB in TE at 60 degrees. No setting is right for TE of deeper gaps, which
+  carry waves along their length. Expect 10 dB or more there, at levels 20 to 40 dB below those square to the line.
+- Leave it off for coatings and raised parts. A line response of a coating that isn't magnetic is far too weak in
+  TM at a slant, by 17 dB at 30 degrees for 1 mm of that resin at 10 GHz. This return is about 30 dB below the
+  strongest one of the coating.
+- A flat metal strip wider than about a wavelength reads too strong in TM at a slant, by 3 dB at 45 degrees and
+  6 dB at 60, with or without the check box.
 - The response file needs lower frequencies: half the look frequency covers slants
-  to 60 degrees. The build warns when the file runs out.
-- It is off by default, because response files do not say whether a feature is bare
-  metal. The build warns when it would matter and estimates the error.
+  to 60 degrees. The build warns when the file runs out. It says nothing of looks more than
+  60 degrees off, which only matter for lines shorter than about a wavelength.
+- It is off by default, because response files do not say whether a feature is a gap.
+  The build warns when it would matter and estimates the error.
 
 Under **Advanced**, **TM phase** and **TE phase** turn the response of a 2-D solver into
 that of a 3-D one: 180° and 0° for GHOST. Enter 0° for both if the file was converted already.
@@ -458,7 +501,8 @@ that of a 3-D one: 180° and 0° for GHOST. Enter 0° for both if the file was c
 A line adds to the looks above its own skin. Seen edge-on, such as a seam on a flat top in a cut at
 elevation 0 or a gap around a straight tube seen from its end, it uses its response along the skin, at
 0 or 180 degrees. As for a 3-D part, up to 0.25 degrees below its skin counts as edge-on. So solve the
-whole range from 0 to 180 degrees.
+whole range from 0 to 180 degrees. A look exactly along the line, such as nose-on for a seam that runs
+straight along the body, gets nothing from it, as the 2-D response has no single value there.
 
 A line response counts in full at every angle above the skin. Under **Advanced**,
 **Fade toward edge-on** weakens it when it is seen less than that angle above the skin:
@@ -572,6 +616,9 @@ angle of the vehicle counts at just those, and any other file counts wherever th
 vehicle's angles reach. "none" means that the part returns nothing at
 those angles, for example because the body hides it.
 
+**The vehicle has changed since this build** stands above the plot while the vehicle, or one of its
+files, is no longer as it was built, so that a new build could give another result.
+
 ## Interference
 
 Parts add up as waves, so they can strengthen or cancel each other. This page shows it at
@@ -594,8 +641,9 @@ try another strength or phase for one of them. It changes nothing in the vehicle
 A vehicle is one file, `NAME.assembly.json`, with its parts, settings and the places of their
 files. Its points and lines are beside it, in `NAME.assembly.points.csv` and
 `NAME.assembly.lines.csv`. [Build vehicle](#building) saves it, and so does **File → Save** at any
-time. The title of the tab is its name. No two vehicles share these files. If the points or lines are
-gone when you save, GRIM says so and saves nothing.
+time. The title of the tab is its name. No two vehicles share these files. If one of them is deleted
+while the vehicle is open, saving writes it again. If the points or lines were gone when the vehicle
+was opened, GRIM says so and saves nothing.
 
 - **Save as…** gives the vehicle a new name, such as to try another response and keep the first
   vehicle. The result then gets the same name, unless you chose one for it yourself.

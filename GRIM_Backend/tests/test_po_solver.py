@@ -614,6 +614,7 @@ class PoSolver(BuildFiles):
         write_stl(self.dir / "part.stl", box()[:2])
         page.set_area(str(self.dir / "part.stl"))
         self.look()
+        self.app.processEvents()                        # the list is laid out
         canvas.draw()
         self.assertEqual(drag(line("rest"), foam)[0], False)
         self.assertEqual(drag(line(""), foam)[0], True)
@@ -2257,7 +2258,7 @@ class PoSolver(BuildFiles):
         page.resize(1500, 900)
         self.app.processEvents()
         plot.canvas.draw()
-        self.assertEqual([text.get_text().strip().replace(r"\$", "$") for text in plot.figure.legends[0].get_texts()],
+        self.assertEqual([text.get_text().strip() for text in plot.figure.legends[0].get_texts()],
                          [run.name for run in runs.plotted()] + ["VV", "HH"])
         runs.select(bare)
         # A result that was written anew takes the place of the old one in the list.

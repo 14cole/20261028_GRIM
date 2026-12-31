@@ -190,7 +190,7 @@ class _Parts(VehicleBuilderMixin):
     def _ensure_vehicle_editable(self):
         pass
 
-    _pull_values = _parts_changed = _ensure_vehicle_editable
+    _pull_values = _parts_changed = _restore_placements = _ensure_vehicle_editable
 
     def _adopt_vehicle_edit(self, edit):
         self.model.__dict__.update(edit.model.__dict__)
@@ -264,7 +264,7 @@ class Vehicle:
         """Add a line expansion: a 2-D response along the lines of a CSV. Returns what was added, in words.
 
         ``response`` is the difference, or with ``without_gap`` the first of the two that GRIM subtracts.
-        ``correct_slant`` is **Bare metal: correct slanted looks**, and ``folder`` as for a 3-D part.
+        ``correct_slant`` is **Gap: correct slanted looks**, and ``folder`` as for a 3-D part.
         """
 
         self._parts.folder = self._folder(folder)

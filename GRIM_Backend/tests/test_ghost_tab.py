@@ -118,7 +118,7 @@ class GhostTab(WindowTestCase):
     def test_the_entries_stay_with_the_settings_of_the_window(self):
         self.page.edit_freq_stop.setText("7")
         self.ghost.setCurrentWidget(self.ghost.geometry_tab)
-        self.assertEqual(json.loads(self.window._settings.value("ghost/solver-entries-v1"))["entries"]["edit_freq_stop"], "7")
+        self.assertEqual(json.loads(self.window._settings.value("ghost/solver-entries-v2"))["entries"]["edit_freq_stop"], "7")
 
 
 if __name__ == "__main__":

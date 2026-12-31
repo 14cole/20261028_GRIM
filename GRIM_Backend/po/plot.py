@@ -40,8 +40,8 @@ def shortened(name):
 
 
 def _as_written(name):
-    """A name for Matplotlib, which takes $ for a formula and leaves out names that start with _."""
-    name = shortened(name).replace("$", r"\$")
+    """A name for Matplotlib, which leaves out names that start with _."""
+    name = shortened(name)
     return f" {name}" if name.startswith("_") else name
 
 

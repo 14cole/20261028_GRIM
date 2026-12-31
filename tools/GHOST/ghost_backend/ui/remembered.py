@@ -7,14 +7,13 @@ try:
 except ImportError:
     from PySide2.QtWidgets import QCheckBox, QComboBox, QLineEdit  # type: ignore
 
-_REMEMBERED = "ghost/solver-entries-v1"
+_REMEMBERED = "ghost/solver-entries-v2"        # v1 has the mesh choices from before the fixed mesh became the usual one
 _OPTIONS = ("twod_options_widget", "bistatic_options_widget")
 _ADVANCED = ("cmb_accuracy_target", "edit_cfie_alpha", "bor_options_widget.quadrature", *(
     f"{options}.{name}" for options in _OPTIONS
     for name in ("factorization", "mesh", "enforce_mesh_density", "grading")))
 _ENTRIES = ("cmb_units", "chk_export_after_solve",
             "cmb_freq_mode", "edit_freq_list", "edit_freq_start", "edit_freq_stop", "edit_freq_step",
-            "cmb_bor_elev_mode", "edit_bor_elev_list", "edit_bor_elev_start", "edit_bor_elev_stop", "edit_bor_elev_step",
             "cmb_obs_mode", "edit_obs_angles", "edit_obs_start", "edit_obs_stop", "edit_obs_step", *(
                 f"{options}.{name}" for options in _OPTIONS
                 for name in ("order", "density_mode", "panels_per_wavelength", "panels_per_primitive")), *_ADVANCED)
@@ -57,6 +56,10 @@ class RememberedEntries:
             for scattering, (mode, *values) in last["azimuths"].items():
                 self._azimuth_entries[scattering] = (int(mode), *map(str, values))
             self._enter_azimuths()
+            _enter(self.cmb_outline, last.get("outline", ""))
+            for outline, (mode, *values) in last.get("elevations", {}).items():
+                self._elevation_entries[outline] = (int(mode), *map(str, values))
+            self._enter_elevations()
             for kind, workflow in last["mesh"].items():
                 if self.cmb_mesh_workflow.findData(workflow) >= 0:
                     self._mesh_workflow_by_kind[kind] = workflow
@@ -79,6 +82,8 @@ class RememberedEntries:
             self._settings.setValue(_REMEMBERED, json.dumps(dict(
                 solver=self.cmb_solver_kind.currentText(), scattering=self.cmb_scatter_mode.currentText(),
                 azimuths={**self._azimuth_entries, self._azimuths_of: self._azimuths_entered()},
+                outline=self.cmb_outline.currentText(),
+                elevations={**self._elevation_entries, self._elevations_of: self._elevations_entered()},
                 mesh={**self._mesh_workflow_by_kind, self._mesh_workflow_kind: self.cmb_mesh_workflow.currentData()},
                 entries=self._entries(_ENTRIES))))
 

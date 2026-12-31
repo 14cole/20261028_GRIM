@@ -24,6 +24,33 @@ Toward a graded corner, open end or impedance transition, each panel is a fifth 
 
 The automatic mode compares quadratic with cubic elements on the same panels. Where they differ too much, it makes all panels smaller and refines some sides further: those whose cubic part is largest, together 60 % of the sum, and every side within 0.1 % of the last of them. Mirror images on a symmetric body therefore get the same panels. Before, rounding decided which of them was refined, so the result depended on the solver by up to 3e-5 of the peak.
 
+From 512 panels of the usual density on, this first mesh has a quarter or an eighth of them. A smaller body keeps them all, also with panel counts of its own: a coarser mesh saves no time there, and its error can hide a small feature. If the quadratic or cubic solve of a small body fails, for example at the limit of the condition number, the pair of linear meshes is solved instead. Bodies with a tapered impedance and thin layers keep linear elements.
+
+The difference of two runs shows the error of small features. A metal panel of 180 x 64 mm has a gap filled with a dielectric (relative permittivity 3.1-0.09j) in its upper side, and the same panel without the gap is subtracted. The largest error of this difference at angles within 20 dB of its peak, against a fine cubic mesh, was in HH:
+
+| Gap | Frequency | Peak of the difference below the panel's | Linear pair | Quadratic and cubic |
+|---|---|---|---|---|
+| 1 x 22 mm | 1 GHz | 90 dB | 20.4 dB | 0.6 dB |
+| 0.5 x 10 mm | 3 GHz | 91 dB | 9.2 dB | 0.1 dB |
+| 3 x 22 mm | 1 GHz | 71 dB | 5.2 dB | 0.1 dB |
+| 0.5 x 5 mm | 10 GHz | 81 dB | 4.0 dB | 0.3 dB |
+| 1 x 22 mm | 3 GHz | 79 dB | 3.2 dB | 0.02 dB |
+
+In VV the linear pair was off by at most 0.34 dB and the new one by 0.01 dB. Grooves of 1 to 5 mm in a round metal cylinder agree with their exact series, the plain cylinder subtracted, within 0.06 dB down to 80 dB below the cylinder (`tests/test_twod_small_bodies.py`). An effect still further below the body, such as that of the filling alone in HH, needs more than two separate runs can give.
+
+A panel of 512 or more panels of the usual density starts from a coarser mesh. With the gap and without it, its other sides then get different meshes, and the errors of the two runs no longer cancel. A difference about 80 dB or more below the body can then be several dB off. A fixed mesh, the usual choice of the window, avoids that: it keeps every drawn point and divides the pieces between them by the panels per wavelength. With local material sizing only the materials on its own two sides set the panels of a segment, so a filling does not change the mesh elsewhere. With global sizing the shorter waves in the filling change it everywhere. Measured as above, at every 10 degrees:
+
+| Panel | Gap | Frequency | Polarization | Peak of the difference below the panel's | Automatic | Fixed, P3, local sizing | Fixed, P3, global sizing |
+|---|---|---|---|---|---|---|---|
+| 400 x 60 mm | 1 x 8 mm | 3 GHz | HH | 86 dB | 0.03 dB | 0.08 dB | 0.14 dB |
+| 180 x 64 mm | 1 x 22 mm | 1 GHz | HH | 90 dB | 0.5 dB | 0.3 dB | 2.9 dB |
+| 620 x 95 mm | 0.5 x 10 mm | 2.97 GHz | HH | 102 dB | 3.9 dB | 0.4 dB | 0.6 dB |
+| 1115 x 152 mm | 0.5 x 1 mm | 3.02 GHz | HH | 107 dB | 7.5 dB | 0.5 dB | 1.5 dB |
+| 1115 x 152 mm | 0.5 x 1 mm | 3.02 GHz | VV | 82 dB | 4.0 dB | 0.01 dB | 0.03 dB |
+| 620 x 95 mm | 0.1 x 4 mm | 3 GHz | HH | 130 dB | 14 dB | 2.8 dB | 11 dB |
+
+Between these angles the error can be larger: in Automatic it is 8.1 dB at 175 degrees in the VV case. With local sizing, linear elements were off by up to 3.1 dB in the first five cases and quadratic ones by up to 1.0 dB. The groove series above agrees with the fixed cubic mesh within 0.12 % in HH and 0.03 % in VV. In 49 runs of the example drawings from 0.3 to 10 GHz its field was within 0.42 % of the peak of a mesh twice as fine. A panel of 1115 mm took 25 s and 1.7 GB for one frequency at 10 GHz, and 4 s and 0.3 GB in Automatic. With 10 panels per wavelength it took 7 s and 0.6 GB, and the differences of the table were within 1.3 dB, apart from the last one.
+
 Regional assembly evaluates the boundary operators S, K', D and W for each wavenumber and scatters them into a dense matrix or a compressed tile. Kernel-table and far-field quadrature handle well-separated panels. Self, touching and close pairs use separate integration. An unresolved integral can refuse the solve even when the mesh was supplied explicitly.
 
 ### Separated panel integration
@@ -216,7 +243,7 @@ its midsurface. With `u = Ez`, `alpha = eps_r`, `beta = mu_r` in HH (TM) and
 `u = Hz`, `alpha = mu_r`, `beta = eps_r` in VV (TE), for a field that varies
 along the layer with the spatial frequency `s`:
 
-    jump of du/dn = -d [k0^2 (alpha - 1) - (1 - 1/beta) s^2 / (1 + p (d s)^2/12)] * mean of u
+    jump of du/dn = -d [k0^2 (alpha - 1) + (1 - 1/beta) s^2 / (1 + p (d s)^2/12)] * mean of u
     jump of u     =  d (beta - 1) / (1 + q (d s)^2/12) * mean of du/dn
     p = Re(1 - 1/beta), q = Re(1 - beta), each kept between 0 and 1
 
@@ -981,8 +1008,24 @@ coating medium, including corresponding cross-surface terms. In the direct
 single-coating notation, the core row is
 `[Tco + etaL*R*Pco, -eta0*Pco + eta0/etaL*R*Tco, -Tcc - etaL*Kcc]`,
 where `R` rotates tangential test rows and `Kcc` includes the MFIE jump.
-The full multilayer path uses the same core equation. Partial core surfaces
-meeting material junctions retain their existing junction formulation.
+The full multilayer path uses the same core equation. On a core that is coated
+in part, the bare metal has the combined equation too, in air and with the
+currents of the coatings next to it. The rows of the four nodes next to a
+coating stay electric: at the coating's end the rotated test function would need
+the edge term of a half basis, and close to it the magnetic field is the less
+accurate one. Without the combined equation, a plate 0.2 wavelengths thick and
+coated on top was off by half a percent of its field at one radius and right at
+another 0.01 wavelengths away, because the hollow inside resonates. The covered
+part of the metal and bare metal with an impedance keep the electric equation.
+
+A partly coated body may have any arrangement of coatings: one on another, separate areas of one
+material, a filled ring, or an air pocket under a coating. The map of the drawing's regions
+(`geometry/regions.py`) tells which sides bound which region. Every region that a drawing closes off
+has its own unknowns, also where two regions hold the same material.
+
+Each side is meshed for the materials next to it, as in 2D. A coating elsewhere on the body leaves the
+panels of a bare side alone. Panels on the two walls of a gap may be longer than the gap is wide, and
+also much shorter: pairs of short ones are integrated directly.
 
 Preview, certified dispatch and direct full-coating APIs require every inner
 interface/core to lie strictly inside its enclosing surface, without crossing
@@ -990,6 +1033,65 @@ or touching it. Same-surface separated pairs route to checked near integration
 when the gap is below twice the larger panel length, as well as the existing
 angular-resolution threshold. Preview memory includes these geometric pair
 counts; a fixed index stencil alone cannot price tight grooves accurately.
+
+### Fastener in a flat skin
+
+`bor/fastener.py` finds what a round fastener adds to a flat skin that has no edge, which is what
+Assembly needs for a copy at a point. The drawing ends on the skin at Y = 0. GHOST carries the skin on
+to four round plates, 0.2 wavelengths thick, whose skin reaches 2, 2 1/3, 2 2/3 and 3 wavelengths past the
+fastener. It solves each with the fastener and with bare skin in its place, and subtracts.
+
+The plates' edges do not cancel in that difference. A wave along the skin is weaker at the fastener
+than on an endless skin, because its front edge is only a few wavelengths away, and it counts twice,
+on the way in and out. The edge also returns the waves that the fastener sends along the skin. For a small
+metal dome one plate is up to 6 dB off straight on, and 8 to 11 dB at 5 degrees above the skin.
+
+Both effects follow known laws in the plate's radius `a` and the wavenumber `k`:
+
+- **Front edge.** The factor `(1 + F)^2`, where `F` is Sommerfeld's Fresnel integral for the edge of a half
+  plane, times `1/sqrt(sin(t) + 2/(pi k a))` for the round edge that gathers the wave at its axis. `t`
+  is the angle from the axis. On a coating or an impedance the ground wave of that skin takes the place of the wave
+  along metal. Its impedance follows from the layers at that angle.
+- **Waves by way of an edge.** Four terms with the phases `exp(-j k a (1 - sin t))`, `exp(-j k a (1 + sin t))`,
+  `exp(-2j k a (1 - sin t))` and `exp(-2j k a)`. Their sizes depend on the fastener and are not known.
+
+At each angle a least-squares fit takes the four differences apart into the response on the endless skin
+and these terms. The unknown terms are held to their usual size (8, 8, 8 and 2 times the
+size of a ray from the edge), and the differences are taken to be right to 3 percent.
+
+Along the skin itself, HH is zero, and VV too if the skin is coated or has an impedance: the wave has faded
+out on its way. Straight on, V and H are the same look, and both get their mean.
+
+**Guided waves.** A thick coating with little loss guides a wave along the skin. It comes back from the plates' edges
+with a phase of its own, and none of the terms above stands for it. GHOST therefore also looks at what the fit leaves
+over, at seven angles from 15 to 75 degrees, in units of the assumed 3 percent of the response. It stops with a message if
+that is more than 0.7 plus 0.3 per wavelength that the fastener reaches from the middle of the skin. For a metal rivet at 10 GHz, solved on these plates and on four others from 3.17 wavelengths on:
+
+| Coating | Left over | Largest change from one set of plates to the other |
+|---|---|---|
+| `eps_r = 3 - 0.03j`, 0.02 in | 0.18 | 0.3 dB |
+| the same, 0.04 in | 0.39 | 0.8 dB |
+| `eps_r = 8 - 0.5j`, 0.04 in | 0.60 | 1.5 dB |
+| `eps_r = 3 - 0.03j`, 0.06 in | 0.93 | 3.9 dB, refused |
+| `eps_r = 3 - 0.3j`, 0.1 in | 3.2 | 14 dB, refused |
+
+Large parts on bare metal leave more, although they are right: a half sphere of 0.2, 1.5 and 4 wavelengths radius
+0.14, 0.62 and 1.2, all within 2 dB of the exact answer except for one deep null, and a post 2 wavelengths high 0.9.
+
+**Mesh.** The drawn lines keep their points and their N. Where N is not a positive count, a line gets
+small panels at its corners. The first is a tenth of the shortest line there, or of the distance to the next corner if
+that is shorter, and each next one is 1.5 times as long. They are for narrow gaps. Six coated fasteners with gaps
+0.012 inches wide change by up to 0.12 dB on the finer mesh at 2 GHz, where the gap is 0.002 wavelengths wide.
+Without the small panels the check refuses two of them there. The added skin has 10 panels per
+wavelength in what it touches, or the drawn skin's N if that is negative. It is the same with and without the
+fastener, except in the fastener's place. Small panels also stand next to the fastener and at the
+plate's corners, the first 0.005 wavelengths long. A coated fastener can return
+less than a hundredth of what its plate returns. Without the small panels at the corners the plate's own error
+was a third of such a response. Most of that error cancels, as it is the same on both plates. For this the solver
+also weighs the equations of both plates by all materials of the drawing, although only one of them holds the fastener's.
+
+With the finer mesh of the usual check, only the smallest plate is solved again. Its change is added to
+all four differences, and the usual limits apply to the fastener's own response.
 
 ## TE sheets
 
@@ -1041,18 +1143,38 @@ These rotations convert the stored coefficient convention. Finite-end diffractio
 
 For a look tilted by `tau` out of the plane across a straight line, the transverse
 wavenumber is `k*cos(tau)`. For an infinitely long bare PEC feature the 3-D field
-separates into the two 2-D problems at that wavenumber, so the line coefficient is
-the 2-D coefficient at `f*cos(tau)`:
+separates into the two 2-D problems at that wavenumber, but only on the cone of its scattered
+waves, which does not point back to the radar. A slanted radar sees a straight line only
+through its ends, and there the two polarizations differ. A small gap acts as magnetic dipoles along
+and across the line and electric dipoles normal to the skin. With `m`, `n` and `e` for their strength across
+the line, along it and normal to the skin, straight back to the radar:
 
 ```text
-F(f, tau, phi) = B(f*cos(tau), phi) * line_integral / (4*pi)
+TM: sin^2(phi) * (m + e*sin^2(tau))
+TE: n*cos^2(tau) + cos^2(phi) * (e + m*sin^2(tau))
 ```
 
-`slant_correction` applies this to each line piece, interpolating the complex
-coefficient linearly over the response file's own frequencies. Slants that need a
-frequency below the first stored one keep the first stored one. Inside a dielectric
-the transverse wavenumber is not `k*cos(tau)*sqrt(eps*mu)`, and TM and TE couple, so
-the relation is not exact with materials.
+For a narrow gap `n` is by far the largest. TE then falls with `cos^2(tau)`, as the 2-D coefficient
+of a small gap at `f*cos(tau)` does, and TM hardly changes. `slant_correction` therefore reads TE at `f*cos(tau)`
+and leaves TM:
+
+```text
+F_TE(f, tau, phi) = B_TE(f*cos(tau), phi) * line_integral / (4*pi)
+F_TM(f, tau, phi) = B_TM(f, phi) * line_integral / (4*pi)
+```
+
+It interpolates the complex coefficient linearly over the response file's own frequencies. Slants that need a
+frequency below the first stored one keep the first stored one.
+
+Against exact 3-D solutions of gaps 0.5 to 3 mm wide and 60 to 120 mm long at 10 GHz, no deeper
+than a sixth of a wavelength in the filling, TE is typically within 1 dB up to 45 degrees and 2 dB at 60,
+and in 90 % of the cases within 3.5 and 4.5 dB. Without the correction it is typically off by 2 to 4 dB and
+by 8 to 14 dB. TM of an empty gap is too weak by the factor `1 + sin^2(tau)`, 3.5 dB at 45 degrees
+and 5 dB at 60; most filled gaps come closer. At `f*cos(tau)` TM would be 14 dB too weak at 60 degrees. A gap 6 mm
+wide is off by 4 to 8 dB in TE at 60 degrees. Deeper gaps guide waves along their length in TE, which no line coefficient
+contains. For coatings `e` is large, so neither rule is right. A flat metal strip wider than about a wavelength
+returns `B_TM(f*cos(tau))` instead, so its TM reads `1/cos(tau)` too strong. The
+[study of slanted looks](studies/slanted_looks/README.md) has the solutions and all numbers.
 
 ### Fade toward edge-on
 
