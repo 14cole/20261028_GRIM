@@ -1305,7 +1305,11 @@ against the untouched input. In single precision reject above
 entire leaf. The separate projected residual for the complete
 current solution still applies. See [the comparisons](results/LEAVES.md)
 for cases which failed, memory use, and the effect of changing
-the order or precision.
+the order or precision. The two-column check can miss the largest
+residual over a bigger set. The natural-order layer experiment passed
+it at four threads and reached 5.8e−6 on an independent right-hand
+side. Local ordering with mixed arithmetic reduced that maximum to
+2.33e−6 at a cost in setup time.
 
 ### What the interior probes can miss
 

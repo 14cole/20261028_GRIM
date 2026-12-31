@@ -89,10 +89,18 @@ def main():
                       if ok else 'rejected | – | –')
             out.append(f"| {r['method']} | {label} | {r['setup_s']:.4f} | {solve} | {r['setup_cpu']:.4f} | "
                        f"{cpu} | {r['peak_MiB']:.1f} | {checks} |")
-    out.extend(['','With natural order the layer exceeded the single-precision residual tolerance and '
+    out.extend(['','With natural order the one-thread layer case exceeded the single-precision residual tolerance and '
               'fell back to ordinary LU. The local mixed trial passed and retained about half the storage. '
               'Keep the stability and workspace checks. The examples cover one leaf per material. '
               'They cannot establish unconditional stability or whole-sweep time savings.'])
+    if four:
+        out.extend(['','At four threads the natural order passed the two-column check, '
+                    'although an independent residual reached 5.8e−6 in the 256-column test. '
+                    'Roundoff depends on BLAS scheduling. The two-column sample can miss the '
+                    'largest error. Use the local mixed strategy on regional problems. In the '
+                    'four-thread layer test its setup took longer than full LU. The storage and '
+                    'solution error were both smaller. Use the ordinary panel order on exterior '
+                    'impedance problems.'])
     sweep = Path('results/leaf_sweep.jsonl').exists()
     if sweep:
         out.extend(['','## Complete survey cut','',

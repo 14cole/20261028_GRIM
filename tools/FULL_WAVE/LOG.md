@@ -2191,3 +2191,16 @@ fin runs, Austin magnetic plates and a physical layer control.
 Plan a second PEC mesh for the 10 GHz cut before committing to
 its long run. New runtime improvements must address the expense
 of compressing and joining adjacent high-rank sibling blocks.
+
+## Isolated four-thread diagonal measurements
+
+Update results/LEAVES.md with two complete 1.5 GHz loaded sweeps
+and the four-thread leaf comparisons. The 100 inch impedance model
+ran in 8.394 s with ordinary LU and 7.213 s with two packed leaves.
+Worst VV or HH discrepancy from dense through the floor was 9.72e−5 dB
+for packed and 0.001844 dB below. Total factor bytes fell from
+104.53 MB to 85.78 MB. Four threads changed roundoff sufficiently
+for natural order on the layer to pass the two-column check although
+a different right-hand side reached 5.8e−6. Keep local mixed ordering
+there. See python -m checks.leaf_report for every command and metric.
+Continue with the isolated kernel runs, then the fin timings.
