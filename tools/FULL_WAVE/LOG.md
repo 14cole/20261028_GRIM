@@ -876,3 +876,21 @@ can use the memory released by the physical assembly slabs. An explicit
 scratch_gb option caps compressed storage below forecast if needed.
 Next measure rank-aware merges and the final metal profile. Keep the
 original 10 GHz results separate as they use the earlier memory logic.
+
+## Progressive range workspace
+
+Run OPENBLAS_NUM_THREADS=1 python -m checks.merge --mb N --label L
+with N of 450, 95 and 48. For L=before use fullwave from 82aa999.
+For L=progressive use this step. Compare results/merge_before.jsonl
+and results/merge_after.jsonl. Linux EPYC 9V74, one thread during
+the metal solve. Original 450 MB pilot, 3.76 s including validation,
+156 MiB process peak, 2.93e−6 Frobenius error. Smaller allowances
+refused because the prior guard reserved 169.28 MB. Progressive 95 MB
+pilot, 5.66 s including validation, 156 MiB, same error and 68.81 MB
+managed. At 48 MB the recursion took 7.92 s, 141 MiB, 2.09e−6 error,
+47.95 MB managed. Only solver block workspace counts against this
+experimental cap. Allow for interpreter, pilot generation and comparison
+products separately. The QR cap shrinks the final batch rather than
+raising the residual tolerance. Thirteen hierarchy, symmetry and trimming
+tests passed, plus the tight recursion test after the batch adjustment.
+Next reuse expensive wave projections between blocks when scratch permits.

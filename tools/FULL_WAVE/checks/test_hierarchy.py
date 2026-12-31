@@ -103,3 +103,29 @@ class LowRank(unittest.TestCase):
             finally:
                 files.close()
             self.assertEqual(list(Path(folder).iterdir()),[])
+
+    def test_recursive_recompression(self):
+        import tempfile
+        from fullwave.disk import Files,Spool
+        from fullwave.hierarchy import Piece,combine
+        rng = np.random.default_rng(171)
+        with tempfile.TemporaryDirectory() as folder:
+            files = Files(folder)
+            try:
+                # The uncompressed stack alone exceeds the RAM limit.
+                # Check all rows of the reconstructed rectangle.
+                cfg = Settings(np.complex128,1.e-8,128,32,Budget(4_500_000),None,
+                               Spool(files,20_000_000))
+                x = rng.normal(size=(512,12))+1j*rng.normal(size=(512,12))
+                y = rng.normal(size=(12,768))+1j*rng.normal(size=(12,768))
+                a = x@y
+                self.assertGreater(a.nbytes,cfg.budget.limit)
+                strips = [Piece(None,cfg.store(r.copy())) for r in np.split(a,16)]
+                joined = combine(strips,cfg)
+                self.assertEqual(strips,[])
+                self.assertEqual(joined.bytes,cfg.budget.bytes)
+                self.assertGreater(cfg.budget.compressed,2)
+                self.assertLessEqual(cfg.budget.peak,cfg.budget.limit)
+                self.assertLess(np.linalg.norm(joined.full()-a)/np.linalg.norm(a),1.e-8)
+            finally:
+                files.close()

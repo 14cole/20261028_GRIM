@@ -127,7 +127,7 @@ def reduce_piece(a,settings):
     return Piece(settings.store(piece.q),settings.store(piece.v))
 
 
-def combine(pieces,settings):
+def combine(pieces,settings,*,depth=0):
     """Combine compressed strips without expanding the original rectangle."""
     budget = settings.budget
     if len(pieces)==1:
@@ -139,6 +139,30 @@ def combine(pieces,settings):
     width = pieces[0].v.shape[1]
     sz = settings.itemsize
     limit = min(int(.82*m*width/(m+width)),int(.86*rows))
+    first = min(limit,settings.batch+settings.batch//2)
+    preview = rows*width+max(max(len(p.v)*width for p in pieces),
+                             2*first*(width+rows)+min(limit,settings.batch)*rows)
+    # When the stack and a batch and a half exceed the live allowance,
+    # combine disjoint halves first. Leave the underlying strips on disk
+    # until needed. Each half is itself a legal piece for dense fallback.
+    subdivide = depth<3 and len(pieces)>2 and preview*sz>budget.limit-budget.bytes
+    if subdivide:
+        cut = len(pieces)//2
+        left,right = pieces[:cut],pieces[cut:]
+        pieces.clear()
+        for side in (left,right):
+            merged = combine(side,settings,depth=depth+1)
+            if merged is None:
+                pieces.extend(side)
+            else:
+                pieces.append(merged)
+                del merged
+            side.clear()
+        rows = sum(len(p.v) for p in pieces)
+        limit = min(int(.82*m*width/(m+width)),int(.86*rows))
+    # Per-path tolerance for extra levels. The ordinary one-pass route
+    # retains the original tolerance and rank selection.
+    ratio = (.25,.15,.085,.05)[depth] if subdivide or depth else .45
     # Work on a single F-order stack. Never hold two copies of a large
     # stack plus the original strips, even if compression fails.
     def restore():
@@ -147,14 +171,15 @@ def combine(pieces,settings):
             check(settings.cancel)
             stacked[start:start+len(p.v)] = _array(p.v)
             start += len(p.v)
-    budget.need((rows*width+max(max(len(p.v)*width for p in pieces),
-                                     2*limit*(width+rows)))*sz)
+    read = max((p.v.nbytes for p in pieces if isinstance(p.v,Stored)),default=0)
+    budget.need(rows*width*sz+read)
     stacked = np.empty((rows,width),settings.dtype,order='F')
     restore()
     approx = None
     if limit>32:
-        approx = approximate(stacked,settings.tolerance*.45,limit,settings.cancel,
-                             batch=settings.batch,consume=True)
+        approx = approximate(stacked,settings.tolerance*ratio,limit,settings.cancel,
+                             batch=settings.batch,consume=True,reserve=budget.need,
+                             allowance=budget.limit-budget.bytes)
     if approx is None:
         if rows*(m+width)>.94*m*width:
             return None
@@ -166,7 +191,10 @@ def combine(pieces,settings):
         basis,v,error = approx
         budget.record(len(v),error)
     del stacked
-    budget.need((m*len(v)+v.size+rows*len(v)+2*max(p.n for p in pieces)*max(len(v),settings.leaf))*sz)
+    # A stored Q must be loaded before multiplying it. An in-memory
+    # sub-merge is already charged in the persistent block count.
+    extra = max((p.q.nbytes if isinstance(p.q,Stored) else 0)+p.n*len(v)*sz for p in pieces)
+    budget.need((m*len(v)+v.size+rows*len(v))*sz+extra)
     q = np.zeros((m,len(v)),dtype=settings.dtype,order='F')
     lo = row = 0
     for part in pieces:

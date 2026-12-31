@@ -38,7 +38,7 @@ def trim_projection(b,original,residual,tolerance):
 
 
 def approximate(data, tolerance, limit, cancel, batch=48, seed=163, consume=False,
-                *,trim=True,adaptive=False):
+                *,trim=True,adaptive=False,reserve=None,allowance=None):
     """Return U,V with a measured residual plus any tail bound, or None.
 
     Successive projections onto orthonormal sketches of the current residual.
@@ -60,6 +60,14 @@ def approximate(data, tolerance, limit, cancel, batch=48, seed=163, consume=Fals
     while rank<limit:
         check(cancel)
         k = min(limit-rank,step)
+        # The full stack, one accumulated range and a concatenated
+        # output of that range. Include an extra QR/sketch work panel.
+        # Charge only iterations actually entered.
+        if allowance is not None:
+            free = int(allowance)//a.dtype.itemsize-a.size-2*rank*(h+w)
+            k = min(k,max(1,free//(3*h+2*w)))
+        if reserve is not None:
+            reserve((a.size+2*(rank+k)*(h+w)+k*h)*a.dtype.itemsize)
         # a.T is contiguous. Hash into k columns without sampling away
         # sources near a thin edge. Use a fresh map on each residual.
         omega = sample_columns(w,k,rng,a.dtype)
