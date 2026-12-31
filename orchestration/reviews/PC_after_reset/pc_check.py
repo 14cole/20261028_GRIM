@@ -1,11 +1,11 @@
 r"""What a real PC shows of the present `main` that GitHub's machines can't: long runs on all of its processors, GRIM after an
 update over an older folder, and the pages on its own screen.
 
-    GRIM_FOLDER\.venv\Scripts\python.exe pc_check.py GRIM_FOLDER [facts] [pages] [po] [ghost]
+    GRIM_FOLDER\.venv\Scripts\python.exe pc_check.py GRIM_FOLDER [facts] [pages] [po] [full_wave] [ghost]
 
 It opens GRIM's windows by itself, at first several at a time, with files and settings in a temporary folder that it removes
 again. It doesn't use the mouse pointer, PowerPoint or the network, and it changes no setting of Windows, none of GRIM's saved
-settings and no file of GRIM. Pictures, tables and the full texts go to the folder "results" beside it. About five minutes.
+settings and no file of GRIM. Pictures, tables and the full texts go to the folder "results" beside it. About seven minutes.
 """
 import hashlib
 import os
@@ -22,7 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REVIEWS, CHECKS = HERE.parent, HERE.parents[1] / 'checks'
 tree, results = Path(sys.argv[1]).resolve(), HERE / 'results'
-wanted = sys.argv[2:] or ['facts', 'pages', 'po', 'ghost']
+wanted = sys.argv[2:] or ['facts', 'pages', 'po', 'full_wave', 'ghost']
 windows, started = os.name == 'nt', time.monotonic()
 counts = [0, 0]
 NOISE = ('propagateSizeHints', 'findfont', 'plugin does not support', 'QFont::', 'setPointSize', 'constrained_layout', 'super().draw()')
@@ -184,6 +184,11 @@ def pages():
 def po():
     """Long runs in processes: the example rocket at 10 GHz with 360 azimuths, with processes and with threads alone, canceled, and GRIM closed in a run."""
     show(*script('po', 'UPD-156/in_window.py', 'solve', 'cancel', 'closed', limit=420), keep=['the rocket', '^--- '])
+
+
+def full_wave():
+    """The example rocket in "Full wave", bare and coated: its levels, its time and memory against what the tab tells, and a run that is canceled."""
+    show(*script('full_wave', 'UPD-275/on_pc.py', tree, limit=600), keep=['took', 'canceled after'])
 
 
 def ghost():

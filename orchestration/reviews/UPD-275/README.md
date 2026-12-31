@@ -1,0 +1,138 @@
+# UPD-275, PO Solver: "Full wave" for coated bodies
+
+PO Solver session, commit `9f3ea0a0147df0587cea2e44eb8eae80a0510d09` ([submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8249771202)); it contains [UPD-274](../UPD-274/README.md) (bare metal) as corrected in `449e1aa68`. Reviewed on 2026-12-31, on `main` with 273 updates.
+
+**Result: right, merged together with UPD-274.**
+
+- Every coating file that the tab takes for PO now works with "Full wave", too: on the whole body, on a part of it, or one for each block.
+- Its levels hold against the exact series of a coated ball, against GHOST for round bodies, and against a separate full-wave solver, written by Codex for an earlier review and not part of GRIM, for four finned vehicles: 99.2 to 100% of all looks are within 3 dB, and every look within 30 dB of the strongest one. PO has 30 to 62%.
+- Bare metal in full wave and ordinary runs of the PO Solver write the same files as before, to the last bit.
+- Coatings that absorb next to nothing stay unsure if their reactance is negative or large. The guide says so for the negative ones.
+
+## Checked
+
+| What | Result |
+| --- | --- |
+| All tests on Linux | 129 of 129 files |
+| All tests on Windows | 129 of 129 files |
+| Random use of the whole window | 4,082 actions on Linux and 3,562 on Windows, no error |
+| The compiled parts, built again from their source with Zig 0.13.0 | the same bytes |
+| Bare metal in full wave with step 1 and with step 2: example rocket, a box, a turned box | all 24 entries the same to the last bit |
+| Ordinary runs before and now | the same nine files to the last bit |
+| The equations of the guide, worked out again on paper, and the C code | right |
+| The same coating on both blocks or on the whole body | within 0.43 dB, the difference of their triangles |
+| "Coat only a part" with a second mesh, against the same face as a block | the same field; a part that lies beside the skin or is missing is refused as in PO |
+| Units: meters, inches, feet, millimeters | within 0.25 dB for looks within 20 dB of the strongest, 0.86 dB 33 dB below it |
+| Two balls apart, one of them coated | the coating is on the right one |
+| Files: from 0 ohm up, one row, too short, a negative resistance, words in a row, no header | solved right, or refused with the same words as in PO |
+| Strips along the edge of a plate and square patches, 2 to 40 mm wide, with triangles of 22 mm | they keep their area; within 2.6 dB of triangles half as large, for looks within 30 dB of the strongest |
+| Names and signs of VV, HH and VH: a coated body without symmetry, rolled about the line of sight | the fields mix as they must, within 0.2% of the strongest |
+| The solver's process ended early, at ten moments; GRIM itself ended; **Cancel** at four moments (Windows) | ends at once, no file and no process is left |
+| The tab: names of results, the texts beside **Solve**, too little memory, a file that doesn't cover the frequency | right |
+| "Use these settings", the file opened again, "Show in Plotting", "Use as the body in Assembly" | right; Assembly now calls the body "Body (full wave)" |
+| The new tests on Python 3.13 | 20 of 20 |
+
+## Against known answers
+
+Share of single looks within 1 and 3 dB, all looks from nose to tail at elevations 0, 10, 20 and 30 degrees, nulls too.
+
+| Bodies | Coatings | Frequencies | Looks | Within 1 dB | Within 3 dB |
+| --- | --- | --- | --- | --- | --- |
+| Ball, 0.2 m wide, against its exact series | magnetic, 1000 ohm, 5000+5000j, 0.05+0.2j, 0.5+188j, 5-150j ohm | 0.5 to 3 GHz | 33,304 | 100% | 100%, most 0.37 dB |
+| Eight round bodies coated all over, against GHOST | magnetic, dielectric, 100 ohm, 377 ohm | 0.75 to 3 GHz | 101,360 | 97.1% | 99.4% |
+| Seven of them with a coating on one part | magnetic, 377 ohm | 0.75 to 3 GHz | 89,776 | 94.3% | 99.4% |
+| Four of them with two coatings that meet | magnetic beside dielectric, 377 beside 100 ohm | 0.75 to 3 GHz | 24,616 | 97.7% | 99.7% |
+| Can, cone and both disks, coated all over | 60+170j, 30-60j, 0.5+188j ohm | 0.75 to 3 GHz | 47,784 | 95.1% | 99.8% |
+| The same, near the resonance of the example's dielectric coating | 99+232j, 311-11j, 235-54j ohm | 1.5 GHz | 17,376 | 98.7% | 99.9% |
+| The same, next to no loss | 5-150j ohm | 0.75 to 3 GHz | 15,928 | 59.7% | 91.3% |
+| | 5+400j, 20+800j ohm | 1.5 GHz | 11,584 | 62.8% | 92.5% |
+
+The round bodies: can, disks 36 and 2 mm thick, lens with a knife edge, cone with a sharp rim, deep duct, thin tube, pointed body. A ball with 377 ohm returns next to nothing (its exact level is about 70 dB below the metal ball's); what GRIM gives instead is less than 0.1% of the metal ball's field.
+
+"Magnetic" and "dielectric" are the example coatings of the PO Solver, 6.7+59.7j and 0+20.2j ohm at 1 GHz, 59+169j and 1.4+65j ohm at 3 GHz.
+
+**Weakest with a usual coating:** thin plates whose faces are coated and whose rim is bare. On a disk 2 mm thick 90.7 to 100% of the looks are within 3 dB; the largest difference among strong looks is 5.2 dB, 16 dB below the strongest one. The magnetic current of the coating has to die out within about the plate's thickness of the rim, and one triangle there is many times larger. And thin knife edges with a resistive coating: on the lens with 100 ohm at 1 GHz 79% of the VV looks are within 3 dB, though all within 20 dB of the strongest one are within 1.4 dB. Both are a matter of the size of the triangles: with finer ones the differences from GHOST shrink, and Codex's solver on GRIM's own triangles is as far off.
+
+## Four finned vehicles
+
+At 1 GHz, against a separate full-wave solver that Codex wrote for an earlier review and that is not part of GRIM, on finer triangles of its own. 724 looks from nose to tail at elevations 0, 10, 20 and 30 degrees, VV and HH.
+
+| Vehicle | Coating | Within 1 / 3 dB | Largest | Average within 30 degrees of the nose, VV / HH | PO within 3 dB | PO, average near the nose |
+| --- | --- | --- | --- | --- | --- | --- |
+| Rocket with canards and tail fins | magnetic all over | 95.0 / 99.4% | 13.7 dB | +0.43 / +0.35 dB | 32% | -2.5 / -2.7 dB |
+|  | magnetic on all fins and wings | 98.0 / 99.7% | 5.9 dB | +0.12 / +0.10 dB | 38% | -2.7 / -3.7 dB |
+|  | dielectric on the body, magnetic on fins | 97.0 / 99.8% | 4.5 dB | +0.20 / +0.16 dB | 36% | -2.8 / -3.6 dB |
+|  | 377 ohm all over | 97.8 / 99.4% | 8.1 dB | +0.07 / +0.07 dB | 62% | -1.4 / -1.4 dB |
+| Rocket with four tail fins | magnetic all over | 94.5 / 99.2% | 24.5 dB | -0.10 / -0.13 dB | 32% | -14.9 / -14.8 dB |
+|  | magnetic on all fins and wings | 95.2 / 99.9% | 6.0 dB | -0.19 / -0.19 dB | 34% | -13.3 / -14.5 dB |
+|  | magnetic on the body | 92.8 / 99.3% | 11.6 dB | -0.28 / -0.28 dB | 36% | -11.6 / -14.1 dB |
+|  | dielectric all over | 95.9 / 99.7% | 11.2 dB | -0.09 / -0.08 dB | 33% | -14.2 / -15.7 dB |
+| Rocket with wings and tail fins | magnetic all over | 94.6 / 99.5% | 7.7 dB | +0.11 / +0.09 dB | 32% | -11.5 / -8.1 dB |
+|  | magnetic on all fins and wings | 94.3 / 99.5% | 16.3 dB | +0.05 / +0.06 dB | 30% | -10.4 / -8.2 dB |
+|  | dielectric on the body, magnetic on fins | 93.4 / 99.7% | 7.4 dB | +0.09 / +0.11 dB | 31% | -11.1 / -8.5 dB |
+| Cruise missile with one straight wing | magnetic all over | 97.0 / 100.0% | 2.8 dB | +0.14 / +0.02 dB | 38% | -3.2 / -4.1 dB |
+|  | magnetic on all fins and wings | 96.4 / 99.7% | 15.6 dB | +0.11 / +0.00 dB | 37% | -2.9 / -4.3 dB |
+|  | magnetic on the body | 95.2 / 99.4% | 6.1 dB | +0.14 / -0.06 dB | 42% | -0.4 / -2.7 dB |
+
+Every look that is more than 3 dB off lies at least 32 dB below the strongest one. The largest differences are single looks in deep nulls. The two references for each case, with sides of 0.16 and 0.2 wavelengths, agree within 3 dB at 99.0 to 100% of the looks, no better than GRIM agrees with them.
+
+![Level and difference over azimuth for the rocket with canards](canards_fins.png)
+
+**Are the triangles fine enough?** Their sides are 0.11 wavelengths where a body needs few of them, and grow to 0.22 where it needs many. The rocket with four tail fins, solved again by GRIM with finer ones:
+
+| Frequency, coating | Sides, as the tab takes them and finer | Within 3 dB, VV / HH | Looks within 30 dB of the strongest one |
+| --- | --- | --- | --- |
+| 1 GHz, magnetic on the fins | 0.110 and 0.090 wavelengths | 100 / 100% | every look, weak ones too, within 1.9 dB |
+| 3 GHz, bare | 0.220 and 0.150 | 99.4 / 96.7% | all within 1.1 dB |
+| 3 GHz, magnetic on the fins | 0.203 and 0.150 | 96.5 / 98.1% | all within 1.0 dB |
+
+A thin coated plate by itself needs the finer ones: 2 to 8 mm thick and 0.15 by 0.1 m wide, at 3 GHz with the magnetic coating, 74 to 96% of its VV looks and 91 to 100% of its HH looks are within 3 dB with sides of 0.22 wavelengths, and 95 to 100% with 0.11. GRIM takes 0.11 for so small a part.
+
+## False resonances
+
+Coated skin has them, too: at single frequencies the field inside the closed body has a second solution. These frequencies were calculated for GRIM's own triangles, and the bodies were solved exactly there, with and without GRIM's remedy, a loss on the inner side of the coating. Looks more than 3 dB off, and the largest difference within 30 dB of the peak:
+
+| Body and coating | Frequency | Without the remedy | As submitted | Against |
+| --- | --- | --- | --- | --- |
+| Ball, 0.05-188j ohm | 1,981.64 MHz | none, 0.7 dB | none, 0.0 dB | exact series |
+| | 1,980.63 MHz | none, 0.9 dB | none, 0.0 dB | exact series |
+| Can, front half with 0.02+20j ohm | 1,243.49 MHz | 1.2%, 4.1 dB | 0.3%, 2.0 dB | GHOST |
+| Can, lids with 0.02+20j ohm | 1,175.93 MHz | none, 1.2 dB | none, 1.2 dB | GHOST |
+| Can, side with 0.0005+100j ohm | 1,016.79 MHz | none, 1.6 dB | none, 1.6 dB | GHOST |
+| Can, front half with 0.0005-188j ohm | 1,003.84 MHz | 41.5%, 36.8 dB | 38.3%, 28.1 dB | GHOST |
+
+In the last one GRIM is wrong, but not by a false resonance: a coating without any loss and with a negative reactance guides slow waves that go back and forth between its ends, with true, very narrow resonances that no mesh gets right. This is the limit that the guide names.
+
+## Time and memory
+
+The example rocket in the tab at 1.5 GHz with 360 looks, on a Windows runner with four processor cores and 16 GB:
+
+| Coating | Unknowns | Told | Took |
+| --- | --- | --- | --- |
+| None | 8,853 | 30 s, 1.2 GB | 28 s, 0.84 GB |
+| All over | 17,706 | 80 s, 3.2 GB | 119 s, 2.80 GB |
+| On the nose | 10,491 | 30 s, 1.4 GB | 37 s, 1.12 GB |
+| Two, on the nose and the fins, 39% of the skin | 12,299 | 40 s, 1.9 GB | 51 s, 1.47 GB |
+
+At 5 GHz the tab says that the coated rocket needs about 30 GB, that 15 GB are free, and that it fits up to about 4.2 GHz.
+
+## What stays
+
+- One impedance for a coating at every angle, as in PO.
+- Coatings that absorb next to nothing and have a negative or a large positive reactance, such as 5-150j or 5+400j ohm: one look of ten or more is over 3 dB off, on single bodies up to four of ten. It is a matter of the size of the triangles: on the disk 36 mm thick with 5+400j ohm 64% of the HH looks were within 3 dB, with half the side 99%. The guide names the negative ones only. The tab gives no warning, as the owner wanted.
+- Coated thin plates with a bare rim, as above.
+
+## Scripts
+
+Each says at its top how it is started. The first argument is the checkout of GRIM.
+
+| Script | What it does |
+| --- | --- |
+| `coated_round.py` | the ball and the round bodies against their known answers |
+| `coated_refs.py`, `coated_vehicles.py`, `azimuth_plot.py` | references for the finned vehicles, GRIM against them, the picture |
+| `finer.py`, `finer_vehicle.py`, `plate_faces.py`, `narrow_strips.py` (with `by_sides.py`) | the size of the triangles |
+| `coated_resonance.py` | false resonances |
+| `odd_coatings.py` | unusual files, units, a coated part, two solids, 1 to 300 MHz, 1e-6 to 1e6 ohm |
+| `cross_polarized.py` | VH and its sign |
+| `in_window.py`, `part_in_window.py`, `on_windows.py` | the tab; all of it on Windows |
+| `on_pc.py` | two minutes in the tab, for the check on the owner's PC |

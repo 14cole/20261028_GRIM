@@ -4079,8 +4079,8 @@
       "title": "PO Solver: \"Full wave\" solves the whole body of bare metal with all its waves",
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "449e1aa68cbc3885ab0ea7529c929de105dffce2",
-      "state": "In review",
-      "next": "Reviewer: both faults are corrected; tests on Linux and Windows. Details: orchestration/reviews/UPD-274/README.md",
+      "state": "Approved",
+      "next": "",
       "comment": 8249771202,
       "base": "6312c43428a4ee664236a4b226a226a34e881754"
     },
@@ -4091,8 +4091,8 @@
       "title": "PO Solver: \"Full wave\" solves coated bodies, too",
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "9f3ea0a0147df0587cea2e44eb8eae80a0510d09",
-      "state": "In review",
-      "next": "Reviewer: coated bodies with known answers, false resonances, borders of coatings, thin fins, Linux and Windows. Comes after UPD-274",
+      "state": "Approved",
+      "next": "",
       "comment": 8249771202,
       "base": "6312c43428a4ee664236a4b226a226a34e881754"
     }
