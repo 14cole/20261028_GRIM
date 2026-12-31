@@ -33,11 +33,13 @@ What you will notice:
 
 Earlier changes: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-31 19:04 UTC.
+Last updated 2026-12-31 19:37 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-277 | **PO Solver** · PO Solver: a 0 among the frequencies can no longer end GRIM | [`58baf5e7`](https://github.com/14cole/20261028_GRIM/commit/58baf5e7c132a64f4479396f77fff135e373bfc4) | In review | The complete runs on Linux and Windows are going; everything else passed |
 
 ## Skeptical review of `main`
 
