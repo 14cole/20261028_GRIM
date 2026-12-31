@@ -1,0 +1,177 @@
+diff --git a/GRIM_Backend/po/surveys.py b/GRIM_Backend/po/surveys.py
+index 97c9dadf96be0d817ade4044a0bc5b9c1195823d..4fcb3dd15deaf88ffa6dfb4367f58b8d5e470ae2 100644
+--- a/GRIM_Backend/po/surveys.py
++++ b/GRIM_Backend/po/surveys.py
+@@ -14,7 +14,7 @@ def native_path(path):
+     return os.path.abspath(path) if path else ""
+ 
+ 
+-def last_saved(files):
++def last_saved(files, *, identity=False):
+     """When each of these was saved, and its size; those that are no files are left out."""
+     saved = []
+     for file in files:
+@@ -22,7 +22,11 @@ def last_saved(files):
+             found = os.stat(file)
+         except OSError:
+             continue
+-        saved.append((file, found.st_mtime_ns, found.st_size))
++        # A CAD export may replace the file but preserve its size and write time.
++        stamp = (file, found.st_mtime_ns, found.st_size)
++        if identity:
++            stamp += (found.st_dev, found.st_ino, found.st_ctime_ns)
++        saved.append(stamp)
+     return saved
+ 
+ 
+@@ -33,7 +37,7 @@ class Survey:
+     """
+ 
+     def __init__(self, *files):
+-        self.files, self.saved = files, last_saved(files)
++        self.files, self.saved = files, last_saved(files, identity=True)
+         self.problem = ""
+         self._stop = threading.Event()
+         self._start(self._read, *files)
+@@ -54,7 +58,7 @@ class Survey:
+ 
+     def is_of(self, *files):
+         """Whether it read these files as they are now, not as they were before a new export."""
+-        return self.files == files and self.saved == last_saved(files)
++        return self.files == files and self.saved == last_saved(files, identity=True)
+ 
+     def running(self):
+         return self._thread.is_alive()
+diff --git a/GRIM_Backend/po/workspace.py b/GRIM_Backend/po/workspace.py
+index 1dde37bf4e027682499c858429bd3d1cf81dee1e..7cbe94f2ee28acc8a5768c743f9551027a230768 100644
+--- a/GRIM_Backend/po/workspace.py
++++ b/GRIM_Backend/po/workspace.py
+@@ -252,6 +252,10 @@ class PoSolverWorkspace(QWidget):
+         self._look = QTimer(self)
+         self._look.setInterval(150)
+         self._look.timeout.connect(self._advise)
++        # A CAD export can finish without GRIM losing focus, even after the trials.
++        self._check_export = QTimer(self)
++        self._check_export.setInterval(1000)
++        self._check_export.timeout.connect(self._check_idle_mesh)
+         self.setAcceptDrops(True)
+         for field in self.findChildren(QLineEdit):
+             field.setAcceptDrops(False)         # it would take a dropped file as text
+@@ -479,10 +483,12 @@ class PoSolverWorkspace(QWidget):
+ 
+     def showEvent(self, event):
+         super().showEvent(event)
++        self._check_export.start()
+         self._look_at_files()
+         self._look_at_results()
+ 
+     def hideEvent(self, event):
++        self._check_export.stop()
+         super().hideEvent(event)
+         self._remember()
+ 
+@@ -519,6 +525,19 @@ class PoSolverWorkspace(QWidget):
+         """Survey the chosen meshes, once each, while the entries are made."""
+         if not self.isVisible():
+             return
++        self._refresh_surveys()
++        self._advise()
++
++    def _mesh_outdated(self):
++        if self._survey is None:
++            return bool(self.mesh.path()) and Path(self.mesh.path()).expanduser().is_file()
++        return not self._survey.is_of(*self._survey.files)
++
++    def _check_idle_mesh(self):
++        if not self._look.isActive() and self.isVisible() and self._mesh_outdated():
++            self._look_at_files()
++
++    def _refresh_surveys(self):
+         units, held = self.units.currentData(), self._thread is not None
+         self._survey = self._surveyed(
+             self._survey, lambda mesh: MeshSurvey(mesh, held=held), self.mesh.path())
+@@ -529,7 +548,6 @@ class PoSolverWorkspace(QWidget):
+             self._looked_at = self.mesh.path()
+             self.materials.show_all()
+         self._look.start()
+-        self._advise()
+ 
+     @staticmethod
+     def _surveyed(survey, kind, *paths, extra=(), wanted=True):
+@@ -551,6 +569,9 @@ class PoSolverWorkspace(QWidget):
+ 
+     def _advise(self):
+         """Say what the mesh is and how long the run takes, and show the mesh and the looks."""
++        # Check before publishing a worker's answer or resuming a pending Solve.
++        if self.isVisible() and self._survey is not None and self._mesh_outdated():
++            self._refresh_surveys()
+         survey = self._survey
+         if survey is not None and self._thread is None:
+             survey.resume()
+diff --git a/GRIM_Backend/tests/test_po_solver.py b/GRIM_Backend/tests/test_po_solver.py
+index 8da4b1a619bf59e90fda28c8a68523ca78adc92b..471a2498bbb5773fc3e7a92488b11dafad0a7e7e 100644
+--- a/GRIM_Backend/tests/test_po_solver.py
++++ b/GRIM_Backend/tests/test_po_solver.py
+@@ -1995,6 +1995,62 @@ class PoSolver(BuildFiles):
+         self.assertFalse(box_.isEnabled())
+         self.assertIn("lie apart", box_.toolTip())
+ 
++    def test_replacement_during_full_wave_trial(self):
++        """While the same tab stays active, a new export supersedes the running estimate."""
++        page, mesh = self.page, self.dir / "body.stl"
++        write_stl(mesh, box((0.1, 0.3, 0.05)))
++        self.enter(mesh.name, frequencies="1")
++        old, started, release = page._survey, threading.Event(), threading.Event()
++        even = po.full_wave.even
++
++        def wait_for_export(*args):
++            if not started.is_set():
++                started.set()
++                if not release.wait(30):
++                    raise AssertionError("The old survey was not stopped")
++            return even(*args)
++
++        with mock.patch.object(po.full_wave, "even", wait_for_export):
++            try:
++                page.full_wave.click()
++                self.until(started.is_set)
++                write_stl(self.dir / "other.stl", box((0.2, 0.4, 0.1)))
++                os.replace(self.dir / "other.stl", mesh)
++                self.until(old._stop.is_set)
++                self.assertIsNot(page._survey, old)
++                self.assertNotIn(" GB", page.run_time.text())
++            finally:
++                release.set()
++            self.look()
++        self.assertTrue(page._survey.is_of(str(mesh)))
++        np.testing.assert_allclose(page._survey.size, (0.2, 0.4, 0.1))
++        self.assertIn(" GB", page.run_time.text())
++        self.assertIs(page._drawn[0], page._survey)
++
++    def test_idle_mesh_replaced_removed_and_recreated(self):
++        """An idle export can preserve the length and write time of the old STL."""
++        page, mesh, other = self.page, self.dir / "box.stl", self.dir / "other.stl"
++        self.enter()
++        old = page._survey
++        stamp = mesh.stat()
++        write_stl(other, box((0.2, 0.4, 0.1)))
++        self.assertEqual(stamp.st_size, other.stat().st_size)
++        os.utime(other, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
++        os.replace(other, mesh)
++        self.until(lambda: page._survey is not old)
++        self.look()
++        np.testing.assert_allclose(page._survey.size, (0.2, 0.4, 0.1))
++        mesh.unlink()
++        self.until(lambda: page._survey is None)
++        self.assertIsNone(page._drawn)
++        self.assertEqual(page.run_time.text(), "")
++        write_stl(mesh, box())
++        self.until(lambda: page._survey is not None)
++        self.look()
++        self.assertIs(page._drawn[0], page._survey)
++        page.hide()
++        self.assertFalse(page._check_export.isActive())
++
+     def test_solves_in_full_wave(self):
+         """A check box solves the whole body in full wave. The tab says what it takes, and what it cannot."""
+         write_stl(self.dir / "body.stl", box((0.1, 0.3, 0.05)))
