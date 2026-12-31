@@ -17,7 +17,9 @@ from scipy.linalg import interpolative,qr
 from .assembly import reduce_rows
 from .direct import row_plan,support_points,slab_rows
 from .disk import Spool
+from .lowrank import block_norm
 from .hierarchy import Hierarchy,Budget,Piece,Settings,reduce_piece,compact_piece,close_strips
+from .blocked import product
 from .topology import check
 
 
@@ -156,7 +158,7 @@ class Interactions:
             coeff[idx[rank:]] = p.T
             selected = idx[:rank]
             validation = y[:,nt:]
-            diff = validation-coeff@validation[selected]
+            diff = validation-product(coeff,validation[selected],self.cfg.cancel)
             avg,col = _relative(diff,validation,0)
             if not (avg<.4*tol and col<2.*tol):
                 return None
@@ -182,7 +184,7 @@ class Interactions:
                 check(self.cfg.cancel)
                 sl = slice(j,j+8192)
                 target = raw[rank:,sl]
-                d = coeff[self.samples]@raw[:rank,sl]-target
+                d = product(coeff[self.samples],raw[:rank,sl],self.cfg.cancel)-target
                 error += np.sum(abs(d)**2,axis=1)
                 norm += np.sum(abs(target)**2,axis=1)
             avg = np.sqrt(error.sum()/max(norm.sum(),1.e-100))
@@ -260,7 +262,7 @@ class Target:
         else:
             if self.cfg.symmetric:
                 # Diagonal blocks should already agree up to roundoff.
-                defect = np.linalg.norm(self.data-self.data.T)/max(1.e-100,np.linalg.norm(self.data))
+                defect = block_norm(self.data-self.data.T)/max(1.e-100,block_norm(self.data))
                 if defect>1.e-6:
                     raise ValueError(f"Reciprocal diagonal failed its symmetry check ({defect:.3g})")
                 self.data = .5*(self.data+self.data.T)
@@ -309,7 +311,7 @@ class Target:
             for j in range(0,hi-lo,8192):
                 check(cfg.cancel)
                 sl = slice(j,j+8192)
-                v[out,sl] = r@right[:rank,sl]
+                v[out,sl] = product(r,right[:rank,sl],cfg.cancel)
             del right
             k += len(r)
         self.stats.record('reduction',start)
@@ -326,7 +328,7 @@ class Target:
                 strip = Piece(cfg.store(q.copy(order='F')),cfg.store(data.copy()))
                 cfg.budget.record(len(data),0.)
             else:
-                strip = reduce_piece(q@data,cfg)
+                strip = reduce_piece(product(q,data,cfg.cancel),cfg)
             self.slots[a,b].append(strip)
         self.stats.record('compression',start)
 

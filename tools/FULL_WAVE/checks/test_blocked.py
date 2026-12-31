@@ -5,6 +5,44 @@ from fullwave.blocked import decompose, substitute
 
 
 class Blocked(unittest.TestCase):
+    def test_product(self):
+        from unittest.mock import patch
+        from fullwave.blocked import product
+        rng = np.random.default_rng(505)
+        def cases(n,m):
+            z = rng.normal(size=(n+5,m+7))+1j*rng.normal(size=(n+5,m+7))
+            for x in (z,np.asfortranarray(z)):
+                y = x[3:3+n,2:2+m]
+                y.setflags(write=False)
+                yield y
+                yield y[::-1,::-1]
+            yield np.broadcast_to(z[:1,:m],(n,m))
+        for n,k,m in [(41,53,47),(1,5,7),(22,3,1),(3,1,5)]:
+            for a in cases(n,k):
+                for b in cases(k,m):
+                    np.testing.assert_allclose(product(a,b),a@b,rtol=2.e-13,atol=1.e-13)
+        a = (a*1j).astype('c8')
+        b = b.astype('c8')
+        np.testing.assert_allclose(product(a,b),a@b,rtol=1.e-6,atol=1.e-6)
+        np.testing.assert_allclose(product(a,b.real),a@b.real)
+        with self.assertRaises(ValueError):
+            product(b,b)
+        with self.assertRaises(InterruptedError):
+            product(a,b,lambda:True)
+        # Force a split across both output axes and a remainder.
+        with patch('fullwave.blocked._PRODUCT_WORK',32*21*7):
+            for a in cases(73,21):
+                for b in cases(21,48):
+                    np.testing.assert_allclose(product(a,b),a@b,rtol=2.e-13,atol=1.e-13)
+        with patch('fullwave.blocked._PRODUCT_WORK',32*21*7):
+            calls = 0
+            def stop():
+                nonlocal calls
+                calls += 1
+                return calls>=5
+            with self.assertRaises(InterruptedError):
+                product(a,b,cancel=stop)
+
     def test_qr(self):
         from fullwave.blocked import thin_qr
         rng = np.random.default_rng(310)

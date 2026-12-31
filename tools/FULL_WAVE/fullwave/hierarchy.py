@@ -16,6 +16,7 @@ from scipy.sparse import csr_matrix
 from .assembly import reduce_rows
 from .disk import FactorStore, Spool, Stored
 from .lowrank import Dense, Join, SymmetricJoin, approximate
+from .blocked import product
 from .topology import check
 
 
@@ -141,7 +142,7 @@ class Piece:
         return _memory(self.q)+_memory(self.v)
 
     def full(self):
-        return _array(self.v) if self.q is None else _array(self.q)@_array(self.v)
+        return _array(self.v) if self.q is None else product(_array(self.q),_array(self.v))
 
     def discard(self):
         _release(self.q)
@@ -189,7 +190,7 @@ def compact_piece(q,data,cfg,info):
     if result is None:
         return None
     basis,right,error = result
-    left = np.asfortranarray(q@basis)
+    left = np.asfortranarray(product(q,basis,cfg.cancel))
     cfg.budget.record(len(right),error)
     info['compacted'] += 1
     info['compact_input_bytes'] += original*cfg.itemsize
@@ -306,7 +307,7 @@ def combine(pieces,settings,*,depth=0,storage_limit=None):
             else:
                 q[target,source] = _array(part.q)
         else:
-            q[target] = basis[source] if part.q is None else _array(part.q)@basis[source]
+            q[target] = basis[source] if part.q is None else product(_array(part.q),basis[source],settings.cancel)
         lo += part.n
         row += len(part.v)
     merged = Piece(q,v)
@@ -557,7 +558,7 @@ class Hierarchy:
         del factor
         start = perf_counter()
         denom = np.maximum(np.linalg.norm(b,axis=0),1.e-100)
-        e = np.linalg.norm(self.sketch@y-self.test@b,axis=0)/denom
+        e = np.linalg.norm(product(self.sketch,y,cancel)-self.test@b,axis=0)/denom
         err = float(np.max(e))
         if not np.isfinite(err) or err>max(2.e-4,5*self.cfg.tolerance):
             raise ValueError(f"Hierarchical solve failed the projected residual check ({err:.3g}). "

@@ -1595,3 +1595,21 @@ Repeat with python -m checks.coated_suite loaded spectrum --ghz 10
 --plan --options '{"quality":"survey","scratch_dir":"scratch","scratch_gb":29.3,"leaf_size":2048}'.
 Next test the common BLAS backend in the solver and run the
 preconditioned multipole comparison.
+
+## Keep compressed products in the SciPy library
+
+The hierarchy now uses a stride-checked SciPy BLAS product for
+orthogonal projections and Woodbury factors. Never infer a leading
+dimension from the shape of a cropped array. Copy reversed, strided
+and broadcast inputs as needed. Bound both axes of large products
+to retain cancellation points. OPENBLAS_NUM_THREADS=1 python -m
+unittest checks.test_blocked checks.test_axial checks.test_hierarchy
+checks.test_factor_store checks.test_symmetric checks.test_chief
+passed 31 tests, then checks.test_blocked.Blocked.test_product
+passed with compulsory two-axis tiles. The first 3 GHz run in
+shared_pec.jsonl completed on EPYC 9V74 Linux four threads while
+the test suite also ran. Factor phase fell from 12.23 to 5.37 s,
+50.09 s total, 872.5 MiB, within 0.00074 dB of the earlier axial
+run including weak directions. Repeat the compact commands in
+results/COMPACT.md replacing the compact tags by shared. Check
+the 4 GHz and loaded profiles before drawing a speed conclusion.

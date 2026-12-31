@@ -13,6 +13,9 @@ import numpy as np
 from .topology import check
 
 
+_PRODUCT_WORK = 320_000_000
+
+
 class UnsupportedABI(RuntimeError):
     pass
 
@@ -55,9 +58,10 @@ class BLAS:
         self._swap = load(lapack,'laswp','iziiiii')
         self._multiply = load(blas,'gemm','cciiizzizizzi')
         self._triangular = load(blas,'trsm','cccciizzizi')
-        self.constants = np.array([1.,-1.],dtype=self.dtype)
+        self.constants = np.array([1.,-1.,0.],dtype=self.dtype)
         self.one = self.constants.ctypes.data
         self.neg = self.one+self.dtype.itemsize
+        self.zero = self.neg+self.dtype.itemsize
 
     def factor(self, n, width, a, ld, piv, offset):
         info = ct.c_int()
@@ -83,6 +87,56 @@ class BLAS:
 @lru_cache(2)
 def blas(single):
     return BLAS(single)
+
+
+def _operand(a):
+    """Pass a positive-stride submatrix of a C or Fortran array to GEMM."""
+    item = a.itemsize
+    if a.flags.aligned:
+        for axis,trans in ((0,b'N'),(1,b'T')):
+            stride = a.strides[1-axis]
+            if (a.strides[axis]==item and stride%item==0 and
+                    a.shape[axis]<=stride//item<2**31):
+                return a,trans,stride//item
+    # The stride of a singleton dimension may be zero even if NumPy
+    # considers the whole array Fortran contiguous. Force an actual copy.
+    return np.array(a,order='F',copy=True),b'N',a.shape[0]
+
+
+def product(a,b,cancel=None):
+    """Ordinary matrix product in the same worker pool as SciPy QR and LU.
+
+    Both inputs can be views of larger matrices. Only their accessed
+    logical rows and columns are passed to the BLAS. No conjugation.
+    """
+    check(cancel)
+    if (a.ndim!=2 or b.ndim!=2 or a.shape[1]!=b.shape[0] or a.dtype!=b.dtype or
+            a.dtype not in (np.complex64,np.complex128) or
+            min(*a.shape,*b.shape)<1 or max(*a.shape,*b.shape)>=2**31):
+        return a@b
+    m,k = a.shape
+    n = b.shape[1]
+    try:
+        backend = blas(a.dtype==np.complex64)
+    except UnsupportedABI:
+        return a@b
+    a,ta,ld = _operand(a)
+    b,tb,rd = _operand(b)
+    c = np.empty((m,n),dtype=a.dtype,order='F')
+    left,right,out = a.ctypes.data,b.ctypes.data,c.ctypes.data
+    # Split long products across output columns. If one column is
+    # especially expensive, split the physical test rows as well.
+    height = min(m,max(32,_PRODUCT_WORK//(32*k)))
+    width = max(1,_PRODUCT_WORK//(height*k))
+    for start in range(0,m,height):
+        rows = min(height,m-start)
+        for col in range(0,n,width):
+            check(cancel)
+            cols = min(width,n-col)
+            backend._multiply(ta,tb,_i(rows),_i(cols),_i(k),backend.one,
+                              left+start*a.strides[0],_i(ld),right+col*b.strides[1],_i(rd),
+                              backend.zero,out+(start+col*m)*c.itemsize,_i(m))
+    return c
 
 
 def _leading(a, backend, rows, cols):

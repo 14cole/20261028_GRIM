@@ -6,6 +6,7 @@ import numpy as np
 from scipy.linalg import blas,qr
 from scipy.sparse import csr_matrix
 
+from .blocked import product
 from .topology import check
 
 
@@ -129,8 +130,8 @@ class Join:
         self.y1 = left.solve(u1,cancel,overwrite=consume and u1.flags.f_contiguous)
         self.y2 = right.solve(u2,cancel,overwrite=consume and u2.flags.f_contiguous)
         check(cancel)
-        self.f = self.v2@self.y2
-        self.g = self.v1@self.y1
+        self.f = product(self.v2,self.y2,cancel)
+        self.g = product(self.v1,self.y1,cancel)
         small = blas.get_blas_funcs('gemm',(self.f,))(-1.,self.f,self.g)
         diag = np.arange(len(self.f))
         small[diag,diag] += 1.
@@ -146,9 +147,9 @@ class Join:
         x = b if overwrite else np.array(b,dtype=self.y1.dtype,order='F',copy=True)
         u = self.left.solve(x[:self.left.n],cancel,overwrite=True)
         v = self.right.solve(x[self.left.n:],cancel,overwrite=True)
-        right = _resident(self.v1)@u
-        p = self.inner.solve(_resident(self.v2)@v-self.f@right,cancel)
-        q = right-self.g@p
+        right = product(_resident(self.v1),u,cancel)
+        p = self.inner.solve(product(_resident(self.v2),v,cancel)-product(self.f,right,cancel),cancel)
+        q = right-product(self.g,p,cancel)
         subtract_product(_resident(self.y1),p,u,cancel)
         subtract_product(_resident(self.y2),q,v,cancel)
         return x
@@ -167,8 +168,8 @@ class SymmetricJoin:
         self.y1 = left.solve(u,cancel)
         self.y2 = right.solve(v.T,cancel)
         check(cancel)
-        self.f = v@self.y2
-        self.g = u.T@self.y1
+        self.f = product(v,self.y2,cancel)
+        self.g = product(u.T,self.y1,cancel)
         small = blas.get_blas_funcs('gemm',(self.f,))(-1.,self.f,self.g)
         diag = np.arange(len(self.f))
         small[diag,diag] += 1.
@@ -183,9 +184,9 @@ class SymmetricJoin:
         check(cancel)
         x = b if overwrite else np.array(b,dtype=self.y1.dtype,order='F',copy=True)
         u,v = x[:self.left.n],x[self.left.n:]
-        g = _resident(self.y1).T@u
-        p = self.inner.solve(_resident(self.y2).T@v-self.f@g,cancel)
-        q = g-self.g@p
+        g = product(_resident(self.y1).T,u,cancel)
+        p = self.inner.solve(product(_resident(self.y2).T,v,cancel)-product(self.f,g,cancel),cancel)
+        q = g-product(self.g,p,cancel)
         self.left.solve(u,cancel,overwrite=True)
         self.right.solve(v,cancel,overwrite=True)
         subtract_product(_resident(self.y1),p,u,cancel)
