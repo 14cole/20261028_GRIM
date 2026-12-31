@@ -6,6 +6,8 @@ on:
     paths:
       - .github/workflows/full-wave-windows.yml
       - tools/FULL_WAVE/fullwave/**
+      - tools/FULL_WAVE/bundle.py
+      - tools/FULL_WAVE/examples/**
       - tools/FULL_WAVE/native/**
       - tools/FULL_WAVE/checks/test*.py
       - tools/FULL_WAVE/checks/long*.py

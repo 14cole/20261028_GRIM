@@ -65,6 +65,17 @@ Exit codes are 0 for success, 2 for refusal, 130 for cancellation.
 The writer uses a same-directory temporary archive and a final atomic
 replacement. A previous result remains in place on error or cancellation.
 
+### Portable copy
+
+To send the solver to a machine without GRIM, run `python bundle.py`
+in this folder. Extract the resulting `scratch/FULL_WAVE.zip` on the
+other computer. It includes both compiled libraries, the Python code,
+native build sources, guides and examples. It leaves out local jobs,
+results, developer checks and third-party controls. Use the included
+`SHA256SUMS` for a file-by-file check. You can also rerun the bundler
+after extraction to compare the entire archive. The guides link to
+the public repository for the full measurement and test history.
+
 ## Python
 
 ```python

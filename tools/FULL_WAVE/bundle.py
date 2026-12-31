@@ -1,0 +1,108 @@
+"""Make a deterministic standalone working folder from the solver sources."""
+from argparse import ArgumentParser
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+from tempfile import NamedTemporaryFile
+from zipfile import ZipFile,ZipInfo
+
+ROOT = Path(__file__).resolve().parent
+ONLINE = 'https://github.com/14cole/20261028_GRIM/blob/codex/full-wave-solver/tools/FULL_WAVE/'
+MODULES = """
+__init__ __main__ alignment angular assembly axial band_laws blocked boundary
+classic cuts cyclic direct disk exodus files forecast frequency h5mesh hierarchy
+hybrid interior interpolation lowrank materials miter native power proximity
+reciprocal refinement regions remesh review screens sheet_cells shield solver
+spatial symmetry topology trace_law transparent volume
+""".split()
+EXAMPLES = """
+band.json box.facet box.json coated.json fabric.json graded.json plate.facet
+resistance.csv sheet.json
+""".split()
+KERNEL = 'fields.c packed.c spatial.c batch.h near.h vector.h widths.h'.split()
+DOCS = ('README.md','SUPPORT.md','METHOD.md')
+
+
+def source(name):
+    """Normalize checkout line endings only for text."""
+    path = ROOT/name
+    if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
+        raise ValueError(f'Expected a local source file for {name}')
+    data = path.read_bytes()
+    if not name.endswith(('.dll','.so')):
+        data = data.replace(b'\r\n',b'\n')
+    return data
+
+
+def content():
+    # No wildcard over a working copy. Leave out local jobs, scratch,
+    # references, generated outputs and developer tests.
+    paths = (['fullwave/'+m+'.py' for m in MODULES]+
+             ['fullwave/lib/'+p for p in ['wave.dll','wave.so','manifest.json']]+
+             ['native/'+f for f in KERNEL+['build.py']]+
+             ['examples/'+f for f in EXAMPLES]+list(DOCS)+['bundle.py'])
+    data = {p:source(p) for p in paths}
+    files = json.loads(data['fullwave/lib/manifest.json'])['files']
+    if set(files)!=set(KERNEL+['wave.so','wave.dll']):
+        raise ValueError('Unexpected list in native manifest')
+    for name,digest in files.items():
+        prefix = 'fullwave/lib/' if name.startswith('wave.') else 'native/'
+        if hashlib.sha256(data[prefix+name]).hexdigest()!=digest:
+            raise ValueError(f'{name} does not match the native manifest')
+    # The numerical record stays on GitHub. Keep all three main guides
+    # readable offline while directing their evidence links to the checkout.
+    def link(match):
+        target = match[1]
+        if '://' in target or target.split('#')[0] in data or target.startswith('#'):
+            return match[0]
+        return ']('+ONLINE+target+')'
+    for name in DOCS:
+        doc = data[name].decode('utf8')
+        data[name] = re.sub(r'\]\(([^)\s]+)\)',link,doc).encode('utf8')
+    data['START.txt'] = (
+        'FULL_WAVE for 64-bit Linux and Windows\n\n'
+        'Extract the whole folder first. Open a terminal here with 64-bit Python 3.11 or later.\n'
+        'Read README.md and SUPPORT.md for input conventions, limits and accuracy checks.\n\n'
+        'python -m pip install numpy scipy\n'
+        'python -m fullwave examples/box.json --plan\n'
+        'python -m fullwave examples/box.json -o trial.grim\n\n'
+        'The binary libraries are included. Building is optional.\n'
+        'The test suites, benchmark data and review history stay in the full checkout.\n'
+        'https://github.com/14cole/20261028_GRIM/tree/codex/full-wave-solver/tools/FULL_WAVE\n'
+    ).encode('ascii')
+    data['SHA256SUMS'] = ''.join(f'{hashlib.sha256(data[k]).hexdigest()}  {k}\n'
+                                 for k in sorted(data)).encode('ascii')
+    return data
+
+
+def build(path):
+    path = Path(path)
+    if path.suffix.lower()!='.zip':
+        raise ValueError('Choose a .zip output path')
+    data = content()
+    path.parent.mkdir(parents=True,exist_ok=True)
+    # Use stored entries for byte equality across zlib builds.
+    out = NamedTemporaryFile(dir=path.parent,prefix='.bundle-',delete=False)
+    try:
+        with out,ZipFile(out,'w') as z:
+            for name,value in sorted(data.items()):
+                info = ZipInfo('FULL_WAVE/'+name,date_time=(1980,1,1,0,0,0))
+                info.create_system = 3
+                info.external_attr = 0o100644<<16
+                z.writestr(info,value)
+        os.replace(out.name,path)
+    finally:
+        Path(out.name).unlink(missing_ok=True)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+if __name__=='__main__':
+    p = ArgumentParser(description=__doc__)
+    p.add_argument('zip',type=Path,nargs='?',default=Path('scratch/FULL_WAVE.zip'))
+    arg = p.parse_args()
+    try:
+        print(build(arg.zip),' ',arg.zip,sep='')
+    except (ValueError,OSError) as exc:
+        raise SystemExit(f'Cannot bundle the solver. {exc}')

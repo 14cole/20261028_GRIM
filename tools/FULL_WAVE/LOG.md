@@ -3060,3 +3060,22 @@ Windows passed all steps at db8bcd6 and 11b5326, with the two numerical
 suites passing at 566b71a. The Linux direct disk control at 4 GHz shared
 the host with a short low-priority test of this new diagnostic.
 Next compare factor storage and projected residuals on that cut.
+
+## Reproducible standalone folder
+
+`python bundle.py` writes `scratch/FULL_WAVE.zip` with an explicit
+source and example list, both checked binaries, their optional build
+sources and three guides. Keep the benchmark corpus and any local jobs
+out of this working copy. Normalize text line endings and dates and
+use stored ZIP entries for byte comparisons across systems.
+The file list includes checksums and links to the full public history.
+
+`python -m unittest checks.test_standalone -v` passed on Linux. It
+extracts into a temporary directory, regenerates the archive there
+and compares every byte. It executes the Python API, the CLI plan,
+a complete two-frequency box job and cancellation over the result,
+without the checkout on PYTHONPATH. This short low-priority test
+shared the host with the current disk control. The existing Windows
+workflow also runs on changes to the bundler or sample inputs.
+All steps at 566b71a passed. Compare the new quick-run ZIP hash
+with that printed on Linux for the same commit.
