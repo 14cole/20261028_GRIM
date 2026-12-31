@@ -702,3 +702,19 @@ every meridian strip to be complete with a constant block label in angle.
 Added checks.ghost_compare for held-out meridians against independent
 GHOST fields. Next score these with --prepare then without, one process
 per case. The metal trial remains in progress.
+
+## Separated physical row pilot
+
+Windows 52979919515 passed. Reproduce results/axial_pilot.jsonl with
+OPENBLAS_NUM_THREADS=1 python -m checks.axial_trial --threads 1.
+These one-thread EPYC 9V74 process times shared the host with the
+metal survey. Validate on columns excluded from training, then on
+sampled rows of the whole width. Compare the full reconstructed
+384-row panel with the uncompressed integration. On the left block
+at 3 GHz, 144 training columns gave relative Frobenius error 4.14e−6
+yet the worst column was 1.36e−4. Increasing to 288 cut those to
+8.91e−7 and 3.42e−5. On the right block the first interpolation used
+0.51 CPU s with 9.26e−7 relative error compared with 1.26 s to
+assemble directly. Next implement a guarded hierarchical variant with
+exact rows retained for current checks and direct fallback. Benchmark
+whole sweeps before recommending its use.
