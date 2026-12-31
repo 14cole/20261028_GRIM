@@ -1702,6 +1702,17 @@ that line set. This is a discrete search within a cone. A matching
 pair is an indication of a thin wall. It can miss small features
 between samples. An exterior gap uses separate outward tests.
 
+For a wall in air without rim refinement, also screen general
+triangular meshes with a target longer than 0.16 of the sizing
+wavelength. Flag a crease when the sampled opposing wall is closer
+than one target length. The check leaves an explicit coarse mesh
+unchanged. It includes opaque metal, bare metal and the closed part
+of an attached sheet model. It does not apply to penetrable layers
+or to rotational meshes. The [two-platform controls](results/RELEASE.md)
+show why the warning matters. On the same mesh the impedance tests
+agreed to better than 0.001 dB. The changes below the floor when
+compared with a finer mesh exceeded 11 dB.
+
 [The follow-up trials](results/FINS.md) compare reduced bulk
 spacing, refinement of entire thin panels and local rim sizing.
 Reducing the entire face size at 3 GHz cost more currents and gave

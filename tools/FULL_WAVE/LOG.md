@@ -2891,3 +2891,27 @@ Next add the standard quality calculation to this table and compare
 each pair again. The new windows-2022 workflow includes the catalog
 check. Linux platform work is complete and the regression suites are
 running in order before the next timed solve.
+
+## Coarse wall warning
+
+Inspect inward rays on ungraded closed walls when the target
+exceeds 0.16 of the sizing wavelength. The new warning applies
+if a crease adjoins an opposing wall closer than one bulk target.
+This covers the known bad survey case from RELEASE. Reproduce
+results/thin_check.jsonl with one BLAS thread as follows.
+
+~~~bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m checks.measure rocket 1.5 --options '{"quality":"survey","algorithm":"symmetric","threads":4}' --model '{"blocks":{"*":{"minus":"pec","plus":"air","impedance":[100,15]}}}' --plan
+~~~
+
+The same 13,224-current basis now warns, with 112 candidate crease
+edges and a 4.12 mm sample against a 41.57 mm target. The targeted
+test of both bare and opaque plates passed. The long archive
+test checks the warning in addition to every returned field. The
+269-test Linux run completed before adding the new unit case.
+The subsequent archive tests used the new warning.
+
+Next fix consistency of the per-run RAM limit. Two 10 GHz plans
+overlapped the Linux long tests. One allowed extra resident blocks
+using newer available memory, then compared that forecast to an
+earlier smaller limit. Preserve that plan as a regression example.

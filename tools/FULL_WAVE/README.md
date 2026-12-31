@@ -377,6 +377,14 @@ the uncompressed matrix entries retained for a full residual check in
 each sector. Adding `scratch_dir` to `auto` selects disk LU. To spill
 compressed factors instead, choose the algorithm explicitly.
 
+When a coarse target leaves a thin crease ungraded, the planner
+can report `thin_wall_check`. Read `minimum_m` as a sample of
+the inward distance across a wall. The outward gap scan is
+separate. Try `"fin_refine": true` and `--verify`. The
+[platform controls](results/RELEASE.md) show a large mesh
+change with a small matrix residual. A missed crease is possible
+when a wall or detail lies between sample rays.
+
 ## Reading results
 
 The `.grim` file is an unpickled NumPy archive in GRIM version 2 raw

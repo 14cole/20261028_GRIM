@@ -83,6 +83,21 @@ class Proximity(unittest.TestCase):
         self.assertGreater(coarse['target_m']*1.4,.056)
         self.assertEqual(coarse['fin_refinement']['lines'],fine['fin_refinement']['lines'])
 
+    def test_coarse_wall_warning(self):
+        t = bodies.box([-.12,-.08,-.001],[.12,.08,.001])
+        z = {'*':dict(minus='pec',plus='air',impedance=[100.,15.])}
+        for spec in (None,z):
+            def plan(**kw):
+                opts = dict(threads=1,quality='survey',minimum=100,**kw)
+                return solve(t,[1.],[0.],progress=None,plan=True,blocks=spec,options=opts)[0]
+            q = plan()
+            self.assertAlmostEqual(q['thin_wall_check']['minimum_m'],.002)
+            self.assertTrue(any('coarse ungraded crease' in a for a in q['alerts']))
+            self.assertNotIn('fin_refinement',q)
+            for fine in (plan(fin_refine=True),plan(spacing=.15)):
+                self.assertNotIn('thin_wall_check',fine)
+                self.assertFalse(any('coarse ungraded crease' in a for a in fine['alerts']))
+
     def test_clearance_and_rims(self):
         t = bodies.box([-.07,-.04,-.002],[.07,.04,0.])
         b = np.vstack([t,t+[0.,0.,.003]])

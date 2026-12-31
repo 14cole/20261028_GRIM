@@ -46,6 +46,8 @@ class Long(unittest.TestCase):
                 row = json.loads(out)
                 self.assertEqual(row['medium'],medium)
                 self.assertEqual(row['looks'],720)
+                if medium=='loaded':
+                    self.assertTrue(any('coarse ungraded crease' in msg for msg in row['alerts']))
                 print('FULL_WAVE grid '+out.strip(),flush=True)
 
     def test_magnetic_shell_coarse_cells(self):

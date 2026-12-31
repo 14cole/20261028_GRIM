@@ -697,6 +697,21 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         if options.quality!='fine':
             seconds += 2.2e-7*n*rows
     sign = _exterior_sign(scene,m)
+    thin_check = None
+    if (not cyclic and not region and fin is None and not options.fin_refine and
+            (scene.kind in ('pec','opaque') or attached) and
+            h*mesh_k*ratio>2*np.pi*.16*(1.+1.e-12)):
+        # On a coarse skin, a small algebraic residual says little about
+        # the edge currents. Use the original triangles for this screen.
+        # It must not change the mesh of an explicitly requested survey.
+        from .proximity import thin_rims
+        _,thin_check = thin_rims(scene.mesh,_exterior_sign(scene,scene.mesh),h,cancel)
+        if thin_check is not None:
+            thin_check['suggested_rim_m'] = thin_check.pop('target_m')
+            thin_check['bulk_m'] = h
+            if thin_check['minimum_m']<h:
+                alerts.append("Thin wall beside a coarse ungraded crease. Weak returns can move by "
+                              "more than 3 dB. Try fin_refine=true and compare a finer mesh")
     gap = None
     if clearance is not None:
         t = m.triangles
@@ -779,6 +794,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                                  f"{rings['input_sag_m']:.4g} m. The original polygon is preserved")
     if gap is not None:
         info['clearance'] = gap
+    if thin_check is not None:
+        info['thin_wall_check'] = thin_check
     if fin is not None:
         info['fin_refinement'] = fin
         info['notes'].append(f"Graded {fin['lines']} creases beside thin walls. "
