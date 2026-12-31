@@ -46,6 +46,10 @@ All eight pairs agreed on the number of remeshed triangles and estimated bytes. 
 
 **Limits.** This was a survey timing experiment outside the window on the [D1 Linux setup](D1.md), with two pairs per body after a warm-up. I used the same closed inch STLs and 181 looks. Time spans survey creation through the estimate. This experiment did not run the numerical solve, measure new RCS values or time user clicks. The [raw results](data/window/priority.csv) distinguish elapsed time from the predicted solve time.
 
+## Follow-up on implementation risks
+
+[The D1.2 tests](D1-switching.md) reproduced a stale estimate when an STL was overwritten during remeshing. Solve used the current mesh. An external prototype refreshed both replacements, handled method changes and released the deferred PO shape. The peak during import remained essentially unchanged.
+
 ## Repeat from the review branch
 
 - `python review-full-wave/verify_record.py` checks the two merge trees and recounts the stored accuracy, workflow, portability and timing results. Git fetches missing revisions from origin.

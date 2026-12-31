@@ -1,0 +1,57 @@
+[
+  {
+    "case": "replace while reading",
+    "elapsed_s": 4.559,
+    "faces": 2216,
+    "estimate": "Takes a few seconds and 0.5 GB of memory for 181 looks."
+  },
+  {
+    "case": "Full wave to active PO",
+    "elapsed_s": 0.058,
+    "full_label_removed": true
+  },
+  {
+    "case": "PO back to Full wave",
+    "elapsed_s": 0.626,
+    "estimate": "Takes a few seconds and 0.6 GB of memory for 181 looks."
+  },
+  {
+    "case": "PO after releasing shape",
+    "elapsed_s": 7.946,
+    "trials": 4,
+    "estimate": "Takes a few seconds for 181 looks."
+  },
+  {
+    "case": "cached Full wave",
+    "elapsed_s": 0.016,
+    "estimate": "Takes a few seconds and 0.6 GB of memory for 181 looks."
+  },
+  {
+    "case": "ten toggles and new frequency",
+    "elapsed_s": 0.645,
+    "estimate": "Takes a few seconds and 0.6 GB of memory for 181 looks.",
+    "ghz": 0.91
+  },
+  {
+    "case": "replace while PO active",
+    "elapsed_s": 2.066,
+    "faces": 3068,
+    "estimate": "Takes a few seconds and 0.7 GB of memory for 181 looks."
+  },
+  {
+    "case": "same path rewritten during PO reread",
+    "elapsed_s": 8.988,
+    "faces": 2216,
+    "estimate": "Takes a few seconds for 181 looks."
+  },
+  {
+    "case": "Solve during timing and resume",
+    "elapsed_s": 4.604,
+    "estimate": "Takes a few seconds and 0.5 GB of memory for 181 looks.",
+    "mesh_sha256": "bdd192e82c6e4df63a4de34e3d3c3773d82ed1af383f4a56cd41bdce17bb4cc1",
+    "unknowns": 2691,
+    "looks": 181,
+    "method": "Full wave",
+    "status": "Done"
+  }
+]

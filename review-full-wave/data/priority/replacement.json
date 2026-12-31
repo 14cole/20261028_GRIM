@@ -1,0 +1,78 @@
+{
+  "sphere": {
+    "shipped": {
+      "stage_at_replacement": "even",
+      "from": "rocket",
+      "to": "sphere",
+      "shown_faces": 9512,
+      "shown_size": "96 \u00d7 12.6 \u00d7 12.6 in",
+      "shown_estimate": "Takes about 30 seconds and 0.9 GB of memory for 181 looks.",
+      "matches_disk": false,
+      "after_replace_s": 3.041,
+      "solve": {
+        "mesh_sha256": "33d3451195d137658e32ffd37da576866fd3747d3a2bc90c7c778a8674fd0657",
+        "unknowns": 1920,
+        "looks": 181,
+        "method": "Full wave",
+        "status": "Done"
+      },
+      "faces_after_solve": 320
+    },
+    "prototype": {
+      "stage_at_replacement": "even",
+      "from": "rocket",
+      "to": "sphere",
+      "shown_faces": 320,
+      "shown_size": "6.92 \u00d7 6.92 \u00d7 6.92 in",
+      "shown_estimate": "Takes a few seconds and 0.5 GB of memory for 181 looks.",
+      "matches_disk": true,
+      "after_replace_s": 4.964,
+      "solve": {
+        "mesh_sha256": "33d3451195d137658e32ffd37da576866fd3747d3a2bc90c7c778a8674fd0657",
+        "unknowns": 1920,
+        "looks": 181,
+        "method": "Full wave",
+        "status": "Done"
+      },
+      "faces_after_solve": 320
+    }
+  },
+  "rocket": {
+    "shipped": {
+      "stage_at_replacement": "even",
+      "from": "sphere",
+      "to": "rocket",
+      "shown_faces": 320,
+      "shown_size": "6.92 \u00d7 6.92 \u00d7 6.92 in",
+      "shown_estimate": "Takes a few seconds and 0.5 GB of memory for 181 looks.",
+      "matches_disk": false,
+      "after_replace_s": 0.296,
+      "solve": {
+        "mesh_sha256": "db08983fdbc4ac0bbb18a19c7e05798206cb2b93a87bbfe46ffb893c195e521b",
+        "unknowns": 7002,
+        "looks": 181,
+        "method": "Full wave",
+        "status": "Done"
+      },
+      "faces_after_solve": 9512
+    },
+    "prototype": {
+      "stage_at_replacement": "even",
+      "from": "sphere",
+      "to": "rocket",
+      "shown_faces": 9512,
+      "shown_size": "96 \u00d7 12.6 \u00d7 12.6 in",
+      "shown_estimate": "Takes about 30 seconds and 0.9 GB of memory for 181 looks.",
+      "matches_disk": true,
+      "after_replace_s": 3.595,
+      "solve": {
+        "mesh_sha256": "db08983fdbc4ac0bbb18a19c7e05798206cb2b93a87bbfe46ffb893c195e521b",
+        "unknowns": 7002,
+        "looks": 181,
+        "method": "Full wave",
+        "status": "Done"
+      },
+      "faces_after_solve": 9512
+    }
+  }
+}
