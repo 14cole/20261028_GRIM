@@ -106,6 +106,7 @@ class Dense:
         self.lu = a if consume and a.flags.f_contiguous else np.array(a,order='F',copy=True)
         self.piv = decompose(self.lu,128,cancel)
         self.n = len(a)
+        self.largest_rank = 0
         self.bytes = self.lu.nbytes+self.piv.nbytes
         diag = abs(self.lu.diagonal())
         self.pivot = float(diag.min()/diag.max())
@@ -134,6 +135,7 @@ class Join:
         diag = np.arange(len(self.f))
         small[diag,diag] += 1.
         self.inner = Dense(small,cancel,consume=True)
+        self.largest_rank = max(left.largest_rank,right.largest_rank,*self.f.shape)
         self.bytes = left.bytes+right.bytes+self.inner.bytes+sum(
             v.nbytes for v in (self.y1,self.y2,self.v1,self.v2,self.f,self.g))
         self.pivot = min(left.pivot,right.pivot,self.inner.pivot)
@@ -171,6 +173,7 @@ class SymmetricJoin:
         diag = np.arange(len(self.f))
         small[diag,diag] += 1.
         self.inner = Dense(small,cancel,consume=True)
+        self.largest_rank = max(left.largest_rank,right.largest_rank,*self.f.shape)
         self.bytes = left.bytes+right.bytes+self.inner.bytes+sum(
             a.nbytes for a in (self.y1,self.y2,self.f,self.g))
         self.pivot = min(left.pivot,right.pivot,self.inner.pivot)

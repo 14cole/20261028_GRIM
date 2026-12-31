@@ -32,7 +32,9 @@ numerical ranks. A plan can describe a job that won't fit. The solver
 checks the available budget before assembly. For expensive jobs, start
 with one frequency.
 
-The x64 libraries in `fullwave/lib` use baseline x86-64 instructions.
+The x64 libraries in `fullwave/lib` require only baseline x86-64
+instructions. They check the CPU and operating system before using
+optional AVX2 or AVX-512 instructions for well-separated triangles.
 No compiler, graphics card, downloaded model or license server is
 required. Set thread counts **before** starting Python. The options
 field `threads` controls the native kernels. BLAS can use a separate
@@ -294,6 +296,16 @@ its temporary file on refusal or cancellation. The working RAM limits
 and high-water marks for blocks are separate for assembly, factorization
 and substitution. These track solver arrays and omit the rest of the
 Python process, which has its own allowance in the plan.
+
+When a compressed solve has a `scratch_dir`, completed subfactors and
+upper-level blocks can use space freed by the original matrix. Check
+`hierarchy.scratch_io` for the file high-water mark and total I/O,
+and `hierarchy.displaced_factors` for the amount moved from RAM. A
+plan with `in_memory_forecast` expects to need this feature. Read
+`estimated_bytes` as the planned RAM ceiling in that case. Leave
+room for other applications and the file system. The solver still
+needs enough RAM for active panels. A sudden increase in numerical
+rank, or a block requiring dense factorization, can cause a refusal.
 
 If the sweep uses several sectors and angle batches, the solver can reuse
 the incident and receive projections from disk. By default this uses only

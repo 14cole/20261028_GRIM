@@ -315,16 +315,34 @@ class FactorStore:
     provide space before the larger parent joins are formed.
     """
     def __init__(self,spool):
-        from collections import deque
+        from collections import deque,OrderedDict
         self.spool = spool
         self.pending = deque()
+        self.waiting = OrderedDict()
+        self.inactive = self.deferred = 0
         self.displaced = []
         self.size = 0
         self.largest = 0
 
     @property
     def savings(self):
-        return self.size-self.largest
+        return self.size-self.largest+self.inactive
+
+    def hold(self,corners):
+        # The outermost corners will not be used until all descendants
+        # have been factored. Prefer them to repeatedly accessed factors.
+        for p in corners:
+            for key in ('q','v'):
+                self.waiting[id(p),key] = (p,key)
+
+    def activate(self,corners):
+        # Charge every deferred array before restoring any of them.
+        for p in corners:
+            for key in ('q','v'):
+                self.waiting.pop((id(p),key),None)
+                a = getattr(p,key)
+                if isinstance(a,Stored):
+                    self.inactive -= a.nbytes
 
     def register(self,factor):
         # Keep pivots and the small Schur products resident. Register
@@ -335,20 +353,27 @@ class FactorStore:
                 self.pending.append((factor,key))
 
     def fit(self,proposed,limit):
-        while proposed-self.savings>limit and self.pending:
-            obj,key = self.pending.popleft()
+        while proposed-self.savings>limit and (self.waiting or self.pending):
+            corner = bool(self.waiting)
+            obj,key = self.waiting.popitem(last=False)[1] if corner else self.pending.popleft()
             a = getattr(obj,key)
             if a.nbytes>self.spool.room or a.nbytes>limit:
                 continue
             p = self.spool.put(a)
             setattr(obj,key,p)
-            self.displaced.append(p)
-            self.size += p.nbytes
-            self.largest = max(self.largest,p.nbytes)
+            if corner:
+                self.inactive += p.nbytes
+                self.deferred += p.nbytes
+            else:
+                self.displaced.append(p)
+                self.size += p.nbytes
+                self.largest = max(self.largest,p.nbytes)
             del a
         return proposed-self.savings
 
     def release(self):
+        if self.inactive or self.waiting:
+            raise ValueError("Unfinished deferred matrix blocks")
         for p in self.displaced:
             p.release()
         self.pending.clear()

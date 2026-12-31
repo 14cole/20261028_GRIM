@@ -32,7 +32,7 @@ class Budget:
         self.compressed = self.dense = self.rank = 0
         self.remainder = 0.
         self.store = None
-        self.factor_disk = dict(bytes=0,arrays=0,largest_bytes=0)
+        self.factor_disk = dict(bytes=0,arrays=0,largest_bytes=0,deferred_bytes=0)
 
     @property
     def room(self):
@@ -56,6 +56,7 @@ class Budget:
             log['bytes'] += self.store.size
             log['arrays'] += len(self.store.displaced)
             log['largest_bytes'] = max(log['largest_bytes'],self.store.largest)
+            log['deferred_bytes'] += self.store.deferred
             self.store.release()
             self.store = None
         self.add(-factor.bytes)
@@ -336,6 +337,23 @@ class Node:
         cfg.budget.add(fact.bytes)
         return cfg.budget.register(fact)
 
+    def descendants(self,cfg,*corners):
+        """Let the outer coupling matrices leave RAM while factoring children."""
+        store = cfg.budget.store
+        if store is not None:
+            store.hold(corners)
+        a,b = [child.factor(cfg) for child in self.children]
+        if store is not None:
+            store.activate(corners)
+            cfg.budget.need(0)
+            for p in corners:
+                for key in ('q','v'):
+                    data = getattr(p,key)
+                    if isinstance(data,Stored):
+                        setattr(p,key,data.read())
+                        data.release()
+        return a,b
+
     def factor(self,cfg):
         check(cfg.cancel)
         if self.children is None:
@@ -351,8 +369,11 @@ class Node:
             r = len(upper.v)
             if r*self.n+3*r*r>.32*self.n**2:
                 return self.dense(cfg)
-            a,b = [child.factor(cfg) for child in self.children]
-            cfg.budget.need((self.n*r+5*r*r)*cfg.itemsize)
+            a,b = self.descendants(cfg,upper)
+            # Symmetric inversion needs both original factors for the
+            # inner products. Include space for descendant corrections.
+            width = max(r,a.largest_rank,b.largest_rank)
+            cfg.budget.need((self.n*r+7*r*width)*cfg.itemsize)
             combined = SymmetricJoin(a,b,upper.q,upper.v,cfg.cancel)
             cfg.budget.add(combined.bytes-a.bytes-b.bytes-upper.bytes)
             self.upper.clear()
@@ -362,8 +383,13 @@ class Node:
         budget = cfg.budget
         if (r+s)*self.n+2*r*s+r*r>.52*self.n**2:
             return self.dense(cfg)
-        a,b = [child.factor(cfg) for child in self.children]
-        budget.need((self.n*(r+s)+4*r*s+2*r*r)*cfg.itemsize)
+        a,b = self.descendants(cfg,upper,lower)
+        # A Fortran-order U becomes the inverse image in place. Only a
+        # noncontiguous U needs a second copy. The two solves are serial.
+        # Bound their temporary Schur products and the new inner arrays.
+        copies = sum(p.q.nbytes for p in (upper,lower) if not p.q.flags.f_contiguous)
+        width = max(r,s,a.largest_rank,b.largest_rank)
+        budget.need(copies+7*max(r,s)*width*cfg.itemsize)
         combined = Join(a,b,(upper.q,upper.v),(lower.q,lower.v),cfg.cancel,consume=True)
         budget.add(combined.bytes-a.bytes-b.bytes-upper.bytes-lower.bytes)
         self.upper.clear()

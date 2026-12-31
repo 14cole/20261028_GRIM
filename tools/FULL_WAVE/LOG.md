@@ -1390,3 +1390,20 @@ checks.test_disk checks.test_hierarchy checks.test_symmetric
 checks.test_axial checks.test_factor_store passed in two groups
 of 23 and two with one BLAS thread. Windows runs 52995982949 and
 52996137060 passed. Next reduce the lifetime of pending corners.
+
+## Pending coupling arrays
+
+Tracing the failed 8 MiB general case showed 7620608 bytes already
+counted before a diagonal needed another 2099200. Keep an ordered
+list of parent matrices that can go to disk while descendants are
+active. Reacquire all of them before using the join. Account for
+in-place general inverse images and the largest child correction.
+The deferred rows of results/FACTORS.md give the before and after
+commands, all resources and exact solution differences. The general
+8 MiB factorization now finished at 8375616 working bytes, maximum
+relative solution error 5.56e-7. The reciprocal test used 8368704
+bytes, 2.70e-7. Same peak file sizes as initially assembled.
+python -m unittest checks.test_factor_store checks.test_symmetric
+checks.test_hierarchy passed 13 tests on one BLAS thread. The 10 GHz
+run is still using the previous storage algorithm. Next quantify
+redundancy after the symmetry projection to reduce its disk demand.

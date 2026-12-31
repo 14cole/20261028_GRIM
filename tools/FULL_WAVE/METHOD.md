@@ -444,6 +444,11 @@ different diagonals on planar quadrilaterals. Clip a fundamental piece,
 remesh it, then reflect or exchange coordinates to rebuild the full
 discretization. Verify a signed permutation of the current degrees of
 freedom. J transforms as a polar vector and M as an axial vector.
+If the two transverse principal moments coincide, use the argument
+of the fourth integral moment of (x + jy) to recover candidate planes.
+When it vanishes, also try the sixth moment. This resolves mirror
+orientations for three- and six-lobed surfaces. The test on the actual
+labeled surface is still required. See [the intersecting boxes](results/CHALLENGE.md).
 At a junction use the signed half-function map, including traces hidden
 from the exterior. A geometry that passes the shape check may lack this
 permutation, in which case use the full current basis.
@@ -555,9 +560,26 @@ matrix and a projection tests the current residual against independent
 uncompressed data. There is no claim of an exact full residual or of
 a certified bound on the inverse. The test uses 64 signed bins. Reject
 a projected relative residual above max(2e−4, 5 times rank tolerance).
-The disk variant spools strips, reads one sector at a time and still
-needs RAM for its factor tree. The preflight estimates rank-dependent
-storage. Enforce live limits as the ranks become known.
+The disk variant processes one sector at a time. Its anonymous file
+uses a list of free intervals. Recycle the space for a strip once
+its contribution to a combined block is final. If the working limit
+would be exceeded, temporarily store pending outer coupling matrices.
+Also allow completed leaf LU factors and inverse images to leave RAM.
+Keep pivot arrays and small inner systems resident. During substitution,
+reload at most one displaced array per BLAS operation and charge the
+largest transfer to RAM. In the general join, a Fortran-order left
+basis can be overwritten with its inverse image. Account for copies
+of incompatible layouts. In the symmetric join both original bases
+are needed while forming the inner products.
+
+The forecast assumes estimated ranks. With a local scratch directory,
+the planner checks the active strip, range-finding and solve workspaces
+separately before considering displacement. It reports the unmodified
+resident estimate if this would exceed the budget. RAM and file limits
+are also checked as ranks become known. The cap on solver arrays cannot
+bound process overhead, BLAS temporaries or the operating system file
+cache. Read [the controlled cap experiment](results/FACTORS.md) for
+column errors and both kinds of memory measurements.
 
 ### Separated physical row approximation
 

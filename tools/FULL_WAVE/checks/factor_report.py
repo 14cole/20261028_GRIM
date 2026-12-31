@@ -47,8 +47,9 @@ def report(files):
         line('## Reproduce in tools/FULL_WAVE')
         line()
         line('Use the same checks/factor_budget.py for every version. For before, copy the harness '
-             'into a separate checkout with the implementation at f1e3122. For after, use the commit '
-             'that introduced the harness. Use the indicated implementation for each run, then '
+             'into a separate checkout with the implementation at f1e3122. For after, use bed7653, '
+             'where completed subfactors can move to disk. Deferred also lets parent matrices move '
+             'while their children are factored. Use the indicated implementation for each run, then '
              'regenerate the table with all JSON lines files present.')
         line()
         line('```bash')
@@ -61,4 +62,5 @@ def report(files):
 
 
 if __name__=='__main__':
-    report(sys.argv[1:] or ['results/factor_before.jsonl','results/factor_after.jsonl'])
+    report(sys.argv[1:] or ['results/factor_before.jsonl','results/factor_after.jsonl',
+                            'results/factor_deferred.jsonl'])
