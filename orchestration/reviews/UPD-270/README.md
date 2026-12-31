@@ -16,6 +16,7 @@ GHOST session, four commits from `d421632f` to `9b547662`, corrections from my [
 
 - **Run fasteners with narrow gaps or under light coatings again** if you solved them with "Fixed, not checked". All others move by at most 0.1 dB, and one by 0.4 dB in a null.
 - **When a material is too thin for the wavelength,** GHOST says so in plain words now.
+- **A whole layer of air** drawn over the skin is solved now, within 0.5 dB in my test. UPD-264 refused it.
 - **For line parts in Assembly** the guides say now: in the drawing without the gap, keep the two points where the gap's walls meet the skin.
 - Whole round bodies and 2-D solutions stay the same; their code is not touched.
 
@@ -48,7 +49,7 @@ Largest difference between the two in dB, VV / HH, at ten looks from straight on
 | 0.012 x 0.06 in, 0.04 in of absorber | resin | 2.5 / 0.2, and 2.7 in the null | | |
 | 0.012 x 0.125 in, 0.04 in of absorber | resin | 1.9 / 0.3 | | |
 
-Under the absorber VV reads 1 to 2.5 dB too strong at 70 to 85 degrees, 12 to 37 dB below the peak.
+Under the absorber VV reads 1 to 2.5 dB too strong at 70 to 85 degrees, 12 to 37 dB below the peak. It is what the edges of GHOST's four plates leave over. With plates 1 wavelength wider all around, the first of these cases is within 0.9 dB up to 80 degrees and 1.8 dB at 85, the null included; a finer mesh or two more plates bring nothing. It is within 3 dB as it is, so nothing has to change.
 
 ## How deep may a filled gap be, to be drawn empty?
 

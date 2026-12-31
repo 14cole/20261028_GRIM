@@ -145,7 +145,7 @@ Fasteners as one draws them, on bare metal, with the page's mesh check ([`small_
 ## What stays
 
 - **Round fasteners in a flat skin only.** On a curved skin the copy is right until the radar comes near the fastener's own horizon, see the table above.
-- **A whole layer of air drawn as a material** (exactly eps 1, mu 1) over the skin is refused, with the trial too. It changes nothing, so leave it out of the drawing. In a gap it works.
+- **A whole layer of air drawn as a material** (exactly eps 1, mu 1) over the skin is refused, with the trial too. In a gap it works. Since [UPD-270](../UPD-270/README.md) it is solved: a half sphere under it is within 0.5 dB of the bare one.
 - **Gaps filled with resin** at 3 GHz and below, the narrow one at 5 GHz too. Draw them empty if they are [shallow enough](../UPD-270/README.md#how-deep-may-a-filled-gap-be-to-be-drawn-empty).
 - A metal body in a radome with air between is refused in `main` too. Draw the air as a material with eps 1.
 
