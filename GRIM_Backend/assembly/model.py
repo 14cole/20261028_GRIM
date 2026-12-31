@@ -432,7 +432,7 @@ from GRIM_Backend.assembly.values import (
 
 
 
-_ESTIMATED = "Solved by physical optics from the mesh"
+_ESTIMATED = "Solved by physical optics from the mesh", "Solved from the mesh"      # the second in full wave
 MESH_ESTIMATE_KEY = "component_provenance_json"
 
 
@@ -464,7 +464,8 @@ def _response_summary_cached(path, size, modified):
     estimate = mesh_estimate_record(fields.get(MESH_ESTIMATE_KEY))
     if estimate is not None:
         from GRIM_Backend.po.calculation.mesh_estimate import what_is_counted
-        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: {what_is_counted(estimate)}.")
+        parts.append(f"{_ESTIMATED[bool(estimate.get('full_wave'))]} {estimate.get('mesh', '')}: "
+                     f"{what_is_counted(estimate)}.")
     for key, label, unit in (("frequencies", "Frequency", " GHz"), ("azimuths", "Azimuth", "°"), ("elevations", "Elevation", "°")):
         values = np.asarray(fields.get(key, []), float).ravel()
         if len(values):

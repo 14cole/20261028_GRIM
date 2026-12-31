@@ -1432,7 +1432,7 @@ class PoSolver(BuildFiles):
         self.look()
         self.assertEqual((page.materials.colors(), shown()), (wanted, wanted))
         self.assertEqual(set(page.entries()), {
-            "mesh", "units", "flip_normals", "bounces", "round_body", "area", "materials", "looks"})
+            "mesh", "units", "flip_normals", "bounces", "round_body", "full_wave", "area", "materials", "looks"})
         page.close()
 
     def test_the_example_has_a_material_for_each_block(self):
@@ -1558,7 +1558,7 @@ class PoSolver(BuildFiles):
         page.mesh.editing_finished.emit()
         while page._survey.blocks is None:
             time.sleep(0.005)
-        page._with_ghost()
+        page._method_changed()
         self.assertEqual(list(page.materials.lines()), ["", "rest"])
 
     def test_entries_and_names_fit_in_the_smallest_window(self):
@@ -1981,7 +1981,7 @@ class PoSolver(BuildFiles):
         self.assertEqual(Path(page.output.path()).stem, "box_po")
         self.assertNotIn("round body", names())
         # When Solve was pressed before that was known, nothing else is solved in its place.
-        page._solve(tuple(page.materials.lines()), True)
+        page._solve(tuple(page.materials.lines()), "po_ghost")
         self.assertIn("This mesh has no round body.", page.error.text())
         self.assertFalse(page.job_is_running())
         # A nose that floats in front of its tube is not left out without a word.
@@ -1993,6 +1993,62 @@ class PoSolver(BuildFiles):
         self.look()
         self.assertFalse(box_.isEnabled())
         self.assertIn("lie apart", box_.toolTip())
+
+    def test_solves_in_full_wave(self):
+        """A check box solves the whole body in full wave. The tab says what it takes, and what it cannot."""
+        write_stl(self.dir / "body.stl", box((0.1, 0.3, 0.05)))
+        page, full = self.page, self.page.full_wave
+        name = lambda: Path(page.output.path()).stem
+        self.enter("body.stl", frequencies="1", azimuths="0:360:45")
+        page.advanced.set_bounces(2)
+        self.assertTrue(full.isEnabled() and not full.isChecked())
+        full.click()
+        self.look()
+        self.assertRegex(page.run_time.text(),
+                         r"^Takes a few seconds and 0\.\d GB of memory for 8 looks\.$")
+        self.assertEqual(name(), "body_full_wave")
+        self.assertFalse(page.advanced.button.isEnabled())
+        self.assertIsNone(page.settings()["bounces"])
+        self.solve()
+        run = page.runs.runs[0]
+        self.assertEqual((run.state, run.looks()), (po.DONE, "1 GHz, el 0\u00b0, full wave"))
+        self.assertIn("bare metal, full wave", run.tip())
+        self.assertTrue(run.record["full_wave"])
+        # GHOST's round body and full wave are never both checked.
+        page.round_body.setChecked(True)
+        self.assertEqual((full.isChecked(), page.advanced.button.isEnabled()), (False, True))
+        page.runs.use_button.click()
+        self.look()
+        self.assertEqual((full.isChecked(), page.round_body.isChecked(), page.advanced.bounces()), (True, False, 2))
+        self.reuse(run.path)                                # from the file alone
+        self.assertTrue(full.isChecked())
+        # Too much for this computer: said beside the mesh, and again when Solve is pressed.
+        enter_samples(page.axes["frequencies_ghz"], "300")
+        self.look()
+        self.assertRegex(page.mesh_hint.text(), "of memory for this body at 300 GHz.*It fits up to about")
+        self.assertEqual(page.run_time.text(), "")
+        page.solve_button.click()
+        self.assertEqual((page.error.text(), len(page.runs.runs)), (page.mesh_hint.text(), 1))
+        enter_samples(page.axes["frequencies_ghz"], "3")
+        self.look()
+        self.assertFalse(page.mesh_hint.isVisible())
+        # A coating is not for full wave.
+        (self.dir / "ram.csv").write_text(RAM)
+        self.coat(self.dir / "ram.csv")
+        page.solve_button.click()
+        self.assertEqual(page.error.text(), mesh_estimate.FULL_WAVE_IS_BARE)
+        self.material("", "Metal (PEC)")
+        # A mesh that it cannot solve says why, also when Solve was pressed before that was known.
+        write_stl(self.dir / "open.stl", box()[1:])
+        self.choose(page.mesh, self.dir / "open.stl")
+        self.assertFalse(full.isEnabled() or full.isChecked())
+        self.assertIn("This mesh has holes.", full.toolTip())
+        self.assertEqual(name(), "open_po")
+        page._solve(tuple(page.materials.lines()), "full_wave")
+        self.assertRegex(page.error.text(), "This mesh has holes. Press Solve again to solve it by physical optics.")
+        self.assertFalse(page.job_is_running())
+        self.choose(page.mesh, self.dir / "body.stl")
+        self.assertTrue(full.isEnabled())
 
     def test_counts_azimuth_in_the_axes_of_the_mesh(self):
         page = self.page

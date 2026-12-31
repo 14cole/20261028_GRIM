@@ -433,7 +433,8 @@ same pipe, 8 wavelengths wide and 2.5 widths deep, 36, 72 and 144 sides give ave
 0.9 dB of each other, and 16 times as many tubes change them by up to 0.9 dB: what is left is the limit of
 rays. `ray_view.py`
 follows single rays by the same rules, to show them. Creeping and traveling waves, and the
-diffraction of concave edges and of reflected rays at edges are not included. The file is
+diffraction of concave edges and of reflected rays at edges are not included, except in
+[full wave](#full-wave). The file is
 marked in `component_provenance_json` with the mesh's hash and units, the number of bounces
 and whether these are all, the name and hash of the coating file and of the mesh of the
 coated area with its share of the skin, or of the coating file of each block, the warnings,
@@ -508,6 +509,71 @@ The median difference of single looks within 30 degrees of the nose went from ab
 1 GHz, and from 7 dB to 5 dB at 1.5 GHz. What the estimate leaves out on the fins, and between fins and
 body, stays left out. On a small aircraft, whose wings make most of the return, the average near the
 nose got 1 to 2 dB worse.
+
+## Full wave
+
+With `full_wave=True` the estimate is not used. `full_wave.py` solves the electric current `J` on the whole
+skin. On bare metal the electric field along the skin is zero, and the magnetic one gives the current:
+
+```text
+L J = E0/eta                       L J = j k (1 + grad div / k^2) integral of G J dS
+J/2 - n x K J = n x H0             K J = integral of grad G x J dS
+G = exp(-j k R) / (4 pi R)         eta = impedance of free space
+```
+
+The first equation alone has false resonances: at single frequencies the closed body holds a field of its own,
+and the result can be 20 dB off. The second alone is less accurate at sharp edges. The solver takes the first
+plus 0.05 times the second. The resonances of an even mesh were calculated for two rockets near 1.5 GHz, two
+for each. Over 3 MHz on either side of them, single looks changed by up to 6.8 to 19.1 dB with the first
+equation alone, and by up to 0.4 to 0.8 dB with both. Shares from 0.02 to 0.5 did the same, but a larger one
+costs accuracy.
+
+`J` is a sum of functions of one ampere over each side of the triangles (RWG), and the equations are tested with
+the same ones. The far field follows from the current, `r` and `s` being V or H:
+
+```text
+F_rs = -j k eta/(4 pi) integral of (e_r . J_s) exp(j k d.x) dS
+```
+
+Triangles far from each other take three points each, and those nearer than 2.6 times the sum of their radii
+seven. Those that touch or nearly do have the static part `1/R` integrated exactly over one, at 48 points of the
+other that are denser at its sides. The C code is in `native/full_wave.c`. The equations are solved directly (LU),
+in single precision and in place, so a body of `N` sides takes `8 N^2` bytes. Cavities and thin fins are no
+trouble for that, as they are for iterations.
+
+### Triangles
+
+`native/even_mesh.c` makes them from those of the CAD file, whose own can be too long, too thin or too many. It
+splits sides longer than 4/3 of the wanted one, closes up those shorter than 0.7 of it, turns the diagonals,
+and moves the corners along the skin, six times over. Each corner is then put back on the skin of the CAD mesh.
+Edges of more than 22 degrees stay, and so do borders between solids. No triangle may leave the skin by more than
+0.03 of a side. In the end the corners on round skin are raised a bit, so that the triangles lie on it on
+average and not inside: that took a quarter off the error of a round body.
+
+The wanted side is 0.22 wavelengths. Where the body then has fewer than 12,000 unknowns, it is shorter, down to
+0.11. Frequencies within 5% of each other share their triangles.
+
+### Checks
+
+Against the exact solution of a sphere, 0.7 to 1.3 wavelengths across, level and phase are within 1.2%, also at its
+first resonance. A round body, 1 m long and 0.12 m wide with a pointed nose, was compared with GHOST's
+solution at 181 looks from nose to tail:
+
+| Frequency | Unknowns | Average difference, VV / HH | Largest, VV / HH | Looks within 1 dB |
+| --- | --- | --- | --- | --- |
+| 1.5 GHz | 4,053 | 0.21 / 0.07 dB | 2.3 / 0.4 dB | 98% |
+| 3 GHz | 11,664 | 0.17 / 0.07 dB | 2.7 / 0.4 dB | 99% |
+| 5 GHz | 12,075 | 0.37 / 0.26 dB | 4.5 / 2.5 dB | 95% |
+
+Most looks that are over 1 dB off lie in nulls. The table under "Full wave" in the [guide](PO_SOLVER.md) has four vehicles
+with fins. Their references are moment-method solutions that are not part of GRIM, each with its own triangles.
+Where two of them agree within 0.5 dB, 26 of 7,807 looks were more than 3 dB off, by up to 8.1 dB. 21 of these lie
+8 dB or more below the lobe beside them. At 1.5 GHz two of the vehicles were also solved here with about three
+times as many unknowns: at least 98.5% of all looks changed by less than 3 dB, and 90% by less than 1 dB.
+
+The time that is told is reckoned from some of the triangles of the body itself, which are tried against
+all of them, and from a system of 3,200 unknowns. Runs with 10,000 to 22,000 unknowns took 0.8 to 1.2 times as
+long as told.
 
 ## Azimuth steps and run time
 
