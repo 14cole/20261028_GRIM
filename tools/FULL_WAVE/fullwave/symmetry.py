@@ -48,6 +48,10 @@ def detect(mesh, *, cancel=None):
     t = mesh.triangles-center
     tol = mesh.size*1.e-8
     def error(op):
+        # A face fixed pointwise on a cutting plane (a flat sheet or a
+        # material wall) would be replicated twice. Keep the other planes.
+        if np.any(np.max(abs(t@op.T-t), axis=(1,2))<=mesh.size*4.e-10):
+            return np.inf
         worst = 0.
         for b in np.unique(mesh.block):
             check(cancel)
@@ -183,7 +187,7 @@ def _character(actions, code, n):
 
 def sectors(mesh, symmetry, a, edges, magnetic_edges=None):
     """Real one-dimensional parities and repeated two-dimensional D4 blocks."""
-    from scipy.sparse import eye, csr_matrix
+    from scipy.sparse import eye
     from scipy.spatial import cKDTree
     nj = a.shape[1]
     n = nj if magnetic_edges is None else nj+len(magnetic_edges)
@@ -204,6 +208,59 @@ def sectors(mesh, symmetry, a, edges, magnetic_edges=None):
         if np.any(mi<0):
             raise ValueError("The symmetry changes an impedance boundary")
         return (np.r_[idx, nj+mi], np.r_[sign, np.linalg.det(r)*sign[magnetic_edges]])
+    return _decompose(symmetry, action, n)
+
+
+class IncompatibleBasis(ValueError):
+    """An isometry mixes columns instead of permuting them up to sign."""
+
+
+def flux_sectors(mesh, symmetry, maps):
+    """Signed reflections of full half-function maps, including junctions.
+
+    Each map is paired with its axial flag. Test an entire column at once.
+    This handles multiple independent currents per geometric edge, current
+    cycles at three- or four-medium contacts, and open zero-flux rims.
+    """
+    from scipy.sparse import vstack
+    from scipy.spatial import cKDTree
+    if symmetry.order==1:
+        return sectors(mesh, symmetry, maps[0][0], None)
+    size = mesh.faces.size
+    tree = cKDTree(mesh.points)
+    centers = mesh.triangles.mean(1)
+    tri_index = cKDTree(centers)
+    matrix = vstack([a for a,axial in maps],format='csr')
+    n = matrix.shape[1]
+    sq = np.asarray(matrix.multiply(matrix).sum(0)).ravel()
+    def action(r):
+        dist, vertex = tree.query((mesh.points-symmetry.center)@r.T+symmetry.center)
+        _, target = tri_index.query((centers-symmetry.center)@r.T+symmetry.center)
+        if (dist.max()>mesh.size*1.e-9 or len(np.unique(vertex))!=len(vertex) or
+                len(np.unique(target))!=len(target) or not np.array_equal(mesh.block[target],mesh.block)):
+            raise IncompatibleBasis("Reflection changes a labeled triangle")
+        match = vertex[mesh.faces][:,:,None]==mesh.faces[target][:,None,:]
+        if not np.all(match.sum(2)==1):
+            raise IncompatibleBasis("Reflection changes face adjacency")
+        half = (3*target[:,None]+match.argmax(2)).ravel()
+        take = np.concatenate([half+i*size for i in range(len(maps))])
+        # Restrict transformed basis functions back to the source location.
+        parity = np.repeat([round(np.linalg.det(r)) if axial else 1 for _,axial in maps],size)
+        transformed = matrix[take].multiply(parity[:,None])
+        dot = (matrix.T@transformed).tocoo()
+        # These are integral maps. Equality in Cauchy-Schwarz and equal
+        # norms establish exact signed correspondence of every half.
+        good = (abs(dot.data)==sq[dot.row]) & (sq[dot.row]==sq[dot.col])
+        src, dst = dot.row[good], dot.col[good]
+        if len(src)!=n or len(np.unique(src))!=n or len(np.unique(dst))!=n:
+            raise IncompatibleBasis("The reflection mixes junction basis functions")
+        order = np.argsort(src)
+        return dst[order],np.sign(dot.data[good][order])
+    return _decompose(symmetry, action, n)
+
+
+def _decompose(symmetry,action,n):
+    from scipy.sparse import csr_matrix
     actions = []
     for i in symmetry.axes:
         r = np.eye(3)

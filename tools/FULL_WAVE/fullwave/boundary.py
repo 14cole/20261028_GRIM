@@ -6,7 +6,7 @@ from scipy.sparse import hstack, vstack, csr_matrix
 
 from .assembly import Operator, fluxes
 from .materials import impedance, ETA0
-from .symmetry import sectors
+from .symmetry import sectors, flux_sectors
 
 
 def boundary_values(scene, ghz):
@@ -56,7 +56,7 @@ def surface_system(m, sym, k, kind, values, share, high, damping=.25):
     z = values[m.block]
     if kind=='sheet':
         op = Operator(m, j, k, high=high, sheet=z)
-        return op, j, None, sectors(m, sym, j, edges)
+        return op, j, None, flux_sectors(m, sym, [(j,False)])
     if np.any(z):
         ej, mm, indices = opaque_maps(j, z)
         parts = sectors(m, sym, j, edges, indices)

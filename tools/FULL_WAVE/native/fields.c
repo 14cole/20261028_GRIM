@@ -272,7 +272,9 @@ static inline Moments three_by_three(const Panel *a,const Panel *b,const Params 
 static inline Moments moments(const Panel *a,const Panel *b,const Params *op,int self){
     vec diff=sub(a->c,b->c);
     double dist2=sq(diff),scale2=max_d(a->h,b->h);
-    scale2*=scale2;
+    /* A reflected pair exactly on a rule boundary must select the
+       same rule on both sides, despite translated centroid roundoff. */
+    scale2*=scale2*(1.+1.e-10);
     int near=self || dist2<(op->high?3.24:1.9)*scale2;
     int gradient=!self && (op->both || op->share>0.);
     int paired=op->fast && dist2*op->ak*op->ak<1.e12;

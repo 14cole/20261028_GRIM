@@ -172,7 +172,7 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
                     mesh,junction,specs = regions.material_contacts(t,b,specs,options.weld_m,cancel)
                 except ValueError as reason:
                     raise ValueError(f"{original}. Contact recovery failed. {reason}") from reason
-            sym = detect(mesh, cancel=cancel) if options.symmetry and not junction else Symmetry(np.zeros(3))
+            sym = detect(mesh, cancel=cancel) if options.symmetry else Symmetry(np.zeros(3))
             t = mesh.triangles
             area = .5*norm(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])).sum()
             return Scene(mesh, sym, float(area), names, specs, media, Path(root), 'region')
@@ -192,7 +192,7 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
             raise ValueError("Joining a sheet to an opaque impedance face is not supported")
         kind = 'sheet'
         mesh = prepare_sheets(t, b, sheet, weld=options.weld_m, cancel=cancel)
-        sym = Symmetry(np.zeros(3))
+        sym = detect(mesh,cancel=cancel) if options.symmetry else Symmetry(np.zeros(3))
     else:
         kind = 'opaque' if opaque else 'pec'
         mesh = prepare_pec(t, b, weld=options.weld_m, cancel=cancel, join=not opaque)
@@ -287,12 +287,18 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
         orient(m, allow_open=scene.kind=='sheet', junctions=scene.kind=='sheet')
     if len(contacts(m, cancel)):
         raise ValueError("The remeshed skin intersects itself. Reduce spacing or disable the surface fit")
-    if region:
-        operator, a, magnetic, parts = regions.transmission_system(m, sym, k, regions.sides(scene.boundaries),
-                                                                   scene.materials, options.quality=='fine', cancel)
-    else:
-        operator, a, magnetic, parts = surface_system(m, sym, k, scene.kind, values, options.share,
-                                                    options.quality=='fine')
+    def system(sym):
+        if region:
+            return regions.transmission_system(m, sym, k, regions.sides(scene.boundaries),
+                                               scene.materials, options.quality=='fine', cancel)
+        return surface_system(m, sym, k, scene.kind, values, options.share, options.quality=='fine')
+    from .symmetry import IncompatibleBasis
+    try:
+        operator, a, magnetic, parts = system(sym)
+    except IncompatibleBasis as exc:
+        m.notes.append(f"{exc}. Using full current basis on the symmetric mesh")
+        sym = Symmetry(sym.center)
+        operator, a, magnetic, parts = system(sym)
     n = operator.size
     modes = None
     if cyclic:

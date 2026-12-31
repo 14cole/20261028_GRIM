@@ -549,3 +549,21 @@ preflights at 2.56 GHz gave 4152 and 107232 unknowns. The coated metal
 plate estimates 37.77 GB with no symmetry at the junction. Next support
 signed actions on sheet and multi-region basis functions and a PEC sheet
 between media for IIID. The 4 GHz comparison is still running.
+
+## Symmetry at sheet seams and region junctions
+
+Use the same command as above with OPENBLAS_NUM_THREADS=1 for each
+listed name in results/austin_plan_before.jsonl (at 47d5f23) and
+results/austin_plan_split.jsonl. Signed actions now check all triangle
+halves of a flux function, including axial magnetic currents. Avoid
+cuts coincident with whole panels. If the reflection mixes different
+basis functions keep the full system. The estimate for IIE fell to
+17.28 GB with four sectors. This is a preflight, not an observed peak.
+python -m unittest checks.test_joint_symmetry checks.test_metal passed
+including a sheet on a body, an isolated square, a three-way contact
+and a metal-to-dielectric termination. Initially symmetry on the square
+differed from the full solution by 1.26e-10 m. A centroid pair exactly
+at four panel diameters switched quadrature under reflection. Moved the
+switch up by a small margin. Both libraries rebuilt reproducibly with
+python native/build.py. Next include both sides of a conducting sheet
+at a material boundary and compare with an independent sphere series.

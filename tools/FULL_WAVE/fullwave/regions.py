@@ -9,7 +9,7 @@ from scipy.sparse import coo_matrix, csr_matrix, hstack, vstack
 from .assembly import fluxes, Operator
 from .boundary import opaque_maps
 from .materials import bulk
-from .symmetry import sectors, Symmetry
+from .symmetry import sectors, flux_sectors
 from .topology import (index, orient, edge_index, contacts, normals,
                        check, winding, signed_volume, norm)
 
@@ -233,10 +233,8 @@ def transmission_system(mesh, symmetry, k, pairs, media, high, cancel):
         ej, mm, subset = opaque_maps(j, mask)
         parts = sectors(mesh, symmetry, j, edges, subset)
     else:
-        if symmetry.order>1:
-            raise ValueError("A mixed junction requires symmetry=False")
         ej, mm = junction_fluxes(mesh, pairs)
-        parts = sectors(mesh, Symmetry(np.zeros(3)), ej, None)
+        parts = flux_sectors(mesh, symmetry, [(ej,False),(mm,True)])
     ops = []
     air = None
     for name, (eps, mu) in media.items():
