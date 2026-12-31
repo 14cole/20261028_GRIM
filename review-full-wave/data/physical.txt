@@ -1,0 +1,6 @@
+mesh and excitation 12.488613213999997
+four parities 3.8696801659998528
+full matrix 11.36257608699998 single solve 7.222029424000084
+max relative to double solve 0.00047956529286352634 0.0003776201174261473
+max RSS KiB, both tests in one process 1212588
+canards 1.5 parities 0 0 2054 0 2880 24 HH -40.2569 -40.2564 -0.0006 52.8022 0.0004
