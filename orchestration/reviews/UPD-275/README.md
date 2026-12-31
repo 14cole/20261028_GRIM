@@ -149,6 +149,29 @@ A whole vehicle, GRIM's own triangles against its own finer ones ([`band_vehicle
 
 GRIM's triangles have sides of 0.11 wavelengths at 1.13 GHz and 0.18 at 2.1 GHz. That is why more looks move there.
 
+## At the highest frequencies
+
+A body that would need more than 12,000 triangle sides gets coarser triangles, up to sides of 0.22 wavelengths. The four finned vehicles, 84 to 100 in long, get the coarsest ones from 2.1 to 2.8 GHz on, the example rocket (60 in) from 3.5 GHz. The comparisons above hardly reach them. So two round bodies were solved there, too, bare and coated all over, against GHOST, 724 looks for VV and for HH each. **About 96% of the looks are within 3 dB there, instead of 99%:**
+
+| Body | Coating | Frequency | VV within 1 / 3 dB | HH within 1 / 3 dB | Largest difference within 20 dB of the peak |
+| --- | --- | --- | --- | --- | --- |
+| Pointed body, 63 in long | bare | 3.5 GHz | 86.6 / 98.5% | 83.3 / 95.7% | 1.5 dB |
+| | | 4 GHz | 81.9 / 97.7% | 75.6 / 95.7% | 1.0 dB |
+| | | 5 GHz | 75.4 / 92.5% | 76.7 / 95.3% | 0.4 dB |
+| | | 6 GHz | 83.8 / 95.9% | 80.7 / 95.9% | 0.4 dB |
+| | dielectric | 3.5 GHz | 83.4 / 99.0% | 72.4 / 95.4% | 2.5 dB |
+| | | 4 GHz | 71.5 / 95.0% | 68.8 / 93.2% | 2.5 dB |
+| | magnetic | 3.5 GHz | 85.2 / 98.1% | 88.3 / 98.8% | 0.1 dB |
+| | | 4 GHz | 78.6 / 91.6% | 86.3 / 93.9% | 0.3 dB |
+| Can, 20 in long | bare | 5 GHz | 98.3 / 100% | 97.2 / 99.7% | 0.4 dB |
+| | dielectric | 5 GHz | 74.9 / 96.1% | 79.8 / 96.7% | **3.6 dB** |
+| | magnetic | 5 GHz | 99.2 / 100% | 97.8 / 99.7% | 0.1 dB |
+
+- The pointed body drawn with 144 flat sides around instead of 72 gives nearly the same: bare 94.5 / 96.3% (VV / HH within 3 dB) at 5 GHz and 94.2 / 95.9% at 6 GHz, dielectric 95.7 / 95.9% and magnetic 94.8 / 97.1% at 4 GHz.
+- The rocket with canards, dielectric all over, at 1.5 GHz with the coarsest triangles on purpose, against GRIM's own with sides of 0.11 wavelengths: 98.3 / 98.5% within 3 dB. The others lie at least 26 dB below the peak and are up to 4.9 dB off within 30 dB of it.
+- **Finer triangles help, at a price.** The bare pointed body at 4 GHz has 97.5 to 98.2% of its looks within 3 dB with sides of 0.214 wavelengths, and 99.2 to 99.4% with 0.16. That takes 2.7 times the memory and 4.5 times the time. Over eight round bodies with eight coatings each, at 1.6 to 2.5 GHz with the size forced ([`two_sizes.py`](two_sizes.py)), 84.8% of the looks are within 3 dB with 0.27, 92.9% with 0.214 and 96.5% with 0.16, and of those within 30 dB of the peak 91.6, 97.0 and 99.2%. The tab itself takes 0.11 for bodies as small as these.
+- **Tried without success:** solving with two sizes and taking out the error that both have in common. It helps the can with the dielectric coating at 5 GHz, where the field is 3.8% off instead of 9.3%. Over all 69 cases it makes things a little worse, 89.6 to 91.9% of the looks within 3 dB instead of 92.9%: the error that comes from how the triangles happen to lie is as large, and it grows.
+
 ## Time and memory
 
 The example rocket in the tab at 1.5 GHz with 360 looks, on a Windows runner with four processor cores and 16 GB:
@@ -168,7 +191,7 @@ At 5 GHz the tab says that the coated rocket needs about 30 GB, that 15 GB are f
 - Coatings that absorb next to nothing and have a negative or a large positive reactance, such as 5-150j or 5+400j ohm: one look of ten or more is over 3 dB off, on single bodies up to four of ten. It is a matter of the size of the triangles: on the disk 36 mm thick with 5+400j ohm 64% of the HH looks were within 3 dB, with half the side 99%. The guide names the negative ones only. The tab gives no warning, as the owner wanted.
 - Coated thin plates with a bare rim, as above.
 
-For the next update of the tab, whenever there is one: the guide could name coatings with next to no loss and a large positive reactance as well, and with **Full wave** the message for a material file that doesn't cover the frequency still says "The estimate needs ... GHz." And with **Full wave** checked, the tab could try full wave before PO, so that its time and memory show sooner.
+For the next update of the tab, whenever there is one: the guide could name coatings with next to no loss and a large positive reactance as well, and with **Full wave** the message for a material file that doesn't cover the frequency still says "The estimate needs ... GHz." And with **Full wave** checked, the tab could try full wave before PO, so that its time and memory show sooner. The guide says that nearly every look comes within 3 dB. It could add that this is about 96% of them where the triangles are coarsest, from about 2.5 GHz on for a vehicle 84 to 100 in long.
 
 ## Scripts
 
@@ -179,6 +202,7 @@ Each says at its top how it is started. The first argument is the checkout of GR
 | `coated_round.py` | the ball and the round bodies against their known answers |
 | `coated_refs.py`, `coated_vehicles.py`, `azimuth_plot.py` | references for the finned vehicles, GRIM against them, the picture |
 | `finer.py`, `finer_vehicle.py`, `band_vehicle.py`, `plate_faces.py`, `narrow_strips.py` (with `by_sides.py`) | the size of the triangles |
+| `two_sizes.py` | what finer triangles gain on round bodies, and two sizes of them joined |
 | `coated_resonance.py` | false resonances |
 | `disk_null.py` | the disk near its weakest level |
 | `odd_coatings.py` | unusual files, units, a coated part, two solids, 1 to 300 MHz, 1e-6 to 1e6 ohm |
