@@ -26,6 +26,7 @@ class Stats:
     fallbacks: int = 0
     factors: list = field(default_factory=list)
     angular: dict | None = None
+    axial: dict | None = None
     hierarchy: object = None
     hierarchy_bytes: int = 0
     piece_bytes: int = 0
@@ -391,7 +392,10 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
     if hierarchy is None:
         matrices = assemble(operator,blocks,threads,cancel,stats,files=files)
     else:
-        from .hierarchy import assemble_stream
+        if hierarchy.get('axial'):
+            from .axial import assemble_stream
+        else:
+            from .hierarchy import assemble_stream
         matrices = assemble_stream(operator,blocks,threads,cancel,stats,hierarchy,files)
     chunk = looks if wave_batch is None or hierarchy is None else hierarchy['chunk']
     if wave_batch is not None and chunk>=looks:

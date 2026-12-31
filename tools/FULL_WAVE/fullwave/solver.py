@@ -57,8 +57,8 @@ class Options:
     def settings(self):
         profiles = {'survey': (.208, .8, 1000), 'standard': (.175, .65, 2600),
                     'fine': (.115, .52, 4800)}
-        if self.algorithm not in ('auto','dense','hierarchical','cyclic'):
-            raise ValueError("Algorithm must be auto, dense, hierarchical or cyclic")
+        if self.algorithm not in ('auto','dense','hierarchical','axial','cyclic'):
+            raise ValueError("Algorithm must be auto, dense, hierarchical, axial or cyclic")
         if self.algorithm=='cyclic' and (not self.symmetry or self.scratch_dir or self.precision=='mixed'):
             raise ValueError("Cyclic modes require symmetry and in-memory double precision")
         if self.near_tolerance is not None and not 1.e-8<=self.near_tolerance<=1.e-2:
@@ -380,7 +380,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
         blas(False)
         if options.precision!='double':
             blas(True)
-        if options.algorithm!='hierarchical':
+        if options.algorithm not in ('hierarchical','axial'):
             peak = max(sizes)
             disk = int(1.03*16*(sum(v*v for v in sizes)+peak**2)+8.e6)
             width = min(rows,slab_rows(n))
@@ -392,14 +392,15 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
     hierarchy = None
     if cyclic:
         algorithm = 'cyclic'
-    elif options.algorithm=='hierarchical' or (options.algorithm=='auto' and not disk and
+    elif options.algorithm in ('hierarchical','axial') or (options.algorithm=='auto' and not disk and
             mem>_memory_budget(options) and n>4096):
         from .hierarchy import plan as plan_hierarchy
         hierarchy = plan_hierarchy(n,sizes,looks,options.threads,options.precision,options.rank_tolerance,
-                                   options.leaf_size,_memory_budget(options),options.scratch_dir is not None)
+                                   options.leaf_size,_memory_budget(options),options.scratch_dir is not None,
+                                   axial_rows=rows if options.algorithm=='axial' else 0)
         disk = hierarchy['disk']
         mem = hierarchy['estimate']
-        algorithm = 'hierarchical'
+        algorithm = 'axial' if options.algorithm=='axial' else 'hierarchical'
         seconds = (1.+seconds/(1.+(max(sizes)/12500)**.9)+1.3e-7*sum(v*v for v in sizes))
     if region:
         sign = np.array([regions.incidence_sign(pair,'air') for pair in
@@ -487,6 +488,13 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
                        peak_workspace=guard.peak,max_rank=guard.rank,low_rank_blocks=guard.compressed,
                        dense_strips=guard.dense,max_remainder=guard.remainder)
         p.diagnostics['residual_type'] = 'independent signed row projection'
+        if stats.axial is not None:
+            summary.update(axial=stats.axial)
+            if stats.axial.get('enabled'):
+                p.diagnostics['residual_type'] = 'signed projection of directly integrated sample rows'
+                p.diagnostics['notes'].append("Separated interactions checked on held-out columns and rows")
+            else:
+                p.diagnostics['notes'].append(stats.axial['reason'])
         if stats.residual>5.e-5:
             p.alerts.append("Projected current residual exceeds 5e-5. Tighten the rank tolerance")
         p.diagnostics['notes'].append("Compressed solve. Residual check uses an independent random projection")

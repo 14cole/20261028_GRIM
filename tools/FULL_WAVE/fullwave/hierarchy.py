@@ -180,14 +180,21 @@ def combine(pieces,settings):
 
 
 class Node:
-    def __init__(self,lo,hi,depth):
+    def __init__(self,lo,hi,depth,cuts=None):
         self.lo,self.hi = lo,hi
         self.n = hi-lo
         self.mid = (hi+lo)//2
         self.upper = []
         self.lower = []
         self.diag = None
-        self.children = None if depth==0 else (Node(lo,self.mid,depth-1),Node(self.mid,hi,depth-1))
+        if depth==0:
+            self.children = None
+        elif cuts is None:
+            self.children = (Node(lo,self.mid,depth-1),Node(self.mid,hi,depth-1))
+        else:
+            i = len(cuts)//2
+            self.mid = int(cuts[i])
+            self.children = (Node(lo,self.mid,depth-1,cuts[:i+1]),Node(self.mid,hi,depth-1,cuts[i:]))
 
     def leaves(self):
         if self.children:
@@ -265,20 +272,29 @@ class Node:
 
 class Hierarchy:
     """One symmetry matrix in spatial order, backed by compressed row pieces."""
-    def __init__(self,order,cfg,seed=9271):
+    def __init__(self,order,cfg,seed=9271,*,cuts=None,witness=None):
         self.order = order
         self.cfg = cfg
         n = len(order)
         depth = max(0,math.ceil(math.log2(n/cfg.leaf)))
-        self.root = Node(0,n,depth)
+        if cuts is not None:
+            depth = round(math.log2(len(cuts)-1))
+            if (len(cuts)!=1+(1<<depth) or cuts[0]!=0 or cuts[-1]!=n or
+                    np.any(np.diff(cuts)<=0)):
+                raise ValueError("Invalid hierarchy leaf boundaries")
+        self.root = Node(0,n,depth,cuts)
         self.stream = self.root.leaves()
-        self.current = next(self.stream)
+        self.current = next(self.stream) if cuts is None else None
         self.offset = 0
-        self.buffer = np.empty((math.ceil(n/(1<<depth)),n),cfg.dtype)
+        self.buffer = np.empty((math.ceil(n/(1<<depth)),n),cfg.dtype) if cuts is None else None
         rng = np.random.default_rng(seed)
         # The sketch for checking the solve is independent of compression.
-        row = rng.permutation(n)%PROBES
-        self.test = csr_matrix((rng.choice([-1.,1.],n),(row,np.arange(n))),shape=(PROBES,n))
+        indices = np.arange(n) if witness is None else np.flatnonzero(witness)
+        if not len(indices):
+            raise ValueError("No independent matrix rows for checking the solution")
+        row = rng.permutation(len(indices))%PROBES
+        weights = rng.choice([-1.,1.],len(indices))*np.sqrt(n/len(indices))
+        self.test = csr_matrix((weights,(row,indices)),shape=(PROBES,n))
         self.sketch = np.zeros((PROBES,n),complex)
         self.shape = (n,n)
 
@@ -346,7 +362,7 @@ class Hierarchy:
         return out
 
 
-def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False):
+def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False,*,axial_rows=0):
     dtype = np.complex128 if precision=='double' or tolerance<2.e-6 else np.complex64
     item = np.dtype(dtype).itemsize
     peak = max(sizes)
@@ -359,6 +375,15 @@ def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False):
     waves = 2*chunk*n*2*16
     leaves = [math.ceil(v/(1<<max(0,math.ceil(math.log2(v/leaf))))) for v in sizes]
     during_assembly = 16*width*(n+peak)+sum(q*v for q,v in zip(leaves,sizes))*item
+    if axial_rows:
+        depth = max(0,math.ceil(math.log2(peak/leaf)))
+        height = math.ceil(axial_rows/(1<<depth))
+        # Raw pivot rows and controls for a distant interval, two projected
+        # copies of its largest sector and an allowance for the pilot.
+        bound = min(352,int(.45*height))+24
+        distant = (16*bound*(n+3*peak)+256.e6)
+        adjacent = (2*height*peak*item+16*max(8_388_608,64*n)*2)
+        during_assembly = max(during_assembly,distant,adjacent)
     during_solution = 16*2*chunk*(n+12*peak)
     reserved = int(1.1*(resident+max(during_assembly,waves+during_solution)))
     sizes_est = [v*v*item*min(1.,.70*(7500/v)**.55) for v in sizes]
@@ -368,9 +393,12 @@ def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False):
         disk = int(1.02*min(sum(v*v*item for v in sizes),1.65*storage))+1048576
         storage = max(sizes_est)
     estimate = int(reserved+storage+item*max(2*min(peak,leaf)**2,3*max(leaves)*peak))
-    return dict(reserve=reserved,allocate=limit-reserved,estimate=estimate,
-                dtype=np.dtype(dtype).name,leaf=leaf,tolerance=tolerance,
-                disk=disk,chunk=chunk)
+    result = dict(reserve=reserved,allocate=limit-reserved,estimate=estimate,
+                  dtype=np.dtype(dtype).name,leaf=leaf,tolerance=tolerance,
+                  disk=disk,chunk=chunk)
+    if axial_rows:
+        result.update(axial=True,depth=depth)
+    return result
 
 
 def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):

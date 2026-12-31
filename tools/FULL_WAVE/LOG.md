@@ -718,3 +718,20 @@ yet the worst column was 1.36e−4. Increasing to 288 cut those to
 assemble directly. Next implement a guarded hierarchical variant with
 exact rows retained for current checks and direct fallback. Benchmark
 whole sweeps before recommending its use.
+
+## Axially aligned hierarchy
+
+Run python -m unittest checks.test_axial checks.test_hierarchy. Eight
+tests passed, including a known complex matrix with signed rotations
+and both repeated and scalar sectors. Reproduce results/axial_small.jsonl
+using OPENBLAS_NUM_THREADS=1 python -m checks.measure rocket 1.5
+--compare scratch/projected-rocket-1.5.npy --options with the exact
+options objects there. Same mesh as the earlier dense profile.
+At leaf size 384, no interpolation and 0.0093 dB worst above cutoff.
+At 512 with scratch, one accepted group out of two, 5,815,180 integrated
+entries versus 6,131,664 full, 0.0093 dB worst above and 0.0258 dB weak.
+Linux EPYC 9V74 one thread, 12.01 s and 252 MiB then 17.51 s and
+174 MiB during the 10 GHz job. The smaller problem favors dense. Keep
+the experimental mode opt-in until larger isolated comparisons. Next
+address the storage and work in the merged blocks and audit the odd
+meshes. Current long-run progress is in scratch/spill10.log.

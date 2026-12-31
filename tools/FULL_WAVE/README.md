@@ -183,7 +183,7 @@ Choose settings in `options`. CLI switches `--quality`, `--verify` and
 | `spacing`, `grading`, `minimum` | Override the target edge in local wavelengths, feature-to-bulk edge ratio, and minimum target resolution based on total area. The final number of currents can differ. |
 | `near_tolerance` | Optional control of ordered near-panel integration, e.g. `0.0001`. Expect substantial extra cost. Look at `near_integrals`. |
 | `share` | Closed metal magnetic share. Zero enables an electric-only trial with a resonance warning. |
-| `algorithm` | `auto`, `dense`, `hierarchical` or `cyclic`. A complete regular ring mesh can use cyclic Fourier sectors. Otherwise symmetry and memory determine the default path. |
+| `algorithm` | `auto`, `dense`, `hierarchical`, `axial` or `cyclic`. A complete regular ring mesh can use cyclic Fourier sectors. Otherwise symmetry and memory determine the default path. |
 | `memory_gb`, `scratch_dir` | RAM budget in decimal GB. Set a directory on a local drive for temporary factors. Use `algorithm: hierarchical` with scratch for compressed pieces. Always check the plan first. |
 | `precision` | `auto`, `double`, or `mixed`. Dense mixed LU checks and corrects solutions using the original double matrix. Compressed single factors have a separate projected residual test. |
 | `rank_tolerance`, `leaf_size` | Local hierarchical approximation and subdivision controls. Tighter rank tolerances increase memory demand. The tolerance does not control RCS error. |
@@ -255,3 +255,14 @@ and binary bytes. Use `python native/build.py --install` only when
 intentionally updating the checked-in binaries and hashes. For additional
 external comparisons and machine-readable results, see [METHOD.md](METHOD.md)
 and [LOG.md](LOG.md).
+
+### Experimental axial assembly
+
+For a long object, `algorithm="axial"` builds a spatially ordered
+hierarchy. It tries row interpolation for separated blocks, checks unseen
+columns and sampled rows, and integrates directly on failure. This check
+is statistical. Inspect `diagnostics[i]["hierarchy"]["axial"]` for the
+actual integrated entry count, checks and rank. On a short object or
+an incompatible symmetry it uses directly integrated blocks. Compare
+with `hierarchical` or `dense` on a smaller sweep before relying on it.
+Use `scratch_dir` to spill unfinished strips to a temporary file.
