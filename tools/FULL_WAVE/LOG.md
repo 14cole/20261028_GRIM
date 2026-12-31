@@ -1227,3 +1227,17 @@ the closest loaded pair. Some timings included simultaneous short tests
 and builds. The separate results/gaps_refined.jsonl run uses the new
 unstructured defaults, including local clearance refinement. Compare
 the finished records when available. Austin and challenge suites follow.
+
+## Narrow-gap repeat after local refinement
+
+Run the ico commands in results/GAPS.md with four threads and default
+options, then python -m checks.gap_report results/gaps_refined.jsonl.
+All 12 updated irregular inputs solved. At 0.25 mm the largest
+above-floor difference from the higher-degree control was 1.739 dB on
+the loaded pair. This was the only above-floor miss over 1 dB in that
+case. For the same gap the PEC, mixed and bulk pairs stayed within
+0.633, 0.043 and 0.063 dB respectively. No error over 3 dB in the
+four-polarization table. Per-run measurements with cpu and memory are
+in the table and corresponding raw JSON. Next compare with the held-out
+plate and almond records. Keep measurements distinct from the benchmark
+simulation and compare the two Austin data sources directly.
