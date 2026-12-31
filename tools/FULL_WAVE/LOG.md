@@ -616,3 +616,32 @@ The independent random solid discrepancy at order 9 fell from 3.95 to
 0.385 dB in standard mode. The 4 GHz mesh comparison is complete. Next
 rescore the previous runs on that common finer mesh, time current defaults
 and test the survey spool at 10 GHz.
+
+## Common comparison mesh and isolated repeats
+
+Windows 52977078165 passed the previous random checks. After checks.baseline_suite,
+run python -m checks.rocket_suite run ref for the three frequencies in
+results/rocket_reference.jsonl (hierarchy around c3656fe through 33ebd81,
+before the paired higher order speedup). For results/rocket_agreement.jsonl
+pass these results filenames, in order, to python -m checks.rocket_suite
+score: baseline.jsonl, rocket_stages.jsonl, rocket_cluster.jsonl,
+rocket_mixed.jsonl and stream_trial.jsonl. Paths must start with results/.
+Their scratch fields are intermediate files from the earlier commands.
+Use checks.rocket_suite run standard for the new production run, which
+scores automatically. The reference is the same class of discretization
+and does not give true error. Max disagreement of the external baseline
+above −40 dB was 5.38, 4.04 and 4.10 dB. Weak samples up to 13.31 dB.
+The earlier 4 GHz hierarchical survey took 83.50 s, 1561 MiB and had no
+above-floor samples over 3 dB, worst 2.17 dB. Of the weak samples 34
+exceeded 3 dB, worst 5.97. The finer 4 GHz run cost 1992 s and 5573 MiB.
+All Linux EPYC 9V74, four threads. Some contention with development.
+
+Repeat the previous two cyclic_trial commands and checks.cache_trial in
+isolation, OPENBLAS_NUM_THREADS=1. See results/cyclic_iso.jsonl and
+results/cache_iso.jsonl. The spindle fell from 13.43 s to 5.90 s, 395
+and 396 MiB, 1.63 dB worst above the threshold with four native threads.
+The 48-row strip with one native thread took a median 0.540 s uncached
+and 0.471 s with affine source moments and no tiling, 132.65 MiB peak.
+The 384-panel tile was slower at 0.565 s, maximum relative error <5.5e−16.
+Next time whole runs before selecting a tile policy. Current standard
+rocket runs are in progress.
