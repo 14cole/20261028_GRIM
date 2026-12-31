@@ -1,0 +1,4 @@
+# Disposable solver outputs, collated into the published tables.
+*.npz
+*.txt
+info_*.csv

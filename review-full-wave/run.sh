@@ -6,6 +6,7 @@ g++ -O3 -fopenmp -fPIC -shared kernel.cpp -o kernel.so
 case "$1" in
   B1) python b1.py && python band.py ;;
   B2) python b2.py && python b2.py B2 ;;
+  B2csv) sh dielectric_run.sh ;;
   B2coupled)
     mkdir -p data/coupled
     g++ -O3 -fopenmp -fPIC -shared tracks.cpp -o tracks.so
