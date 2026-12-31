@@ -673,3 +673,19 @@ to x and z. Output unchanged. README.md includes standalone CLI and Python
 instructions, conventions, examples and the optional HDF5 dependency.
 Next score the automatic round-body sweep against the same GHOST fields,
 then run the large metal survey with scratch recording the measured cost.
+
+## Automatic cyclic validation
+
+Windows 52978869428 passed. On Linux use python -m checks.family
+--prefix auto for results/family_auto.jsonl and python -m checks.outliers
+results/family_auto.jsonl for results/auto_outliers.csv. Run
+python -m checks.overview results/base_round.jsonl results/all_columns.jsonl
+results/family_auto.jsonl to compare all 19 runs. On the four-thread EPYC
+9V74 the public defaults took 115.92 s total with 415 MiB maximum peak.
+27,292 of 27,303 above-cutoff VV/HH values were within 1 dB. Worst
+2.16 dB at spindle 1.5 GHz, VV, −84° azimuth and 30° elevation.
+Of 209 weaker points six missed 3 dB, worst 7.06 dB. Baseline
+264.14 s and 2040 MiB, 27,190 inside, five above-cutoff errors over
+3 dB and 16 weak misses. Times include remeshing and field evaluation.
+Next check the 10 GHz metal spill run and independent coating, cavity,
+thin material, junction and hard surface cases against GHOST.
