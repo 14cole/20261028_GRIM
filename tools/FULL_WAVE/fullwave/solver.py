@@ -71,6 +71,7 @@ class Options:
     smooth_rings: bool = False
     fin_refine: bool | None = None
     power_check: str | None = None
+    air_reference: bool | None = None
 
     def settings(self):
         # Strings such as "false" are truthy in Python. Catch type mistakes
@@ -79,7 +80,7 @@ class Options:
                      'verify','strict','pack_scratch','smooth_rings'):
             if type(getattr(self,name)) is not bool:
                 raise ValueError(f"{name} must be true or false")
-        for name in ('cache_waves','band_mesh','compress_rhs','volume_extrapolate','fin_refine'):
+        for name in ('cache_waves','band_mesh','compress_rhs','volume_extrapolate','fin_refine','air_reference'):
             value = getattr(self,name)
             if value is not None and type(value) is not bool:
                 raise ValueError(f"{name} must be true, false or null")
@@ -379,6 +380,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if mesh_ghz is not None and (mesh_ghz<ghz or scene.kind!='pec'):
         raise ValueError("Shared band meshes need closed PEC and the shortest wavelength in the band")
     spacing, grading, minimum = options.settings()
+    from . import transparent
+    air_reference = transparent.plan(scene,options)
+    if air_reference:
+        options = replace(options,precision='double',compress_rhs=False)
     varying = spatial(scene.boundaries)
     layered_wall = scene.kind=='region' and any('impedance' in s for s in scene.boundaries)
     laws = SurfaceLaws(scene,ghz,cancel) if varying or layered_wall else None
@@ -549,7 +554,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         rows = len(modes.rows)
         sizes = [rows]*scene.profile.count
         mem, seconds = plan_cyclic(m,modes,k,looks,options.threads,options.quality=='fine',mono,
-                                  options.angular_interpolation)
+                                  options.angular_interpolation and air_reference is None)
     else:
         if angular_grid is not None and looks>=32:
             from .cuts import surface_plan
@@ -592,7 +597,15 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             alerts.append("Conducting sheet in a material model. Check rim currents and resonances under refinement")
         if material_index>3:
             alerts.append("High material contrast. Check the fields with finer interior resolution")
-        if any(0<abs(e-1)+abs(u-1)<.1 for e,u in scene.materials.values()):
+        if air_reference:
+            m.notes.append("Subtracting a transparent reference on the same basis. "
+                           "Two full double-precision solves without RHS compression")
+            if air_reference['minimum_imbalance']<.1 and mono:
+                alerts.append("Similar electric and magnetic contrasts can cancel in backscatter. "
+                              "Check a finer mesh and the volume solution")
+            if air_reference['minimum_contrast']<1.e-7:
+                alerts.append("Very small material contrast. Check the subtracted field with volume_cells")
+        elif any(0<abs(e-1)+abs(u-1)<transparent.THRESHOLD for e,u in scene.materials.values()):
             alerts.append("Weak material contrast. Subtraction of large currents may obscure the scattered field")
         mem += 16*n*(rows if len(sizes)==1 else min(slab_rows(n), rows))
         if cyclic:
@@ -630,6 +643,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if cyclic:
         algorithm = 'cyclic'
     elif requested_factor in ('hierarchical','axial','symmetric') or (requested_factor=='auto' and not disk and
+            not air_reference and
             mem>_memory_budget(options) and n>4096):
         from .hierarchy import plan as plan_hierarchy
         hierarchy = plan_hierarchy(n,sizes,looks,options.threads,options.precision,options.rank_tolerance,
@@ -680,6 +694,13 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     count = options.interior_points+options.chief_points if np.any(sign) else 0
     mem_probes = 0
     power_plan = None
+    if air_reference:
+        # Two serial factorizations share the mesh and electric/magnetic maps.
+        # Hold the reference field and optionally one incident current pair.
+        seconds *= 2.
+        mem_probes += 16*(4*max(requested or 0,looks)+2*n*bool(options.power_check))
+        if air_reference['regions']>1:
+            mem_probes += 512*n*air_reference['regions']
     if options.power_check:
         from .power import plan as power_grid
         power_plan = power_grid(k,np.ptp(m.points,axis=0),options.power_check,n,fit=options.chief_points)
@@ -723,6 +744,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if h>survey_h*(1.+1.e-12):
         info['survey_target_m'] = survey_h
         alerts.append(COARSE_TARGET)
+    if air_reference:
+        info['air_reference'] = air_reference
     if timing_scale!=1.:
         info['in_core_time_scale'] = timing_scale
     if mesh_ghz is not None:
@@ -758,6 +781,13 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
 
 
 def _run(p, r, pol, transmitter, options, cancel, progress=None):
+    if 'air_reference' in p.diagnostics:
+        from .transparent import solve_pair
+        return solve_pair(p,r,pol,transmitter,options,cancel,progress,_current)
+    return _current(p,r,pol,transmitter,options,cancel,progress)
+
+
+def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,subtract=None):
     stats = Stats(progress=progress if p.diagnostics['estimated_seconds']>30. else None)
     started = perf_counter()
     mono = transmitter is None
@@ -822,8 +852,18 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
     if probes is not None:
         probes.report(p)
     if power is not None:
-        power.report()
-    if mono:
+        if capture is not None:
+            capture.update(current=power.current,direction=power.direction,basis=power.basis)
+        else:
+            if subtract is not None:
+                if (not np.array_equal(power.direction,subtract['direction']) or
+                        not np.array_equal(power.basis,subtract['basis'])):
+                    raise ValueError("The two air_reference power checks used different incident frames")
+                power.current -= subtract['current']
+            power.report()
+    if subtract is not None:
+        z = z-subtract['field'][:,[0,2,3,1]].reshape(z.shape)
+    if mono and capture is None:
         mismatch = float(np.max(abs(z[:, 0, 1]-z[:, 1, 0]))/max(np.max(abs(z)), 1.e-100))
         p.diagnostics['reciprocity_relative_peak'] = mismatch
         if mismatch>.003:
@@ -992,6 +1032,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
              any(b!={'minus':'pec','plus':'air'} for b in blocks.values())))):
         raise ValueError("Frequency interpolation and band meshes are limited to closed PEC without loading")
     if volume:
+        if opts.air_reference:
+            raise ValueError("air_reference applies only to homogeneous transmission surfaces")
         if opts.smooth_rings:
             raise ValueError("smooth_rings is available only for the surface solver")
         if opts.chief_points:
@@ -1093,5 +1135,17 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                 progress(f"Warning at {ghz:g} GHz. {message}")
         diagnostics[i] = info
         data[:, :, i] = fields[-1].reshape(len(az), len(el), 4)
+    if dispersive and opts.air_reference is None:
+        active = [d for d in diagnostics if d['dof']>0]
+        if len({'air_reference' in d for d in active})>1:
+            message = ("The transparent reference changes across the material sweep. "
+                       "Set air_reference=true on pure transmission problems to keep the same "
+                       "equation and check for artificial steps")
+            for d in active:
+                d['alerts'].append(message)
+            if opts.strict and not plan:
+                raise ValueError("Strict verification failed. "+message)
+            if progress:
+                progress("Warning. "+message)
     check(cancel)
     return diagnostics if plan else Result(az, el, freq, data, diagnostics, transmitter, changes, difference)

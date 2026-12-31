@@ -34,7 +34,10 @@ def write(files):
         '0.1 m. Include the shape error relative to the smooth sphere. Evaluate the analytic '
         '[electric and magnetic multipoles](../checks/tensor_reference.py) up to order 26 '
         'at the specified size and material. For box use a rotated solid measuring '
-        '0.21 by 0.145 by 0.1 m at the same center. Its control is the exact derivative of '
+        '0.21 by 0.145 by 0.1 m at the same center. Joined and pair use two 0.1 m cubes '
+        'with centers 0.1 m and 0.156 m apart respectively, before the same rotation. '
+        'Only the left cube uses the named law. The right cube has e = −0.43 − 0.15j '
+        'and m = 0.28 − 0.03j. Their control is the exact derivative of '
         'the field at zero contrast multiplied by the contrast, using the [Fourier transform '
         'of a cuboid](../checks/contrast.py). **The box comparison includes physical terms '
         'of second order and higher. It is only a limiting check.** Use the radius of '
@@ -103,6 +106,21 @@ def write(files):
         if r['case']=='contrast_flux':
             lines.append(f"| {i} | {r['flux_error']:.4g} | {r['residual']:.4g} |")
     lines.append('')
+    current = [(i,r) for i,r in enumerate(data,1) if 'air_reference' in r.get('details',{})]
+    if current:
+        lines.extend(['### Corrected public solves','',
+            'Divide the peak field to remove by the corrected peak. The residuals are '
+            'independent matrix checks. Public flows use one mesh and two solves. '
+            'The last joined, separated and two sphere examples in the holdout file '
+            'were selected after fixing the method. Both volume and surface rows are '
+            'included for those cases.','',
+            '| ID | Material regions | Air peak / final peak | Reference residual | Physical residual |',
+            '|---:|---:|---:|---:|---:|'])
+        for i,r in current:
+            d = r['details']['air_reference']
+            lines.append(f"| {i} | {d['regions']} | {d['reference_over_peak']:.5g} | "
+                         f"{d['reference_residual']:.4g} | {d['material_residual']:.4g} |")
+        lines.append('')
     messages = {}
     for i,r in enumerate(data,1):
         for msg in ([r['reason']] if r['case']=='refused' else r.get('details',{}).get('alerts',[])):

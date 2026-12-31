@@ -2566,3 +2566,23 @@ the same exterior block twice for the transparent matrix on exactly
 the same mesh. Require double precision, retain power checks on
 the difference current, test both transmission solvers and refuse
 incompatible algorithms. Check on separate held-out shapes and laws.
+
+## Automatic transparent reference
+
+Implemented air_reference on pure transmission surfaces with the
+existing 0.1 weak-contrast threshold. Two opposite traces permit
+doubling the air block. For several distinct materials, reassemble
+the regional Green functions with every incidence preserved.
+Explicitly reject incompatible compression and mixed precision.
+Disable cyclic sampling here and check general interpolation only
+after subtraction. Compare extinction of the difference currents
+against a separately evaluated forward field for dense and cyclic
+cases. Warn on a change of method across a dispersive sweep.
+
+The new public solves in results/CONTRAST.md reproduce the six
+prototype checks. Held-out joined and separated cubes agree with
+their first variations to 0.032 dB. Two new spheres stay within
+0.43 dB of the exact series. The 26 Linux transparent, region,
+cyclic, power and frequency tests passed. The largest Austin
+magnetic plate is in progress. An additional step will compare
+lower packed thresholds including the whole set of sectors.

@@ -4,7 +4,7 @@ Linux x64 on AMD EPYC 9V74 80-Core Processor under a four-core quota. Each row s
 
 ## Reference and grid
 
-Ball uses an icosahedral refinement. Rings uses a surface of revolution represented by polygons. Both are centered at (0.037, −0.083, 0.024) m with a nominal radius of 0.1 m. Include the shape error relative to the smooth sphere. Evaluate the analytic [electric and magnetic multipoles](../checks/tensor_reference.py) up to order 26 at the specified size and material. For box use a rotated solid measuring 0.21 by 0.145 by 0.1 m at the same center. Its control is the exact derivative of the field at zero contrast multiplied by the contrast, using the [Fourier transform of a cuboid](../checks/contrast.py). **The box comparison includes physical terms of second order and higher. It is only a limiting check.** Use the radius of the sphere as the length in ka for both.
+Ball uses an icosahedral refinement. Rings uses a surface of revolution represented by polygons. Both are centered at (0.037, −0.083, 0.024) m with a nominal radius of 0.1 m. Include the shape error relative to the smooth sphere. Evaluate the analytic [electric and magnetic multipoles](../checks/tensor_reference.py) up to order 26 at the specified size and material. For box use a rotated solid measuring 0.21 by 0.145 by 0.1 m at the same center. Joined and pair use two 0.1 m cubes with centers 0.1 m and 0.156 m apart respectively, before the same rotation. Only the left cube uses the named law. The right cube has e = −0.43 − 0.15j and m = 0.28 − 0.03j. Their control is the exact derivative of the field at zero contrast multiplied by the contrast, using the [Fourier transform of a cuboid](../checks/contrast.py). **The box comparison includes physical terms of second order and higher. It is only a limiting check.** Use the radius of the sphere as the length in ka for both.
 
 Set εr = 1 + s e and μr = 1 + s m. Negative refers to the real increment in εr. The total real permittivity remains positive.
 
@@ -72,6 +72,20 @@ The flux experiment shares matrix setup and factors among five tests. Give wall 
 | 46 | ball | M | 1.4 | lossy | 1e-08 | raw | default | 5,712 | 1 | 5.644 | 4.753 | 218.4 |
 | 47 | ball | M | 1.4 | lossy | 1e-08 | subtract | default | 5,712 | 1 | 11.702 | 9.522 | 225.4 |
 | 48 | ball | M | 1.4 | lossy | 1e-08 | volume32 | default | 114,528 | 1 | 5.833 | 4.572 | 189.7 |
+| 49 | ball | B | 1.4 | lossy | 0.0001 | public | 420 | 1,200 | 1 | 1.666 | 1.284 | 81.9 |
+| 50 | box | B | 1.4 | lossy | 1e-06 | public | 420 | 1,680 | 1 | 2.032 | 1.579 | 90.6 |
+| 51 | ball | B | 1.7 | magnetic | 0.03 | public | 420 | 1,200 | 1 | 1.440 | 1.160 | 82.1 |
+| 52 | ball | M | 2.17 | matched | 0.01 | public | default | 5,712 | 1 | 7.498 | 5.979 | 224.5 |
+| 53 | rings | M | 2.17 | matched | 0.01 | public | default | 27,216 | 1 | 19.053 | 15.146 | 469.5 |
+| 54 | ball | M | 1.4 | lossy | 1e-08 | public | default | 5,712 | 1 | 12.850 | 7.901 | 224.1 |
+| 55 | joined | B | 1.19 | dielectric | 1e-05 | public | 320 | 1,280 | 1 | 2.206 | 1.701 | 84.6 |
+| 56 | joined | B | 1.19 | dielectric | 1e-05 | volume20 | 320 | 10,224 | 1 | 0.349 | 0.329 | 94.7 |
+| 57 | pair | B | 0.92 | magnetic | 0.0001 | public | 320 | 1,440 | 1 | 2.931 | 2.579 | 86.6 |
+| 58 | pair | B | 0.92 | magnetic | 0.0001 | volume20 | 320 | 6,720 | 1 | 0.324 | 0.287 | 91.0 |
+| 59 | ball | B | 1.91 | negative | 0.02 | public | default | 5,712 | 1 | 7.735 | 6.749 | 223.8 |
+| 60 | ball | B | 1.91 | negative | 0.02 | volume20 | default | 29,424 | 1 | 0.867 | 0.740 | 114.1 |
+| 61 | ball | M | 2.38 | lossy | 0.012 | public | default | 5,712 | 1 | 7.458 | 6.366 | 224.1 |
+| 62 | ball | M | 2.38 | lossy | 0.012 | volume20 | default | 29,424 | 1 | 1.700 | 1.603 | 113.6 |
 
 ## What was subtracted
 
@@ -173,6 +187,20 @@ Flux uses incident edge integrals instead of x₀. Both applies that substitutio
 | 46 | raw | 2.19e-10 | 8 | 0.000% | 8 | 61.575 | 0 | 0 | 0 | 1198 | 1.066e-07 |
 | 47 | subtract | 2.19e-10 | 8 | 100.000% | 0 | 0.021837 | 0 | 0 | 0 | 0.002511 | 3.019e-16 |
 | 48 | volume32 | 2.19e-10 | 8 | 100.000% | 0 | 0.038683 | 0 | 0 | 0 | 0.004444 | 2.953e-23 |
+| 49 | public | 7.88e-06 | 642 | 100.000% | 0 | 0.11564 | 2 | 0 | 0.02573 | 0.01267 | 2.785e-10 |
+| 50 | public | 5.729e-08 | 627 | 100.000% | 0 | 0.039984 | 17 | 0 | 0.1606 | 0.0004411 | 4.342e-12 |
+| 51 | public | 0.003215 | 636 | 100.000% | 0 | 0.11986 | 8 | 0 | 0.1299 | 0.01283 | 1.967e-07 |
+| 52 | public | 1.638e-06 | 8 | 100.000% | 0 | 0.90011 | 0 | 0 | 0 | 0.1095 | 8.693e-09 |
+| 53 | public | 1.638e-06 | 8 | 100.000% | 0 | 0.30973 | 0 | 0 | 0 | 0.03635 | 6.141e-09 |
+| 54 | public | 2.19e-10 | 8 | 100.000% | 0 | 0.021837 | 0 | 0 | 0 | 0.002511 | 3.019e-16 |
+| 55 | public | 1.441e-07 | 644 | 100.000% | 0 | 0.031813 | 0 | 0 | 0 | 0.0004818 | 1.56e-11 |
+| 56 | volume20 | 1.441e-07 | 644 | 100.000% | 0 | 0.041993 | 0 | 0 | 0 | 0.004823 | 1.294e-14 |
+| 57 | public | 7.651e-07 | 644 | 100.000% | 0 | 0.030431 | 0 | 0 | 0 | 0.0003185 | 6.598e-11 |
+| 58 | volume20 | 7.651e-07 | 644 | 100.000% | 0 | 0.038728 | 0 | 0 | 0 | 0.002624 | 3.061e-13 |
+| 59 | public | 0.001611 | 638 | 100.000% | 0 | 0.091409 | 6 | 0 | 0.07686 | 0.008456 | 5.172e-09 |
+| 60 | volume20 | 0.001611 | 638 | 100.000% | 0 | 0.10174 | 6 | 0 | 0.05004 | 0.01127 | 3.314e-08 |
+| 61 | public | 7.053e-05 | 8 | 100.000% | 0 | 0.42573 | 0 | 0 | 0 | 0.04785 | 1.171e-08 |
+| 62 | volume20 | 7.053e-05 | 8 | 100.000% | 0 | 0.56706 | 0 | 0 | 0 | 0.06321 | 5.275e-09 |
 
 ## Diagnostics
 
@@ -190,9 +218,30 @@ Flux uses incident edge integrals instead of x₀. Both applies that substitutio
 | 10 | 0.04984 | 3.815e-15 |
 | 11 | 0.0377 | 2.09e-15 |
 
+### Corrected public solves
+
+Divide the peak field to remove by the corrected peak. The residuals are independent matrix checks. Public flows use one mesh and two solves. The last joined, separated and two sphere examples in the holdout file were selected after fixing the method. Both volume and surface rows are included for those cases.
+
+| ID | Material regions | Air peak / final peak | Reference residual | Physical residual |
+|---:|---:|---:|---:|---:|
+| 49 | 1 | 2.4384 | 4.638e-15 | 6.822e-15 |
+| 50 | 1 | 215.62 | 4.001e-15 | 6.201e-15 |
+| 51 | 1 | 0.01301 | 3.096e-15 | 3.607e-15 |
+| 52 | 1 | 0.73922 | 5.374e-15 | 5.33e-15 |
+| 53 | 1 | 0.41882 | 8.067e-15 | 8.572e-15 |
+| 54 | 1 | 1200.9 | 5.086e-15 | 5.533e-15 |
+| 55 | 2 | 48.071 | 3.228e-15 | 3.16e-15 |
+| 57 | 2 | 3.7985 | 3.731e-15 | 3.288e-15 |
+| 59 | 1 | 0.0032591 | 4.964e-15 | 4.84e-15 |
+| 61 | 1 | 0.026641 | 3.899e-15 | 4.159e-15 |
+
 * Runs 12, 13, 16, 17, 20, 21, 24, 25, 28, 29, 32, 33, 36, 37, 40, 41, 43, 44, 46, 47 — Weak material contrast. Subtraction of large currents may obscure the scattered field
-* Runs 12, 13, 16, 17, 20, 21, 24, 25, 28, 29, 32, 33, 36, 37 — Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes
-* Runs 14, 15, 18, 19, 22, 23, 26, 27, 30, 31, 34, 35, 38, 39, 42, 45, 48 — Experimental volume discretization. Check by increasing volume_cells
+* Runs 12, 13, 16, 17, 20, 21, 24, 25, 28, 29, 32, 33, 36, 37, 49, 50, 51, 55, 57 — Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes
+* Runs 14, 15, 18, 19, 22, 23, 26, 27, 30, 31, 34, 35, 38, 39, 42, 45, 48, 56, 58, 60, 62 — Experimental volume discretization. Check by increasing volume_cells
+* Runs 49, 50, 52, 53, 54, 55, 57 — The transparent discretization radiated over 10% of the corrected peak. Verify the corrected field and compare with a volume calculation
+* Runs 52, 53 — Similar electric and magnetic contrasts can cancel in backscatter. Check a finer mesh and the volume solution
+* Runs 54 — Very small material contrast. Check the subtracted field with volume_cells
+* Runs 56 — Mixed cells near material junctions have approximate interface normals
 
 ## Repeat from tools/FULL_WAVE
 
@@ -256,5 +305,25 @@ Use the last command to regenerate the report and exception list from committed 
   python -m checks.contrast ball subtract --quality standard --mono --threads 1 --material lossy --scale 1e-08 --ka 1.4 || exit  # 47
   python -m checks.contrast ball volume32 --quality standard --mono --threads 1 --material lossy --scale 1e-08 --ka 1.4 || exit  # 48
 ) >results/contrast_deep.jsonl
-python -m checks.contrast_report results/contrast_pilot.jsonl results/contrast_small.jsonl results/contrast_deep.jsonl
+(
+  export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+  python -m checks.contrast ball public --quality standard --minimum 420 --threads 1 --material lossy --scale 0.0001 --ka 1.4 || exit  # 49
+  python -m checks.contrast box public --quality standard --minimum 420 --threads 1 --material lossy --scale 1e-06 --ka 1.4 || exit  # 50
+  python -m checks.contrast ball public --quality standard --minimum 420 --threads 1 --material magnetic --scale 0.03 --ka 1.7 || exit  # 51
+  python -m checks.contrast ball public --quality standard --mono --threads 1 --material matched --scale 0.01 --ka 2.17 || exit  # 52
+  python -m checks.contrast rings public --quality standard --mono --threads 1 --material matched --scale 0.01 --ka 2.17 || exit  # 53
+  python -m checks.contrast ball public --quality standard --mono --threads 1 --material lossy --scale 1e-08 --ka 1.4 || exit  # 54
+) >results/contrast_api.jsonl
+(
+  export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+  python -m checks.contrast joined public --quality standard --minimum 320 --threads 1 --material dielectric --scale 1e-05 --ka 1.19 || exit  # 55
+  python -m checks.contrast joined volume20 --quality standard --minimum 320 --threads 1 --material dielectric --scale 1e-05 --ka 1.19 || exit  # 56
+  python -m checks.contrast pair public --quality standard --minimum 320 --threads 1 --material magnetic --scale 0.0001 --ka 0.92 || exit  # 57
+  python -m checks.contrast pair volume20 --quality standard --minimum 320 --threads 1 --material magnetic --scale 0.0001 --ka 0.92 || exit  # 58
+  python -m checks.contrast ball public --quality standard --threads 1 --material negative --scale 0.02 --ka 1.91 || exit  # 59
+  python -m checks.contrast ball volume20 --quality standard --threads 1 --material negative --scale 0.02 --ka 1.91 || exit  # 60
+  python -m checks.contrast ball public --quality standard --mono --threads 1 --material lossy --scale 0.012 --ka 2.38 || exit  # 61
+  python -m checks.contrast ball volume20 --quality standard --mono --threads 1 --material lossy --scale 0.012 --ka 2.38 || exit  # 62
+) >results/contrast_hold.jsonl
+python -m checks.contrast_report results/contrast_pilot.jsonl results/contrast_small.jsonl results/contrast_deep.jsonl results/contrast_api.jsonl results/contrast_hold.jsonl
 ~~~

@@ -175,6 +175,18 @@ CSV. The reader interpolates real and imaginary parts at frequency and
 refuses extrapolation. Examples include [a resistive plate](examples/sheet.json)
 and [its table](examples/resistance.csv).
 
+If every material is nearly air and the model has only transmission
+interfaces, the solver computes a second field with air throughout.
+It subtracts the numerical leakage of that problem. The extra solve
+uses the same mesh, junctions and double-precision current basis.
+See [near-air tests](results/CONTRAST.md) for the large errors without
+this correction. Read `air_reference` in the diagnostics. When the
+removed field is large, repeat at higher resolution and compare
+with an explicit `volume_cells` run. A material table may cross the
+automatic threshold during a sweep. To keep the correction active
+at all frequencies on a purely dielectric or magnetic problem, set
+`"air_reference": true`. Interfaces identical to air still disappear.
+
 Use [coated.json](examples/coated.json) for physical shells. List layers
 in order from metal toward air. Each has a bulk `material` and positive
 `thickness_m` in meters regardless of mesh units. The offset constructor
@@ -347,6 +359,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `power_check` | Optional. Use `lossless` to check energy conservation or `passive` to test for apparent gain with any input polarization. Requires solved currents at each frequency. |
 | `chief_points` | Add interior electric field equations on a closed PEC or impedance skin. Defaults to zero. See the reciprocal surface option below. |
 | `volume_cells`, `volume_extrapolate` | Select a volume grid by count across the longest side and choose whether to extrapolate. The solver can increase the count to resolve the outer wavelength. |
+| `air_reference` | Automatic for pure transmission when every non-air medium has abs(εr − 1) + abs(μr − 1) below 0.1. Choose true to force or false to disable. Requires dense or cyclic double precision, with no conductors, walls or sheets. Disk-backed dense factors are allowed. |
 
 For a large body, try one survey frequency with
 `{"quality":"survey","algorithm":"hierarchical","scratch_dir":"scratch"}`.

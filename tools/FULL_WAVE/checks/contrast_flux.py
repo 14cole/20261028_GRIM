@@ -40,7 +40,7 @@ def run(kind,ka,material,scale,mono,minimum,threads):
     args,truth = setup(kind,ka,material,scale,mono)
     ghz, = args['frequencies']
     a,b,tx = cut(mono)
-    options = Options(symmetry=False,minimum=minimum,threads=threads,algorithm='dense')
+    options = Options(symmetry=False,minimum=minimum,threads=threads,algorithm='dense',air_reference=False)
     rx = frame(a,b)
     send = frame(*tx) if tx is not None else rx
     data = dict(kind=kind,ka=ka,material=material,scale=scale,mono=mono,ghz=ghz,minimum=minimum)
@@ -96,7 +96,7 @@ def run(kind,ka,material,scale,mono,minimum,threads):
 
 if __name__=='__main__':
     p = ArgumentParser()
-    p.add_argument('kind',choices=GEOMETRY)
+    p.add_argument('kind',choices=['box','ball','rings'])
     p.add_argument('--ka',type=float,default=1.4)
     p.add_argument('--material',choices=MATERIALS,default='lossy')
     p.add_argument('--scale',type=float,default=1.e-4)

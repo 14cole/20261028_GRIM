@@ -562,6 +562,70 @@ parts, passive loss and isotropic bulk parameters. For close-to-air
 material, subtraction of equivalent currents can magnify relative
 errors. The shortest material wavelength controls the common mesh.
 
+#### A transparent reference
+
+Let A be the assembled transmission operator. On exactly the same
+discrete interfaces let A₀ be the operator with every medium set to
+air, retaining **all** current maps. Its exact solution radiates
+nothing into the exterior. The discrete solution may have a small
+field even as material contrast vanishes. The computed reaction is
+therefore corrected using
+
+~~~text
+A x = b             A₀ x₀ = b
+F = −j k₀ wᵀ (x − x₀) / (4π)
+A (x − x₀) = (A₀ − A) x₀
+~~~
+
+In the first expression for the field use linearity to subtract the
+two radiation patterns. Only retain the first incident current pair
+when needed for [energy balance](results/POWER.md). Integrate power
+from the difference currents. The interior cancellation check is on
+the physical total currents. With one bulk material opposite air the
+two maps have opposite signs and A₀ is twice the air operator. For
+several materials, rebuild the Green functions using each region's
+own original incidence map. Thus even a buried interface has rows and
+columns. A body specified as air uses the equal-medium shortcut.
+
+The [five-way numerical pilot](results/CONTRAST.md) checks the last
+identity directly. Also interpolate the incident traces into the flux
+basis. On a directed opposite edge from u to v, use the integral of
+−hᵢ along the edge for J and of Eᵢ for M. This is inexpensive but less
+accurate than solving for x₀, particularly near cancellation of the
+electric and magnetic responses. On the small matched sphere at
+ka = 2.17 it missed by 15.23 dB. The solved reference still missed
+by 6.41 dB at that resolution. Standard resolution reduced the
+largest error to 0.90 dB. In the sphere test at contrast scale 1e−8
+the standard solver without correction missed by 61.58 dB, with it
+by 0.022 dB. For a cuboid the independent first derivative at air is
+
+~~~text
+δFqp = k₀²/(4π) (δε q·p − δμ (q × s)·(p × r)) ∫V exp(jk₀(r+s)·x) dV
+~~~
+
+Here r and s point toward the transmitter and receiver. The integral
+in principal axes is the volume times the center phase times three
+sinc factors. Sum the first variations for the adjacent or separated
+boxes. Their omitted multiple scattering and nonlinear response are
+second order in the contrast.
+
+By default subtract the reference on a pure transmission problem
+when every active non-air medium satisfies |εr − 1| + |μr − 1| < 0.1.
+This threshold retains the earlier weak-contrast diagnostic. It is a
+heuristic. Use double precision and full excitation columns. Disable
+internal cyclic angle reduction. General angle checks, when requested,
+are on the corrected field. Refuse compressed factors to avoid
+subtracting different matrix approximations. `air_reference` can
+override the default, for example to retain the same formulation
+across a material sweep. Warn if the selected formulation changes,
+the transparent peak exceeds 10% of the returned peak, a contrast is
+below 1e−7, or the monostatic electric and magnetic contrasts differ
+by less than 10% of their summed magnitudes. Compare the individual
+matrix residuals in the diagnostics. They cannot bound the error
+near a cancellation.
+
+#### Junction currents
+
 At each geometric edge represent its incident panels as directed links
 between region names. Build the fundamental cycles of a spanning forest.
 They give a basis of the nullspace of the signed incidence matrix. Thus
