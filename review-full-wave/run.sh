@@ -6,6 +6,21 @@ g++ -O3 -fopenmp -fPIC -shared kernel.cpp -o kernel.so
 case "$1" in
   B1) python b1.py && python band.py ;;
   B2) python b2.py && python b2.py B2 ;;
+  B2coupled)
+    mkdir -p data/coupled
+    g++ -O3 -fopenmp -fPIC -shared tracks.cpp -o tracks.so
+    g++ -O3 -fopenmp -fPIC -shared paired.cpp -o paired.so
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python hull_ref.py
+    for test in disk5_16 fast5_16 fast7_20 hull6_17 hull7_18 coarse middle fine
+    do
+      python trial3d.py "$test"
+    done
+    python flanks3d.py
+    python refine3d.py
+    python comparison3d.py .61 .30 .24 .20
+    python boundary3d.py
+    python report3d.py
+    python verify3d.py ;;
   B2exterior)
     mkdir -p data/exterior
     g++ -O3 -fopenmp -fPIC -shared rings.cpp -o rings.so

@@ -10,6 +10,7 @@ These experiments by Codex live only on the review branch. No GRIM runtime code 
 |B2|[Average-field equations and small loss](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245511262)|
 |B2 follow-up|[Diagnosis, interior-field remedy and controls](B2-followup.md)|
 |B2 exterior|[Sharp disk and exterior resonance](B2-exterior.md)|
+|B2 general 3D|[Coupled disk, ogive and four-fin rocket](B2-coupled.md)|
 |A1|[Whole-body and joined desktop budgets](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245512243)|
 |A2|[Three independently meshed bodies](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245737229)|
 |C1|[Flat faces, rims and a blind duct](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245595970)|
