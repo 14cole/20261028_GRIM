@@ -14,7 +14,7 @@ import numpy as np
 from scipy.sparse import csr_matrix
 
 from .assembly import reduce_rows
-from .disk import Spool, Stored
+from .disk import FactorStore, Spool, Stored
 from .lowrank import Dense, Join, SymmetricJoin, approximate
 from .topology import check
 
@@ -31,6 +31,34 @@ class Budget:
         self.bytes = self.peak = 0
         self.compressed = self.dense = self.rank = 0
         self.remainder = 0.
+        self.store = None
+        self.factor_disk = dict(bytes=0,arrays=0,largest_bytes=0)
+
+    @property
+    def room(self):
+        extra = self.store.savings if self.store else 0
+        return self.limit-self.bytes+extra
+
+    def start_factor(self,spool):
+        if self.store is not None:
+            raise ValueError("Release the previous sector before factoring another sector")
+        if spool is not None:
+            self.store = FactorStore(spool)
+
+    def register(self,factor):
+        if self.store is not None:
+            self.store.register(factor)
+        return factor
+
+    def finish_factor(self,factor):
+        if self.store is not None:
+            log = self.factor_disk
+            log['bytes'] += self.store.size
+            log['arrays'] += len(self.store.displaced)
+            log['largest_bytes'] = max(log['largest_bytes'],self.store.largest)
+            self.store.release()
+            self.store = None
+        self.add(-factor.bytes)
 
     def enter(self,phase,limit):
         self.limit,self.phase = limit,phase
@@ -38,12 +66,14 @@ class Budget:
 
     def need(self,extra):
         proposed = self.bytes+int(extra)
+        if self.store is not None:
+            proposed = self.store.fit(proposed,self.limit)
         self.peak = max(self.peak,proposed)
         self.high_water[self.phase] = max(self.high_water.get(self.phase,0),proposed)
         if proposed>self.limit:
             raise ValueError(f"Adaptive low-rank blocks exceeded the working memory estimate in {self.phase}. "
-                             f"Need {proposed/1e9:.3f} GB for blocks with {self.limit/1e9:.3f} GB available. "
-                             "Use smaller leaves, a coarser mesh or the dense disk path")
+                             f"Need {proposed:,} bytes for blocks with {self.limit:,} available. "
+                             "Try smaller leaves, more RAM or a local scratch directory")
 
     def add(self,value):
         self.need(value)
@@ -156,7 +186,7 @@ def combine(pieces,settings,*,depth=0):
     # When the stack and a batch and a half exceed the live allowance,
     # combine disjoint halves first. Leave the underlying strips on disk
     # until needed. Each half is itself a legal piece for dense fallback.
-    subdivide = depth<3 and len(pieces)>2 and preview*sz>budget.limit-budget.bytes
+    subdivide = depth<3 and len(pieces)>2 and preview*sz>budget.room
     if subdivide:
         cut = len(pieces)//2
         left,right = pieces[:cut],pieces[cut:]
@@ -190,7 +220,7 @@ def combine(pieces,settings,*,depth=0):
     if limit>32:
         approx = approximate(stacked,settings.tolerance*ratio,limit,settings.cancel,
                              batch=settings.batch,consume=True,reserve=budget.need,
-                             allowance=budget.limit-budget.bytes)
+                             allowance=budget.room)
     if approx is None:
         if rows*(m+width)>.94*m*width:
             return None
@@ -304,7 +334,7 @@ class Node:
             self.unpack(a,cfg)
         fact = Dense(a,cfg.cancel,consume=True)
         cfg.budget.add(fact.bytes)
-        return fact
+        return cfg.budget.register(fact)
 
     def factor(self,cfg):
         check(cfg.cancel)
@@ -326,7 +356,7 @@ class Node:
             combined = SymmetricJoin(a,b,upper.q,upper.v,cfg.cancel)
             cfg.budget.add(combined.bytes-a.bytes-b.bytes-upper.bytes)
             self.upper.clear()
-            return combined
+            return cfg.budget.register(combined)
         upper,lower = self.upper[0],self.lower[0]
         r,s = len(upper.v),len(lower.v)
         budget = cfg.budget
@@ -338,7 +368,7 @@ class Node:
         budget.add(combined.bytes-a.bytes-b.bytes-upper.bytes-lower.bytes)
         self.upper.clear()
         self.lower.clear()
-        return combined
+        return cfg.budget.register(combined)
 
 
 class Hierarchy:
@@ -397,6 +427,7 @@ class Hierarchy:
         if self.current is not None:
             raise ValueError("Incomplete hierarchy")
         start = perf_counter()
+        self.cfg.budget.start_factor(self.cfg.spool)
         factor = self.root.factor(self.cfg)
         stats.record('factor',start)
         stats.minimum_pivot = min(stats.minimum_pivot,factor.pivot)
@@ -420,7 +451,7 @@ class Hierarchy:
         stats.solved_columns += rhs.shape[1]
         stats.record('solve',start)
         if temporary:
-            self.cfg.budget.add(-factor.bytes)
+            self.cfg.budget.finish_factor(factor)
         del factor
         start = perf_counter()
         denom = np.maximum(np.linalg.norm(b,axis=0),1.e-100)
@@ -484,9 +515,33 @@ def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False,*,axia
                   factor_allocate=limit-fact,solve_allocate=limit-solve,
                   dtype=np.dtype(dtype).name,leaf=leaf,tolerance=tolerance,
                   disk=disk,chunk=chunk)
+    if spill:
+        # Estimate the largest *active* panels without charging every
+        # finished descendant as resident. Three copies of the largest
+        # strip can be live in reduce_piece. Parent coupling ranks and
+        # dense fallback remain data dependent, under Budget.need.
+        largest = max(leaves)
+        result['minimum_with_disk'] = int(max(
+            reserved+item*3*largest*math.ceil(peak/2),
+            fact+temp+item*largest*largest,solve+item*largest*largest))
+        result['estimate'] = max(estimate,result['minimum_with_disk'])
     if axial_rows:
         result.update(axial=True,depth=depth,symmetric=symmetric)
     return result
+
+
+def plan_factor_disk(config,budget,probe_bytes):
+    """If feasible, retain only what fits and reserve the rest on demand."""
+    floor = config.get('minimum_with_disk')
+    if floor is None:
+        return False
+    floor += probe_bytes
+    config['minimum_with_disk'] = floor
+    if floor<=budget<config['estimate']:
+        config['in_memory_forecast'] = config['estimate']
+        config['estimate'] = budget
+        return True
+    return False
 
 
 def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):

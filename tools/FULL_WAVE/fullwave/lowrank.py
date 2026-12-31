@@ -9,6 +9,11 @@ from scipy.sparse import csr_matrix
 from .topology import check
 
 
+def _resident(a):
+    """At most one factor array is fetched for an individual BLAS operation."""
+    return a if isinstance(a,np.ndarray) else a.read()
+
+
 def block_norm(a):
     return float(blas.get_blas_funcs('nrm2',(a,))(a.ravel(order='K')))
 
@@ -107,7 +112,7 @@ class Dense:
 
     def solve(self,b,cancel=None,*,overwrite=False):
         from .blocked import substitute
-        return substitute(self.lu,self.piv,b,cancel=cancel,overwrite=overwrite)
+        return substitute(_resident(self.lu),self.piv,b,cancel=cancel,overwrite=overwrite)
 
 
 class Join:
@@ -139,11 +144,11 @@ class Join:
         x = b if overwrite else np.array(b,dtype=self.y1.dtype,order='F',copy=True)
         u = self.left.solve(x[:self.left.n],cancel,overwrite=True)
         v = self.right.solve(x[self.left.n:],cancel,overwrite=True)
-        right = self.v1@u
-        p = self.inner.solve(self.v2@v-self.f@right,cancel)
+        right = _resident(self.v1)@u
+        p = self.inner.solve(_resident(self.v2)@v-self.f@right,cancel)
         q = right-self.g@p
-        subtract_product(self.y1,p,u,cancel)
-        subtract_product(self.y2,q,v,cancel)
+        subtract_product(_resident(self.y1),p,u,cancel)
+        subtract_product(_resident(self.y2),q,v,cancel)
         return x
 
 
@@ -175,13 +180,13 @@ class SymmetricJoin:
         check(cancel)
         x = b if overwrite else np.array(b,dtype=self.y1.dtype,order='F',copy=True)
         u,v = x[:self.left.n],x[self.left.n:]
-        g = self.y1.T@u
-        p = self.inner.solve(self.y2.T@v-self.f@g,cancel)
+        g = _resident(self.y1).T@u
+        p = self.inner.solve(_resident(self.y2).T@v-self.f@g,cancel)
         q = g-self.g@p
         self.left.solve(u,cancel,overwrite=True)
         self.right.solve(v,cancel,overwrite=True)
-        subtract_product(self.y1,p,u,cancel)
-        subtract_product(self.y2,q,v,cancel)
+        subtract_product(_resident(self.y1),p,u,cancel)
+        subtract_product(_resident(self.y2),q,v,cancel)
         return x
 
 

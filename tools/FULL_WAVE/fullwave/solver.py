@@ -504,6 +504,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         if gap['maximum_fractional_change']>.25:
             alerts.append("A sampled air gap changed by over 25%. Refine the surface resolution")
     count = options.interior_points+options.chief_points if np.any(sign) else 0
+    mem_probes = 0
     if count:
         mem_probes = 3*count*16*(n*(3 if cyclic else 1)+max(sizes)+2*looks)
         if options.chief_points:
@@ -517,6 +518,15 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             hierarchy['factor_allocate'] -= mem_probes
             hierarchy['solve_allocate'] -= mem_probes
             hierarchy['estimate'] += mem_probes
+    if hierarchy is not None and disk:
+        from .hierarchy import plan_factor_disk
+        if plan_factor_disk(hierarchy,_memory_budget(options),mem_probes):
+            mem = hierarchy['estimate']
+            excess = hierarchy['in_memory_forecast']-mem
+            transfers = 2+math.ceil(looks/hierarchy['chunk'])
+            seconds += excess*transfers/450e6
+            alerts.append("The estimated factors exceed RAM. Completed blocks can move to disk. "
+                          "Large ranks or dense fallback can still exceed the working budget")
     info = dict(ghz=float(ghz), target_m=h, algorithm=algorithm, hierarchy=hierarchy, dof=n, rows=rows,
                 sectors=scene.profile.count if cyclic else sym.order, sizes=sizes,
                 estimated_bytes=mem, estimated_seconds=seconds, estimated_disk_bytes=disk, max_centroid_error_m=dev,
@@ -601,6 +611,7 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
             summary['wave_cache'] = stats.wave_cache
         if stats.scratch_io:
             summary['scratch_io'] = stats.scratch_io
+            summary['displaced_factors'] = guard.factor_disk
         p.diagnostics['residual_type'] = 'independent signed row projection'
         if stats.axial is not None:
             summary.update(axial=stats.axial)
@@ -776,8 +787,9 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             disk = info['estimated_disk_bytes']
             if disk and progress:
                 progress(f"Temporary disk budget {disk/1e9:.2f} GB. Speed depends on local storage.")
-                if (info['hierarchy'] or {}).get('forecast_disk'):
-                    progress(f"Warning at {ghz:g} GHz. {info['alerts'][-1]}")
+                for alert in info['alerts']:
+                    if alert.startswith(("Scratch cap below","The estimated factors exceed RAM")):
+                        progress(f"Warning at {ghz:g} GHz. {alert}")
             if not plan:
                 if disk and disk>shutil.disk_usage(opts.scratch_dir).free:
                     raise ValueError(f"Disk factors require {disk/1e9:.2f} GB of free temporary space")

@@ -304,3 +304,52 @@ class WaveStore:
             if q is not None:
                 q.release()
         self.index.clear()
+
+
+class FactorStore:
+    """Move completed subfactors to the same bounded file on demand.
+
+    During a multiply or a triangular substitution only one displaced
+    array is read back at a time. Retain space for the largest such
+    transfer. Smaller subtrees are completed first, so their blocks
+    provide space before the larger parent joins are formed.
+    """
+    def __init__(self,spool):
+        from collections import deque
+        self.spool = spool
+        self.pending = deque()
+        self.displaced = []
+        self.size = 0
+        self.largest = 0
+
+    @property
+    def savings(self):
+        return self.size-self.largest
+
+    def register(self,factor):
+        # Keep pivots and the small Schur products resident. Register
+        # only this node's own arrays, never a child a second time.
+        for key in ('lu','y1','y2','v1','v2'):
+            a = getattr(factor,key,None)
+            if a is not None and a.nbytes>=4096:
+                self.pending.append((factor,key))
+
+    def fit(self,proposed,limit):
+        while proposed-self.savings>limit and self.pending:
+            obj,key = self.pending.popleft()
+            a = getattr(obj,key)
+            if a.nbytes>self.spool.room or a.nbytes>limit:
+                continue
+            p = self.spool.put(a)
+            setattr(obj,key,p)
+            self.displaced.append(p)
+            self.size += p.nbytes
+            self.largest = max(self.largest,p.nbytes)
+            del a
+        return proposed-self.savings
+
+    def release(self):
+        for p in self.displaced:
+            p.release()
+        self.pending.clear()
+        self.displaced.clear()

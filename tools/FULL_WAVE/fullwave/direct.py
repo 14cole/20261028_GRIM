@@ -450,7 +450,7 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
         if constraints is not None:
             constraints.release()
         if factor is not None:
-            z.cfg.budget.add(-factor.bytes)
+            z.cfg.budget.finish_factor(factor)
             del factor
         if isinstance(z,Matrix):
             z.fp.close()

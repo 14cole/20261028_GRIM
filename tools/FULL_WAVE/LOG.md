@@ -1372,3 +1372,21 @@ checks.test_disk checks.test_hierarchy checks.test_symmetric passed
 20 tests, including fragmented C- and F-order transfers, cancellation
 and a disk-versus-RAM field check. Next allow completed subfactors
 to use that space when their resident footprint exceeds the budget.
+
+## Disk-backed subfactors
+
+Use the benchmark in results/FACTORS.md. Before committing the
+implementation, ran the same harness against f1e3122. Both variants
+rejected 16 MiB and 8 MiB factor caps. Register only completed
+arrays and move them to reusable file extents under pressure, counting
+one maximum-sized transfer in RAM for each BLAS operation. Forecast
+both the resident factor estimate and an active panel allowance.
+A solve requiring dynamic storage warns up front. Ranks and failed
+compressions can still exceed a hard cap. Now both variants pass
+at 16 MiB with the same column errors as at 100 MiB. Symmetric also
+passes at 8 MiB. The general solve still refuses that cap. All costs,
+column errors, and commands are in the table. python -m unittest
+checks.test_disk checks.test_hierarchy checks.test_symmetric
+checks.test_axial checks.test_factor_store passed in two groups
+of 23 and two with one BLAS thread. Windows runs 52995982949 and
+52996137060 passed. Next reduce the lifetime of pending corners.
