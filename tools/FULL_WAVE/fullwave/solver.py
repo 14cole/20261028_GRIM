@@ -40,6 +40,8 @@ class Options:
     verify: bool = False
     strict: bool = False
     weld_m: float | None = None
+    volume_cells: int | None = None
+    volume_extrapolate: bool | None = None
 
     def settings(self):
         profiles = {'survey': (.208, .8, 1000), 'standard': (.175, .65, 2600),
@@ -346,6 +348,12 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     if math.prod(shape)*16>_memory_budget(opts)//3:
         raise ValueError("The output grid alone exceeds the memory budget. Split the sweep")
     t, labels, names = _input(mesh, units)
+    from .volume import solve_volume, variable
+    if materials is not None and not isinstance(materials, dict):
+        raise ValueError("Materials must be a dictionary of named media")
+    if variable(materials or {}) or opts.volume_cells is not None:
+        return solve_volume(t, labels, names, blocks, materials or {}, root, opts, freq, az, el, transmitter,
+                            plan, progress, cancel, _memory_budget(opts), _compare)
     scene = None
     r, pol = frame(np.repeat(az, len(el)), np.tile(el, len(az)))
     data = None if plan else np.empty(shape, complex)

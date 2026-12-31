@@ -173,3 +173,21 @@ or high-frequency performance. Next develop a separately guarded volume
 path for spatial and anisotropic variation. Then optimize and challenge
 the implementation including held-out subjects, all supplied shapes,
 Windows and Linux. Keep the large finned-body targets explicit.
+
+## Varying and directional media
+
+Added a second discretization for graded and tensor regions in air.
+Use `python -m fullwave examples/graded.json`. The FFT volume integral
+equation has an independent convolution check, partial cell integration,
+signed magnetic coupling, a local tensor preconditioner and a residual
+test. `python -m unittest checks.test_volume` also rotates the anisotropy,
+compares callable, table-grid and ramp representations and keeps a split
+medium unchanged. Run `python -m checks.volume_runs` and
+`python -m checks.volume_convergence` with OPENBLAS_NUM_THREADS=1.
+The magnetic sphere at ka = 1.6 misses by 3.33 dB with 8 cells and
+1.34 dB with 20. The default uses a two-grid linear extrapolation in
+cell width. Keep its warning on coarse versus fine discrepancies.
+Junction cells, low-loss resonances and unresolved small features on
+large volumes remain risks. No volume-to-metal coupling. Windows
+52964742099 passed for the regional implementation. Next profile and
+optimize the reduced assembly, factor and sweep paths on the rocket.
