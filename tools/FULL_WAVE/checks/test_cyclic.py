@@ -12,6 +12,32 @@ from orchestration.checks.full_wave import bodies
 
 
 class Cyclic(unittest.TestCase):
+    def test_circular_assumption(self):
+        from fullwave import solve
+        from fullwave.cyclic import circular_resolution
+        t = bodies.turned(bodies.CAN,24)
+        g = detect_profile(prepare_pec(t))
+        p,diag = circular_resolution(g,.01,20.,True,'standard')
+        self.assertGreater(p.count,24)
+        self.assertEqual(p.count%24,0)
+        self.assertLess(diag['mesh_phase_rad'],.002)
+        self.assertAlmostEqual(diag['input_sag_m'],g.points[:,0].max()*(1-np.cos(np.pi/24)))
+        a=ring_mesh(p,.01,.65)
+        self.assertGreater(signed_volume(a.triangles),signed_volume(t))
+        from scipy.spatial import cKDTree
+        self.assertLess(cKDTree(a.points).query(t.reshape(-1,3))[0].max(),1.e-12)
+        def run(t,**options):
+            return solve(t,[.55],[29.],options=dict(minimum=80,threads=1,**options),
+                         progress=None,plan=True)[0]
+        old = run(t)['rings']
+        self.assertFalse(old['assume_circular'])
+        self.assertEqual(old['mesh_sides'],24)
+        new = run(t,smooth_rings=True)['rings']
+        self.assertTrue(new['assume_circular'])
+        self.assertLess(new['mesh_sag_m'],old['mesh_sag_m'])
+        with self.assertRaisesRegex(ValueError,'polygon rings'):
+            run(bodies.box([0.]*3,[.2]*3),smooth_rings=True)
+
     def test_detection(self):
         self.assertIsNone(detect_profile(prepare_pec(bodies.ball_mesh(.1,1))))
         box = bodies.box([0.]*3,[.2]*3)

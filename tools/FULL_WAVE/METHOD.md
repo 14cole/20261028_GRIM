@@ -492,6 +492,26 @@ barely changed this cut. It cannot validate the contact model on
 its own. The skew tests in the same report use another assembly
 on matching triangles to isolate algebra and quadrature errors.
 
+For a regular ring of radius r with n polygon edges the sagitta
+is 2r sin²(π/(2n)). Subdividing those edges does not change it.
+If the user specifies a smooth revolution, increase the number
+of sides to a multiple of n. Enforce 2πr/n ≤ h at the largest
+ring and k r π²/n² ≤ τ, an upper bound on the phase associated
+with the two-way sagitta. Use the wavenumber used for sizing.
+The phase targets for survey, standard and fine are 0.005, 0.002
+and 0.001 radians, respectively. This leaves the meridian and
+all named circular junctions intact. An intended circular profile
+must be specified explicitly. A polygonal input alone is ambiguous.
+
+[The directional study](results/DIRECTIONAL.md) uses independent
+principal impedances along a meridian and around each ring. In
+the bonded model the standard maximum mismatch on a 32-sided
+polygon was 3.36 dB, reduced to 1.58 dB with the circular
+assumption. Increasing the input to 128 sides and using fine
+integration kept every sampled copolar magnitude within 0.98 dB
+of the tight modal result. These controls check the discretization
+and the Cartesian projection. They share the assumed contact law.
+
 ### Regional transmission, films and junctions
 
 For each distinct propagating medium d, let Qd map the global

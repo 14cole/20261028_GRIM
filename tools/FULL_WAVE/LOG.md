@@ -1930,3 +1930,26 @@ drum and bonded, in the order medium, fine, tight per model.
 Next score the three-dimensional and cyclic runs against tight
 and examine the coarse VV minimum on the bonded model. The 10 GHz
 loaded sweep finished assembly and started factoring.
+
+## Directional comparison and circular ring option
+
+At 90e174b Windows passed both suites and byte-for-byte verification
+in run 53020141415. See results/DIRECTIONAL.md for times, peak
+memory, per-case comparisons and exact rerun commands. Rebuild the
+report and the complete 1 dB miss list with python -m
+checks.directional_report fine smooth. The coarse 32-sided bonded
+example missed VV at 27.5 degrees by 12.266 dB. The standard
+automatic solve on that polygon still missed by 3.3631 dB.
+
+Report the radial difference from a circle through the supplied
+vertices. Preserve the polygon by default. With smooth_rings true
+allow a new angular sampling of the ideal circle, preserving
+original vertices and meridian. This reduced the worst error on
+the same input to 1.578 dB. A separate 128-sided fine solve stayed
+within 0.97228 dB through the floor. The effect is geometry dependent.
+On Linux, with a single BLAS thread, python -m unittest
+checks.test_cyclic checks.test_trace_law checks.test_frequency
+checks.test_modal_regions passed 20 tests. The 10 GHz impedance
+run finished its first factor and started solving directions.
+Next expose the local thin-rim refinement and measure the savings
+available by splitting long interaction intervals.

@@ -80,7 +80,8 @@ def run(name,level,minimum,sides,plan,quality,reduction):
     mesh,blocks = surface(name,sides)
     cfg.update(minimum=minimum,quality=quality,sides=sides,reduction=reduction)
     opts = dict(minimum=minimum,quality=quality,threads=1,precision='double',
-                symmetry=reduction!='off',algorithm='dense' if reduction=='mirror' else 'auto')
+                symmetry=reduction!='off',algorithm='dense' if reduction=='mirror' else 'auto',
+                smooth_rings=reduction=='smooth')
     try:
         result = solve(mesh,[FREQUENCY],[0.],90.-THETA,blocks=blocks,options=opts,plan=plan)
     except ValueError as exc:
@@ -106,6 +107,6 @@ if __name__=='__main__':
     p.add_argument('--minimum',type=int,default=1000)
     p.add_argument('--sides',type=int,default=32)
     p.add_argument('--quality',default='standard')
-    p.add_argument('--reduction',choices=('off','auto','mirror'),default='off')
+    p.add_argument('--reduction',choices=('off','auto','mirror','smooth'),default='off')
     p.add_argument('--plan',action='store_true')
     run(**vars(p.parse_args()))

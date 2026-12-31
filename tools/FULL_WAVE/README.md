@@ -127,6 +127,19 @@ scratch paths.
   sealed opening or the intended occupant of an overlapping volume.
   Check the units first if small gaps seem to have closed.
 
+### Circular cross sections
+
+Regular polygons remain polygons by default, including when a finer
+mesh subdivides the flat faces. For bodies detected as complete
+rotational strips, `rings.input_sag_m` reports how far the polygon
+falls inside the circle through the vertices. If the input is a
+sampling of true circles, set `"smooth_rings": true` in `options`.
+The mesher keeps the original vertices and meridian, adding points
+on the circles to control the two-way phase change. This changes the
+requested geometry between the vertices. Leave it off for faceted
+hardware. The [directional flange study](results/DIRECTIONAL.md)
+shows how that distinction can affect a weak return.
+
 ## Boundary and material choices
 
 Complex properties use `[real, imaginary]`. A plain number means real.
@@ -274,6 +287,7 @@ Choose settings in `options`. CLI switches `--quality`, `--verify` and
 | `near_tolerance` | Optional control of ordered near-panel integration, e.g. `0.0001`. Expect substantial extra cost. Look at `near_integrals`. |
 | `share` | Closed metal magnetic share. Zero enables an electric-only trial with a resonance warning. |
 | `algorithm` | `auto`, `dense`, `hierarchical`, `axial`, `symmetric` or `cyclic`. A complete regular ring mesh can use cyclic Fourier sectors. Otherwise symmetry and memory determine the default path. |
+| `smooth_rings` | False by default. Interpret complete regular rings as sampled circles. Requires in-memory cyclic symmetry and the same law around every strip. |
 | `memory_gb`, `scratch_dir` | RAM budget in decimal GB. Set a directory on a local drive for temporary factors. Use `algorithm: hierarchical` with scratch for compressed pieces. Always check the plan first. |
 | `precision` | `auto`, `double`, or `mixed`. Dense mixed LU checks and corrects solutions using the original double matrix. Compressed single factors have a separate projected residual test. |
 | `rank_tolerance`, `leaf_size` | Local hierarchical approximation and subdivision controls. Tighter rank tolerances increase memory demand. The tolerance does not control RCS error. |

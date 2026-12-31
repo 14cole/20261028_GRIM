@@ -61,6 +61,7 @@ class Options:
     volume_cells: int | None = None
     volume_extrapolate: bool | None = None
     pack_scratch: bool = False
+    smooth_rings: bool = False
 
     def settings(self):
         profiles = {'survey': (.208, .8, 1000), 'standard': (.175, .65, 2600),
@@ -82,6 +83,11 @@ class Options:
                              "a compressed algorithm, auto or mixed precision and rank_tolerance >= 1e-5")
         if type(self.gap_refine) is not bool:
             raise ValueError("gap_refine must be true or false")
+        if type(self.smooth_rings) is not bool or self.smooth_rings and (
+                self.algorithm not in ('auto','cyclic') or not self.symmetry or
+                self.scratch_dir is not None or self.precision=='mixed' or self.volume_cells is not None):
+            raise ValueError("smooth_rings requires cyclic or automatic surface symmetry, in memory, "
+                             "with double or automatic precision")
         if self.near_tolerance is not None and not 1.e-8<=self.near_tolerance<=1.e-2:
             raise ValueError("Choose a near-pair tolerance between 1e-8 and 1e-2")
         if self.frequency_tolerance is not None:
@@ -173,7 +179,7 @@ def _symmetries(mesh,kind,options,cancel):
             options.scratch_dir is None and options.precision!='mixed'):
         from .cyclic import detect_profile
         profile = detect_profile(mesh,cancel,junctions=kind in ('region','sheet'))
-        if profile is not None and options.algorithm=='auto' and profile.count<24:
+        if profile is not None and options.algorithm=='auto' and not options.smooth_rings and profile.count<24:
             profile = None
     sym = detect(mesh,cancel=cancel) if options.symmetry and profile is None else Symmetry(np.zeros(3))
     return sym,profile
@@ -337,19 +343,23 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             screen = [v if 'sheet' in s else None for v,s in zip(values,scene.boundaries)]
         ratio *= max(float(np.sqrt(abs(eps*mu))) for name,(eps,mu) in scene.materials.items() if name in used)
     cyclic = scene.profile is not None
-    if options.algorithm=='cyclic' and not cyclic:
+    if (options.algorithm=='cyclic' or options.smooth_rings) and not cyclic:
         raise ValueError("Cyclic modes need complete, aligned polygon rings with uniform labels on every strip")
     h = min(2*np.pi*spacing/(k*ratio), math.sqrt(3.45*scene.area/minimum))
+    rings = None
     if cyclic:
         # Resolve circumferential current variation on long strips.
+        from .cyclic import circular_resolution
         h *= .74
+        profile,rings = circular_resolution(scene.profile,h,k*ratio,options.smooth_rings,options.quality)
+        scene = replace(scene,profile=profile)
     if scene.mesh.size*k<1.e-3:
         raise ValueError("The electrical size is too small for stable unscaled surface currents")
     guess = int(3.45*scene.area/h**2)
     if guess>450000:
         raise ValueError(f"About {guess:,} currents would exceed the surface mesh limit. Check units and frequency")
     sym = scene.symmetry
-    key = h,grading,options.fit,cyclic,options.gap_refine,options.quality
+    key = h,grading,options.fit,cyclic,options.gap_refine,options.quality,scene.profile.count if cyclic else 0
     reused = mesh_cache is not None and key in mesh_cache
     clearance = None
     if progress:
@@ -433,7 +443,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         try:
             modes = flux_orbits(m,scene.profile,operator)
         except IncompatibleBasis as exc:
-            if options.algorithm=='cyclic':
+            if options.algorithm=='cyclic' or options.smooth_rings:
                 raise
             if laws is not None:
                 # A full solve of a ring mesh can be unnecessarily large.
@@ -599,6 +609,14 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
     if laws is not None:
         info['surface_law'] = laws.describe()
+    if rings is not None:
+        info['rings'] = rings
+        if rings['assume_circular']:
+            info['notes'].append(f"Assumed circular rings and meshed {rings['mesh_sides']} sides from "
+                                 f"{rings['input_sides']}. Original meridian retained")
+        else:
+            info['notes'].append(f"If the rings represent circles, the largest radial deficit is "
+                                 f"{rings['input_sag_m']:.4g} m. The original polygon is preserved")
     if gap is not None:
         info['clearance'] = gap
     if cut is not None:
@@ -855,6 +873,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
              any(b!={'minus':'pec','plus':'air'} for b in blocks.values())))):
         raise ValueError("Frequency interpolation is limited to closed PEC without loading")
     if variable(materials or {}) or opts.volume_cells is not None:
+        if opts.smooth_rings:
+            raise ValueError("smooth_rings is available only for the surface solver")
         if opts.chief_points:
             raise ValueError("CHIEF requires a closed PEC or opaque impedance skin")
         return solve_volume(t, labels, names, blocks, materials or {}, root, opts, freq, az, el, transmitter,

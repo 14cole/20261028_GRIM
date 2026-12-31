@@ -5,7 +5,7 @@ strip in its original planes. No assumption of a smooth circular skin.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass,replace
 from time import perf_counter
 import math
 
@@ -116,6 +116,32 @@ def detect_profile(mesh,cancel=None,*,junctions=False):
         if result is not None:
             return result
     return None
+
+
+def circular_resolution(profile,h,k,smooth,quality):
+    """Report polygon sag and optionally resample ideal circles.
+
+    Preserve all input vertices and the piecewise linear meridian.
+    Each added azimuthal vertex lies on the circle, only when requested.
+    The phase scale is twice the wavenumber times the radial sag.
+    """
+    radius = float(profile.points[:,0].max())
+    original = profile.count
+    def sag(n):
+        return 2.*radius*math.sin(math.pi/(2*n))**2
+    n = original
+    if smooth:
+        target = {'survey':.005,'standard':.002,'fine':.001}[quality]
+        # 1-cos(pi/n) <= pi^2/(2 n^2). Also keep chord lengths at
+        # or below the spacing over the largest ring.
+        needed = max(math.pi*math.sqrt(k*radius/target),2*math.pi*radius/h)
+        n *= max(1,math.ceil(needed/original))
+        if n>4096:
+            raise ValueError("Requested smooth revolution needs too many angular sectors")
+    info = dict(input_sides=original,mesh_sides=n,assume_circular=bool(smooth),
+                maximum_radius_m=radius,input_sag_m=sag(original),mesh_sag_m=sag(n),
+                input_phase_rad=2*k*sag(original),mesh_phase_rad=2*k*sag(n))
+    return replace(profile,count=n),info
 
 
 def ring_mesh(profile,h,grading,cancel=None,local=False,kind='pec'):
