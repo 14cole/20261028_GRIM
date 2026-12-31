@@ -74,16 +74,16 @@ Today 359 of the 11,539 looks above -40 dBsm miss by 3 dB or more, 113 of them b
 
 ### Edges that turn inward need no cut
 
-Where two faces meet at an angle that opens toward the air, as at the foot of a fin, the current has no peak. 29 to 48% of the sharp edges of the four vehicles are of this kind. All four together with and without the cut there, looks above -40 dBsm:
+Where two faces meet at an angle that opens toward the air, as at the foot of a fin, the current has no peak. 29 to 48% of the sharp edges of the four vehicles are of this kind. All four together with and without the cut there, each pair with the same sides, looks above -40 dBsm:
 
 | Frequency | Cut along | Unknowns, on average | Within 3 dB | Within 1 dB | Largest miss | Wrong |
 |---|---|---|---|---|---|---|
 | 1.5 GHz | all sharp edges | 11,704 | 99.67% | 97.5% | 7.4 dB | -43 dBsm |
 | | outward ones only | 10,723 | 99.72% | 97.6% | 7.3 dB | -43 dBsm |
-| 3 GHz | all sharp edges (GRIM's own runs above) | 24,105 | 99.24% | 94.1% | 10.4 dB | -43 dBsm |
+| 3 GHz | all sharp edges | 24,357 | 99.34% | 94.8% | 13.3 dB | -44 dBsm |
 | | outward ones only | 22,458 | 99.32% | 94.8% | 12.0 dB | -44 dBsm |
 
-So the diff cuts outward edges only. The unknowns drop by 3 to 15% from vehicle to vehicle. For the size that the tab tells, 20 triangles per side along an outward edge fit the four vehicles and the example rocket within 0.91 to 1.16 times the real number (`main` has 10).
+So the diff cuts outward edges only. The unknowns drop by 3 to 15%, depending on the vehicle. For the size that the tab tells, 20 triangles per side along an outward edge fit the four vehicles and the example rocket within 0.91 to 1.16 times the real number (`main` has 10).
 
 ### What it costs
 
