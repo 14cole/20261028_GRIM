@@ -69,6 +69,7 @@ For the preselection mesh defaults in older reports, use `fin_refine=false` or t
 * [Recompressing the off-diagonal strips](STACKS.md) — Physical matrix stacks, alternative range finders and row selection.
 * [Recompressing spatially ordered columns](BANDS.md) — Approximate the distant columns first and handle the near end separately.
 * [Spatial bands through a join and substitution](CHAIN.md) — Effects of column bands on the parent rank and factor.
+* [Replaying a full physical symmetry sector](TREES.md) — Frozen physical sectors, full residuals and recompression timing.
 * [When to merge the row strips](EARLY.md) — Disk savings and extra work from merging before factorization.
 * [Precision of temporary matrix storage](PACKING.md) — Reduced-precision scratch files and lifted field differences.
 * [Packed block LDL transpose](LEAVES.md) — Local symmetric factors with a stability check and LU fallback.

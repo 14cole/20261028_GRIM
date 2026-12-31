@@ -1397,6 +1397,15 @@ rank rose more sharply, from 517 to 601. These artificial diagonals
 do not reproduce the physical condition number or the cost of
 applying real child factors. Keep this trial out of the default path.
 
+On a [physical replay](results/TREES.md) at 4 GHz the first
+three-band methods changed only the top block. The largest join,
+of rank 1,283, occurred deeper in the hierarchy. The SVD run
+increased factor storage from 627.53 to 643.22 MB. The largest
+relative residual over all 128 columns was 1.30e−6 or less against
+all rows of the frozen strips. These row products include the strip
+compression error in the operator itself. Compare the separate
+projected and unprojected residuals to see the distinction.
+
 ### Lossless storage of reciprocal diagonal blocks
 
 The reciprocal assembly path compares a diagonal block with its

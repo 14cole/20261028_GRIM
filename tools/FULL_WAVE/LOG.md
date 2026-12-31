@@ -2411,3 +2411,18 @@ scaled identity diagonals changed by less than 8e−8 relative to
 known vectors. The full sector replay is underway. Require better
 timings on physical factor trees before considering adoption.
 Windows ran both suites successfully at 277c07e.
+
+## Physical sector replay
+
+Saved the 18,756-current sector of the 4 GHz loaded rocket from
+direct assembly. Restoring and applying it to 12 probes was exact
+relative to the saved in-memory tree. See results/TREES.md for
+the full and projected residuals, 128 reaction comparisons per
+case, memory, profile and commands. The SVD join did more work
+on stored arrays than suggested by CHAIN alone. The quarter
+with SVD enabled never attempted SVD at the original size gate.
+Two computations with that same arithmetic took 14.44 and 24.17
+s. Do not select on a single timing. The profile favors work on
+the child solves. Try LU panel widths, product tilings, packing
+and larger direct leaves while retaining all residual checks. A
+new keel test is running first.
