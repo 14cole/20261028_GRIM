@@ -1053,3 +1053,20 @@ and 0.000825 dB below. At 3 GHz timing was 138.09 s, 960 MiB and
 differences were 0.000251 and 0.00226 dB. This saves memory more
 reliably than time. Next compare with independent controls and add
 interior constraints to the symmetric solve for closed metal.
+
+## Fine sweep through a discrete cavity pole
+
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m checks.resonance
+gives results/poles.jsonl. Linearized the discrete electric operator at
+1.3091 GHz, twice. The pole center on this mesh of 576 currents is
+1.31509574 GHz. At 21 frequencies and 90 co-polar returns per frequency
+the electric solve reached 19.59 times unit incident field in the
+independent probes. CHIEF using 20 other points reduced this to 0.00101.
+Blends of 1%, 3%, 5% and 50% reached 0.0443, 0.0144, 0.00882 and
+0.00938 respectively. Worst dB errors against the metal sphere series
+in that order including electric and CHIEF were 0.632, 0.629, 0.629,
+0.627, 0.626 and 0.765. No weak co-polar samples. The inexact resonance
+is much more visible inside the sphere than outside. EPYC 9V74 Linux
+one thread, peak 94 MiB. Each record separates shared assembly and
+algebra elapsed time. Next try a low-rank correction using the symmetric
+factors and measure its accuracy against the rectangular solve.
