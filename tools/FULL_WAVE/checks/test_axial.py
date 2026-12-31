@@ -13,9 +13,9 @@ from orchestration.checks.full_wave import bodies
 
 class Synthetic:
     """D4-invariant complex matrix with known low-rank factors and arbitrary signs."""
-    def __init__(self):
+    def __init__(self,n=649):
         self.k0 = 2*np.pi
-        n = self.n = 649
+        self.n = n
         self.size = n*8
         sym = Symmetry(np.zeros(3),(0,2),(0,2))
         axes = np.array([r@np.array([.4,0.,.7]) for r in sym.transforms()])
@@ -51,6 +51,41 @@ class Synthetic:
 
 
 class Axial(unittest.TestCase):
+    def test_partial(self):
+        op = Synthetic(1185)
+        cfg = plan(op.size,[len(q.rows) for q in op.blocks],3,1,'double',1.e-7,
+                   512,1_000_000_000,axial_rows=op.n)
+        # The ordinary threshold is larger than this whole problem.
+        cfg['split_minimum'] = 2048
+        stats = Stats()
+        matrices = assemble_stream(op,op.blocks,1,None,stats,cfg)
+        self.assertEqual(stats.axial['split']['accepted'],2)
+        self.assertEqual(stats.axial['split']['quarters'],[2,0,0])
+        rng = np.random.default_rng(553)
+        for q,h in zip(op.blocks,matrices):
+            b = rng.normal(size=(len(q.rows),3))+1j*rng.normal(size=(len(q.rows),3))
+            x = h.solve(b,stats,None)
+            for lift in q.lifts:
+                np.testing.assert_allclose(op.apply(lift@x),lift@b,atol=1.e-7)
+        self.assertLess(stats.residual,1.e-7)
+        self.assertEqual(stats.hierarchy.bytes,0)
+
+    def test_partial_decline(self):
+        from types import SimpleNamespace
+        from fullwave.axial import _partial
+        cfg = Settings(np.complex64,1.e-5,512,96,Budget(1),None)
+        it = Interactions(None,np.arange(160),np.arange(24),1,cfg,Stats(),{},
+                          np.random.default_rng(32))
+        target = SimpleNamespace(m=160,cols=np.arange(9)*160,sketch=np.empty((64,0)))
+        args = (it,[target],np.arange(32768),4,8,3,np.arange(9)*8192,(1,2,3))
+        # The geometric gate and RAM guard must both work without
+        # sampling the physical operator or touching the targets.
+        self.assertFalse(_partial(*args,positions=(np.zeros(8),np.zeros(8))))
+        self.assertEqual(it.info['split']['memory_skips'],0)
+        self.assertFalse(_partial(*args))
+        self.assertEqual(it.info['split']['memory_skips'],3)
+        self.assertFalse(hasattr(target,'data'))
+
     def test_close_on_disk(self):
         from tempfile import TemporaryDirectory
         from fullwave.disk import Files

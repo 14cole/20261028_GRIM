@@ -962,6 +962,19 @@ This still samples the residual and can miss localized errors. A
 nonelongated reciprocal solve can use just the symmetric layout without
 row interpolation.
 
+When a group fails or starts too close, a single sibling can still
+span many wavelengths. With at least four leaves and 32,000 physical
+columns, keep the nearest quarter for direct evaluation and check
+interpolation of the rest. Increase the direct portion to half and
+then three quarters on failure. Require the same 2.5-wavelength
+separation of the retained portion. Skip trials whose extra pivot,
+projection and expansion arrays would exceed the available assembly
+budget. Reduce the near portion, project the far rows through the
+symmetry maps and expand them in panels. Compress the combined block
+with the ordinary strip method. Include the direct control rows from
+both parts in the residual check. [The strip experiment](results/SPLIT.md)
+gives pilot counts, per-block errors and a fixed-mesh field comparison.
+
 ### Processor dispatch
 
 For standard and survey orders, a well-separated triangle pair uses the

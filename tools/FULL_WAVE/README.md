@@ -373,6 +373,9 @@ is statistical. Inspect `diagnostics[i]["hierarchy"]["axial"]` for the
 actual integrated entry count, checks and rank. On a short object or
 an incompatible symmetry it uses directly integrated blocks. Compare
 with `hierarchical` or `dense` on a smaller sweep before relying on it.
+For a sufficiently wide source interval it may split off a far end
+and integrate the rest directly. When present, `hierarchy.axial.split`
+counts trials, accepted splits and skips due to limited RAM.
 Use `scratch_dir` to spill unfinished strips to a temporary file.
 The plan gives a disk allowance. You can set `scratch_gb` to a lower
 hard cap for the compressed algorithms. A lower cap carries the risk of

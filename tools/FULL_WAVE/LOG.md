@@ -1985,3 +1985,19 @@ The ongoing 10 GHz impedance job finished its second symmetry block
 without this instrumentation. Do not infer a stage breakdown from
 that log. Next measure the factor stages on a smaller job and
 compare interpolation of partial siblings against full integration.
+
+## Partially separated intervals
+
+Windows run 53022595893 passed on 609b622. See results/SPLIT.md for
+the control commands, CPU and wall times, peak RSS and all measured
+errors, including a split forced on a small full solve. The exploratory
+10 GHz pilots favored splitting, especially at the center cut. In the
+complete block trials the worst relative block difference after
+compression was 4.22e-6. Different witness sets in an initial trial
+prevented comparison of the projected residuals. Use identical sets.
+The 1.5 GHz sweep with a forced low threshold changed VV and HH by at
+most 0.000051 dB including weak points. Use conservative geometry,
+width and memory gates in the solver. One thread, Linux, python -m
+unittest checks.test_axial passed all seven cases including a split
+on each side and both declination paths. Next check the interruption
+intervals and embedded conducting sheets.

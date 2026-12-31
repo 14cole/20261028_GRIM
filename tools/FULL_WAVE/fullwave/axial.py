@@ -115,6 +115,7 @@ class Interactions:
     def __init__(self,op,rows,samples,threads,cfg,stats,info,rng):
         self.op,self.rows,self.samples = op,rows,samples
         self.threads,self.cfg,self.stats,self.info,self.rng = threads,cfg,stats,info,rng
+        self.split = None
 
     def integrate(self,rows,columns):
         start = perf_counter()
@@ -255,6 +256,38 @@ class Target:
                 self.h.sketch[:,self.selection] += self.sketch[:,dest[take]]@local
             self.data[dest[take]] = local
 
+    def expand(self,whole,near,far,cols,coeff,raw):
+        """Append a lifted far part to the directly integrated near part.
+
+        The complete strip goes through the ordinary compression path.
+        Only the residual projection sees raw controls beyond the pivots.
+        """
+        cfg = self.cfg
+        start,stop = self.cols[list(whole)]
+        new = np.empty((self.m,stop-start),cfg.dtype)
+        a,b = self.cols[list(near)]
+        new[:,a-start:b-start] = self.data
+        self.data = new
+        a,b = self.cols[list(far)]
+        rank = coeff.shape[1]
+        for dest,rows,sign,probe,lift in self.transforms:
+            if not len(dest):
+                continue
+            projection = lift[cols,a:b].tocsr()
+            right = reduce_rows(raw,projection,self.threads,cfg.cancel)
+            hit = np.flatnonzero(probe>=0)
+            if len(hit) and not cfg.symmetric:
+                self.h.sketch[:,a:b] += self.sketch[:,dest[hit]]@(
+                    sign[hit,None]*right[rank+probe[hit]])
+            left = sign[:,None]*coeff[rows]
+            for j in range(0,b-a,2048):
+                check(cfg.cancel)
+                count = min(b-a-j,2048)
+                x = product(left,right[:rank,j:j+count],cfg.cancel)
+                new[dest,a-start+j:a-start+j+count] = x
+                del x
+            del left,right,projection
+
     def finish(self,key):
         slot = self.slots[key]
         if isinstance(slot,list):
@@ -333,7 +366,7 @@ class Target:
         self.stats.record('compression',start)
 
 
-def _direct(interactions,targets,cols,a,b):
+def _reduce_exact(interactions,targets,cols,a,b):
     start = perf_counter()
     for target in targets:
         target.direct(cols,a,b)
@@ -347,8 +380,84 @@ def _direct(interactions,targets,cols,a,b):
             target.consume(raw,startrow)
         interactions.stats.record('reduction',tick)
         del raw
+
+
+def _partial(it,targets,cols,a,b,i,ends,quarters,positions=None):
+    """Keep a contiguous far piece while evaluating the near end exactly.
+
+    Charge additional buffers to the adaptive budget. No blocks have
+    been allocated when a candidate is declined. Never interpolate
+    across a close interaction when using this in the physical solver.
+    """
+    if b-a<4 or a<=i<b:
+        return False
+    above = a>i
+    record = it.info.setdefault('split',dict(attempts=0,accepted=0,
+        memory_skips=0,rank=0,distant_columns=0,quarters=[0,0,0]))
+    maximum = min(352,int(.45*len(it.rows)))
+    bound = maximum+len(it.samples)
+    record['attempts'] += 1
+    for q in quarters:
+        check(it.cfg.cancel)
+        n = q*(b-a)//4
+        near = (a,a+n) if above else (b-n,b)
+        far = (a+n,b) if above else (a,b-n)
+        if positions is not None:
+            first,last = positions
+            gap = first[far[0]]-last[i] if above else first[i]-last[far[1]-1]
+            if gap<2.5:
+                continue
+
+        def subset(pair):
+            u,v = ends[list(pair)]-ends[a]
+            return cols[u:v]
+
+        farcols = subset(far)
+        # The ordinary direct reserve covers full strips for all
+        # targets and the integration slabs. Count pivot and control
+        # rows, the largest converted strip's near end and far
+        # projection, a copy of the left factor and an expansion panel.
+        extra = max(
+            int(z.m*(z.cols[near[1]]-z.cols[near[0]])*it.cfg.itemsize)+
+            16*int((bound+z.sketch.shape[0]+2*len(it.samples))*(z.cols[far[1]]-z.cols[far[0]])+
+                   z.m*(2048+2*maximum))
+            for z in targets)
+        extra += 16*(bound*len(farcols)+len(it.rows)*maximum)
+        if extra>it.cfg.budget.room:
+            record['memory_skips'] += 1
+            continue
+        it.cfg.budget.need(extra)
+        accepted = it.distant(farcols,above)
+        if accepted is not None:
+            break
+    else:
+        return False
+    coeff,raw = accepted
+    record['accepted'] += 1
+    record['quarters'][q-1] += 1
+    record['rank'] = max(record['rank'],coeff.shape[1])
+    record['distant_columns'] += len(farcols)
+    _reduce_exact(it,targets,subset(near),*near)
     start = perf_counter()
     for target in targets:
+        check(it.cfg.cancel)
+        target.expand((a,b),near,far,farcols,coeff,raw)
+    it.stats.record('expand',start)
+    return True
+
+
+def _direct(interactions,targets,cols,a,b):
+    split = interactions.split
+    if (split is None or b-a<4 or len(cols)<split[0] or
+            not _partial(interactions,targets,cols,a,b,*split[1:])):
+        _reduce_exact(interactions,targets,cols,a,b)
+    _finish(interactions,targets,a,b)
+
+
+def _finish(interactions,targets,a,b):
+    start = perf_counter()
+    for target in targets:
+        check(interactions.cfg.cancel)
         target.finish((a,b))
     interactions.stats.record('compression',start)
 
@@ -401,6 +510,8 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
                              maximum_row_check=0.,interpolated_entries=0,integrated_entries=0,
                              full_entries=len(raw)*operator.size,control_rows=int(witness.sum()),strips=count)
     pos = x[raw]
+    intervals = pos[cuts[:-1]],pos[cuts[1:]-1]
+    minimum = config.get('split_minimum',32000)
     early = cfg.spool is not None and count>=8
     if early:
         info['early_merge'] = dict(attempts=0,completed=0,partial=0,input_bytes=0,output_bytes=0)
@@ -409,6 +520,8 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
         check(cancel)
         samples = np.flatnonzero(witness[lo:hi])
         interactions = Interactions(operator,raw[lo:hi],samples,threads,cfg,stats,info,rng)
+        if minimum and pos[-1]-pos[0]>=2.5:
+            interactions.split = (minimum,i,ends,(1,2,3),intervals)
         targets = [Target(p,i,count,cuts,samples,stats,threads) for p in parts]
         if symmetric:
             physical = interactions.integrate(raw[lo+samples],None)
