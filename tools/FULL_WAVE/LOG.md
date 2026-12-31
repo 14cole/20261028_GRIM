@@ -318,3 +318,18 @@ VV at azimuth −84 and elevation 30. Of 209 weak samples 25 missed by
 over 3 dB, worst 20.01 dB. Deltas via checks.deltas before_rings no_subset
 results/all_columns.jsonl. Default to selecting columns only on larger
 blocks. Next study the spindle, cyclic symmetry and rank-adaptive solves.
+
+## Hierarchical pilot and fine spindle
+
+Fine spindle (checks.measure with quality fine and compress_rhs false on
+the three frequencies in results/spindle_fine.jsonl) brought all above-floor
+cases within 1.94 dB, with 4 weaker misses, worst 6.89 dB. The whole
+3 GHz rocket's largest symmetry block is now a spatially sorted pilot.
+`python -m checks.lowrank_trials` after checks.factor_trial --prepare
+--ghz 3 measures the individual range and full hierarchical trials. With
+a local 1e−5 target the single-precision factors take 44.38% of their dense
+equivalent, maximum sector reaction change <0.00005 dB. The four-thread
+trial was slower than dense on this case. It also starts from an already
+assembled matrix. Next stream the row reductions and evaluate whole fields.
+`python -m checks.baseline_family` running for comparison across all
+reference cases. Use the external comparator only as a black box.
