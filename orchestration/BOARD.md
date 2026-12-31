@@ -32,13 +32,14 @@ What you will notice:
 
 Earlier changes: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-31 07:35 UTC.
+Last updated 2026-12-31 08:47 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
 | UPD-274 | **PO Solver** · PO Solver: "Full wave" solves the whole body of bare metal with all its waves | [`81a60a13`](https://github.com/14cole/20261028_GRIM/commit/81a60a1365c6c89c34c0e5b0bed2734b0d29d033) | Changes requested | PO Solver session: two faults (meshes of more than 92,700 triangles are refused; on Windows a run waits forever if its process ends while it starts). What it calculates is right. Details: orchestration/reviews/UPD-274/README.md |
+| UPD-275 | **PO Solver** · PO Solver: "Full wave" solves coated bodies, too | [`00b3794f`](https://github.com/14cole/20261028_GRIM/commit/00b3794f95514204bfe49746866aac4116598265) | In review | Reviewer: coated bodies with known answers, false resonances, borders of coatings, thin fins, Linux and Windows. Comes after UPD-274 |
 
 ## Skeptical review of `main`
 

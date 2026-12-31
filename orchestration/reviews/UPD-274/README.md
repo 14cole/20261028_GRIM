@@ -17,7 +17,7 @@ begin, end = faces.ravel().astype(np.int64), faces[:, [1, 2, 0]].ravel()
 
 `end * len(first)` overflows with more than 46,340 corners. With both in 64 bits the same ball takes 10 s and is within 0.002 dB of the exact series, and two vehicles whose triangles were cut to 126,848 and 132,992 give what they gave with 2,000 (see below).
 
-**2. On Windows a run waits forever if its process ends while it starts,** as when Windows has no memory left for it or a virus scanner stops it. The process was killed at five moments ([`killed_early.py`](killed_early.py)): 0 and 0.1 s after its start GRIM waits without end, from 0.3 s on it says so at once, as it always does on Linux. With the example rocket **Cancel** isn't heard either, so only closing GRIM helps.
+**2. On Windows a run waits forever if its process ends while it starts,** as when Windows has no memory left for it or a virus scanner stops it. The process was killed at five moments ([`killed_early.py`](killed_early.py)): 0 and 0.1 s after its start GRIM waits without end, from 0.3 s on it says so at once, as it always does on Linux. With the example rocket **Cancel** isn't heard either.
 
 Until the process has taken over its end of the connection, Windows keeps that end open in GRIM itself. So the connection never breaks, and `connection.send` of more than a few kilobytes waits for a reader that never comes. The update's own test `test_says_when_its_process_ends` finds this on Windows: it waited for 10 minutes, twice. `main`'s own Windows run would stop there, too.
 
@@ -130,7 +130,7 @@ On a Windows runner with four cores: 1 to 4 GHz took 7, 34, 36 and 59 s, 0.7 to 
 ## What stays
 
 - Bare metal and one closed skin around everything that touches. Coatings follow as step 2.
-- A mesh that runs into itself isn't noticed. In a cup with a wall 1 mm thick whose two skins are drawn so coarsely that they cross each other, this did no harm: at 1 and 2 GHz 94 and 86% of the looks were within 3 dB of the round cup, and 96 and 83% with as few sides but no crossing. It is the coarse drawing that costs accuracy in such a cavity: with 72 sides 99 and 98% are.
+- A mesh that runs into itself isn't noticed. In a cup with a wall 1 mm thick whose two skins are drawn so coarsely that they cross each other, this did little harm: at 1 and 2 GHz 94 and 86% of the looks were within 3 dB of the round cup, and 96 and 83% with as few sides but no crossing. It is the coarse drawing that costs accuracy in such a cavity: with 72 sides 99 and 98% are.
 - Not tried: more than 31,296 unknowns as a whole run. The machine of these reviews has 16 GB.
 - A test of Assembly failed once on Windows, and passed when it ran alone: `test_a_process_that_ends_as_another_one_starts` needs about 1.2 GB of free memory for its processes, and gets none if the runner is short of it. This is not from the update.
 
