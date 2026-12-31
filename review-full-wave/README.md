@@ -29,6 +29,7 @@ Run `sh review-full-wave/run.sh B2check` to test the submitted solver against Mi
 |C2|[CAD acceptance fixtures](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245651854)|
 |C3|[Two-mesh counterexamples](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245597802)|
 |D2|[Batching and symmetry timing](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245697596)|
+|D3|[Windows builds and CPU dispatch](D3.md)|
 
 ## Reading results
 
@@ -55,6 +56,6 @@ The independent code uses the nominal dimensions from the body definitions in is
 
 The vehicle tests use the same independently written kernel across meshes, with 5% magnetic, double precision LU and four reflection parities. For these rows only one representative of each symmetry orbit is assembled and no post-assembly transpose averaging is done. A2 uses the 0.20 mesh as the reference. The reference-change column compares 0.24 and 0.20. These are correlated numerical comparisons, not independent truth. Use only the 0.30 rows for scoring. The 0.24 rows record the reference comparison itself. The roots experiment compares two additional trials at similar numbers of edges to that same pair. The D2 timing harness compares equivalent operators, using double assembly and complex64 LU. The reported reference change is the direct complex64 vs direct complex128 difference.
 
-From the review-full-wave directory, `python counts.py` regenerates coverage.csv. Nose and tail mean within 30° of ±x. The conditional sample uses absolute reference change ≤0.5 dB. `python verify.py` checks CSV arithmetic, counts, duplicate looks and image integrity. `python inputs.py` exports the coarse meshes and a sphere as binary STL in inches to scratch/window and reads them back to check closure. D1 and D3 require the pending application build.
+From the review-full-wave directory, `python counts.py` regenerates coverage.csv. Nose and tail mean within 30° of ±x. The conditional sample uses absolute reference change ≤0.5 dB. `python verify.py` checks CSV arithmetic, counts, duplicate looks and image integrity. `python inputs.py` exports the coarse meshes and a sphere as binary STL in inches to scratch/window and reads them back to check closure.
 
 For B1 and B3, `sh review-full-wave/run.sh fin` tests a rectangular fin of thickness 0.02 wavelength, span 0.46 and chord 0.74, attached to a 0.16 by 0.24 support of the same length. The bare case compares shares and probes. The coating cases apply 100 ohms to +z only or to both broad faces, with all other surfaces PEC. The cut is at 10° elevation. The comparator and reference-change estimate use the same external kernel at maximum sides 0.06036 and 0.07509 wavelength. For metal both reference meshes use 5% magnetic. Run labels begin with generator spacing, 0.19 or 0.125, corresponding to longest sides 0.24459 and 0.16863 wavelength. The two reference arrays for each material case are in fin_reference.npz.
