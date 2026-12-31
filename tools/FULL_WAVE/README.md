@@ -326,7 +326,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `quality` | `survey` is for screening. Start at `standard`, then run `fine` for shorter edges and higher integration order. |
 | `verify` | Repeat on a finer mesh, return the fine solution and keep the signed dB and complex field changes per sample. The volume solver can apply extrapolation after the comparison. |
 | `strict` | Request verification and refuse a result with outstanding alerts. An alert-free result can still have discretization error. |
-| `spacing`, `grading`, `minimum` | Override the target edge in local wavelengths, feature-to-bulk edge ratio, and minimum target resolution based on total area. The final number of currents can differ. |
+| `spacing`, `grading`, `minimum` | Override the target edge in local wavelengths, feature-to-bulk edge ratio, and minimum target resolution based on total area. The final number of currents can differ. A bulk edge target longer than the survey target triggers an alert. See [two large misses](results/BAND_DETAIL.md) despite power balance within 0.5%. |
 | `near_tolerance` | Optional control of ordered near-panel integration, e.g. `0.0001`. Expect substantial extra cost. Look at `near_integrals`. |
 | `share` | Closed metal magnetic share. Zero enables an electric-only trial with a resonance warning. |
 | `algorithm` | `auto`, `dense`, `hierarchical`, `axial`, `symmetric` or `cyclic`. Complete regular rings can use Fourier sectors. Long PEC bodies can use [automatic axial compression](results/CROSSOVER.md). Other in-memory surfaces normally start with dense LU when it fits. |

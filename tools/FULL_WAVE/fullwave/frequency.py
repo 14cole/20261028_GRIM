@@ -110,6 +110,7 @@ def mesh_plan(f,geometry,cancel=None):
 
 def schedule(f,data,records,geometry,r,tx,tolerance,cancel,progress):
     """Yield the indices to solve directly and fill the rest on success."""
+    from .refinement import COARSE_TARGET
     lo,hi = geometry.min((0,1)),geometry.max((0,1))
     center = .5*(lo+hi)
     dist = (r+(r if tx is None else tx[0]))@center
@@ -122,7 +123,10 @@ def schedule(f,data,records,geometry,r,tx,tolerance,cancel,progress):
         yield from known
         details = dict(training=band[train].tolist(),held_out=band[hold].tolist(),tolerance=tolerance,
                        accepted=False)
-        if any(records[i]['alerts'] for i in known):
+        # A fixed, explicitly coarse discretization can still have a smooth
+        # spectrum. Propagate its warning to every interpolated value.
+        alerts = {msg for i in known for msg in records[i]['alerts']}
+        if alerts-{COARSE_TARGET}:
             details['reason'] = "A directly solved frequency raised a diagnostic"
         elif (len({records[i]['dof'] for i in known})!=1 or
               any(not records[i].get('mesh_reused',True) for i in known[1:])):
@@ -142,7 +146,7 @@ def schedule(f,data,records,geometry,r,tx,tolerance,cancel,progress):
                 progress(f"Checked {len(hold)} frequencies. Interpolating {len(new)} in "
                          f"{f[band[0]]:g} to {f[band[-1]]:g} GHz. Narrow resonances can be missed.")
             for i in band[new]:
-                records[i] = dict(ghz=float(f[i]),algorithm='interpolated',dof=0,alerts=[],
+                records[i] = dict(ghz=float(f[i]),algorithm='interpolated',dof=0,alerts=list(alerts),
                                   notes=["Interpolated in frequency. Unsampled narrow resonances can be missed"])
         for i in band:
             records[i]['frequency_check'] = details

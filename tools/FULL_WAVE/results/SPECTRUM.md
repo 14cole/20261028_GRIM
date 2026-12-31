@@ -2,7 +2,7 @@
 
 Linux x64, AMD EPYC 9V74 80-Core Processor, four-core quota with four native and BLAS threads. Each call starts in a separate process and uses dense factors. Elapsed and CPU seconds cover the solve including mesh preparation. Process peak RSS includes scoring against the saved direct fields. Measurements on this shared host fluctuate. The examples measure interpolation on relatively small metal bodies. A faster field calculation need not save much time when matrix assembly dominates.
 
-Use a full azimuth circle and the four complex channels. Shuffle the input frequencies to test order restoration. The asymmetric shape has a displaced vertex, a rigid rotation and a translation. Varying uses that shape at higher frequencies. The bistatic test has a fixed transmitter. See [the construction](../checks/surface_angles.py). Pole and wide sweep the same 0.1 m radius sphere through the vicinity of the [spurious electric-equation pole](PROBES.md). Use a magnetic share of 0.03 for the combined equation. Numerical suffixes after the sphere band names give the requested minimum mesh resolution. Runs at 110 use survey settings. Runs at 700 and above use standard settings. The nonspherical examples use survey and 110. These intentionally small meshes exercise interpolation and fallback.
+Use a full azimuth circle and the four complex channels. Shuffle the input frequencies to test order restoration. The asymmetric shape has a displaced vertex, a rigid rotation and a translation. Varying uses that shape at higher frequencies. The bistatic test has a fixed transmitter. See [the construction](../checks/surface_angles.py). Pole and wide sweep the same 0.1 m radius sphere through the vicinity of the [spurious electric-equation pole](PROBES.md). Use a magnetic share of 0.03 for the combined equation. Numerical suffixes after the sphere band names give the requested minimum mesh resolution. Runs at 110 use survey settings. Runs at 700 and above use standard settings. The nonspherical examples use survey and 110. These intentionally small meshes exercise interpolation and fallback. These runs predate the warning for a custom target coarser than survey. See [the two worst disagreements](BAND_DETAIL.md) for the effect on actual fields.
 
 ## Methods
 
@@ -44,6 +44,10 @@ The directions column counts independent grid points passed to the field evaluat
 | varying | joint-api | 0.87–0.93 | 1,080 × 48 | 19 | 1 | 219 | 1,387 | 6.306 | 22.672 | 88.5 | 4.43× | 2.38e-10 | 1.4184e-07 | 5.8551e-07 | 0 |
 | pole 110 | joint-api | 1.306–1.326 | 360 × 48 | 48 | 1 | 228 | 1,392 | 9.305 | 34.933 | 74.9 | 2.10× | 3.26e-15 | 4.1273e-13 | 2.2045e-12 | 6.75e-18 |
 | wide 110 | joint-api | 1.21–1.43 | 360 × 48 | 48 | 1 | 276 | 1,230 | 11.553 | 43.883 | 74.4 | 1.98× | 4.43e-15 | 6.1042e-13 | 7.271e-12 | 6.28e-18 |
+| pole 700 | direct | 1.306–1.326 | 360 × 48 | 48 | 1 | 936 | 4,368 | 34.893 | 131.952 | 81.4 | 1.00× | 0 | 0 | 0 | 3.72e-18 |
+| pole 700 | joint-api | 1.306–1.326 | 360 × 48 | 19 | 1 | 936 | 551 | 13.359 | 47.106 | 76.2 | 2.61× | 1.12e-10 | 5.8326e-10 | 1.1888e-07 | 3.72e-18 |
+| wide 700 | direct | 1.21–1.43 | 360 × 48 | 48 | 1 | 936 | 4,368 | 31.548 | 119.340 | 81.3 | 1.00× | 0 | 0 | 0 | 3.77e-18 |
+| wide 700 | joint-api | 1.21–1.43 | 360 × 48 | 48 | 1 | 936 | 1,203 | 28.920 | 108.994 | 75.9 | 1.09× | 7.46e-15 | 1.1688e-12 | 1.4905e-11 | 3.77e-18 |
 
 ## Checks and exceptions
 
@@ -78,6 +82,10 @@ Holdout and order change are maxima relative to the larger of the local amplitud
 | varying | joint-api | 207,306 | 100.0000% | 0 | 54 | 0 | 0 | 3.96e-08 | 4.27e-06 | 9.58e-14 | 0/19 | – |
 | pole 110 | joint-api | 62,980 | 100.0000% | 0 | 5,756 | 0 | 384 | 0 | 0 | 9.19e-14 | 0/48 | A directly solved frequency raised a diagnostic |
 | wide 110 | joint-api | 55,284 | 100.0000% | 0 | 13,452 | 0 | 384 | 0 | 0 | 3.56e-13 | 0/48 | A directly solved frequency raised a diagnostic |
+| pole 700 | direct | 34,560 | 100.0000% | 0 | 34,176 | 0 | 384 | 0 | 0 | 0 | 0/0 | – |
+| pole 700 | joint-api | 34,560 | 100.0000% | 0 | 34,176 | 0 | 384 | 1.8e-08 | 4.73e-07 | 1.63e-12 | 0/19 | – |
+| wide 700 | direct | 35,684 | 100.0000% | 0 | 33,052 | 0 | 384 | 0 | 0 | 0 | 0/0 | – |
+| wide 700 | joint-api | 35,684 | 100.0000% | 0 | 33,052 | 0 | 384 | 0.00918 | 0.0221 | 1.57e-12 | 0/48 | The independent frequency or order check failed |
 
 * varying separate (1) — Exterior fields fail to cancel inside the body (maximum 0.162 times the incident field). Check mesh resolution, resonances and material interfaces
 * varying separate (1) — Exterior fields fail to cancel inside the body (maximum 0.152 times the incident field). Check mesh resolution, resonances and material interfaces
@@ -106,6 +114,10 @@ Compute the PEC series at each actual frequency. Both copolar amplitudes equal t
 | wide 110 | frequency | 34,560 | 99.9711% | 0 | 1.015 | 1.43 | 0 | HH | 0.1556 | 0.002267 |
 | pole 110 | joint-api | 34,560 | 92.2222% | 0 | 1.111 | 1.326 | 47 | HH | 0.1656 | 0.001942 |
 | wide 110 | joint-api | 34,560 | 99.9711% | 0 | 1.015 | 1.43 | 0 | HH | 0.1556 | 0.002267 |
+| pole 700 | direct | 34,560 | 100.0000% | 0 | 0.17545 | 1.326 | 122 | HH | 0.03001 | 0.0003497 |
+| pole 700 | joint-api | 34,560 | 100.0000% | 0 | 0.17545 | 1.326 | 58 | HH | 0.03001 | 0.0003497 |
+| wide 700 | direct | 34,560 | 100.0000% | 0 | 0.18853 | 1.43 | 90 | HH | 0.04586 | 0.0004259 |
+| wide 700 | joint-api | 34,560 | 100.0000% | 0 | 0.18853 | 1.43 | 90 | HH | 0.04586 | 0.0004259 |
 
 ## Reproduce from tools/FULL_WAVE
 
@@ -148,5 +160,11 @@ export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
   python -m checks.spectrum pole joint-api --count 360 --nfreq 48 --minimum 110 --quality survey --tolerance 0.0002 || exit
   python -m checks.spectrum wide joint-api --count 360 --nfreq 48 --minimum 110 --quality survey --tolerance 0.0002 || exit
 ) >results/spectrum_api.jsonl
-python -m checks.spectrum_report results/spectrum_pilot.jsonl results/spectrum_change.jsonl results/spectrum_pole.jsonl results/spectrum_api.jsonl
+(
+  python -m checks.spectrum pole direct --count 360 --nfreq 48 --minimum 700 --quality standard || exit
+  python -m checks.spectrum pole joint-api --count 360 --nfreq 48 --minimum 700 --quality standard --tolerance 0.0002 || exit
+  python -m checks.spectrum wide direct --count 360 --nfreq 48 --minimum 700 --quality standard || exit
+  python -m checks.spectrum wide joint-api --count 360 --nfreq 48 --minimum 700 --quality standard --tolerance 0.0002 || exit
+) >results/spectrum_fine.jsonl
+python -m checks.spectrum_report results/spectrum_pilot.jsonl results/spectrum_change.jsonl results/spectrum_pole.jsonl results/spectrum_api.jsonl results/spectrum_fine.jsonl
 ~~~

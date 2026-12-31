@@ -19,7 +19,7 @@ from .files import Result, axis, frame, read_surface_blocks
 from .materials import C0, SCALES
 from .native import project
 from .remesh import fit_surface
-from .refinement import compare as _compare
+from .refinement import COARSE_TARGET, compare as _compare
 from .symmetry import Symmetry, detect, fold_looks, sectors, symmetric_mesh
 from .topology import Mesh, check, contacts, norm, orient, prepare_pec, prepare_sheets
 from .trace_law import spatial, SurfaceLaws
@@ -27,6 +27,10 @@ from .trace_law import spatial, SurfaceLaws
 
 def _tell(message):
     print(message, file=sys.stderr, flush=True)
+
+
+_PROFILES = {'survey': (.208, .8, 1000), 'standard': (.175, .65, 2600),
+             'fine': (.115, .52, 4800)}
 
 
 @dataclass(frozen=True)
@@ -68,8 +72,6 @@ class Options:
     power_check: str | None = None
 
     def settings(self):
-        profiles = {'survey': (.208, .8, 1000), 'standard': (.175, .65, 2600),
-                    'fine': (.115, .52, 4800)}
         if self.algorithm not in ('auto','dense','hierarchical','axial','symmetric','cyclic'):
             raise ValueError("Algorithm must be auto, dense, hierarchical, axial, symmetric or cyclic")
         if self.algorithm=='cyclic' and (not self.symmetry or self.scratch_dir or self.precision=='mixed'):
@@ -113,9 +115,9 @@ class Options:
             raise ValueError("Use an integer hierarchical leaf size from 128 to 4096")
         if self.precision not in ('double','mixed','auto'):
             raise ValueError("Choose precision auto, double or mixed")
-        if self.quality not in profiles:
+        if self.quality not in _PROFILES:
             raise ValueError("Quality must be survey, standard or fine")
-        defaults = profiles[self.quality]
+        defaults = _PROFILES[self.quality]
         spacing, grading, minimum = [a if b is None else b for a, b in
                                      zip(defaults, (self.spacing, self.grading, self.minimum))]
         if not (.01<=spacing<=.24 and .15<=grading<=1. and 20<=minimum<=300000):
@@ -378,13 +380,18 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     cyclic = scene.profile is not None
     if (options.algorithm=='cyclic' or options.smooth_rings) and not cyclic:
         raise ValueError("Cyclic modes need complete, aligned polygon rings with uniform labels on every strip")
-    h = min(2*np.pi*spacing/(mesh_k*ratio), math.sqrt(3.45*scene.area/minimum))
+    def target(spacing,minimum):
+        return min(2*np.pi*spacing/(mesh_k*ratio), math.sqrt(3.45*scene.area/minimum))
+    h = target(spacing,minimum)
+    survey_spacing,_,survey_count = _PROFILES['survey']
+    survey_h = target(survey_spacing,survey_count)
     rings = None
     rims = fin = None
     if cyclic:
         # Resolve circumferential current variation on long strips.
         from .cyclic import circular_resolution
         h *= .74
+        survey_h *= .74
         profile,rings = circular_resolution(scene.profile,h,mesh_k*ratio,options.smooth_rings,options.quality)
         scene = replace(scene,profile=profile)
     elif options.fin_refine or (
@@ -682,6 +689,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 sectors=scene.profile.count if cyclic else sym.order, sizes=sizes,
                 estimated_bytes=mem, estimated_seconds=seconds, estimated_disk_bytes=disk, max_centroid_error_m=dev,
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
+    if h>survey_h*(1.+1.e-12):
+        info['survey_target_m'] = survey_h
+        alerts.append(COARSE_TARGET)
     if timing_scale!=1.:
         info['in_core_time_scale'] = timing_scale
     if mesh_ghz is not None:

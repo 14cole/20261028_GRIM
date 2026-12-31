@@ -2492,3 +2492,28 @@ tests use 6,705 currents as a control on the largest asymmetric
 discrepancies and 936 on the spheres, with the analytic sphere
 series evaluated at every actual frequency. The additional
 comparisons are in progress.
+
+## What the spectral checks missed
+
+See results/BAND_DETAIL.md for 22 measurements on the two selected
+co-polar cuts, plus the 936-current series comparison in SPECTRUM.md.
+The narrow band through the sphere pole passed and used 19 of 48
+frequencies. The wide band failed the independent order or frequency
+test and ran directly. Both were within 0.19 dB of the exact series.
+
+On the displaced asymmetric body the two survey meshes with the
+minimum overridden to 110 each missed the first sample by over 8 dB
+and the second by over 13 dB. The 64 inside points and one-direction
+power check gave no warnings. Local complex changes under refinement
+caught all 49 and 53 co-polar misses on the two independently sized
+coarse grids. Magnitudes missed two and one respectively. Standard
+was within 0.73 dB and the 10,962-current control within 0.31 dB
+throughout both cuts relative to the 6,705-current fine solution.
+These are numerical checks, with no exact field for the hull.
+
+Warn when a custom bulk target exceeds the survey edge at the same
+sizing frequency. Carry that warning to interpolated results. Keep
+the separate mandatory direct fallback for numerical alerts. The
+24 Linux API, frequency, cuts and power tests passed. Windows passed
+4f7cb36. The next four-thread test repeats eight full sector
+factorizations in three orders. Also challenge invalid job inputs.

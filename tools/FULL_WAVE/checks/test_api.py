@@ -35,7 +35,19 @@ class API(unittest.TestCase):
                     record, = json.loads(str(data['full_wave_diagnostics_json']))
                     self.assertEqual(record['power_check']['law'],'lossless')
                     self.assertGreater(record['power_plan']['samples'],1)
+                    self.assertGreater(record['target_m'],record['survey_target_m'])
+                    self.assertTrue(any('coarser than survey' in s for s in record['alerts']))
             self.assertIn('Estimated', stream.getvalue())
+            self.assertIn('coarser than survey',stream.getvalue())
+
+    def test_survey_resolution(self):
+        obj = bodies.box([-.04]*3,[.04]*3)
+        kw = dict(mesh=obj,frequencies=[.58],azimuths=[0.],progress=None)
+        for opts in [dict(quality='survey'),dict(minimum=21,spacing=.015)]:
+            q, = solve(**kw,options=opts,plan=True)
+            self.assertNotIn('survey_target_m',q)
+        with self.assertRaisesRegex(ValueError,'coarser than survey'):
+            solve(**kw,options=dict(minimum=50,strict=True))
 
     def test_bistatic(self):
         t = bodies.box([-.1, -.1, -.06], [.1, .1, .06])

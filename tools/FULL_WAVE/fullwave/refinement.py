@@ -10,6 +10,11 @@ import numpy as np
 MAIN = 1. - 10.**(-1./20.)
 WEAK = 1. - 10.**(-3./20.)
 
+# The user can deliberately trade spatial resolution for survey speed.
+# Keep the warning even when the band interpolant of that same mesh is accurate.
+COARSE_TARGET = ("Custom bulk edge target is coarser than survey. Weak returns can be "
+                 "wrong by tens of dB even with good power balance. Check standard and finer meshes")
+
 
 @dataclass
 class Changes:

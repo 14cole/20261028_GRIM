@@ -37,7 +37,9 @@ def write(files):
            'sphere band names give the requested minimum mesh resolution. Runs '
            'at 110 use survey settings. Runs at 700 and above use standard settings. '
            'The nonspherical examples use survey and 110. These intentionally '
-           'small meshes exercise interpolation and fallback.','',
+           'small meshes exercise interpolation and fallback. These runs predate '
+           'the warning for a custom target coarser than survey. See [the two '
+           'worst disagreements](BAND_DETAIL.md) for the effect on actual fields.','',
            '## Methods','',
            '* Direct solves every frequency and direction up to symmetry, using '
            'a common mesh sized at the highest frequency of each eligible band.',

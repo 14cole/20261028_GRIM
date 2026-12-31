@@ -63,6 +63,8 @@ class Frequency(unittest.TestCase):
         z = solve(**args,options=dict(opts,frequency_tolerance=1.e-4))
         ids = [i for i,d in enumerate(z.diagnostics) if d['algorithm']=='interpolated']
         self.assertTrue(ids)
+        self.assertTrue(all(any('coarser than survey' in msg for msg in d['alerts'])
+                            for d in z.diagnostics))
         np.testing.assert_array_equal([d['ghz'] for d in z.diagnostics],f)
         json.dumps(z.diagnostics,allow_nan=False)
         args['frequencies'] = f[ids]

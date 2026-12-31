@@ -1328,7 +1328,7 @@ the user tolerance and the independent order within twice the tolerance.
 Use a denominator floor of 1e−4 times the largest sampled magnitude.
 Reject badly conditioned node sets. Keep all directly solved values.
 Do a full direct frequency sweep within a band if a checked mesh
-changes, a direct solve warns or a test fails. Unseen sharp resonances
+changes, a direct solution raises a numerical warning or a test fails. Unseen sharp resonances
 are still possible. A full sweep with this option omitted is the
 comparison of record. See `checks/test_frequency.py` for analytic phase,
 fallback, ordering and complete bistatic field tests.
@@ -1354,6 +1354,20 @@ Retry an unsuccessful angular test with a new direct angular solve.
 The frequency tests still run on the whole requested output grid.
 This numerical safeguard is heuristic. See [all direct and reduced
 sweeps](results/SPECTRUM.md) for fitting, checking and failure cases.
+
+Decide separately whether the discretization is unusually coarse.
+Compute the survey bulk edge limit on the actual area and material
+wavelength, with the same circular strip correction when applicable.
+A custom target exceeding it generates a resolution alert even for
+an accepted band, including its interpolated samples. This input
+alert alone does not disable interpolation. It still blocks a strict
+run if present on the returned grid. No alert certifies spatial accuracy.
+In [two selected cuts](results/BAND_DETAIL.md), overriding the minimum
+resolution to 110 gave errors over 13 dB at the two suspect directions,
+despite residuals below 1e−13 and a first-direction lossless violation
+below 0.5%. Comparing complex amplitudes in a second solve found all
+of the co-polar misses exceeding 3 dB on those cuts. The magnitude
+test alone missed some. Both tests can miss a shared bias.
 
 ### Timing the factorization
 
