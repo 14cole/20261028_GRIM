@@ -2204,3 +2204,25 @@ for natural order on the layer to pass the two-column check although
 a different right-hand side reached 5.8e−6. Keep local mixed ordering
 there. See python -m checks.leaf_report for every command and metric.
 Continue with the isolated kernel runs, then the fin timings.
+
+## Comparator revision check
+
+The named comparison branch advanced to 58baf5e7c132a64f4479396f77fff135e373bfc4.
+Fetched its tree only and compared full_wave.py and both native
+libraries to 9f3ea0a0147df0587cea2e44eb8eae80a0510d09. All three
+objects are identical. METHOD.md records the Git commands.
+Windows 53032258921 passed both suites and the binary rebuild for
+adbd234. Next run python -m checks.matched in isolation for both
+solvers, then checks.matched_report --collect. It uses the stronger
+1.5 GHz control from the edge experiment.
+
+## Isolated processor widths
+
+Repeat with no competing solver after the large job released its
+files. The 3 GHz standard-order strips from checks.damped_report
+gave median CPU ratios 1.135, 1.284 and 1.224 for eight lanes
+against the paired routine in air, the coating and the absorber.
+In checks.six_report all isolated eight-lane runs beat the paired
+path. Four lanes still won on three smaller comparisons. See
+results/SIX.md and results/DAMPED.md. The matched timings on
+adbd234 are now running with four threads and no competing solver.

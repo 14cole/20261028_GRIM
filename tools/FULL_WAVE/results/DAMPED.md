@@ -36,6 +36,22 @@ Linux x64, AMD EPYC 9V74 80-Core Processor, 1 BLAS thread, 1 native thread. Mesh
 | absorber | 4 | 5 | 3.67492 | 2.77065 | 518.5 | 1.279× | 2.72e-15 | 1.77e-15 |
 | absorber | 8 | 5 | 2.66099 | 2.09590 | 518.5 | 1.691× | 2.72e-15 | 1.77e-15 |
 
+## Larger strip with no competing solver
+
+Linux x64, AMD EPYC 9V74 80-Core Processor, 1 BLAS thread, 1 native thread. Mesh at 3 GHz. 160 rows of width 49,536.
+
+| Medium | Lanes | Repeats | Wall s | CPU s | MiB | CPU ratio | Frobenius | Entry / peak |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| air | 2 | 5 | 1.56689 | 1.56925 | 518.3 | 1.000× | 4.21e-15 | 6.26e-16 |
+| air | 4 | 5 | 1.44793 | 1.45199 | 518.3 | 1.081× | 4.21e-15 | 6.26e-16 |
+| air | 8 | 5 | 1.37835 | 1.38287 | 518.3 | 1.135× | 4.21e-15 | 6.26e-16 |
+| coating | 2 | 5 | 1.53076 | 1.53277 | 519.4 | 1.000× | 5.67e-15 | 2.44e-15 |
+| coating | 4 | 5 | 1.25332 | 1.25559 | 519.4 | 1.221× | 5.67e-15 | 2.44e-15 |
+| coating | 8 | 5 | 1.19002 | 1.19354 | 519.4 | 1.284× | 5.67e-15 | 2.44e-15 |
+| absorber | 2 | 5 | 1.61887 | 1.61881 | 519.5 | 1.000× | 2.72e-15 | 1.77e-15 |
+| absorber | 4 | 5 | 1.41415 | 1.41454 | 519.5 | 1.144× | 2.72e-15 | 1.77e-15 |
+| absorber | 8 | 5 | 1.32025 | 1.32308 | 519.5 | 1.224× | 2.72e-15 | 1.77e-15 |
+
 Use the widest supported path for standard-order far pairs. Keep the paired path for unsupported processors. The first pilot alone was inconclusive. Simultaneous solver load varied strongly during the second comparison as well. These matrix errors measure agreement with the scalar code, independent of surface discretization error.
 
 ## Reproduce in tools/FULL_WAVE
@@ -44,6 +60,7 @@ Use the widest supported path for standard-order far pairs. Keep the paired path
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 nice -n 15 python -m checks.kernel_pair --ghz 1.5 --count 64 --repeats 4 --stages 3 4 5 >results/damped_pilot.jsonl
 nice -n 15 python -m checks.kernel_pair --ghz 3 --count 80 --repeats 5 --stages 3 4 5 >results/damped_3.jsonl
+python -m checks.kernel_pair --ghz 3 --count 80 --repeats 5 --stages 3 4 5 >results/damped_isolated.jsonl
 python -m checks.damped_report
 python -m unittest checks.test_wide checks.test_material_kernel checks.test_dual
 ```

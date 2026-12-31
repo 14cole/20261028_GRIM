@@ -127,6 +127,16 @@ git fetch --depth=1 origin 9f3ea0a0147df0587cea2e44eb8eae80a0510d09
 python -m checks.baseline_suite
 ```
 
+The named comparator branch advanced during testing. Its Python
+solver and the two libraries were unchanged at
+58baf5e7c132a64f4479396f77fff135e373bfc4. Check the three objects
+directly without switching branches.
+
+```bash
+git fetch --depth=1 --filter=blob:none --no-tags origin 58baf5e7c132a64f4479396f77fff135e373bfc4
+git diff --exit-code 9f3ea0a0147df0587cea2e44eb8eae80a0510d09 58baf5e7c132a64f4479396f77fff135e373bfc4 -- ../../GRIM_Backend/po/calculation/{full_wave.py,native/full_wave.linux-x86_64.so,native/full_wave.windows-amd64.dll}
+```
+
 The supplied assembly example is scaled uniformly from its 60-unit span
 to a length of 100 inches. There is no independently known exact field
 for that rocket. Score agreement separately from absolute accuracy.

@@ -72,6 +72,13 @@ The shared runs used reduced priority while the 10 GHz impedance run
 was active under a four-core quota. Expect delays and cache interference.""",file=out)
         for prefix,description in [('real','Lossless strips'),('lossy','Two-current strips')]:
             tables(out,prefix,('','3','_solo','3_solo'),description,commands)
+        if Path('results/six_lossy3_solo.jsonl').is_file():
+            print("""
+In isolation, eight lanes beat the paired path in the median CPU time
+for every combination here. Four lanes were slightly faster for the
+small electric-only and absorber strips, and on the larger coating
+strip. The fastest width therefore depends on the block and workload.
+These timings cover one processor model.""",file=out)
         print("""
 Use the widest supported routine for distant panels on this rule. The small
 concurrent trials gave mixed results. All widths use the same rule and the
