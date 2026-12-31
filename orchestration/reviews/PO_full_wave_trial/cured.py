@@ -1,0 +1,8 @@
+"""MESH.npy GHZ OUT.npz [PLACES=20] [WEIGHT=.01]: my own solver with E = 0 demanded at places inside as well (least squares), for mom_run.py's looks. Also tells the field left at as many other places inside."""
+import sys; from cure import *
+if __name__ == '__main__':
+    f = float(sys.argv[2]); opt = dict(a.split('=') for a in sys.argv[4:]); M = int(opt.get('PLACES', 20)); t = np.load(sys.argv[1]); B = Body(t); d, v, h = looks_of(az, el); L = np.concatenate([d, d]) @ TURN.T; E = np.concatenate([v, h]) @ TURN.T; k = 2 * math.pi * f * 1e9 / C0
+    b = time.time(); Z = B.Z(f); row = np.median(np.linalg.norm(Z[::37], axis=1)); lu = lu_factor(Z, overwrite_a=True, check_finite=False); del Z; V = B.rhs(f, L, E); X = lu_solve(lu, V, check_finite=False); a = time.time() - b; b = time.time()
+    p = inner_places(t, 2 * M); P = B.inside(f, p); e = np.stack([np.exp(1j * k * (L @ q))[None] * E.T for q in p]).reshape(-1, len(L)); q = 3 * M; x = remedy(B, lu, X, P[:q], e[:q], [float(opt.get('WEIGHT', .01)) * row / np.median(np.linalg.norm(P, axis=1))])[0]; c = time.time() - b
+    left = lambda x: np.sqrt((np.abs(e[q:] - P[q:] @ x) ** 2).reshape(M, 3, -1).sum(1).mean(0)); F = [-(V * y).sum(0).reshape(2, -1).T / (4 * np.pi) for y in (X, x)]; np.savez(sys.argv[3], F=F[1], F0=F[0], az=az, el=el, N=B.N); m = np.abs(dB(F[1]) - dB(F[0]))
+    print(sys.argv[1], f'{f:g} GHz, {B.N} unknowns: {a:.0f} s and {c:.1f} s for the remedy; field inside, largest look {left(X).max():.3f} before, {left(x).max():.3f} with it; it moves {100 * (m > 1).mean():.1f}% of the looks by more than 1 dB, {100 * (m > 3).mean():.1f}% by more than 3 dB, most {m.max():.1f} dB', flush=True)
