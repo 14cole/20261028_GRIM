@@ -94,3 +94,16 @@ first cross-compile. Fields saved locally to score after a finer reference
 is available. Do not assign them zero error. The other rows already
 include absolute errors, including the two >3 dB weak spindle samples.
 Workflow 52961674646 passed the current Windows quick and long checks.
+
+## Prototype decision
+
+`python -m checks.investigate`, `python -m checks.tables` and
+`python -m checks.meshes > results/geometry.jsonl` completed. See METHOD.md
+and results/INVESTIGATION.md for thresholds and counterexamples. Windows
+run 52961674646 also reproduced both libraries byte for byte.
+Choose RT0, analytic near moments, small closed-PEC CFIE share, exact
+connectivity, two-current material boundaries, direct factors and symmetry.
+Avoid blind interpolation. Next implement the fast metal system independently
+of the comparator. Then impedance and sheets, material junctions, spatial
+variation, optimization, challenge runs and handoff. Keep testing actual
+phase and weak returns, not just matrix residuals.

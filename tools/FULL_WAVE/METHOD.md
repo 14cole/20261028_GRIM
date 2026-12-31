@@ -120,3 +120,61 @@ Use the unscaled supplied reference bodies for comparisons with Mie
 and GHOST. The first sweep included light development activity and the
 first cross-compile on the same host. Use the suite in isolation for
 timing replication.
+
+## Decisions from the prototypes
+
+See [the complete experiment tables](results/INVESTIGATION.md) and raw
+JSON lines for wall time, peak memory and errors. These small experiments
+separate different causes of error. A modal test cannot rank production
+speed on a triangulated aircraft, and a matrix comparison cannot measure
+the error from moving a sharp rim. Only compare costs at a common passed
+error threshold, with the reference named.
+
+| Question | Evidence and decision |
+| --- | --- |
+| Closed PEC | The smallest electric modal pivot was 5.34e−6 over the size sweep. A magnetic share of 0.03 raised it to 0.03. The exact spherical radiation factor also vanishes at an interior mode and can conceal the problem. Use a small combined-field share on closed PEC and check actual fields across resonance. No jump term from a fictitious interior on open sheets. |
+| Material interface | In the modal perturbation test at ε = 12, PMCHWT, Müller and phase-weighted traces had worst errors of 0.30, 1.35 and 0.41 dB. At ε = 1.05 all three missed 3 dB. Use two independent electric and magnetic currents. Cancel identical regions explicitly and flag small contrast. The test perturbs matrices and does not prove superiority on general meshes. |
+| Layer treatment | At 0.05 free-space wavelengths, a normal-incidence input impedance in place of a physical shell missed by 19.4 dB for ε = 3−0.03j. Keep shell and impedance models distinct. |
+| Discontinuous elements | Driving the jump below 1e−4 with a broken half-function penalty took a condition number above a million compared with 35.2 for exact connectivity. Keep conforming fluxes, repair the geometry first. This was only a penalty trial, not a full nonmatching DG method. |
+| Near integration | At a gap of 0.02 base lengths the tensor rule of order 5 missed by 0.479 in relative Frobenius norm. Graded testing with analytic source moments missed by 0.000105, dropping to 0.00000106 at order 8. The same tensor rule at unit separation missed by only 2.76e−8. Switch by separation and electrical size. |
+| FE with boundary integral | Radial condensation at ε = 12 missed by 15.6 dB with 12 cells and 0.13 dB with 192 cells. This is a useful independent check. A conforming 3-D volume mesh would be needed to generalize it. |
+| Frequency shortcuts | For the dielectric trial, even a cubic spline at every fourth point missed by 15.97 dB. Testing midpoints exposed this failure. Use separate solves for requested frequencies. A nearby factor did precondition the small test, with 24 to 80 GMRES iterations total over eight incident waves. |
+
+### How to interpret the equation experiments
+
+For spherical order n, the radial unknown u solves a scalar Riccati–Bessel
+equation. Use state (u, u′/p), with prime in k₀r, p = ε for TM and μ for
+TE. Let Pᵣ project onto the regular radial solution along the outgoing one,
+and Pₕ = I−Pᵣ. At a dielectric boundary, a physical state t satisfies
+Pᵣ,air t = tinc and Pₕ,body t = 0. Compare the combination
+Pᵣ,air + W Pₕ,body with W = −I, diag(1/p,p), and −exp(−jπ/12) I.
+These isolate cancellation of the identity, cancellation of leading large
+order terms and phase weighting, respectively. The perturbation is an
+independent complex Gaussian draw per entry scaled by a prescribed fraction
+of each modal matrix norm. The direct determinant quotient is the reference.
+For the radial FE test, eliminate the interior piecewise linear nodes and
+match boundary flux and value to an exact exterior wave. For the volume
+trial, use isotropic electric dipoles and a volume-equivalent spherical
+self cell. Vary fill sampling separately from the number of cells.
+
+### Discretization and linear algebra selection
+
+| Trial | Finding and choice |
+| --- | --- |
+| Flat and curved triangles | At a 0.1 dB threshold and order 9, the coarsest curved RT0, BDM1 and RT1 passed with 30, 60 and 100 unknowns. None of the flat variants at that subdivision passed. RT1 reduced complex error on the curved geometry but increasing order on a flat geometry left a large bias. Use RT0 fluxes on arbitrary CAD triangles with feature grading. Reserve analytic curvature for verified special cases. |
+| Dense or iterative | At a 0.001 dB algebraic threshold all the direct solvers passed at 720 samples and relative compression tolerance 1e−5. Block-Jacobi GMRES took longer even for two columns. Retain dense direct factors on small problems. These are cold, small runs and are unsuitable for extrapolating timings. |
+| Symmetric factor | SYTRF reduced the arithmetic, but its LAPACK interface used the same full allocation and did not beat LU in this trial. The combined equation also loses transpose symmetry. |
+| Block and hierarchical compression | At 1e−5, the block factors retained 69.6% of full dense entries. The HODLR Woodbury recursion retained 185%. The SVD-based prototypes were slow. Reserve compression for larger systems with well-separated blocks. |
+| FMM and butterfly | At 0.7 wavelength width and relative error below 1e−5 the diagonal plane-wave expansion needed 126% of dense storage against 3.13% for SVD. At 48 wavelengths width, an isolated middle-level partition used 20.8% against 17.7% for SVD. This tests the primitive, not a multilevel FMM or complete butterfly factorization. |
+| Many looks | Fourier truncation retained 38 of 720 columns at 1e−5, against 36 from a full SVD. Neither saved time here. For larger systems favor symmetry and band-limited reconstruction with a direct check. |
+| Mirrors | One plane reduced matrix entries by half, three planes to one eighth. Worst power differences were below 3e−8 dB. Do the reduction before assembly. |
+| Volume | For ε = 8, even 8 cells across with subcell fill missed by 4.16 dB and the relative complex error exceeded unity. Keep volume discretization separate from homogeneous transmission and require explicit resolution checks. |
+
+The element experiment uses surface Piola maps, a Duffy fan for coincident
+panels and ordinary tensor rules between distinct panels. Neighbor errors
+there are mixed with basis errors. The solver study isolates algebra by
+reusing the same matrix and incident field for all methods. Reported
+factor fractions exclude input and temporary allocations, so inspect
+the measured resident sets before judging actual memory use. No full
+nonmatching discontinuous Galerkin, hierarchical butterfly, multilevel
+multipole or 3-D finite-element code is implied by the prototype rows.
