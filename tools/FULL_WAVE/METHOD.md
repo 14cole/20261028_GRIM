@@ -1159,6 +1159,26 @@ of incompatible layouts. In the symmetric join form the first inner
 product and release its basis before computing the second inverse
 image. This bounds the extra tall workspace by the larger child.
 
+An opt-in modification to the symmetric case reduces the work
+inside a child application when forming Yᵢ. In the left child the
+sources are on the right, so try the more distant left grandchild
+first. Reverse the spatial test on the other side. Factor the
+incident submatrix B as Q W to the smaller of 2e−6 and one fifth
+of the requested block tolerance. Apply that descendant factor to
+Q and expand with W. Compute both interface corrections p and q at
+full width. If a reduction succeeds, do not reduce its descendants
+again in the same substitution. If it fails, descend normally,
+trying again on smaller distant submatrices. The limit and the
+repeated sector trials are in [RESPONSE](results/RESPONSE.md).
+
+The option `compress_joins` is off by default. The stored factor
+sizes do not shrink. Reserve the ordinary solve workspace, one
+full rectangular residual, two copies of both low-rank factors
+and additional sketch and QR panels before attempting a reduction.
+Skip it if this would cause a new transfer to disk. The error is
+measured on B before applying the inverse. A poorly conditioned
+descendant can amplify it. The direct row checks are still needed.
+
 The sparse row permutations use signed lifts. Dense complex products
 inside the hierarchy use SciPy's BLAS, with strides checked before
 calling its Cython entry points. This avoids switching between the two

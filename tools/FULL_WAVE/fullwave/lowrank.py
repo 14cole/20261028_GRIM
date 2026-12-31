@@ -183,6 +183,75 @@ class Join:
         return x
 
 
+class Responses:
+    """Reduce far incident panels during construction of one reciprocal join.
+
+    Each trial has access to its original panel. A failed range test
+    or insufficient workspace simply leaves the full substitution in
+    place. No trial changes the interface rank, stored incident basis
+    or the right sides in the final far-field solve.
+    """
+    minimum = 900
+    batch = 64
+
+    def __init__(self,budget,base,tolerance,cancel):
+        self.budget,self.base = budget,base
+        self.tolerance,self.cancel = tolerance,cancel
+
+    def reduce(self,node,b):
+        """Return true only after overwriting b with a lifted solution."""
+        n,k = b.shape
+        if n<self.minimum:
+            return False
+        work = node.bytes/(n*b.itemsize)
+        limit = int(.9*min(.48*k,k*work/(work+3*k)))
+        if limit<48:
+            return False
+        # Hold the normal substitution allowance throughout. Add one
+        # full residual or lifted image, two copies of both factors,
+        # sketch, QR and projection panels. A successful solve of U has
+        # fewer columns and uses the ordinary substitution workspace.
+        extra = (n*k+(2*limit+3*self.batch)*(n+k))*b.itemsize
+        info = self.budget.responses
+        if self.base+extra>self.budget.room:
+            info['memory_skips'] += 1
+            return False
+        self.budget.need(self.base+extra)
+        info['attempts'] += 1
+        start = perf_counter()
+        trial = approximate(b,self.tolerance,limit,self.cancel,batch=self.batch)
+        info['projection_s'] += perf_counter()-start
+        if trial is None:
+            return False
+        u,w,err = trial
+        x = node.solve(u,self.cancel)
+        start = perf_counter()
+        b[:] = product(x,w,self.cancel)
+        info['lift_s'] += perf_counter()-start
+        info['accepted'] += 1
+        info['input_columns'] += k
+        info['solved_columns'] += len(w)
+        info['maximum_error'] = max(info['maximum_error'],err)
+        return True
+
+    def inverse(self,node,b,left):
+        """Apply the child factor. A left child faces sources to its right."""
+        if not isinstance(node,SymmetricJoin):
+            return node.solve(b,self.cancel)
+
+        def visit(child,part,is_left):
+            # The leftmost grandchild is farthest from a source to
+            # the right. Reverse the condition for sources to the left.
+            if left==is_left and self.reduce(child,part):
+                return
+            if isinstance(child,SymmetricJoin):
+                child.solve(part,self.cancel,overwrite=True,visit=visit)
+            else:
+                child.solve(part,self.cancel,overwrite=True)
+
+        return node.solve(b,self.cancel,visit=visit)
+
+
 class SymmetricJoin:
     """Join two complex symmetric blocks with upper corner U V.
 
@@ -190,16 +259,18 @@ class SymmetricJoin:
     U.T A11^-1 b1 = Y1.T b1, and similarly for the second subdomain.
     Thus U and V can both be released once the small system is built.
     """
-    def __init__(self,left,right,corner,cancel):
+    def __init__(self,left,right,corner,cancel,responses=None):
         self.left,self.right = left,right
         self.n = left.n+right.n
         # Once G is available the first basis is no longer needed.
         # Release it before computing the second inverse image.
-        self.y1 = left.solve(corner.q,cancel)
+        self.y1 = (left.solve(corner.q,cancel) if responses is None else
+                   responses.inverse(left,corner.q,True))
         self.g = product(corner.q.T,self.y1,cancel)
         corner.q = None
         check(cancel)
-        self.y2 = right.solve(corner.v.T,cancel)
+        self.y2 = (right.solve(corner.v.T,cancel) if responses is None else
+                   responses.inverse(right,corner.v.T,False))
         self.f = product(corner.v,self.y2,cancel)
         small = product(self.f,self.g,cancel,negative=True)
         diag = np.arange(len(self.f))
@@ -210,7 +281,7 @@ class SymmetricJoin:
             a.nbytes for a in (self.y1,self.y2,self.f,self.g))
         self.pivot = min(left.pivot,right.pivot,self.inner.pivot)
 
-    def solve(self,b,cancel=None,*,overwrite=False):
+    def solve(self,b,cancel=None,*,overwrite=False,visit=None):
         from .blocked import subtract_product
         check(cancel)
         x = b if overwrite else np.array(b,dtype=self.y1.dtype,order='F',copy=True)
@@ -218,8 +289,12 @@ class SymmetricJoin:
         g = product(_resident(self.y1).T,u,cancel)
         p = self.inner.solve(product(_resident(self.y2).T,v,cancel)-product(self.f,g,cancel),cancel)
         q = g-product(self.g,p,cancel)
-        self.left.solve(u,cancel,overwrite=True)
-        self.right.solve(v,cancel,overwrite=True)
+        if visit is None:
+            self.left.solve(u,cancel,overwrite=True)
+            self.right.solve(v,cancel,overwrite=True)
+        else:
+            visit(self.left,u,True)
+            visit(self.right,v,False)
         subtract_product(_resident(self.y1),p,u,cancel)
         subtract_product(_resident(self.y2),q,v,cancel)
         return x

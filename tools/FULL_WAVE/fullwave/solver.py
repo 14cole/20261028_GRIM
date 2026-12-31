@@ -72,12 +72,13 @@ class Options:
     fin_refine: bool | None = None
     power_check: str | None = None
     air_reference: bool | None = None
+    compress_joins: bool = False
 
     def settings(self):
         # Strings such as "false" are truthy in Python. Catch type mistakes
         # here, before a flag can change the geometry or the solution method.
         for name in ('symmetry','align','angular_interpolation','fit','gap_refine',
-                     'verify','strict','pack_scratch','smooth_rings'):
+                     'verify','strict','pack_scratch','smooth_rings','compress_joins'):
             if type(getattr(self,name)) is not bool:
                 raise ValueError(f"{name} must be true or false")
         for name in ('cache_waves','band_mesh','compress_rhs','volume_extrapolate','fin_refine','air_reference'):
@@ -106,6 +107,10 @@ class Options:
             raise ValueError("Algorithm must be auto, dense, hierarchical, axial, symmetric or cyclic")
         if self.algorithm=='cyclic' and (not self.symmetry or self.scratch_dir or self.precision=='mixed'):
             raise ValueError("Cyclic modes require symmetry and in-memory double precision")
+        if self.compress_joins and (self.algorithm!='symmetric' or self.precision=='double'
+                                    or self.rank_tolerance<1.e-5):
+            raise ValueError("compress_joins requires the symmetric algorithm, "
+                             "auto or mixed precision and rank_tolerance >= 1e-5")
         if self.scratch_gb is not None and (self.scratch_dir is None or
                 self.algorithm not in ('hierarchical','axial','symmetric') or
                 not .001<=self.scratch_gb<1.e6):
@@ -658,6 +663,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             m.notes.append("Packed off-diagonal work arrays use 24-bit components. "
                            "Disk forecast assumes ordinary storage")
         hierarchy['cache_waves'] = options.cache_waves
+        if options.compress_joins:
+            hierarchy['compress_joins'] = True
+            m.notes.append("Trial low-rank substitution of distant columns during symmetric factorization")
         if (hierarchy['disk'] and options.cache_waves and len(sizes)>1 and
                 hierarchy['chunk']<looks):
             hierarchy['wave_allowance'] = n*2*looks*16*(2 if operator.share or not mono else 1)
@@ -882,6 +890,8 @@ def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,
                        dense_strips=guard.dense,max_remainder=guard.remainder)
         if guard.row_interpolation['attempts']:
             summary['row_interpolation'] = guard.row_interpolation
+        if summary.get('compress_joins'):
+            summary['responses'] = guard.responses
         if guard.reciprocal['attempts'] or guard.reciprocal['memory_skips']:
             summary['reciprocal_leaves'] = guard.reciprocal
         if stats.wave_cache:

@@ -2811,3 +2811,20 @@ Sanitized the two recorded field metrics with checks.release_report.
 Next add a bounded opt-in version of the tall projection and check
 it at all angles. Also retest the original join with fewer temporary
 arrays and complete the release report on Linux.
+
+## Optional compression of distant child solves
+
+Added `compress_joins` for the transpose-symmetric factor, off
+by default. The implementation follows the tall trial. Skip an
+attempt if its conservative additional allowance would displace
+a factor to disk. Do not compress a path twice in one application.
+Report projected inputs, reduced column counts, time and memory
+skips. The local bound precedes any inverse amplification. Keep
+the independent current check.
+
+All five `python -m unittest checks.test_responses -v` tests passed
+on Linux. Include both directions of incidence, final parent residual,
+refused ranks, cancellation, paging and a deliberately small budget.
+The first fine resin aircraft run shared the host with these brief
+one-thread tests. Full field comparisons and further cost controls
+follow before deciding whether to use this on the large impedance run.

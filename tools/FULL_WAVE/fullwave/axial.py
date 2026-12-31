@@ -494,7 +494,8 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
                    Budget(config['allocate']),cancel,Spool(files,config['disk']) if files else None,
                    symmetric,config.get('ram_retention_limit',0),
                    pack_scratch=config.get('pack_scratch',False),
-                   regional=len(getattr(operator,'ops',()))>1)
+                   regional=len(getattr(operator,'ops',()))>1,
+                   compress_joins=config.get('compress_joins',False))
     # Stratified exact verification, independent of interpolation and HODLR.
     rng = np.random.default_rng(739)
     witness = np.zeros(len(raw),bool)

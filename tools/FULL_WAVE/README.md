@@ -573,6 +573,16 @@ It uses the axial shortcut when separated interaction blocks qualify.
 Small problems can take longer than dense LU. This option is incompatible
 with the default combined-field PEC test.
 
+For large reciprocal systems, `compress_joins=true` also tries to
+reduce the columns passed to distant child factors. It requires
+`algorithm="symmetric"`, automatic or mixed precision and
+`rank_tolerance` of at least 1e−5. This experimental option defaults
+to off. Inspect `hierarchy.responses` for attempted and accepted
+projections, memory skips and the largest local relative error.
+The [sector replays](results/RESPONSE.md) check the current residual
+on every row. Always compare the far fields with a run on the same
+mesh with the option off before relying on it in a new problem.
+
 The [10 GHz impedance test](results/LARGE_SKIN.md) includes the raw
 complex fields, peak RAM, temporary disk and timings by stage. It
 exceeded the one-hour goal. The [10 GHz PEC test](results/LARGE_PEC.md)

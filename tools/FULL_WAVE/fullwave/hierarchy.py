@@ -15,7 +15,7 @@ from scipy.sparse import csr_matrix
 
 from .assembly import reduce_rows
 from .disk import FactorStore, Packed, Spool, Stored, Triangle
-from .lowrank import Dense, Join, SymmetricJoin, approximate
+from .lowrank import Dense, Join, Responses, SymmetricJoin, approximate
 from .blocked import product
 from .topology import check
 
@@ -79,6 +79,8 @@ class Budget:
         self.compressed = self.dense = self.rank = 0
         self.remainder = 0.
         self.row_interpolation = dict(attempts=0,accepted=0,seconds=0.,maximum_error=0.)
+        self.responses = dict(attempts=0,accepted=0,memory_skips=0,input_columns=0,solved_columns=0,
+                              projection_s=0.,lift_s=0.,maximum_error=0.)
         self.reciprocal = dict(attempts=0,memory_skips=0,fallbacks=0,saved_bytes=0,
                                maximum_residual=0.,maximum_growth=0.)
         self.store = None
@@ -153,6 +155,7 @@ class Settings:
     retained_bytes: int = 0
     pack_scratch: bool = False
     regional: bool = False
+    compress_joins: bool = False
 
     def store(self,a,*,diagonal=False):
         if a is None:
@@ -568,10 +571,16 @@ class Node:
             # basis before the second inverse image is allocated.
             width = max(r,a.largest_rank,b.largest_rank)
             original = upper.bytes
-            cfg.budget.need((max(a.n,b.n)*r+7*r*width)*cfg.itemsize)
+            base = (max(a.n,b.n)*r+7*r*width)*cfg.itemsize
+            cfg.budget.need(base)
             if profile is not None:
                 profile.enter('join')
-            combined = SymmetricJoin(a,b,upper,cfg.cancel)
+            if cfg.compress_joins:
+                tol = min(2.e-6,.2*cfg.tolerance)
+                helper = Responses(cfg.budget,base,tol,cfg.cancel)
+                combined = SymmetricJoin(a,b,upper,cfg.cancel,helper)
+            else:
+                combined = SymmetricJoin(a,b,upper,cfg.cancel)
             if profile is not None:
                 profile.complete()
             cfg.budget.add(combined.bytes-a.bytes-b.bytes-original)
