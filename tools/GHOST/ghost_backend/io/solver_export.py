@@ -16,7 +16,9 @@ def export_solver_result(result, output_path, *, source_path='', history='', con
     )
     if result.get('metadata', {}).get('geometry_kind') == 'fastener':
         return [save_fastener_grim(bodies_from_bor_solver_result(result), output_path, source_path=source_path,
-                                   history=history, solver_diagnostics=bor_solver_diagnostics_by_frequency(result))]
+                                   history=history, solver_diagnostics=bor_solver_diagnostics_by_frequency(result),
+                                   skin_impedances={entry['frequency_ghz']: [[complex(*z) for z in row] for row in entry['skin_impedance']]
+                                                    for entry in result['metadata']['fastener_in_flat_skin']})]
     grid = context.get('radar_grid')
     if grid is None:
         raise ValueError('The BoR radar grid is unavailable; re-run the body before exporting it.')
