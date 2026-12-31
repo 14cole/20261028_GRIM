@@ -1,0 +1,122 @@
+# Numerical method and limits
+
+This directory is independent of GRIM at run time. The test programs use
+the checkout for reference fields, examples, file compatibility and a
+separate implementation to compare against. Index lengths in meters and
+frequencies in GHz at the public boundary.
+
+## Reference problem
+
+Use time dependence exp(+jωt), free-space wavenumber k₀ and impedance η₀.
+A transmitter at direction r sends a unit electric field
+Eᵢ(x) = p exp(+jk₀ r·x), η₀Hᵢ = −r × Eᵢ. The receiver direction s uses
+the same convention for its polarization vectors. In degrees converted to
+radians, r = (cos e cos a, cos e sin a, sin e), H = (−sin a, cos a, 0)
+and V = H × r. The first channel letter selects the receiving vector.
+Define F by Eₛ(Rs) ~ F(s) exp(−jk₀R)/R. The complex translation multiplier
+is exp(+jk₀(r+s)·d). Power is σ = 4π|F|².
+
+### Small dense comparator
+
+`checks/reference.py` solves the conducting electric field integral
+equation (EFIE) at supplied triangles. A current coefficient represents
+flux through a shared edge, in units with J = η₀ Jphysical. On either
+triangle T of area A with opposite vertex a, one half function is
+f(x) = ±(x−a)/(2A), with surface divergence ±1/A. The same coefficient
+enters both triangles with opposite signs. At a junction with m incident
+panels there are m−1 independent zero-sum fluxes. At a free edge there is
+no normal flux. All tests use a bilinear product, without conjugating the
+receive vector. Define G = exp(−jkR)/(4πR), R = |x−y|. In air,
+
+```text
+Zᵢⱼ = j k ∬ [ fᵢ(x)·fⱼ(y) − div fᵢ(x) div fⱼ(y)/k² ] G dSᵧ dSₓ
+Bᵢ(r,p) = ∫ fᵢ(x)·p exp(+jk r·x) dSₓ
+Z u = B(r,p)
+q·F(s) = −j k B(s,q)ᵀ u / (4π)
+```
+
+For a two-sided resistive sheet add ∫ (Zsheet/η₀) fᵢ·fⱼ dS to Z.
+This is the tangential electric field divided by the net sheet current.
+A conductor with an opaque impedance boundary has a different equation.
+The EFIE comparator is sensitive to interior eigenmodes of closed bodies
+and to poor scaling when k shrinks. Do not use its agreement alone as a
+certificate of accuracy.
+
+### Near-integral construction
+
+For each fixed test point x, project it onto the source triangle at p.
+Let h be its signed height and Ω the unsigned solid angle. Write Iₘ for
+the source integral of Rᵐ and Lₘ for the corresponding integral on an
+edge with signed outward distance d from p. Integrate the two-dimensional
+divergence of (y−p)Rᵐ to obtain
+
+```text
+I₋₁ = Σ d L₋₁ − |h| Ω
+I₀  = area
+Iₘ  = (Σ d Lₘ + m h² Iₘ₋₂)/(m+2)                 m ≥ 1
+∫ (y−p) Rᵐ dS = Σ ν Lₘ₊₂/(m+2)                ν = outward edge normal
+L₋₁ = [asinh(t / sqrt(d²+h²))] from start to end
+Lₘ  = ([t Rᵐ] + m(d²+h²)Lₘ₋₂)/(m+1)           m ≥ 1
+```
+
+The edge coordinate t is measured from the closest point on its infinite
+line. The limits are finite in the surface integral. Combine the moments
+with the Taylor coefficients of exp(−jkR). The Python comparator uses a
+graded Gauss rule on the testing triangle and independently averages the
+two testing orders for close pairs. It refuses panels beyond its permitted
+electrical length. It uses tensor Gauss on separated pairs.
+
+### Geometry
+
+Weld only coincident points and bounded clusters within the tolerance.
+Propagate face winding over shared edges. For each closed component use
+signed volume about a nearby point to fix global orientation. Edge counts
+do not detect interpenetration. Search bounding boxes by triangle size,
+test signed distances to each plane, and intersect the resulting intervals.
+Use separating edge axes in nearly coplanar cases. For finite-area PEC
+contacts, cut faces along opposing planes and coplanar edges, classify
+both sides of each remaining polygon by solid angle and split common
+edges at all coincident vertices. Recheck the manifold and intersections.
+Refuse unresolved topology. A buried PEC shell is electromagnetically
+invisible from outside an unbroken PEC enclosure.
+
+The remesher marks rims, sharp dihedrals and block seams before refinement.
+It splits long edges, collapses independent short edges subject to a link
+and orientation test, improves triangle quality by diagonal swaps, then
+relaxes points and projects them to the input skin or its sharp lines.
+A bounding volume hierarchy accelerates projections. Directional checks
+reduce jumps across thin sections. A large angle deficit protects a cone
+tip and reduces target spacing nearby. Projection and the symmetry check
+are sampled numerical safeguards. They do not establish a Hausdorff bound.
+
+## Reproducing the comparison
+
+From this folder in the pinned checkout, set OPENBLAS_NUM_THREADS,
+MKL_NUM_THREADS and OMP_NUM_THREADS to 4. Run
+
+```text
+python orchestration/checks/full_wave/bodies.py ../.. scratch/fixtures odd
+python -m checks.meshes
+python -m checks.investigate
+python -m checks.tables
+```
+
+The comparator at commit 9f3ea0a0147df0587cea2e44eb8eae80a0510d09
+is an external test dependency. Only run the following if you trust that
+commit and its prebuilt library. It needs Git, psutil and the GRIM
+checkout. The script extracts the baseline Python entry point and native
+library under ignored scratch and calls its own skin, sizing, remeshing,
+assembly, factor and field routines in a fresh process per case.
+
+```text
+git fetch --depth=1 origin 9f3ea0a0147df0587cea2e44eb8eae80a0510d09
+python -m checks.baseline_suite
+```
+
+The supplied assembly example is scaled uniformly from its 60-unit span
+to a length of 100 inches. There is no independently known exact field
+for that rocket. Score agreement separately from absolute accuracy.
+Use the unscaled supplied reference bodies for comparisons with Mie
+and GHOST. The first sweep included light development activity and the
+first cross-compile on the same host. Use the suite in isolation for
+timing replication.

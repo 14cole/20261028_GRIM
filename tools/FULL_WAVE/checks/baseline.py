@@ -1,0 +1,90 @@
+"""Benchmark pinned external baseline. Requires GRIM checkout, git, psutil.
+
+Fetch the two named blobs using git as described in METHOD.md. No baseline
+code enters the new solver. Execute only if you trust the pinned commit.
+"""
+import argparse
+import importlib.util
+from pathlib import Path
+import subprocess
+import sys
+from time import perf_counter
+
+import numpy as np
+from .metrics import report, score
+from orchestration.checks.full_wave import bodies
+
+ROOT = Path(__file__).resolve().parents[3]
+REV = '9f3ea0a0147df0587cea2e44eb8eae80a0510d09'
+sys.path[:0] = [str(ROOT), str(ROOT/'tools/GHOST')]
+
+
+def load():
+    folder = Path('scratch/baseline')
+    (folder/'native').mkdir(parents=True, exist_ok=True)
+    name = 'full_wave.windows-amd64.dll' if sys.platform == 'win32' else 'full_wave.linux-x86_64.so'
+    for file in ['full_wave.py', 'native/'+name]:
+        blob = subprocess.check_output(['git', 'show', REV+':GRIM_Backend/po/calculation/'+file])
+        (folder/file).write_bytes(blob)
+    spec = importlib.util.spec_from_file_location('baseline', folder/'full_wave.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def fixture(name, ghz):
+    from GRIM_Backend.geometry.surface import read_surface_blocks
+    if name == 'rocket':
+        t = read_surface_blocks(str(ROOT/'GRIM_Backend/assembly/example/rocket.stl'))[0]
+        return t*(.0254*100/60), np.arange(360.), np.zeros(360), None
+    path = Path('scratch/fixtures')/name
+    t = read_surface_blocks(str(path.with_suffix('.stl')))[0]
+    with np.load(path.with_suffix('.npz')) as data:
+        return t, data['az'], data['el'], data['field'][:, list(data['ghz']).index(ghz)]
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('name')
+    p.add_argument('ghz', type=float)
+    p.add_argument('--factor', type=float, default=1.)
+    p.add_argument('--plan', action='store_true')
+    p.add_argument('--limit', type=float, default=11., help='GiB, allocation guard')
+    p.add_argument('--compare')
+    p.add_argument('--save')
+    args = p.parse_args()
+    base = load()
+    from GRIM_Backend.po.calculation.mesh_estimate import MeshShape
+    t, az, el, truth = fixture(args.name, args.ghz)
+    r, _, _ = bodies.looks_of(az, el)
+    start = perf_counter()
+    shape = MeshShape(t)
+    skin = base.skin_of(shape)
+    side = base.Size.of(shape).side(args.ghz)*args.factor
+    mesh = base.even(skin, side)
+    system = base.System(mesh, args.ghz, threads=4)
+    gib = base._bytes(system.size, len(r))/2**30
+    if args.plan or gib > args.limit:
+        print(dict(case=args.name, ghz=args.ghz, dof=system.size, side=side, GiB=gib))
+        if not args.plan:
+            raise SystemExit('Baseline exceeds memory budget')
+        return
+    made = perf_counter()
+    system.fill()
+    filled = perf_counter()
+    system.factor()
+    factored = perf_counter()
+    field = system.fields(r)
+    done = perf_counter()
+    if args.compare:
+        truth = np.load(args.compare)[:, :2]
+    scores = score(field[:, :2], truth) if truth is not None else {'truth': 'pending'}
+    report('baseline', start, name=args.name, ghz=args.ghz, rev=REV, dof=system.size,
+           factor=args.factor, side=side, mesh_s=made-start, fill_s=filled-made,
+           factor_s=factored-filled, fields_s=done-factored, **scores)
+    if args.save:
+        np.save(args.save, field)
+
+
+if __name__ == '__main__':
+    main()

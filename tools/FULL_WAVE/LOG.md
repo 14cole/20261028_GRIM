@@ -83,3 +83,14 @@ candidate remesher preserves feature lines through splits, flips and
 link-checked collapses and projects to the input surface. Sector reflection
 uses sampled surface distances for each label, not just matching vertices.
 Windows jobs are requested by the branch-specific push workflow.
+
+## Baseline complete
+
+First sweep in results/baseline.jsonl, command `python -m checks.baseline_suite`.
+The 100-inch assembly example took 304.54 s and 5169.55 MiB at 3 GHz,
+965.55 s and 10417.44 MiB at 4 GHz. Four-thread EPYC 9V74 Linux host.
+These measurements include some contention during development and the
+first cross-compile. Fields saved locally to score after a finer reference
+is available. Do not assign them zero error. The other rows already
+include absolute errors, including the two >3 dB weak spindle samples.
+Workflow 52961674646 passed the current Windows quick and long checks.
