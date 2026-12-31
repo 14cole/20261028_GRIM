@@ -1,22 +1,22 @@
 # UPD-273, Assembly: fasteners from GHOST on curved skins
 
-GHOST session, commits `7d840d57`, `3692776d` and `9252c8a5`, [submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8242061664). Reviewed on 2026-12-31, on `main` with UPD-271 and 272.
+GHOST session, commits `7d840d57`, `3692776d` and `9252c8a5`, and `0e60f4b7` as the revision ([submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8242061664), [revision](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245452003)). Reviewed on 2026-12-31, on `main` with UPD-271 and 272.
 
-**Result: goes back once. It is right on spheres, around cylinders and on large noses, with a large gain there, and it leaves everything else as it was.**
-**On and behind slim noses, looks from the nose are worse than with no correction: V reads 4 to 6 dB too weak behind such a nose, before it was within about 2 dB.**
-**A trial that corrects this is ready, with its tests: [twist_and_slim_noses.diff](../curved_skins/twist_and_slim_noses.diff). It should go in before the merge, so that results change only once.**
+**Result: right, after one return.** Assembly now corrects a file from GHOST's run "Fastener in a flat skin" by itself for the bend of the skin at the place where it puts it.
+**Small fasteners on metal spheres and tubes: 93 to 100% of the looks are within 3 dB, before 25 to 100%. Seen from the nose on slim noses: V 60 to 85%, H 77 to 96%.**
+**Its limit is a fastener wide against its nose.** A real button head, 0.375 in wide, in the middle of a round nose is within 2 dB on noses 6 in wide or more and within 3.5 dB at 3 in, but up to 11 dB too strong at 1 in. The guide says so: on such noses solve nose and head together in GHOST.
 
-GHOST's run "Fastener in a flat skin" solves a fastener in a flat skin. Assembly now corrects such a file by itself for the bend of the skin at the place where it puts it.
+The first version went back because looks from the nose at slim noses were worse with it than with no correction. The revision takes over [the review's patch](../curved_skins/twist_and_slim_noses.diff) and adds the same for paint and coatings.
 
 ## How it was checked
 
 With [exact answers](../curved_skins/README.md) that were written without looking at the update: a very small metal half sphere on a sphere, on an endless cylinder, and anywhere on a round body with a nose, an edge or a rear end. They were checked once more against a full-wave solution that shares no code with GRIM, GHOST or them: a whole cone of 15 degrees with a tube, with and without a real half sphere of 0.05 wavelengths, one wavelength behind the bend. All looks within 20 dB of the strongest agree within 1 dB.
 
-"Within 3 dB" is the share of single looks above the fastener's own horizon and within 20 dB of the strongest one. Two numbers: E in the plane of the look and the skin's normal (V, the stronger one near the horizon) / E square to it (H). All at 10 GHz on bare metal if nothing else is said.
+"Within 3 dB" is the share of single looks above the fastener's own horizon and within 20 dB of the strongest one. Two numbers: E in the plane of the look and the skin's normal (V, the stronger one near the horizon) / E square to it (H). All at 10 GHz on bare metal if nothing else is said. On bare metal the revision gives the same as the review's patch, to 1e-15 on 50 sets of places and directions, so those tables hold for both.
 
-## What is right
+## Spheres and tubes, bare metal
 
-| Body | No correction | UPD-273 | With the trial |
+| Body | No correction | First version | Now |
 | --- | --- | --- | --- |
 | Sphere, radius 13 mm (nose 1 in wide) | 100 / 30% | 71 / 100% | 100 / 100% |
 | Sphere, 19 mm | 93 / 36% | 100 / 100% | 100 / 100% |
@@ -35,37 +35,24 @@ With [exact answers](../curved_skins/README.md) that were written without lookin
 | the same at a slant | 93 / 84% | 100 / 93% | 100 / 100% |
 | the same along it | 100 / 95% | 100 / 100% | 100 / 100% |
 
-Coated spheres of 50 and 150 mm (impedance 0.1+0.2j, 0.5 and 0.3−0.3j over 377 ohm): 100 / 100%. Coated cylinders of the same radii: 100 / 100% for the last two, and for the first 100 / 100% around them, 100 / 84 to 86% at a slant and 95 to 100% along them. The trial leaves coated skins as UPD-273 has them.
-
-Real fasteners from GHOST on spheres against GHOST's solution of both together, UPD-273 on Windows: a button head on a radius of 2 wavelengths and a rivet on one of 4: all looks within 3 dB, also with the trial. The rivet on 2 wavelengths: see "For information".
-
-**Nothing else changes.**
-
-- 228 random vehicles with other parts: every build the same as in `main`.
-- GHOST's files of a bare and of a coated fastener: the levels of the bare one are the same bit for bit, those of the coated one to rounding (2e-14). The only new entry is the skin's impedance.
-- [in_the_tab.py](in_the_tab.py): the window, a script, and the vehicle saved and opened again build the same. The window shows no new control and no warning, only "Corrected for the curve of the skin: FILE." under "Notes for the record".
-- [same_ways.py](same_ways.py): the same vehicle described in other ways (moved, turned, mirrored, in inches, in a folder, two copies, open mesh, coarse and uneven meshes, the outline of a body from GHOST in place of a mesh) gives the same as far as it did before.
-  One exception: a round fastener that is turned about its own axis changes by up to 1.0 dB, because the bends are measured in 16 directions from the part's x axis. With the trial 0.12 dB. A coarse mesh of 24 sides costs more with the trial, up to 2.2 dB (0.6 dB with UPD-273, 0.45 with no correction), one of 48 sides 0.5 dB.
-- The complete tests on Windows, together with UPD-271 and 272: passed. 2,529 random actions in the window: no error.
-
-## Finding: looks from the nose on slim noses
+## Slim noses, looks from the nose
 
 All looks within 20 degrees of the nose, all places on all bodies together (share within 3 dB, rms difference). A line is one place on one body in one polarization; "worse" means that its share is more than 5 points lower and its rms more than 0.2 dB higher than with no correction.
 
-| Bodies | No correction | UPD-273 | With the trial |
+| Bodies | No correction | First version | Now |
 | --- | --- | --- | --- |
-| 14 bodies with which the trial's numbers were chosen, V | 59.7%, 4.1 dB | **46.8%, 4.6 dB** | 84.9%, 2.3 dB |
+| 14 bodies with which the numbers of the correction were chosen, V | 59.7%, 4.1 dB | **46.8%, 4.6 dB** | 84.9%, 2.3 dB |
 | H | 77.3%, 2.8 dB | 84.3%, 2.2 dB | 95.7%, 1.5 dB |
 | lines that are worse, of 178 | | **93** | 1 |
 | 6 bodies not used for that, V | 64.7%, 3.6 dB | **45.6%, 4.3 dB** | 89.2%, 2.1 dB |
 | H | 81.6%, 2.2 dB | 87.1%, 2.1 dB | 100.0%, 1.2 dB |
 | lines that are worse, of 68 | | **38** | 0 |
 
-Over all looks above the horizon, on 5 and 6 bodies: V 76.9 and 78.5% with no correction, 72.4 and 72.7% with UPD-273, 91.6 and 93.7% with the trial; H 70.8 and 72.1%, 96.4 and 96.5%, 96.4 and 97.7%. Worse lines 14 of 60 and 19 of 62, with the trial none.
+Over all looks above the horizon, on 5 and 6 bodies: V 76.9 and 78.5% with no correction, 72.4 and 72.7% with the first version, 91.6 and 93.7% now; H 70.8 and 72.1%, 96.4 and 96.5%, 96.4 and 97.7%. Worse lines 14 of 60 and 19 of 62, now none.
 
 Single bodies, looks within 20 degrees of the nose, V / H, least to most over the places:
 
-| Body | No correction | UPD-273 | With the trial |
+| Body | No correction | First version | Now |
 | --- | --- | --- | --- |
 | Cone of 15 degrees, radius 38 mm: on it | 41 to 56 / 100% | 27 to 34 / 95 to 98% | 64 to 83 / 100% |
 | behind it | 81 to 90 / 53 to 89% | 23 to 33 / 42 to 88% | 82 to 100 / 100% |
@@ -85,28 +72,64 @@ Single bodies, looks within 20 degrees of the nose, V / H, least to most over th
 | behind it | 75 / 77% | 18 / 75% | 100 / 100% |
 | not used: ogive, 127 mm, 600 mm long, 3 GHz: on it | 55 to 80 / 100% | 18 to 40 / 58 to 99% | 80 to 96 / 100% |
 
-Straight from the nose, V, Assembly less exact, median within 2 degrees: one wavelength behind the cone of 15 degrees and 38 mm +1.2 dB with no correction, −4.4 with UPD-273, +0.7 with the trial; two wavelengths behind the ogive of 304 mm +0.1, −5.0 and +1.6 dB.
+Straight from the nose, V, Assembly less exact, median within 2 degrees: one wavelength behind the cone of 15 degrees and 38 mm +1.2 dB with no correction, −4.4 with the first version, +0.7 now; two wavelengths behind the ogive of 304 mm +0.1, −5.0 and +1.6 dB.
 
-**Cause.** For V, any bend takes 6 dB off the return at the horizon, however slight the bend is. That is right where the skin turns away as on a cylinder, or on a sphere that is large against the wavelength. On a slim round nose the wave closes in around the body from the sides, which makes the field on the skin stronger, by up to 3 dB both ways on the nose and another 1 to 2 dB along the tube behind it. That is most of what the bend takes. On large noses it is over again: behind a cone of 200 mm and 12 degrees UPD-273 is right.
+**Cause.** For V, any bend took 6 dB off the return at the horizon, however slight the bend was. That is right where the skin turns away as on a cylinder, or on a sphere that is large against the wavelength. On a slim round nose the wave closes in around the body from the sides, which makes the field on the skin stronger, by up to 3 dB both ways on the nose and another 1 to 2 dB along the tube behind it.
 
-## The trial
+## Coatings
 
-[twist_and_slim_noses.diff](../curved_skins/twist_and_slim_noses.diff) goes on top of `main` + UPD-273. It changes bare metal only; coated skins stay exactly as in UPD-273, because there V weakens along the skin as H does, and both changes made it worse.
+The small half sphere on coated bodies, impedance over 377 ohm: 0.05j, 0.1, 0.1j, 0.1+0.2j, 0.5 and 0.3−0.3j on spheres and cylinders of 50 and 150 mm radius (12 cases each, all looks above the horizon; share within 3 dB, V / H, least to most, and the largest difference):
 
-1. **Slim noses.** V's change (bent less flat) is multiplied by `max(0, 1 − 2/(k·blunt))`. `blunt` is the turn of the skin ahead, in radians, over the bend of the skin across the way, both measured on the mesh for each direction. The turn is taken at the largest distance at which the skin has fallen by no more than 0.7 of the radius across the way. A skin that isn't round across the way keeps the full change.
-2. **Looks at a slant to a tube or a cone.** There the creeping wave twists, which bends it more and mixes the two polarizations (P. H. Pathak, N. Wang, W. D. Burnside and R. G. Kouyoumjian, "A uniform GTD solution for the radiation from sources on a convex surface", 1981). With `κ` the bend toward the look, `τ` half its slope over the angle around the part, `G = τ²/κ`, and `c` the sine of the look's height, the bend that counts is `κ + c²G`; with `Δ = (H_bent − H_flat) − c·(V_bent − V_flat)` the wave V makes `V_bent + cG/κe·Δ` and `−cτ/κe·Δ`, the wave H `H_bent − c²G/κe·Δ` and `−τ/κe·Δ`. A round part gets a small cross-pol that way.
-3. **The 16 directions begin at the one along which the skin bends least**, such as the length of a tube, however the part is turned.
-4. A least bend of up to 0.02 of the largest counts as none (a tube is straight up to its ends), and the twist is at most what the measured bends allow. Beside edges and fins the bends follow no smooth law.
+| | No correction | First version | Now |
+| --- | --- | --- | --- |
+| Spheres | 53 to 95 / 46 to 61%, 53 dB | 100 / 100%, 2.1 dB | 100 / 100%, 1.8 dB |
+| Cylinders, looks around them | 36 to 90 / 25 to 39%, 53 dB | 100 / 100%, 1.9 dB | 100 / 100%, 1.9 dB |
+| at a slant | 70 to 100 / 63 to 88%, 33 dB | 100 / 78 to 100%, 16 dB | 100 / 80 to 100%, 17 dB |
+| along them | 88 to 100 / 83 to 100%, 41 dB | 95 to 100 / 83 to 100%, 37 dB | 98 to 100 / 83 to 100%, 35 dB |
 
-Its tests are in the diff: 9 in `test_curved_skin.py` (7 before; one held the old rule that nothing changes along a tube, now it is checked against the exact series) and a fastener on a slim nose through Assembly in `test_assembly_features.py`, which fails on UPD-273 with V −3.8 and −3.3 dB at 2 and 5 degrees above the skin. All pass on Python 3.11 and 3.13.
+What is left at a slant and along them is H low above skins with 0.1j and 0.1+0.2j. On the cylinder of 150 mm with 0.1j its share falls from 87 to 80%, while its phase is right now (before 54 to 68 degrees off).
 
-The guides' sentences still hold. The table in the Assembly guide with noses 1 to 12 in wide should be measured again: on small spheres the trial gives more (13 mm radius, V at the horizon −4.3 dB with UPD-273, +0.5 with the trial).
+Coated slim noses, looks within 20 degrees of the nose (cone of 15 degrees and 38 mm with 0.1+0.2j, 0.3−0.3j and 0.5, ogive of 50 mm with 0.1+0.2j): V 34.5% with no correction, 64.3% with the first version, 80.9% now; H 43.9, 80.8 and 88.8%. One place got worse, half a wavelength behind the bend of the cone with 0.1+0.2j: 94 / 100 to 61 / 69% (14 / 3% with no correction).
+
+## Real fasteners
+
+**A button head in the middle of a round nose** with a tube behind it: 0.375 in wide, 0.1 in high, against GHOST's solution of nose and head together ([head_on_nose.py](head_on_nose.py)). The skin falls away under the head, so each cell has two numbers: the head on the very top of the nose with a wall down to the skin, and the head with its rim on the skin. Largest difference from straight on down to 1 degree above the skin:
+
+| Width of the nose | V, no correction | V, first version | V, now | H, no correction | H, both versions |
+| --- | --- | --- | --- | --- | --- |
+| 12 in | 6.0, 6.5 dB | 0.2, 0.7 dB | 0.7, 1.1 dB | 38, 37 dB | 1.1, 1.3 dB |
+| 6 in | 5.9, 6.8 dB | 0.3, 1.0 dB | 1.0, 1.9 dB | 42, 41 dB | 0.8, 1.5 dB |
+| 3 in | 5.8, 7.6 dB | 0.6, 1.8 dB | 1.8, 3.5 dB | 47, 45 dB | 0.5, 1.5 dB |
+| 1.5 in | 5.7, 9.0 dB | 1.4, 3.6 dB | 3.5, 6.8 dB | 54, 50 dB | 3.7, 2.8 dB |
+| 1 in | 6.4, 11.4 dB | 1.7, 5.9 dB | 5.6, 10.6 dB | 59, 52 dB | 5.8, 4.6 dB |
+
+With the head on top, V agrees with the table in the guide within 1 dB; H comes out up to 3.6 dB better here. On the small noses the first version was closer. That was luck, as a very small part on the same noses shows, in the middle, 30 and 60 degrees from it (exact answer, V / H, least of the three places; [near_ends.py](../curved_skins/near_ends.py) `round:RADIUS`):
+
+| Width of the nose | No correction | First version | Now |
+| --- | --- | --- | --- |
+| 1 in | 95 / 48% | 89 / 95% | 99 / 95% |
+| 1.5 in | 93 / 56% | 96 / 96% | 100 / 96% |
+| 3 in | 86 / 67% | 100 / 100% | 100 / 100% |
+| 6 in | 86 / 74% | 100 / 100% | 100 / 100% |
+
+In the middle of the 1 in nose, low above the skin, the first version is 3 to 4 dB too weak and the revision 1 to 2 dB too strong. What is left with the real head comes from its size: with its rim on the skin it is 4 dB too strong straight on too, where nothing is corrected.
+
+On spheres against GHOST's solution of both together, on Windows (typical and largest difference at elevation 0):
+
+| Fastener | Sphere | V | H |
+| --- | --- | --- | --- |
+| Metal half sphere, 0.1 wavelengths high | 2 wavelengths | 0.6, 1.1 dB | 0.8, 1.8 dB |
+| Metal rivet with a drive hole and an open gap | 2 wavelengths | 2.1, 2.5 dB | 3.0, 3.2 dB |
+| the same | 4 wavelengths | 1.1, 1.3 dB | 1.6, 1.9 dB |
+| Rivet under a coating | 2 wavelengths | 0.2, 1.4 dB | 0.9, 3.7 dB |
+
+The rivet on the smaller sphere reads 2 to 3 dB too weak at every look, also straight on (2.5 dB), where no correction acts: a rivet solved in a flat skin doesn't fit so small a sphere.
 
 ## Bodies that aren't round, edges, fins and other solids beside the fastener
 
 [any_shape.py](../curved_skins/any_shape.py): a small half sphere on bodies of about 3 wavelengths, against a full-wave solution of the body that I wrote for these reviews (not part of GRIM). On the short tube it agrees with the round-body currents within 0.6 dB. Share of all looks within 3 dB, VV / HH about the body's long axis:
 
-| Place | No correction | UPD-273 | With the trial |
+| Place | No correction | First version | Now |
 | --- | --- | --- | --- |
 | Short tube, on its side | 49 / 40% | 42 / 99% | 86 / 57% |
 | Tube with a pod, beside the pod | 45 / 26% | 40 / 67% | 73 / 44% |
@@ -123,24 +146,28 @@ The guides' sentences still hold. The table in the Assembly guide with noses 1 t
 | Channel, on its floor | 36 / 40% | 36 / 37% | 39 / 35% |
 | on the rim beside it | 50 / 14% | 47 / 18% | 55 / 18% |
 
-VV and HH together the trial is as good as no correction or better, but for the floor of the channel (2 points less). In one polarization alone it loses at most 5 points (HH on that floor) and 2 (HH between two fins). UPD-273 loses up to 15 points in VV (half round). On such short bodies the trial's HH is behind UPD-273's, see "What stays".
+VV and HH together it is as good as no correction or better, but for the floor of the channel (2 points less). In one polarization alone it loses at most 5 points (HH on that floor) and 2 (HH between two fins).
 
-On the flat round end of a tube of 15, 30 and 61 mm radius, near its middle and beside its edge, UPD-273 and the trial are alike: V within 10 degrees above the skin 8 to 10 dB too strong with no correction, 4 to 5 dB with either.
+On the flat round end of a tube of 15, 30 and 61 mm radius, near its middle and beside its edge, both versions are alike: V within 10 degrees above the skin 4 to 5 dB too strong, with no correction 8 to 10 dB.
 
-## What stays, also with the trial
+## Nothing else changes
 
-- Within about two wavelengths of a flat end, and on short thin tubes, the twist acts too early, as the wave needs some way along the tube before it has closed in: on the short tube H is up to 6 dB too strong 20 to 30 degrees off the axis and low. UPD-273 has V up to 16 dB too weak there.
-- Right behind a flat end V stays 3 to 4 dB too strong for looks from that end (9 to 10 dB with no correction).
+- 228 random vehicles with other parts, for each version other ones: every build the same as in `main`.
+- GHOST's files of a bare and of a coated fastener: the levels are the same (bare bit for bit, coated to 3e-16). The only new entry is the skin's impedance.
+- [in_the_tab.py](in_the_tab.py): the window, a script, and the vehicle saved and opened again build the same. The window shows no new control and no warning, only "Corrected for the curve of the skin: FILE." under "Notes for the record".
+- [same_ways.py](same_ways.py): the same vehicle described in other ways (moved, turned, mirrored, in inches, in a folder, two copies, open mesh, uneven meshes, the outline of a body from GHOST in place of a mesh) gives the same within 0.8 dB. A round part turned about its own axis changes by at most 0.12 dB (first version 1.0). Around a tube, a coarse mesh of 24 sides costs up to 2.2 dB, one of 48 sides 0.5 dB.
+- The complete tests: 128 of 128 files on Linux, all on Windows. The new tests also on Python 3.13. Random use of the window, 2,349 actions on Windows and 1,558 on Linux: no error.
+
+## How it works
+
+1. The bends are measured on the body's mesh, or on the outline of a body from GHOST, in 16 directions around the fastener, beginning with the one along which the skin bends least. V and H follow the creeping wave's known functions for that bend and the skin's impedance.
+2. **Slim noses.** V's change is multiplied by `max(0, 1 − 2/(k·blunt))`. `blunt` is the turn of the skin ahead, in radians, over the bend of the skin across the way. A skin that isn't round across the way keeps the full change.
+3. **Looks at a slant to a tube or a cone.** There the creeping wave twists, which bends it more and mixes the two polarizations (P. H. Pathak, N. Wang, W. D. Burnside and R. G. Kouyoumjian, "A uniform GTD solution for the radiation from sources on a convex surface", 1981). A coating mixes them less, by as much as it weakens V.
+
+## What stays
+
+- Within about two wavelengths of a flat end, and on short thin tubes, H is up to 6 dB too strong 20 to 30 degrees off the axis and low. Right behind a flat end V stays 3 to 4 dB too strong for looks from that end (9 to 10 dB with no correction).
 - On slim cones before the bend V is within 3 dB at 61 to 100% of the looks. H at 2 degrees above the skin is 3 dB too strong there (37 dB down).
 - One of the 178 lines is still worse than with no correction: V half a wavelength behind the cone of 10 degrees, 86 to 77%.
-- Coated slim noses are much better with UPD-273 than before (impedance 0.5, half a wavelength behind the cone of 15 degrees: 5 / 3% to 100 / 100%), but only 24 to 69% for V 2 to 4 wavelengths behind it.
-
-## For information
-
-- **Time.** 200 fasteners, 361 × 31 looks, 21 frequencies: 16 s before, 44 s with UPD-273, 51 s with the trial. `main` computes each orientation once and moves the result to all copies that share it. With the bends in the key every copy is computed anew: turning the polarizations, interpolating and correcting. The first two are the same for all copies of one orientation and could be kept.
-- **A bare rivet on a sphere of 2 wavelengths radius** against GHOST's full solution: V within 3 dB at 100% of the looks at elevation 0 (60% before), H at 31% (100% before), evenly 2.6 to 3.6 dB too weak. That is not the correction's fault: a rivet solved in a flat skin is 2.5 dB too weak on so small a sphere at every look, also straight on, where no correction acts. Before, the flat skin's excess near the horizon hid it. On 4 wavelengths it is 1.1 to 1.8 dB, and all looks are within 3 dB. With the trial H is within 3 dB at 54% of the looks at elevation 0, V still at 100%.
-- **A slight crease** reads like a steady bend: 15 degrees half a wavelength ahead, on a body that is flat across the way, −5.9 dB at 1 degree above the skin, exactly −4.3 dB. Only a lead.
-
-## Still to do after the revision
-
-The complete tests on Linux and Windows, Python 3.13, random use, the 228 random vehicles again, and these tables once more on the new commit.
+- **Time.** A build with 200 fasteners, 361 × 31 looks and 21 frequencies takes 50 s, before 17 s: every copy is now computed by itself.
+- A slight crease reads like a steady bend: 15 degrees half a wavelength ahead, on a body that is flat across the way, −5.9 dB at 1 degree above the skin, exactly −4.3 dB.

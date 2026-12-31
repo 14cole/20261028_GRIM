@@ -2,7 +2,7 @@
 
 **Everything these reviews found wrong in GRIM is corrected in `main`.** The three faults with bodies of several solids, [a flare that doesn't begin flush with the tube](#the-flare-an-edge-where-there-is-none), [a steep nose cone with a small gap at the joint](#steep-corners-at-a-joint-half-an-edge-or-none) and [a nose cone or boat tail that goes into the tube](#solids-that-go-into-each-other-no-edge-at-a-corner), are corrected since [UPD-263 and UPD-265](../../../reviews/UPD-263/README.md).
 
-The reviews: the first one below, [the extended one](#the-extended-investigation-44-also-on-91c53fe8), [the follow-up](#the-follow-up-f1-to-f8-comment), [the fourth](#the-fourth-review-r1-to-r7-comment-on-c7edff98), [the fifth](#the-fifth-review-r1-to-r8-comment-on-c7edff98), [the sixth](#the-sixth-review-r1-to-r10-comment-on-596312f7) [the seventh](#the-seventh-review-r1-to-r6-comment-on-41aabfea-the-po-solver-now-in-main), and further down the eighth to the [sixteenth](#the-sixteenth-review-r1-to-r6-comment).
+The reviews: the first one below, [the extended one](#the-extended-investigation-44-also-on-91c53fe8), [the follow-up](#the-follow-up-f1-to-f8-comment), [the fourth](#the-fourth-review-r1-to-r7-comment-on-c7edff98), [the fifth](#the-fifth-review-r1-to-r8-comment-on-c7edff98), [the sixth](#the-sixth-review-r1-to-r10-comment-on-596312f7) [the seventh](#the-seventh-review-r1-to-r6-comment-on-41aabfea-the-po-solver-now-in-main), and further down the eighth to the [nineteenth](#the-nineteenth-review-r1-to-r7-comment).
 
 2026-12-29, on 91c53fe8: Codex's report in three comments on [issue 81](https://github.com/14cole/20261028_GRIM/issues/81): [1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8197472775), [2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8197475200), [3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8197477644).
 The orchestrator session ran the scripts from it on the same version, and measured P2, P4 and P9 with [scripts of its own](scripts/). **No number of the surface or edge part is wrong.** Five small faults are left, sentences for the guide, and a known limit.
@@ -500,6 +500,17 @@ At 3 and 5 GHz the picture of the tenth review stands: there several solvers of 
 | [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8243546192), [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8243564231) | The field inside agrees with exact spheres and with direct integration; solving in sectors agrees with the full system | The method is sound |
 | [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8244323914) | Running three frequencies 0.1 MHz apart shows nothing after the remedy, also where single levels are still wrong | Not a test of accuracy |
 | [R7](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8244335769), [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8243949531) | Which of two designs returns more: 288 of 296 settled looks right. In the others both sets of currents agree with each other and are wrong, by up to 2.1 dB | Agreement of two runs doesn't prove a small difference between designs |
+
+## The nineteenth review, R1 to R7 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245509700))
+
+**It asks for no change in GRIM. It is about Codex's own solver, with the zero field inside from the eighteenth review.**
+
+| | Finding | What it means |
+|---|---|---|
+| [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245209057), [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245295697), [R7](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245412265) | On a shorter rocket, 66 x 8 in with four fins, it is within 3 dB of the finest reference in all looks at 5 and 7 GHz. At 3 GHz 8 of 432 looks miss, two directions more than 37 dB below the peak, with or without the zero field inside | The zero field inside cures false resonances only, not other errors |
+| [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245235896), [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245243334) | At 10 GHz every one of 864 looks is within 3 dB. Still each of the two sets of currents turns the order of two designs around in one direction. A finer reference leaves open an order that the eighteenth review had called wrong | Being within 3 dB in both runs doesn't tell which of two similar designs returns more |
+| [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245451139) | A spread of more than 0.5 dB between four variants of the solver flags all eight misses, with 44 false alarms. Only two of them are distinct | Too few cases to rely on it |
+| [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245480623) | At 5 GHz all 200 settled changes between designs come out in the right order, 50 of them distinct | Small changes are found where the levels are settled |
 
 ## Start
 

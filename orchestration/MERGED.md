@@ -2,6 +2,7 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-273 | **GHOST 2-D** · Assembly corrects fasteners from GHOST's "Fastener in a flat skin" for the curve of the body, by itself | [`6312c434`](https://github.com/14cole/20261028_GRIM/commit/6312c43428a4ee664236a4b226a226a34e881754) | 2026-12-31 |
 | UPD-272 | **PO Solver** · PO Solver: rounding no longer decides at elevation 0 of a level wing, and beside the foot of a fin | [`ababc8cf`](https://github.com/14cole/20261028_GRIM/commit/ababc8cf54623ebea83d1d17c0a793f17aa3f84a) | 2026-12-31 |
 | UPD-271 | **PO Solver** · PO Solver: "Solve the round body with GHOST" finds the body beside a large wing or uneven fins | [`b763b246`](https://github.com/14cole/20261028_GRIM/commit/b763b246a6029db967deef083aeade94eea87073) | 2026-12-31 |
 | UPD-270 | **GHOST 2-D** · GHOST round bodies: fasteners under light coatings and with narrow gaps | [`32429c8b`](https://github.com/14cole/20261028_GRIM/commit/32429c8b68443351cfbc8063fb934c0332da8e79) | 2026-12-31 |

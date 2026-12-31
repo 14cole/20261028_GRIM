@@ -5,6 +5,7 @@ A very small metal half sphere (0.02 wavelengths) on the skin of a metal round b
   end:RADIUS        the same tube, the part on its upper flat end: beside its middle, halfway and three quarters of the way to the edge; "up" is toward the middle there, "down" toward the edge beside it
   cone:RADIUS:DEG   a cone of this half angle on a tube 0.2 long; the part at a quarter, half and three quarters of the cone, half a wavelength above the bend, and 0.5, 1, 2 and 4 wavelengths below it, as far as the tube goes
   ogive:RADIUS:LENGTH  an ogive on a tube 0.2 long; the part at a quarter, half and three quarters of the ogive, and two wavelengths behind it
+  round:RADIUS      half a sphere on a tube 0.2 long; the part in the middle of this nose (0.05 wavelengths beside it), 30 and 60 degrees from there
 Told for the looks above the part's own horizon: the share within 3 dB for E in the plane of incidence and for E square to it, all together and in the lowest 20 degrees by the side the radar is on (toward
 the upper end, around the body, toward the lower end; medians in dB, Assembly less exact). EXACT keeps the exact answers. old: the part's file without the skin's impedance (nothing is corrected).
 ZETA: the skin of the body and of the file has this impedance over 377 ohm, such as 0.1+0.2j.
@@ -31,6 +32,9 @@ elif kind == 'end':
 elif kind == 'cone':
     lean = np.radians(sizes[1]); long = radius / np.tan(lean); corners = [(0, long), (radius, 0), (radius, -.2), (0, -.2)]; out = (np.cos(lean), np.sin(lean))
     places = [(f'{f:g} of the cone from its tip', (radius * f, long * (1 - f)), out) for f in (.25, .5, .75)] + [('half a wavelength before the bend', (radius - .5 * wave * np.sin(lean), .5 * wave * np.cos(lean)), out), *((f'{d:g} wavelengths behind the bend', (radius, -d * wave), (1., 0.)) for d in (.5, 1, 2, 4) if d * wave < .19)]
+elif kind == 'round':
+    t = np.linspace(0, np.pi / 2, 61); corners = [(0., radius), *zip(radius * np.sin(t[1:]), radius * np.cos(t[1:])), (radius, -.2), (0, -.2)]
+    places = [(told, (radius * np.sin(a), radius * np.cos(a)), (np.sin(a), np.cos(a))) for told, a in (('in the middle of the round nose', .05 * wave / radius), ('30 degrees from its middle', np.pi / 6), ('60 degrees from its middle', np.pi / 3))]
 else:
     long = sizes[1]; big = (radius ** 2 + long ** 2) / (2 * radius); z = np.linspace(long, 0, 61); r = np.sqrt(big ** 2 - z ** 2) - (big - radius); r[0] = 0.; corners = [*zip(r, z), (radius, -.2), (0, -.2)]
     places = [(f'{f:g} of the ogive from its tip', (np.sqrt(big ** 2 - (long * (1 - f)) ** 2) - (big - radius), long * (1 - f)), (np.sqrt(1 - (long * (1 - f) / big) ** 2), long * (1 - f) / big)) for f in (.25, .5, .75)] + [('two wavelengths behind the ogive', (radius, -2 * wave), (1., 0.))] * (2 * wave < .19)
@@ -55,7 +59,7 @@ print(f'{os.path.basename(tree)}: {name}, {ghz:g} GHz, k radius {k0 * radius:.0f
 for (title, (r, z), out), exact in zip(places, right):
     face = np.array([r * np.cos(np.pi / sides), 0., z]); normal = np.array([out[0], 0, out[1]])
     with open(at('points.csv'), 'w') as f: f.write('x,y,z,roll_x,roll_y,roll_z\n' + ','.join(repr(float(x)) for x in (face[0], 0, z, -out[1] * np.sin(roll), np.cos(roll), out[0] * np.sin(roll))) + '\n')
-    vehicle = Vehicle(at('body.grim'), at('body.stl'), units='meters'); vehicle.add_3d_part(at('part.grim'), at('points.csv'), onto_surface=kind == 'ogive'); built = vehicle.build(at(f'total_{len(os.listdir(folder))}.grim'))
+    vehicle = Vehicle(at('body.grim'), at('body.stl'), units='meters'); vehicle.add_3d_part(at('part.grim'), at('points.csv'), onto_surface=kind in ('ogive', 'round')); built = vehicle.build(at(f'total_{len(os.listdir(folder))}.grim'))
     grid = RcsGrid.load(str(built.features_only_output_path)); order = [list(map(str, grid.polarizations)).index(p) for p in ('VV', 'HH', 'VH')]; got = (np.asarray(grid.rcs)[:, ::-1, 0][:, :, order] / np.sqrt(4 * np.pi)).reshape(-1, 3)
     e = exact.transpose(1, 0, 2).reshape(-1, 3); rise = np.degrees(np.arcsin(np.clip(look @ normal, -1, 1))); lit = rise > .5
     way = unit(look - (look @ normal)[:, None] * normal + 1e-12); across = np.cross(normal, way); inside = np.cross(look, across); turned = np.stack([np.stack([(inside * v).sum(1), (inside * h).sum(1)], 1), np.stack([(across * v).sum(1), (across * h).sum(1)], 1)], 1)
