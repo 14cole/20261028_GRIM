@@ -122,6 +122,8 @@ At 5 GHz the tab says that the coated rocket needs about 30 GB, that 15 GB are f
 - Coatings that absorb next to nothing and have a negative or a large positive reactance, such as 5-150j or 5+400j ohm: one look of ten or more is over 3 dB off, on single bodies up to four of ten. It is a matter of the size of the triangles: on the disk 36 mm thick with 5+400j ohm 64% of the HH looks were within 3 dB, with half the side 99%. The guide names the negative ones only. The tab gives no warning, as the owner wanted.
 - Coated thin plates with a bare rim, as above.
 
+For the next update of the tab, whenever there is one: the guide could name coatings with next to no loss and a large positive reactance as well, and with **Full wave** the message for a material file that doesn't cover the frequency still says "The estimate needs ... GHz."
+
 ## Scripts
 
 Each says at its top how it is started. The first argument is the checkout of GRIM.
