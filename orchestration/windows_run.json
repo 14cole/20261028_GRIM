@@ -1,17 +1,46 @@
 {
   "suite": {
-    "include": []
+    "include": [
+      {
+        "version": "UPD-275",
+        "part": "tests",
+        "only": "1/3"
+      },
+      {
+        "version": "UPD-275",
+        "part": "tests",
+        "only": "2/3"
+      },
+      {
+        "version": "UPD-275",
+        "part": "tests",
+        "only": "3/3"
+      },
+      {
+        "version": "UPD-275",
+        "part": "probes"
+      }
+    ]
   },
   "ghost": {
     "version": []
   },
   "random": {
-    "version": []
+    "version": [
+      "UPD-275"
+    ],
+    "seed": [
+      6745
+    ]
   },
   "scripts": [
     {
-      "version": "UPD-274",
-      "script": "UPD-274/killed_early.py"
+      "version": "UPD-275",
+      "script": "UPD-274/on_windows.py"
+    },
+    {
+      "version": "UPD-275",
+      "script": "UPD-275/on_windows.py"
     }
   ]
 }
