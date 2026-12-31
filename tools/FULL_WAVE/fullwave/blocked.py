@@ -103,7 +103,7 @@ def _operand(a):
     return np.array(a,order='F',copy=True),b'N',a.shape[0]
 
 
-def product(a,b,cancel=None):
+def product(a,b,cancel=None,*,negative=False):
     """Ordinary matrix product in the same worker pool as SciPy QR and LU.
 
     Both inputs can be views of larger matrices. Only their accessed
@@ -113,17 +113,18 @@ def product(a,b,cancel=None):
     if (a.ndim!=2 or b.ndim!=2 or a.shape[1]!=b.shape[0] or a.dtype!=b.dtype or
             a.dtype not in (np.complex64,np.complex128) or
             min(*a.shape,*b.shape)<1 or max(*a.shape,*b.shape)>=2**31):
-        return a@b
+        return -(a@b) if negative else a@b
     m,k = a.shape
     n = b.shape[1]
     try:
         backend = blas(a.dtype==np.complex64)
     except UnsupportedABI:
-        return a@b
+        return -(a@b) if negative else a@b
     a,ta,ld = _operand(a)
     b,tb,rd = _operand(b)
     c = np.empty((m,n),dtype=a.dtype,order='F')
     left,right,out = a.ctypes.data,b.ctypes.data,c.ctypes.data
+    alpha = backend.neg if negative else backend.one
     # Split long products across output columns. If one column is
     # especially expensive, split the physical test rows as well.
     height = min(m,max(32,_PRODUCT_WORK//(32*k)))
@@ -133,7 +134,7 @@ def product(a,b,cancel=None):
         for col in range(0,n,width):
             check(cancel)
             cols = min(width,n-col)
-            backend._multiply(ta,tb,_i(rows),_i(cols),_i(k),backend.one,
+            backend._multiply(ta,tb,_i(rows),_i(cols),_i(k),alpha,
                               left+start*a.strides[0],_i(ld),right+col*b.strides[1],_i(rd),
                               backend.zero,out+(start+col*m)*c.itemsize,_i(m))
     return c
@@ -198,10 +199,13 @@ def subtract_product(a,b,dest,cancel=None):
     ld = _column_view(dest,kernel.dtype,n)
     if np.shares_memory(dest,a) or np.shares_memory(dest,b):
         raise ValueError("Aliased low-rank correction")
-    step = min(4096,max(64,320_000_000//(k*m)))
+    step = min(n,4096,max(64,_PRODUCT_WORK//(k*m)))
+    width = max(1,_PRODUCT_WORK//(k*step))
     for i in range(0,n,step):
-        check(cancel)
-        kernel.subtract(min(n-i,step),m,k,base+i*stride,n,rhs,k,dest.ctypes.data+i*stride,ld)
+        for col in range(0,m,width):
+            check(cancel)
+            kernel.subtract(min(n-i,step),min(m-col,width),k,base+i*stride,n,
+                            rhs+col*k*stride,k,dest.ctypes.data+(i+col*ld)*stride,ld)
 
 
 def substitute(a, piv, rhs, panel=384, cancel=None, *, overwrite=False):

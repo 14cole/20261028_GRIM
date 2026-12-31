@@ -34,6 +34,8 @@ class Blocked(unittest.TestCase):
             for a in cases(73,21):
                 for b in cases(21,48):
                     np.testing.assert_allclose(product(a,b),a@b,rtol=2.e-13,atol=1.e-13)
+                    np.testing.assert_allclose(product(a,b,negative=True),-(a@b),
+                                               rtol=2.e-13,atol=1.e-13)
         with patch('fullwave.blocked._PRODUCT_WORK',32*21*7):
             calls = 0
             def stop():
@@ -87,6 +89,7 @@ class Blocked(unittest.TestCase):
 
     def test_parent_slice(self):
         from fullwave.blocked import subtract_product
+        from unittest.mock import patch
         rng = np.random.default_rng(679)
         for dtype in [np.complex64,np.complex128]:
             for nb in [1,11]:
@@ -104,7 +107,8 @@ class Blocked(unittest.TestCase):
                 self.assertTrue(np.shares_memory(dst,result))
                 np.testing.assert_allclose(a@part,rhs,rtol=.00012,atol=.00012)
                 expected = part-a@rhs
-                subtract_product(a,rhs,part)
+                with patch('fullwave.blocked._PRODUCT_WORK',64*103*3):
+                    subtract_product(a,rhs,part)
                 np.testing.assert_allclose(part,expected,rtol=.00012,atol=.00012)
                 np.testing.assert_array_equal(dst[:22],original[:22])
                 np.testing.assert_array_equal(dst[125:],original[125:])
@@ -112,6 +116,34 @@ class Blocked(unittest.TestCase):
                     substitute(f,piv,part[::-1],overwrite=True)
                 with self.assertRaises(ValueError):
                     substitute(f,piv,f,overwrite=True)
+
+    def test_range_panels(self):
+        from unittest.mock import patch
+        from fullwave.lowrank import project
+        rng = np.random.default_rng(545)
+        bases = rng.normal(size=(137,15))+1j*rng.normal(size=(137,15))
+        data = rng.normal(size=(137,71))+1j*rng.normal(size=(137,71))
+        basis = np.linalg.qr(bases)[0]
+        v = basis.conj().T@data
+        expected = data-basis@v
+        for kind,tol in ((np.complex64,4.e-6),(np.complex128,1.e-13)):
+            a = np.array(data,dtype=kind,order='F')
+            q = np.array(basis,dtype=kind,order='F')
+            with patch('fullwave.lowrank._PROJECTION_WORK',137*15*7):
+                b,err = project(a,q,None)
+                np.testing.assert_allclose(b,v,rtol=tol,atol=tol)
+                np.testing.assert_allclose(a,expected,rtol=tol,atol=tol)
+                self.assertLess(abs(err/np.linalg.norm(expected)-1.),tol)
+                calls = 0
+                def stop():
+                    nonlocal calls
+                    calls += 1
+                    return calls>=4
+                a[:] = data
+                with self.assertRaises(InterruptedError):
+                    project(a,q,stop)
+                np.testing.assert_allclose(a[:,:7],expected[:,:7],rtol=tol,atol=tol)
+                np.testing.assert_array_equal(a[:,7:],data[:,7:].astype(kind))
 
     def test_iterative_refinement(self):
         from fullwave.direct import Stats,factor_and_solve

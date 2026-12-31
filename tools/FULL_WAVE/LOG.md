@@ -2001,3 +2001,34 @@ width and memory gates in the solver. One thread, Linux, python -m
 unittest checks.test_axial passed all seven cases including a split
 on each side and both declination paths. Next check the interruption
 intervals and embedded conducting sheets.
+
+## Work in progress after split assembly
+
+Windows run 53023798758 passed ac2120b. On Linux the range panel
+and signed Woodbury product tests passed, including stopping after a
+partial projection. A second panel size is under test. The largest
+10 GHz impedance run completed three sectors, with the original
+assembly code. The 4 GHz rim job is in the factor stage. Both use
+earlier libraries. Keep separate results files.
+
+Extended the homogeneous region solver to conducting sheets in one
+host. Verify the material around each sheet patch before forming any
+unknowns. For the hard inductive embedded sheet, the reduced-resolution
+pilot missed the spherical control. Corrected the local wave estimate
+to use the host impedance and retained the pilot for comparison.
+Full default and fine measurements are in progress. Test commands
+are in checks/embedded.py. The next investigations are wide vector
+integration for absorbing media and transfer of free sheet currents
+to the coupled volume problem.
+
+## Cancellation during projection
+
+Reproduced the original off-diagonal iteration on three physical
+strip matrices. See results/CANCEL.md and checks/stopwatch_report.py.
+Use the 640 M limit in the range projection. It used less CPU time
+than the smaller panel limit while still shortening long intervals
+between checks. Keep the existing limit for general products and
+apply it also to the Woodbury product and both axes of rectangular
+substitution updates. The one-thread Linux command at the end of
+the report passed all 24 tests. Next finish validating lossy
+integration and the sheet-in-medium solution.

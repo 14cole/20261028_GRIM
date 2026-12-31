@@ -1090,6 +1090,16 @@ the root can dominate even when the node count is nearly complete.
 The per-sector timer excludes the outer solver's preparation of
 the right-hand sides and checks after substitution.
 
+Before a range projection and again before updating the residual,
+check the cancellation callback. For a basis of k columns acting on
+h rows, split a long strip into panels of at most max(1, ⌊640·10⁶/(hk)⌋)
+columns. Accumulate the residual norm over the whole strip. Use the
+same tiled product routine for forming the negative Woodbury product
+as for other large products. A separate operation limit of about 320
+million complex multiply-adds applies there and to the rectangular
+updates in substitution. [The cancellation measurements](results/CANCEL.md)
+compare both panel settings with the original iteration.
+
 ### Storage precision for off-diagonal work files
 
 The [storage experiment](results/PACKING.md) compares fixed-point

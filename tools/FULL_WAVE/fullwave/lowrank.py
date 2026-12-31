@@ -9,6 +9,8 @@ from scipy.sparse import csr_matrix
 from .blocked import product
 from .topology import check
 
+_PROJECTION_WORK = 640_000_000
+
 
 def _resident(a):
     """At most one factor array is fetched for an individual BLAS operation."""
@@ -23,6 +25,34 @@ def sample_columns(width,k,rng,dtype):
     """Mix all columns. A signed sketch is cheaper than a dense random matrix."""
     signs = rng.choice([-1.,1.],width).astype(dtype)
     return csr_matrix((signs,(rng.integers(k,size=width),np.arange(width))),shape=(k,width))
+
+
+def project(a,q,cancel):
+    """Compute Q* A and replace A by the residual in cancellable panels.
+
+    A is a writable Fortran-order work array. Each column is independent.
+    Accumulate the norm of the entire residual, including the last panel.
+    """
+    h,w = a.shape
+    k = q.shape[1]
+    gemm = blas.get_blas_funcs('gemm',(a,))
+    width = max(1,_PROJECTION_WORK//(h*k))
+    b = np.empty((k,w),dtype=a.dtype,order='F')
+    residual = 0.
+    for first in range(0,w,width):
+        check(cancel)
+        cols = slice(first,first+width)
+        right = b[:,cols]
+        part = a[:,cols]
+        v = gemm(1.,q,part,trans_a=2,c=right,overwrite_c=True)
+        if v is not right:
+            right[:] = v
+        check(cancel)
+        r = gemm(-1.,q,right,1.,part,overwrite_c=True)
+        if r is not part:
+            part[:] = r
+        residual = math.hypot(residual,block_norm(part))
+    return b,residual
 
 
 def trim_projection(b,original,residual,tolerance):
@@ -53,7 +83,6 @@ def approximate(data, tolerance, limit, cancel, batch=48, seed=163, consume=Fals
     """
     h,w = data.shape
     a = np.asfortranarray(data) if consume else np.array(data,copy=True,order='F')
-    gemm = blas.get_blas_funcs('gemm',(a,))
     rng = np.random.default_rng(seed)
     original = block_norm(a)
     if original==0:
@@ -79,12 +108,11 @@ def approximate(data, tolerance, limit, cancel, batch=48, seed=163, consume=Fals
         omega = sample_columns(w,k,rng,a.dtype)
         y = (omega@a.T).T
         q = qr(y,mode='economic',overwrite_a=True,check_finite=False)[0]
-        b = gemm(1.,q,a,trans_a=2)
-        a = gemm(-1.,q,b,1.,a,overwrite_c=True)
+        b,remainder = project(a,q,cancel)
         rank += k
         us.append(q)
         vs.append(b)
-        residual = block_norm(a)/original
+        residual = remainder/original
         if residual<=tolerance:
             if trim:
                 keep,residual = trim_projection(b,original,residual,tolerance)
@@ -132,7 +160,7 @@ class Join:
         check(cancel)
         self.f = product(self.v2,self.y2,cancel)
         self.g = product(self.v1,self.y1,cancel)
-        small = blas.get_blas_funcs('gemm',(self.f,))(-1.,self.f,self.g)
+        small = product(self.f,self.g,cancel,negative=True)
         diag = np.arange(len(self.f))
         small[diag,diag] += 1.
         self.inner = Dense(small,cancel,consume=True)
@@ -173,7 +201,7 @@ class SymmetricJoin:
         check(cancel)
         self.y2 = right.solve(corner.v.T,cancel)
         self.f = product(corner.v,self.y2,cancel)
-        small = blas.get_blas_funcs('gemm',(self.f,))(-1.,self.f,self.g)
+        small = product(self.f,self.g,cancel,negative=True)
         diag = np.arange(len(self.f))
         small[diag,diag] += 1.
         self.inner = Dense(small,cancel,consume=True)
