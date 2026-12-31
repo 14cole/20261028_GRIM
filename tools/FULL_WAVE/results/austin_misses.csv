@@ -423,6 +423,8 @@ mag,IIF,2.56,meas.m1,12.0,VV,-4.63252,0
 mag,IIF,2.56,meas.m1,37.0,VV,3.51435,0
 mag,IIF,2.56,meas.m1,143.0,VV,4.65518,0
 mag,IIF,2.56,meas.m1,167.0,HH,-3.15252,0
+refined,IIE,2.56,meas.m1,79.5,HH,-3.0425,0
+refined,IIE,2.56,meas.m1,80.0,HH,-3.05886,0
 UT ref,IIC,2.56,meas.m1,11.5,VV,-3.63767,0
 UT ref,IIC,2.56,meas.m1,12.0,VV,-5.5219,0
 UT ref,IIC,2.56,meas.m1,12.5,VV,-14.9319,0

@@ -93,8 +93,10 @@ def main(files):
         line()
         line(f'{os.capitalize()} x64 on {cpu}, {threads} threads. Each command starts a new process. Wall '
              'time includes geometry construction and the full sweep. Peak memory is process high water. '
-             'The magnetic plate trials used a deliberately coarse target of 0.236 internal wavelengths '
-             'and overlapped lower-priority single-thread tests. Other trials also shared the host. '
+             'The mag plate trials use spacing 0.236 in the shortest material wavelength. '
+             'The refined trial uses 0.192 and standard grading. Both set their own spacing '
+             'and overlapped lower-priority checks. The refined run shared a four-core quota '
+             'with one-worker numerical tests, mesh plans and builds. Other trials also shared the host. '
              'The table above gives the errors for each run.')
         line()
         line('| Run | Target | GHz | Currents | s | MiB | Warning or refusal |')
@@ -130,7 +132,10 @@ def main(files):
         line('From tools/FULL_WAVE with thread counts set as in README.md. Network access is only needed for '
              'the initial download. Run these commands in Bash. Each group overwrites its own result file. '
              'The low and verify runs predate automatic rim refinement. Disable that rule explicitly '
-             'for the original IIB mesh. Current code may add diagnostics and change timings.')
+             'for the original IIB mesh. All runs use the original edge ordering on the '
+             'reported processor. The dispatch path matters as described in '
+             '[the stable mesh investigation](../checks/mesh_trace.py). Omit `--historical` '
+             'to test the current default. Current code may add diagnostics and change timings.')
         line()
         line('```bash')
         line('python -m checks.austin_download --descriptions')
@@ -139,7 +144,7 @@ def main(files):
             line('  export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1')
             for r in read(plans):
                 options = json.dumps(r['options'],sort_keys=True,separators=(',',':'))
-                line(f"  nice -n 15 python -m checks.austin {r['name']} --plan --options '{options}' || exit")
+                line(f"  nice -n 15 python -m checks.austin {r['name']} --historical --plan --options '{options}' || exit")
             line(f') >{plans}')
         for filename in files:
             seen = set()
@@ -148,7 +153,7 @@ def main(files):
                 if r['name']=='IIB' and 'fin_refine' not in opts:
                     opts['fin_refine'] = False
                 options = json.dumps(opts,sort_keys=True,separators=(',',':'))
-                cmd = f"python -m checks.austin {r['name']} --band {r['band']} --options '{options}'"
+                cmd = f"python -m checks.austin {r['name']} --historical --band {r['band']} --options '{options}'"
                 if cmd not in seen:
                     line(f"{cmd} {'>>' if seen else '>'} {filename}")
                     seen.add(cmd)

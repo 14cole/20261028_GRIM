@@ -24,6 +24,8 @@ def tables(name, band, source='both'):
     """Yield separate frequency groups, on the original half-degree samples."""
     almond = name.startswith('III')
     slot = f's1.fx{band+1}' if almond else 'sx1.'+['f9','f10','fx1','f11'][band]
+    if name.startswith('IV'):
+        slot = 's1.'+['fx1','f10','fx2','f11' if name=='IVC' else 'fx3'][band]
     tag = f"_rcs.{name[:-1]}.{name[-1]}.{slot}."
     by_freq = {}
     fetch('LICENSE.txt',offline=True)
@@ -34,7 +36,7 @@ def tables(name, band, source='both'):
             kind = Path(p).name.split('_')[0]
             # Exclude the larger measurement target, whose effective size
             # and file frequency differ from the named small almond.
-            if kind=='meas.m2' or source!='both' and not kind.startswith(source):
+            if kind in ('meas.m2','meas.m3') or source!='both' and not kind.startswith(source):
                 continue
             v, h = [np.loadtxt(archive.open(p[:-5]+ch+'.txt')) for ch in 'VH']
             if not np.array_equal(v[:,:3],h[:,:3]) or not np.isfinite([v,h]).all():
@@ -161,10 +163,13 @@ def trial(name,band,source,plan,options):
 
 if __name__=='__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('name')
+    p.add_argument('name',choices=['II'+c for c in 'ABCDEF']+['III'+c for c in 'ABCD'])
     p.add_argument('--band',type=int,choices=range(4),default=0)
     p.add_argument('--source',choices=('ref','meas','both'),default='both')
     p.add_argument('--plan',action='store_true')
+    p.add_argument('--historical',action='store_true',help='Replay the earlier processor-dependent mesh ordering')
     p.add_argument('--options',type=json.loads,default={})
     a = p.parse_args()
-    trial(a.name,a.band,a.source,a.plan,a.options)
+    from .mesh_trace import order
+    with order(not a.historical):
+        trial(a.name,a.band,a.source,a.plan,a.options)

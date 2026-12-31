@@ -35,6 +35,7 @@ The plates are 6 × 10.5 inches. IIA is a PEC sheet, IIB has 0.064 inch metal th
 | mag | IID | 2.56 | meas.m1 | 360 | 94.72% | 1 | 11.492 | 12° VV | 2 | 1 | 4.972 |
 | mag | IIE | 2.56 | meas.m1 | 722 | 75.90% | 3 | 3.079 | 80° HH | 0 | 0 | 0.000 |
 | mag | IIF | 2.56 | meas.m1 | 722 | 92.52% | 4 | 4.655 | 143° VV | 0 | 0 | 0.000 |
+| refined | IIE | 2.56 | meas.m1 | 722 | 76.18% | 2 | 3.059 | 80° HH | 0 | 0 | 0.000 |
 
 ## Benchmark computation against measurement
 
@@ -52,7 +53,7 @@ This comparison uses the same rule, with measurement as the denominator. It runs
 
 ## Resources and warnings
 
-Linux x64 on AMD EPYC 9V74 80-Core Processor, 4 threads. Each command starts a new process. Wall time includes geometry construction and the full sweep. Peak memory is process high water. The magnetic plate trials used a deliberately coarse target of 0.236 internal wavelengths and overlapped lower-priority single-thread tests. Other trials also shared the host. The table above gives the errors for each run.
+Linux x64 on AMD EPYC 9V74 80-Core Processor, 4 threads. Each command starts a new process. Wall time includes geometry construction and the full sweep. Peak memory is process high water. The mag plate trials use spacing 0.236 in the shortest material wavelength. The refined trial uses 0.192 and standard grading. Both set their own spacing and overlapped lower-priority checks. The refined run shared a four-core quota with one-worker numerical tests, mesh plans and builds. Other trials also shared the host. The table above gives the errors for each run.
 
 | Run | Target | GHz | Currents | s | MiB | Warning or refusal |
 |:---|:---|---:|---:|---:|---:|:---|
@@ -70,6 +71,7 @@ Linux x64 on AMD EPYC 9V74 80-Core Processor, 4 threads. Each command starts a n
 | mag | IID | 2.56 | 58368 | 121.87 | 646.8 | High material contrast. Check the fields with finer interior resolution / Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes |
 | mag | IIE | 2.56 | 56760 | 280.29 | 960.8 | High material contrast. Check the fields with finer interior resolution / Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes |
 | mag | IIF | 2.56 | 86232 | 617.11 | 1853.7 | High material contrast. Check the fields with finer interior resolution / Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes |
+| refined | IIE | 2.56 | 97140 | 690.74 | 1995.0 | High material contrast. Check the fields with finer interior resolution |
 
 ## Initial magnetic plate plans
 
@@ -83,29 +85,30 @@ Same Linux processor and quota. One BLAS thread and four native threads, low pro
 
 ## Reproduce
 
-From tools/FULL_WAVE with thread counts set as in README.md. Network access is only needed for the initial download. Run these commands in Bash. Each group overwrites its own result file. The low and verify runs predate automatic rim refinement. Disable that rule explicitly for the original IIB mesh. Current code may add diagnostics and change timings.
+From tools/FULL_WAVE with thread counts set as in README.md. Network access is only needed for the initial download. Run these commands in Bash. Each group overwrites its own result file. The low and verify runs predate automatic rim refinement. Disable that rule explicitly for the original IIB mesh. All runs use the original edge ordering on the reported processor. The dispatch path matters as described in [the stable mesh investigation](../checks/mesh_trace.py). Omit `--historical` to test the current default. Current code may add diagnostics and change timings.
 
 ```bash
 python -m checks.austin_download --descriptions
 (
   export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-  nice -n 15 python -m checks.austin IID --plan --options '{"algorithm":"symmetric","quality":"survey","scratch_dir":"scratch","spacing":0.236}' || exit
-  nice -n 15 python -m checks.austin IIE --plan --options '{"algorithm":"symmetric","quality":"survey","scratch_dir":"scratch","spacing":0.236}' || exit
-  nice -n 15 python -m checks.austin IIF --plan --options '{"algorithm":"symmetric","quality":"survey","scratch_dir":"scratch","spacing":0.236}' || exit
+  nice -n 15 python -m checks.austin IID --historical --plan --options '{"algorithm":"symmetric","quality":"survey","scratch_dir":"scratch","spacing":0.236}' || exit
+  nice -n 15 python -m checks.austin IIE --historical --plan --options '{"algorithm":"symmetric","quality":"survey","scratch_dir":"scratch","spacing":0.236}' || exit
+  nice -n 15 python -m checks.austin IIF --historical --plan --options '{"algorithm":"symmetric","quality":"survey","scratch_dir":"scratch","spacing":0.236}' || exit
 ) >results/mag_plan.jsonl
-python -m checks.austin IIA --band 0 --options '{}' > results/austin_low.jsonl
-python -m checks.austin IIB --band 0 --options '{"fin_refine":false}' >> results/austin_low.jsonl
-python -m checks.austin IIC --band 0 --options '{}' >> results/austin_low.jsonl
-python -m checks.austin IIIA --band 0 --options '{}' >> results/austin_low.jsonl
-python -m checks.austin IIIB --band 0 --options '{}' >> results/austin_low.jsonl
-python -m checks.austin IIIC --band 0 --options '{}' >> results/austin_low.jsonl
-python -m checks.austin IIID --band 0 --options '{}' >> results/austin_low.jsonl
-python -m checks.austin IIIA --band 0 --options '{"verify":true}' > results/austin_verify.jsonl
-python -m checks.austin IIIB --band 0 --options '{"verify":true}' >> results/austin_verify.jsonl
-python -m checks.austin IIC --band 0 --options '{"verify":true}' >> results/austin_verify.jsonl
-python -m checks.austin IIB --band 0 --options '{"fin_refine":false,"verify":true}' >> results/austin_verify.jsonl
-python -m checks.austin IID --band 0 --options '{"algorithm":"symmetric","quality":"survey","scratch_dir":"scratch","spacing":0.236}' > results/austin_mag.jsonl
-python -m checks.austin IIE --band 0 --options '{"algorithm":"symmetric","quality":"survey","scratch_dir":"scratch","spacing":0.236}' >> results/austin_mag.jsonl
-python -m checks.austin IIF --band 0 --options '{"algorithm":"symmetric","quality":"survey","scratch_dir":"scratch","spacing":0.236}' >> results/austin_mag.jsonl
-python -m checks.austin_report results/austin_low.jsonl results/austin_verify.jsonl results/austin_mag.jsonl
+python -m checks.austin IIA --historical --band 0 --options '{}' > results/austin_low.jsonl
+python -m checks.austin IIB --historical --band 0 --options '{"fin_refine":false}' >> results/austin_low.jsonl
+python -m checks.austin IIC --historical --band 0 --options '{}' >> results/austin_low.jsonl
+python -m checks.austin IIIA --historical --band 0 --options '{}' >> results/austin_low.jsonl
+python -m checks.austin IIIB --historical --band 0 --options '{}' >> results/austin_low.jsonl
+python -m checks.austin IIIC --historical --band 0 --options '{}' >> results/austin_low.jsonl
+python -m checks.austin IIID --historical --band 0 --options '{}' >> results/austin_low.jsonl
+python -m checks.austin IIIA --historical --band 0 --options '{"verify":true}' > results/austin_verify.jsonl
+python -m checks.austin IIIB --historical --band 0 --options '{"verify":true}' >> results/austin_verify.jsonl
+python -m checks.austin IIC --historical --band 0 --options '{"verify":true}' >> results/austin_verify.jsonl
+python -m checks.austin IIB --historical --band 0 --options '{"fin_refine":false,"verify":true}' >> results/austin_verify.jsonl
+python -m checks.austin IID --historical --band 0 --options '{"algorithm":"symmetric","quality":"survey","scratch_dir":"scratch","spacing":0.236}' > results/austin_mag.jsonl
+python -m checks.austin IIE --historical --band 0 --options '{"algorithm":"symmetric","quality":"survey","scratch_dir":"scratch","spacing":0.236}' >> results/austin_mag.jsonl
+python -m checks.austin IIF --historical --band 0 --options '{"algorithm":"symmetric","quality":"survey","scratch_dir":"scratch","spacing":0.236}' >> results/austin_mag.jsonl
+python -m checks.austin IIE --historical --band 0 --options '{"algorithm":"symmetric","quality":"standard","scratch_dir":"scratch","spacing":0.192}' > results/austin_refined.jsonl
+python -m checks.austin_report results/austin_low.jsonl results/austin_verify.jsonl results/austin_mag.jsonl results/austin_refined.jsonl
 ```

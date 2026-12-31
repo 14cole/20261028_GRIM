@@ -2776,3 +2776,19 @@ The current Austin IIE process constructed its system using the
 earlier priority order. The layer miter study explicitly holds the
 original priority order fixed. Subsequent sweeps use stable order
 unless a historical control is identified.
+
+## Magnetic absorber on the metal plate
+
+The refined IIE case in [AUSTIN](results/AUSTIN.md) leaves two HH
+misses against measurement, at 79.5 and 80 degrees. Increasing
+the basis count from 56,760 to 97,140 changed the largest miss
+from 3.079 to 3.059 dB. Keep the high-contrast warning. The lack
+of a same-frequency published calculation and these two trial
+meshes leave the cause unresolved. Do not adjust the material to
+fit the data. Reproduce with the commands in the report. The new
+`--historical` flag for this experiment preserves the old ordering.
+Upcoming PRIME comparisons also use the Austin table reader.
+
+Next finish the fresh Windows and Linux comparisons, the response
+compression replays, and the finer PRIME resin trials. The complete
+higher-band aircraft plans do fit the resource limit.
