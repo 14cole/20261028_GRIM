@@ -13,7 +13,7 @@ import numpy as np
 from .assembly import Operator, waves
 from . import regions
 from .boundary import surface_system, boundary_values, wave_factor
-from .direct import Stats, solve_blocks
+from .direct import Stats, solve_blocks, row_plan, slab_rows
 from .files import Result, axis, frame, read_surface_blocks
 from .materials import C0, SCALES
 from .native import project
@@ -193,9 +193,11 @@ def cost(size, rows, sizes, looks, threads, high):
     peak = max(sizes)
     count = 2*looks
     base = size*rows
-    workspace = (peak*size+4*peak**2) if len(sizes)>1 else size**2
-    bytes_peak = 16*(base+workspace+count*(3*size+10*peak))
-    memory = int(1.12*bytes_peak+90e6+600*size*threads)
+    entries = sum(s*s for s in sizes)
+    raw = (min(slab_rows(size), rows)*size*4) if len(sizes)>1 else 0
+    during_assembly = entries + raw + count*size*2
+    during_solution = entries + peak*peak + count*(3*size+12*peak)
+    memory = int(1.08*16*max(during_assembly,during_solution)+100e6+600*size*threads)
     seconds = (1.+(4.e-7 if high else 1.8e-7)*base + (.001 if high else .0004)*rows
                + 1.25e-10*sum(n**3 for n in sizes)
                + 3.e-10*count*sum(n*n for n in sizes)+1.e-7*count*size)
@@ -239,7 +241,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress):
                                                     options.quality=='fine')
     n = operator.size
     sizes = [len(q.rows) for q in parts]
-    rows = len(np.unique(np.concatenate([q.rows for q in parts])))
+    rows = len(row_plan(parts)[0])
     mem, seconds = cost(n, rows, sizes, looks, options.threads, options.quality=='fine')
     centers = m.triangles.mean(1)
     dev = float(norm(project(scene.mesh.triangles, centers)[0]-centers).max())
@@ -256,7 +258,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress):
             alerts.append("High material contrast. Check the fields with finer interior resolution")
         if any(0<abs(e-1)+abs(u-1)<.1 for e,u in scene.materials.values()):
             alerts.append("Weak material contrast. Subtraction of large currents may obscure the scattered field")
-        mem += 16*rows*n
+        mem += 16*n*(rows if len(sizes)==1 else min(slab_rows(n), rows))
         seconds *= len(scene.materials)
     if (not region and ratio>1.6) or any((v.imag*376.73>200 and v.real*376.73<100) or
                          (v.imag*376.73<-100 and v.real*376.73<20) for v in values):

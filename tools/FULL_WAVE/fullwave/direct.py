@@ -65,20 +65,80 @@ def contract(receive, currents, mono=True):
     return np.einsum('nli,nj->lij', w, x[:, 0], optimize=True)
 
 
+def row_plan(blocks):
+    """Use one physical test per orbit even for multidimensional representations.
+
+    For an invariant operator Z and lifts Pᵢ of a repeated sector, Z Pᵢ =
+    Pᵢ A for the same reduced matrix A. Any signed unit row of any Pᵢ
+    supplies a row of A. Choosing the smallest index across all the lifts
+    permits the sectors to share the raw test.
+    """
+    source, plans = [], []
+    for q in blocks:
+        size = len(q.rows)
+        n = q.lifts[0].shape[0]
+        row = np.full(size, n, dtype=int)
+        which = np.empty(size, dtype=int)
+        sign = np.empty(size)
+        for i,p in enumerate(q.lifts):
+            c = p.tocsc()
+            c.sort_indices()
+            if np.any(np.diff(c.indptr)==0):
+                raise ValueError("Empty symmetry orbit")
+            start = c.indptr[:-1]
+            take = c.indices[start]<row
+            which[take] = i
+            sign[take] = c.data[start[take]]
+            row[take] = c.indices[start[take]]
+        source.append(row)
+        plans.append((row, which, sign))
+    return np.unique(np.concatenate(source)), plans
+
+
+def slab_rows(n):
+    """Keep one raw work slab under about 128 MiB at typical sizes."""
+    return min(2048, max(64, 8_388_608//n))
+
+
+def assemble(operator, blocks, threads, cancel, stats):
+    raw, plans = row_plan(blocks)
+    if len(blocks)==1 and len(raw)==operator.size:
+        start = perf_counter()
+        z = operator.submatrix(raw, threads=threads, cancel=cancel)
+        stats.record('assembly', start)
+        return [z]
+    out = [np.empty((len(q.rows), len(q.rows)), complex, order='C') for q in blocks]
+    size = slab_rows(operator.size)
+    for lo in range(0, len(raw), size):
+        check(cancel)
+        selected = raw[lo:lo+size]
+        start = perf_counter()
+        matrix = operator.submatrix(selected, threads=threads, cancel=cancel)
+        stats.record('assembly', start)
+        start = perf_counter()
+        for z, q, (row, which, sign) in zip(out, blocks, plans):
+            keep = (row>=selected[0]) & (row<=selected[-1])
+            for i, p in enumerate(q.lifts):
+                check(cancel)
+                dest = np.flatnonzero(keep & (which==i))
+                if len(dest):
+                    ix = np.searchsorted(selected, row[dest])
+                    z[dest] = (matrix[ix] @ p)*sign[dest,None]
+        del matrix
+        stats.record('reduction', start)
+    return out
+
+
 def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, stats=None):
     stats = stats or Stats()
     result = np.zeros((w.shape[1]//2, 2, 2), complex)
-    all_rows = np.unique(np.concatenate([q.rows for q in blocks]))
-    tic = perf_counter()
-    matrix = operator.submatrix(all_rows, threads=threads, cancel=cancel)
-    stats.record('assembly', tic)
-    for q in blocks:
+    matrices = assemble(operator, blocks, threads, cancel, stats)
+    # Release the largest original matrices first.
+    for idx in sorted(range(len(blocks)), key=lambda i: -len(blocks[i].rows)):
         check(cancel)
+        q = blocks[idx]
+        z, matrices[idx] = matrices[idx], None
         tic = perf_counter()
-        if len(blocks)==1 and len(q.rows)==operator.size:
-            z = matrix
-        else:
-            z = matrix[np.searchsorted(all_rows, q.rows)] @ q.lifts[0]
         rhs = np.column_stack([p.T@b for p in q.lifts])/q.multiplicity[:, None]
         # Exact parity zeros occur at principal planes. Discard only
         # columns at roundoff relative to the original excitation.
@@ -88,6 +148,7 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
             continue
         x = np.zeros_like(rhs)
         x[:, nonzero] = factor_and_solve(z, rhs[:, nonzero], stats, cancel)
+        del z
         tic = perf_counter()
         for p, u in zip(q.lifts, np.split(x, len(q.lifts), axis=1)):
             result += contract(p.T@w, u, mono)

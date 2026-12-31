@@ -191,3 +191,19 @@ Junction cells, low-loss resonances and unresolved small features on
 large volumes remain risks. No volume-to-metal coupling. Windows
 52964742099 passed for the regional implementation. Next profile and
 optimize the reduced assembly, factor and sweep paths on the rocket.
+
+## First memory optimization
+
+Use a common physical representative for all lifts and all characters
+of one edge orbit. Reduce short slabs of the raw matrix, release each
+slab and factor the largest reduced matrix first. On the original fitted
+rocket at 1.5 GHz this cut physical rows from 2082 to 1147. Time and
+peak RSS fell from 9.46 s and 1083 MiB to 8.06 s and 699 MiB. Other
+solver disagreement is unchanged at 4.18 dB worst above the floor and
+8.15 dB below it. EPYC 9V74 Linux, four threads. See results/reduced.jsonl
+and results/fitted.jsonl. Rerun `python -m checks.profile NAME GHZ --fit
+--save scratch/reduced-NAME-GHZ.npy` for their five pairs. Compare
+with the saved fields from the earlier commit via `python -m checks.deltas
+fitted reduced results/reduced.jsonl`. Maximum change 2.54e−15 of peak.
+The next profile should exercise the public API at larger sizes and
+target reduction, the paired panel kernel, LU, look redundancy and memory.

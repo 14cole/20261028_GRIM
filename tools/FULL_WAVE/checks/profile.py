@@ -9,7 +9,8 @@ from fullwave.assembly import fluxes, waves, Operator
 from fullwave.materials import C0
 from fullwave.files import frame
 from fullwave.symmetry import detect, symmetric_mesh, sectors, Symmetry, fold_looks
-from fullwave.direct import solve_blocks, Stats
+from fullwave.direct import solve_blocks, Stats, row_plan
+from fullwave.solver import cost
 from fullwave.topology import prepare_pec, orient, contacts, norm
 
 
@@ -43,7 +44,7 @@ def main():
     wave = C0/(args.ghz*1e9)
     h = min(args.spacing*wave, np.sqrt(3.45*area/args.minimum))
     k = 2*np.pi/wave
-    m = symmetric_mesh(original, s, h, grading=args.grading)
+    m = symmetric_mesh(original, s, h, grading=args.grading, max_faces=max(50000,600000//s.order))
     if args.fit:
         from fullwave.remesh import fit_surface
         m = fit_surface(m, original, s, h)
@@ -53,17 +54,17 @@ def main():
     a, e = fluxes(m)
     blocks = sectors(m, s, a, e)
     n = a.shape[1]
-    base = np.unique(np.concatenate([q.rows for q in blocks]))
+    base = row_plan(blocks)[0]
     peak = max(len(q.rows) for q in blocks)
-    need = 16*(n*(2*len(base)+6*len(az))+3*peak**2)/2**30
+    r, pol = frame(az, el)
+    r, pol, unfold = fold_looks(s, k, r, pol)
+    need = cost(n, len(base), [len(q.rows) for q in blocks], len(r), args.threads, args.high)[0]/2**30
     if args.plan or need>12.:
         print(dict(name=args.name, ghz=args.ghz, dof=n, sector=s.order, GiB=need, h=h,
                    rows=len(base), blocks=[len(q.rows) for q in blocks]))
         return
     stats = Stats()
     stats.record('geometry', start)
-    r, pol = frame(az, el)
-    r, pol, unfold = fold_looks(s, k, r, pol)
     o = Operator(m, a, k, share=args.share, high=args.high)
     tic = perf_counter()
     b, w = waves(m, a, k, r, pol, share=args.share, threads=args.threads)
