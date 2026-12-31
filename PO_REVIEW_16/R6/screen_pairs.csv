@@ -1,0 +1,7 @@
+method,path,settled_both,settled_flip,joint_ok_both,joint_ok_flip,false_level_both,false_level_flip,false_joint_both,false_joint_flip,all_improve_both,all_improve_flip,step_shrinks_both,step_shrinks_flip,root_step_shrinks_both,root_step_shrinks_flip
+T12,ends,140,4,0,0,0,0,0,0,8,20,16,24,0,76
+T12,center,144,4,0,0,0,0,0,0,24,4,28,20,8,0
+L12,ends,144,0,0,0,0,0,0,0,36,8,44,0,4,0
+L12,center,144,0,0,0,0,0,0,0,44,0,84,0,140,0
+G12,ends,144,0,0,0,0,0,0,0,36,0,12,8,184,12
+G12,center,148,0,0,0,0,0,0,0,24,0,40,4,60,0
