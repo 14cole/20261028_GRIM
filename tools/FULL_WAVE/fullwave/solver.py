@@ -133,6 +133,18 @@ def _input(mesh, units):
     return t*SCALES[units], b, names
 
 
+def _symmetries(mesh,kind,options,cancel):
+    profile = None
+    if (options.symmetry and options.algorithm in ('auto','cyclic') and
+            options.scratch_dir is None and options.precision!='mixed'):
+        from .cyclic import detect_profile
+        profile = detect_profile(mesh,cancel,junctions=kind in ('region','sheet'))
+        if profile is not None and options.algorithm=='auto' and profile.count<24:
+            profile = None
+    sym = detect(mesh,cancel=cancel) if options.symmetry and profile is None else Symmetry(np.zeros(3))
+    return sym,profile
+
+
 def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
     if blocks is None:
         blocks = {'*': {'minus': 'pec', 'plus': 'air'}}
@@ -183,10 +195,10 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
                     mesh,junction,specs = regions.material_contacts(t,b,specs,options.weld_m,cancel)
                 except ValueError as reason:
                     raise ValueError(f"{original}. Contact recovery failed. {reason}") from reason
-            sym = detect(mesh, cancel=cancel) if options.symmetry else Symmetry(np.zeros(3))
+            sym,profile = _symmetries(mesh,'region',options,cancel)
             t = mesh.triangles
             area = .5*norm(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])).sum()
-            return Scene(mesh, sym, float(area), names, specs, media, Path(root), 'region')
+            return Scene(mesh, sym, float(area), names, specs, media, Path(root), 'region',profile)
     for spec in specs:
         if not isinstance(spec, dict):
             raise ValueError("Each block requires a boundary description")
@@ -197,23 +209,15 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
             raise ValueError("A closed skin needs minus=pec and plus=air, with optional impedance")
     sheet = np.array(['sheet' in spec for spec in specs])
     opaque = any('impedance' in spec for spec in specs)
-    profile = None
     if sheet.any():
         if opaque:
             raise ValueError("Joining a sheet to an opaque impedance face is not supported")
         kind = 'sheet'
         mesh = prepare_sheets(t, b, sheet, weld=options.weld_m, cancel=cancel)
-        sym = detect(mesh,cancel=cancel) if options.symmetry else Symmetry(np.zeros(3))
     else:
         kind = 'opaque' if opaque else 'pec'
         mesh = prepare_pec(t, b, weld=options.weld_m, cancel=cancel, join=not opaque)
-        if (options.symmetry and options.algorithm in ('auto','cyclic') and
-                options.scratch_dir is None and options.precision!='mixed'):
-            from .cyclic import detect_profile
-            profile = detect_profile(mesh,cancel)
-            if profile is not None and options.algorithm=='auto' and profile.count<24:
-                profile = None
-        sym = detect(mesh, cancel=cancel) if options.symmetry and profile is None else Symmetry(np.zeros(3))
+    sym,profile = _symmetries(mesh,kind,options,cancel)
     t = mesh.triangles
     area = .5*norm(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])).sum()
     return Scene(mesh, sym, float(area), names, specs, materials, Path(root), kind, profile)
@@ -275,7 +279,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
         ratio *= max(float(np.sqrt(abs(eps*mu))) for name,(eps,mu) in scene.materials.items() if name in used)
     cyclic = scene.profile is not None
     if options.algorithm=='cyclic' and not cyclic:
-        raise ValueError("Cyclic modes need a closed conductor or opaque skin with complete, aligned polygon rings")
+        raise ValueError("Cyclic modes need complete, aligned polygon rings with uniform labels on every strip")
     h = min(2*np.pi*spacing/(k*ratio), math.sqrt(3.45*scene.area/minimum))
     if cyclic:
         # Resolve circumferential current variation on long strips.
@@ -291,7 +295,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
     kwargs = dict(grading=grading, cancel=cancel, max_faces=max(50000, 600000//sym.order))
     if cyclic:
         from .cyclic import ring_mesh
-        m = ring_mesh(scene.profile,h,grading,cancel,local=True)
+        m = ring_mesh(scene.profile,h,grading,cancel,local=True,kind=scene.kind)
     elif region:
         m = regions.mesh_regions(scene, h, fit=options.fit, **kwargs)
     else:
@@ -321,13 +325,15 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
     n = operator.size
     modes = None
     if cyclic:
-        from .cyclic import orbit_map,plan as plan_cyclic
-        indices = None
-        if magnetic is not None:
-            from .assembly import fluxes
-            from .boundary import opaque_maps
-            indices = opaque_maps(fluxes(m)[0], values[m.block])[2]
-        modes = orbit_map(m,scene.profile,indices)
+        from .cyclic import flux_orbits,plan as plan_cyclic
+        try:
+            modes = flux_orbits(m,scene.profile,operator)
+        except IncompatibleBasis as exc:
+            if options.algorithm=='cyclic':
+                raise
+            cyclic = False
+            m.notes.append(f"{exc}. Using full current basis on the rotational mesh")
+    if cyclic:
         rows = len(modes.rows)
         sizes = [rows]*scene.profile.count
         mem, seconds = plan_cyclic(m,modes,k,looks,options.threads,options.quality=='fine',mono,

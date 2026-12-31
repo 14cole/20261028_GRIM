@@ -37,7 +37,7 @@ class Profile:
         return r
 
 
-def _rings(m,axis,cancel):
+def _rings(m,axis,cancel,junctions=False):
     """Accept only complete, equally spaced, cophasal rings and complete strips."""
     center = m.points.mean(axis=0)
     u,v = (axis+1)%3,(axis+2)%3
@@ -90,7 +90,7 @@ def _rings(m,axis,cancel):
     strips, ids = np.unique(np.column_stack([a,c]),return_inverse=True,axis=0)
     ids = ids.ravel()
     graph = np.bincount(strips.ravel(),minlength=count)
-    if np.any(graph!=np.where(sizes==1,1,2)):
+    if not junctions and np.any(graph!=np.where(sizes==1,1,2)):
         return None
     found = []
     for i,(x,y) in enumerate(strips):
@@ -107,18 +107,18 @@ def _rings(m,axis,cancel):
     return Profile(center,axis,sides,float(start),nodes,found,mismatch)
 
 
-def detect_profile(mesh,cancel=None):
+def detect_profile(mesh,cancel=None,*,junctions=False):
     if len(mesh.points)>100000:
         return None
     for axis in np.argsort(-np.ptp(mesh.points,axis=0)):
         check(cancel)
-        result = _rings(mesh,int(axis),cancel)
+        result = _rings(mesh,int(axis),cancel,junctions)
         if result is not None:
             return result
     return None
 
 
-def ring_mesh(profile,h,grading,cancel=None,local=False):
+def ring_mesh(profile,h,grading,cancel=None,local=False,kind='pec'):
     """Subdivide the original meridians and polygon edges consistently."""
     g = profile
     a = g.axis
@@ -181,7 +181,10 @@ def ring_mesh(profile,h,grading,cancel=None,local=False):
     if len(ts)*len(span)>350000:
         raise ValueError("Rotational mesh exceeds the face limit")
     m = index(np.concatenate(ts),np.repeat(blocks,len(span)))
-    orient(m)
+    if kind!='region':
+        # A region fan requires the named sides for its orientation. The
+        # transmission assembly orients those faces before computing maps.
+        orient(m,allow_open=kind=='sheet',junctions=kind=='sheet')
     m.notes.append(f"Retained {g.count} polygon wedges. Maximum vertex mismatch {g.error:.3g} m")
     return m
 
@@ -233,6 +236,22 @@ def orbit_map(m,profile,magnetic_edges=None):
             raise ValueError("Cyclic symmetry changes the material assignment")
         perm = np.r_[perm,len(perm)+index]
         sign = np.r_[sign,sign[magnetic_edges]]
+    return _orbits(profile,perm,sign)
+
+
+def flux_orbits(m,profile,operator):
+    """Rotate every half, including fluxes hidden from the exterior."""
+    from .symmetry import flux_action
+    maps = []
+    for op in getattr(operator,'ops',[operator]):
+        maps.append((op.map[:m.faces.size],False))
+        if op.both:
+            maps.append((op.map[m.faces.size:],True))
+    action = flux_action(m,profile,maps)
+    return _orbits(profile,*action(profile.rotation()))
+
+
+def _orbits(profile,perm,sign):
     n = len(perm)
     base = np.arange(n)
     lowest = base.copy()

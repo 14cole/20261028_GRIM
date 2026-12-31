@@ -222,10 +222,15 @@ def flux_sectors(mesh, symmetry, maps):
     This handles multiple independent currents per geometric edge, current
     cycles at three- or four-medium contacts, and open zero-flux rims.
     """
-    from scipy.sparse import vstack
-    from scipy.spatial import cKDTree
     if symmetry.order==1:
         return sectors(mesh, symmetry, maps[0][0], None)
+    return _decompose(symmetry,flux_action(mesh,symmetry,maps),maps[0][0].shape[1])
+
+
+def flux_action(mesh,symmetry,maps):
+    """Find the signed action of an isometry on every supplied flux map."""
+    from scipy.sparse import vstack
+    from scipy.spatial import cKDTree
     size = mesh.faces.size
     tree = cKDTree(mesh.points)
     centers = mesh.triangles.mean(1)
@@ -238,10 +243,10 @@ def flux_sectors(mesh, symmetry, maps):
         _, target = tri_index.query((centers-symmetry.center)@r.T+symmetry.center)
         if (dist.max()>mesh.size*1.e-9 or len(np.unique(vertex))!=len(vertex) or
                 len(np.unique(target))!=len(target) or not np.array_equal(mesh.block[target],mesh.block)):
-            raise IncompatibleBasis("Reflection changes a labeled triangle")
+            raise IncompatibleBasis("Symmetry changes a labeled triangle")
         match = vertex[mesh.faces][:,:,None]==mesh.faces[target][:,None,:]
         if not np.all(match.sum(2)==1):
-            raise IncompatibleBasis("Reflection changes face adjacency")
+            raise IncompatibleBasis("Symmetry changes face adjacency")
         half = (3*target[:,None]+match.argmax(2)).ravel()
         take = np.concatenate([half+i*size for i in range(len(maps))])
         # Restrict transformed basis functions back to the source location.
@@ -253,10 +258,10 @@ def flux_sectors(mesh, symmetry, maps):
         good = (abs(dot.data)==sq[dot.row]) & (sq[dot.row]==sq[dot.col])
         src, dst = dot.row[good], dot.col[good]
         if len(src)!=n or len(np.unique(src))!=n or len(np.unique(dst))!=n:
-            raise IncompatibleBasis("The reflection mixes junction basis functions")
+            raise IncompatibleBasis("The symmetry mixes junction basis functions")
         order = np.argsort(src)
         return dst[order],np.sign(dot.data[good][order])
-    return _decompose(symmetry, action, n)
+    return action
 
 
 def _decompose(symmetry,action,n):

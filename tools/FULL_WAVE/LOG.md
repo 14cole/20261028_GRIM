@@ -689,3 +689,16 @@ Of 209 weaker points six missed 3 dB, worst 7.06 dB. Baseline
 3 dB and 16 weak misses. Times include remeshing and field evaluation.
 Next check the 10 GHz metal spill run and independent coating, cavity,
 thin material, junction and hard surface cases against GHOST.
+
+## Cyclic reduction on junctions
+
+Use python -m unittest checks.test_modal_regions checks.test_cyclic
+checks.test_joint_symmetry. The ten tests passed here including
+independent full-matrix fields for an open resistive disk, a partial
+coating, unlike touching dielectrics, a buried PEC and a resistive
+film across a three-way seam. Rotate the entire signed flux basis of
+every propagation region, including traces hidden from air. Require
+every meridian strip to be complete with a constant block label in angle.
+Added checks.ghost_compare for held-out meridians against independent
+GHOST fields. Next score these with --prepare then without, one process
+per case. The metal trial remains in progress.
