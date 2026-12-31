@@ -10,7 +10,7 @@ import numpy as np
 from scipy.sparse import bsr_matrix, csr_matrix, hstack, vstack
 
 from .assembly import Operator, fluxes, quadrature
-from .boundary import skin_magnetic
+from .boundary import skin_magnetic, sheet_scale
 from .materials import impedance, ETA0
 from .spatial import sampler
 from .symmetry import flux_sectors
@@ -76,6 +76,8 @@ class SurfaceLaws:
         self.functions = []
         self.free = np.array(['sheet' in b for b in scene.boundaries])
         self.region = scene.kind=='region'
+        self.film = [self.region and s.get('minus')!=s.get('plus') for s in scene.boundaries]
+        self.host = sheet_scale(scene)
         self.active = np.zeros(len(scene.boundaries),bool)
         self.ratio = 1.
         self.matched = self.hard = False
@@ -120,9 +122,9 @@ class SurfaceLaws:
             self.matched = True
         scale = 2. if self.free[block] else 1.
         x = np.linalg.eigvalsh(z.imag)
-        capacitive = np.linalg.eigvalsh(np.linalg.inv(z).imag)[...,1]
-        v = z[...,0,0]
-        if np.allclose(z,v[...,None,None]*_I,atol=1.e-15,rtol=1.e-13):
+        medium = z*self.host[block]
+        v = medium[...,0,0]
+        if np.allclose(medium,v[...,None,None]*_I,atol=1.e-15,rtol=1.e-13):
             # Preserve the scalar sizing rule, including the attenuation
             # test, when a spatial law is locally independent of direction.
             for kap in (-1j*v*scale,-1j/v/scale):
@@ -131,7 +133,9 @@ class SurfaceLaws:
                 if bound.any():
                     self.ratio = max(self.ratio,float(abs(beta.real[bound]).max()))
         else:
-            bound = max(0.,scale*float(x[...,1].max()),float(capacitive.max())/scale)
+            inductive = np.linalg.eigvalsh(medium.imag)[...,1]
+            capacitive = np.linalg.eigvalsh(np.linalg.inv(medium).imag)[...,1]
+            bound = max(0.,scale*float(inductive.max()),float(capacitive.max())/scale)
             self.ratio = max(self.ratio,float(np.hypot(1.,bound)))
         if self.ratio>6.:
             raise ValueError(f"Tensor surface wave resolution bound {self.ratio:.2f} exceeds the supported range")
@@ -144,7 +148,7 @@ class SurfaceLaws:
         rule = quadrature('twelve' if high else 'six')
         total = csr_matrix((electric.shape[1],)*2,dtype=complex)
         for block,free in enumerate(self.free):
-            kind = 'film' if self.region else 'sheet' if free else 'skin'
+            kind = 'film' if self.film[block] else 'sheet' if free else 'skin'
             for q,t,frame in pieces(mesh,block,self.cancel):
                 z = self._evaluate(block,rule[:,:3]@t,frame,self.active[block])
                 if not self.active[block]:

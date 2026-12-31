@@ -2032,3 +2032,22 @@ apply it also to the Woodbury product and both axes of rectangular
 substitution updates. The one-thread Linux command at the end of
 the report passed all 24 tests. Next finish validating lossy
 integration and the sheet-in-medium solution.
+
+## Free sheets and films in homogeneous regions
+
+Windows run 53025391129 passed 42daf04. Linux passed 24 tests
+with OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest
+checks.test_embedded checks.test_screens checks.test_regions
+checks.test_trace_law checks.test_joint_symmetry. Keep the jump
+current of each sheet between equal media. Require a closed host
+and check the assigned medium on every connected piece after
+imprinting. At a PEC fin contact, stop the magnetic trace.
+See results/EMBEDDED.md for both frequencies, six sheet laws,
+rejected mesh sizes and the commands. A small interior field
+missed a 4.117 dB error. Use the host wave estimate and raise
+the standard minimum for reactive cases. All 2,592 co-polar
+samples then fell within 0.7523 dB on this tuning set. An explicit
+override still wins and verification goes finer. Next review the
+coupling of separate sheet currents to the volume integral and
+the vectorized lossy kernel. The 10 GHz impedance factorization
+is in the final symmetry sector.

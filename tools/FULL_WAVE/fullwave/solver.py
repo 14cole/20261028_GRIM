@@ -13,7 +13,7 @@ import numpy as np
 
 from .assembly import Operator, waves
 from . import regions
-from .boundary import surface_system, boundary_values, wave_factor, mixed_surface, orient_skin
+from .boundary import surface_system, boundary_values, wave_factor, mixed_surface, orient_skin, sheet_scale
 from .direct import Stats, solve_blocks, row_plan, slab_rows
 from .files import Result, axis, frame, read_surface_blocks
 from .materials import C0, SCALES
@@ -206,6 +206,11 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
                                              miter_limit=options.miter_limit,layout=True)
     if materials or any(spec.get('plus', 'air')!='air' or spec.get('minus','pec')!='pec'
                         for spec in specs if 'sheet' not in spec):
+        # A bare sheet specification has the same meaning with or
+        # without other objects in the scene. Name both sides explicitly
+        # for a sheet embedded in a different host.
+        specs = [dict(spec,minus='air',plus='air') if set(spec)=={'sheet'} else spec
+                 for spec in specs]
         if any(set(spec)-{'sheet'}!={'minus','plus'} for spec in specs):
             raise ValueError("Transmission needs explicit minus and plus sides on every interface")
         for spec in specs:
@@ -215,10 +220,7 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
         pairs = regions.simplify(regions.sides(specs), media)
         if any(a==b=='pec' for a,b in pairs):
             raise ValueError("A PEC-to-PEC interface is not an exposed surface")
-        if any(a==other and 'sheet' in spec for (a,other),spec in zip(pairs,specs)):
-            raise ValueError("A sheet on a transmission boundary needs different media on its two sides. "
-                             "Use a standalone sheet for two air sides")
-        keep = np.array([a!=other for a,other in pairs])[b]
+        keep = np.array([a!=other or 'sheet' in s for (a,other),s in zip(pairs,specs)])[b]
         if not keep.any():
             if not all(a=='air' for a,_ in pairs):
                 raise ValueError("No boundary against the air exterior was found")
@@ -233,7 +235,8 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
         b = indices[b]
         specs = [dict(minus=a, plus=other, **({'sheet':specs[i]['sheet']} if i>=0 else {}))
                  for a,other,i in unique]
-        if any(spec!={'minus':'pec','plus':'air'} for spec in specs):
+        if any(s['plus']!='air' or s['minus']!=('air' if 'sheet' in s else 'pec')
+               for s in specs):
             try:
                 mesh,junction = regions.prepare_regions(t,b,specs,weld=options.weld_m,cancel=cancel)
             except ValueError as original:
@@ -337,14 +340,24 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     attached = scene.kind=='sheet' and np.any(~free[scene.mesh.block])
     if options.chief_points and scene.kind not in ('pec','opaque') and not attached:
         raise ValueError("CHIEF currently requires a closed PEC or opaque impedance skin")
-    ratio = (max(wave_factor(values[free],True),wave_factor(values[~free],False))
+    ratio = (max(wave_factor((values*sheet_scale(scene))[free],True),wave_factor(values[~free],False))
              if laws is None else laws.planned_ratio)
     screen = None
+    stronger = False
+    reactive = laws.hard if laws is not None else any(
+        (v.imag*376.73>200 and v.real*376.73<100) or
+        (v.imag*376.73<-100 and v.real*376.73<20) for v in values)
     if region:
         used = set(v for pair in regions.sides(scene.boundaries) for v in pair)
         if any('sheet' in s for s in scene.boundaries):
             screen = [v if 'sheet' in s else None for v,s in zip(values,scene.boundaries)]
-        ratio *= max(float(np.sqrt(abs(eps*mu))) for name,(eps,mu) in scene.materials.items() if name in used)
+            if (options.minimum is None and options.quality=='standard' and reactive and
+                    any(s['minus']==s['plus'] for s in scene.boundaries)):
+                minimum = 4800
+                stronger = True
+        material_index = max(float(np.sqrt(abs(eps*mu))) for name,(eps,mu) in scene.materials.items()
+                             if name in used)
+        ratio *= material_index
     cyclic = scene.profile is not None
     if (options.algorithm=='cyclic' or options.smooth_rings) and not cyclic:
         raise ValueError("Cyclic modes need complete, aligned polygon rings with uniform labels on every strip")
@@ -510,16 +523,15 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         alerts.append("Nearly matched impedance. Small backscatter can be dominated by discretization error")
     if region:
         if screen is not None:
-            alerts.append("Conducting sheet at a material interface. Check rim currents and resonances under refinement")
-        if ratio>3:
+            alerts.append("Conducting sheet in a material model. Check rim currents and resonances under refinement")
+        if material_index>3:
             alerts.append("High material contrast. Check the fields with finer interior resolution")
         if any(0<abs(e-1)+abs(u-1)<.1 for e,u in scene.materials.values()):
             alerts.append("Weak material contrast. Subtraction of large currents may obscure the scattered field")
         mem += 16*n*(rows if len(sizes)==1 else min(slab_rows(n), rows))
         if cyclic:
             seconds *= len(scene.materials)
-    if (not region and ratio>1.6) or (laws is None and any((v.imag*376.73>200 and v.real*376.73<100) or
-                         (v.imag*376.73<-100 and v.real*376.73<20) for v in values)):
+    if (not region and ratio>1.6) or (laws is None and reactive):
         alerts.append("Surface waves may return from the rims. Check a finer mesh")
     if k*h<.02:
         alerts.append("Small electrical edges can degrade current conditioning")
@@ -623,6 +635,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
     if laws is not None:
         info['surface_law'] = laws.describe()
+    if stronger:
+        info['reactive_minimum'] = minimum
+        info['notes'].append("Raised the resolution minimum for a reactive sheet in a material region")
     if rings is not None:
         info['rings'] = rings
         if rings['assume_circular']:
@@ -952,6 +967,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         fields = []
         records = []
         for choice,cache in zip(runs,mesh_caches):
+            if records and 'reactive_minimum' in records[0]:
+                choice = replace(choice,minimum=int(1.6*records[0]['reactive_minimum']))
             value,info,k = _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx_frame,
                                      _memory_budget(opts),plan,progress,cancel)
             records.append(info)

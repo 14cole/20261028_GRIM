@@ -543,8 +543,31 @@ splits the electric link at a conductor node, giving J₊ and J₋, and
 Δ = J₊ − J₋. A resistive film keeps one M. With R M = z Δ add z L/2
 on Δ and −L/(2z) on M. These are the remaining half jumps. A perfect
 film drops that magnetic link and the resistive terms, keeping the two
-independent electric traces. A free sheet in air uses the simpler
-jump-current equation above.
+independent electric traces.
+
+For a free sheet in one medium d, the difference Δ is the entire
+source in d. Use one directed link from the conductor node to d.
+There is no magnetic jump on that panel. Add z L to the tested
+electric equation. The halves still sum to zero at a junction, even
+where the sheet crosses another interface. A perfect sheet stops
+magnetic flux through its contact line. A finite resistance permits
+a common tangential electric field along that line. Imprint the
+contact, orient the material boundaries separately, then test a point
+in each connected sheet patch by solid-angle winding. Never join
+patches across a multi-surface edge in this test.
+
+The plane-wave sizing estimate for a sheet embedded in d uses
+z√(εᵣ/μᵣ), relative to its host. Keep z = Z/η₀ in the equation.
+For strongly reactive sheets in such models, increase the automatic
+standard minimum from 2,600 to 4,800 and apply the usual verification
+factor to that new minimum. See [the concentric sheet tests](results/EMBEDDED.md).
+The independent radial match adds the sheet admittance to the
+regular interior TE and TM admittances and propagates both resulting
+states through the same material to the outer boundary. Matching
+that state to regular and outgoing waves in air gives the complex
+backscatter. Check the limiting cases of all air and a film at the
+outer boundary, along with junction fluxes and scalar versus tensor
+loading, using `python -m unittest checks.test_embedded`.
 
 For actual shells the layer list runs from PEC outward. Form a common
 least-squares miter v from the covered face equations n·v = 1 at each

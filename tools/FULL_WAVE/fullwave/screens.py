@@ -17,7 +17,15 @@ def _columns(fan):
     from .regions import _null
     links, values, magnetic = [], [], []
     for i,(a,b,kind) in enumerate(fan):
-        if kind:
+        if a==b:
+            # The fields on both sides belong to a single region.
+            # Only J_plus - J_minus radiates. Keeping two traces here
+            # would introduce a nonradiating common current.
+            links.append(('pec',a))
+            values.append((i,0.,1.))
+            magnetic.append(('pec',a))
+            continue
+        elif kind:
             # A split is equivalent to two half currents ending at
             # the conductor node. The conductor stores the jump.
             links.extend([(a,'pec'),('pec',b)])
@@ -28,7 +36,10 @@ def _columns(fan):
         magnetic.append((a,b) if kind!=1 else (a,'pec'))
     electric = [[(values[k][0],v*values[k][1],v*values[k][2]) for k,v in column]
                 for column in _null(links,False)]
-    return electric,_null(magnetic,True)
+    # A free PEC fin forces zero electric field along its contact
+    # with any other interface. A finite resistance allows continuity.
+    stop = any(a==b and kind==1 for a,b,kind in fan)
+    return electric,[] if stop else _null(magnetic,True)
 
 
 def fluxes(mesh,pairs,sheet,cancel):
@@ -72,12 +83,13 @@ def fluxes(mesh,pairs,sheet,cancel):
     types = np.asarray(kind)[mesh.block]
     if np.any((types!=0)&(np.diff(jump.indptr[::3])==0)):
         raise ValueError("A sheet triangle cannot carry a jump current. Refine the conducting patch")
-    if np.any((types==2)&(np.diff(field.indptr[::3])==0)):
+    film = np.asarray([a!=b for a,b in pairs])[mesh.block]
+    if np.any((types==2)&film&(np.diff(field.indptr[::3])==0)):
         raise ValueError("A resistive film triangle has no magnetic edge. Refine the conducting patch")
     return current,jump,field
 
 
-def loading(mesh,sheet,jump,magnetic,cancel):
+def loading(mesh,sheet,jump,magnetic,cancel,*,free=None):
     """Two trace loads at a material interface or one free sheet load."""
     value = np.array([z or 0. for z in sheet],complex)[mesh.block]
     ids = np.flatnonzero(value!=0.)
@@ -98,7 +110,11 @@ def loading(mesh,sheet,jump,magnetic,cancel):
         rows = np.repeat(index,3,axis=1).ravel()
         columns = np.tile(index,(1,3)).ravel()
         indices = (3*part[:,None]+np.arange(3)).ravel()
-        terms = [(jump,z)] if magnetic is None else [(jump,z/2),(magnetic,-.5/z)]
+        if magnetic is None:
+            terms = [(jump,z)]
+        else:
+            scale = .5 if free is None else np.where(free[mesh.block[part]],1.,.5)
+            terms = [(jump,z*scale),(magnetic,-.5/z)]
         for mapping,weight in terms:
             local = mapping[indices]
             m = coo_matrix(((gram*weight[:,None,None]).ravel(),(rows,columns)),

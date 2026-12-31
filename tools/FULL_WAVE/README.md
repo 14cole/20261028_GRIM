@@ -157,6 +157,7 @@ positive X inductive.
 | Material contact | `{"minus":"resin","plus":"liner"}` |
 | Metal under a drawn material region | `{"minus":"pec","plus":"liner"}` |
 | Conducting film on a dielectric boundary | `{"minus":"resin","plus":"air","sheet":75}` |
+| Sheet inside a homogeneous region | `{"minus":"resin","plus":"resin","sheet":75}` |
 
 Use `"materials": {"resin":{"eps":[2.5,-0.1],"mu":1}}` in the job for
 the solid example. Each omitted bulk property defaults to unity. Use
@@ -212,6 +213,18 @@ correct laws already assigned. For a sheet on a dielectric boundary
 instead, specify two distinct media and the sheet on the same block.
 Use `verify` to check refinement and inspect the interior field
 when a closed body is present. See [the flange checks](results/FLANGE.md).
+
+A sheet can also share space with dielectric bodies or cross their
+boundaries. Give both sides the same name for a sheet inside a medium.
+Split it into named blocks at each change of surrounding material.
+The contact line need not follow existing edges on the dielectric
+mesh. A bare `sheet` entry means air on both sides. If the two media
+become equal at a frequency, the sheet survives that simplification.
+The solver checks the host on every connected patch and reports an
+inconsistent label. A reactive sheet in a regional model with a free
+sheet raises the standard automatic `minimum` to 4,800. An explicit
+value takes precedence. [Sphere checks](results/EMBEDDED.md) include
+the coarse misses that prompted this change.
 
 ### Spatial and directional properties
 

@@ -11,7 +11,7 @@ from .assembly import fluxes, Operator
 from .boundary import opaque_maps
 from .materials import bulk
 from .symmetry import sectors, flux_sectors
-from .topology import (index, orient, edge_index, contacts, normals,
+from .topology import (Mesh, index, orient, edge_index, contacts, normals,
                        check, winding, signed_volume, norm)
 
 
@@ -50,6 +50,17 @@ def incidence_sign(pair, name):
 def orient_regions(mesh, pairs, cancel=None, *, validate=True):
     """Orient each material's induced skin; require one closed fan per region."""
     f, labels = mesh.faces, mesh.block
+    free = np.asarray([a==b for a,b in pairs])[labels]
+    if np.any(free):
+        if np.all(free):
+            raise ValueError("A sheet in a named medium needs an enclosing material boundary")
+        skin = Mesh(mesh.points,f[~free],labels[~free])
+        joined = orient_regions(skin,pairs,cancel,validate=validate)
+        mesh.faces = f.copy()
+        mesh.faces[~free] = skin.faces
+        if validate:
+            _check_hosts(mesh,pairs,free,cancel)
+        return joined or np.any(np.diff(edge_index(mesh.faces)[2])>2)
     _, order, off = edge_index(f)
     if (np.diff(off)<2).any():
         raise ValueError("An interface has an open rim. Close every named material region")
@@ -115,6 +126,51 @@ def orient_regions(mesh, pairs, cancel=None, *, validate=True):
     return np.diff(off).max()>2
 
 
+def _check_hosts(mesh,pairs,free,cancel):
+    """Locate a point in every connected patch of a conforming free sheet.
+
+    Boundary intersections have already been imprinted and checked.
+    The medium cannot change along a path crossing only two-sheet
+    edges. Break at all material contacts, other junctions and tags.
+    """
+    from scipy.sparse.csgraph import connected_components
+    _,order,off = edge_index(mesh.faces)
+    two = off[:-1][np.diff(off)==2]
+    a,b = order[two]//3,order[two+1]//3
+    keep = free[a]&free[b]&(mesh.block[a]==mesh.block[b])
+    index = np.cumsum(free)-1
+    ids = np.flatnonzero(free)
+    graph = coo_matrix((np.ones(np.sum(keep)),(index[a[keep]],index[b[keep]])),
+                       shape=(len(ids),)*2)
+    count,part = connected_components(graph,directed=False)
+    # Use the largest triangle to reduce sensitivity at acute edges.
+    t = mesh.triangles
+    x,y,z = t[ids].transpose(1,0,2)
+    area = norm(np.cross(y-x,z-x))
+    rank = np.argsort(area,kind='stable')[::-1]
+    chosen = ids[rank[np.unique(part[rank],return_index=True)[1]]]
+    host = np.array([pairs[j][0] for j in mesh.block[chosen]])
+    if count*len(t)>100_000_000:
+        raise ValueError("Too many disconnected sheet pieces to check their surrounding materials")
+    for name in np.unique(host):
+        check(cancel)
+        sign = np.array([incidence_sign(pair,name) for pair in pairs])[mesh.block]
+        skin = np.concatenate([t[sign<0],t[sign>0,::-1]])
+        centers = t[chosen[host==name]].mean(1)
+        if not len(skin):
+            raise ValueError(f"No closed material volume for the sheet in {str(name)!r}")
+        for start in range(0,len(centers),max(1,250000//len(skin))):
+            check(cancel)
+            p = centers[start:start+max(1,250000//len(skin))]
+            number = winding(skin,p)
+            if not np.all(abs(number-float(name!='air'))<.01):
+                raise ValueError(f"A sheet is outside its declared host {str(name)!r}. "
+                                 "Split the sheet into blocks at each change of material")
+    note = f"Checked the enclosing material on {count} connected free sheet patches"
+    if note not in mesh.notes:
+        mesh.notes.append(note)
+
+
 def _check_sides(mesh, pairs, patches, cancel):
     """Test points on both sides of each sampled interface against all skins."""
     t = mesh.triangles
@@ -141,10 +197,17 @@ def _check_sides(mesh, pairs, patches, cancel):
 
 def prepare_regions(t, block, specs, *, weld=None, cancel=None):
     pairs = sides(specs)
-    if any(a==b for a,b in pairs):
+    if any(a==b and 'sheet' not in s for (a,b),s in zip(pairs,specs)):
         raise ValueError("Remove identical materials on opposite sides of an active interface")
     m = index(t, block, weld)
-    if len(contacts(m, cancel)):
+    hits = contacts(m,cancel)
+    free = np.array([a==b for a,b in pairs])[m.block]
+    if len(hits) and np.all(free[hits].any(axis=1)):
+        # Imprint the common line without trimming away sheets inside
+        # propagation media. Only dielectric and PEC skins close volumes.
+        from .topology import prepare_sheets
+        m = prepare_sheets(t,block,np.ones(len(pairs),bool),weld=weld,cancel=cancel)
+    elif len(hits):
         raise ValueError("Material surfaces intersect. Split them into a single shared conforming interface")
     junctions = orient_regions(m, pairs, cancel)
     return m, junctions
@@ -239,7 +302,8 @@ def transmission_system(mesh, symmetry, k, pairs, media, high, cancel, screen=No
     if screen is not None:
         from . import screens
         ej,delta,mm = screens.fluxes(mesh,pairs,screen,cancel)
-        load = (screens.loading(mesh,screen,delta,mm,cancel) if laws is None else
+        free = np.array([a==b for a,b in pairs])
+        load = (screens.loading(mesh,screen,delta,mm,cancel,free=free) if laws is None else
                 laws.loading(mesh,delta,mm,high))
         parts = flux_sectors(mesh, symmetry, [(ej,False),(delta,False),(mm,True)],load)
     elif uniform:
@@ -259,7 +323,9 @@ def transmission_system(mesh, symmetry, k, pairs, media, high, cancel, screen=No
         a, b = _restrict(ej, sign), _restrict(mm, sign)
         if delta is not None:
             # With sign -1, the regional trace is -J_minus = -J_plus + jump.
-            a += _restrict(delta, sign<0)
+            # A sheet within this medium radiates only the jump.
+            host = np.array([x==y==name for x,y in pairs])[mesh.block]
+            a += _restrict(delta, (sign<0)|host)
             a.eliminate_zeros()
         if name=='air':
             air = a, b

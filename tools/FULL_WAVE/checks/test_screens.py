@@ -42,6 +42,8 @@ class Screens(unittest.TestCase):
 
     def test_identical(self):
         t = bodies.ball_mesh(.1,0)
-        with self.assertRaisesRegex(ValueError,'different media'):
-            solve(t,[.5],[0.],materials={'d':dict(eps=1.)},
-                  blocks={'*':dict(minus='d',plus='air',sheet=5.)},progress=None)
+        kwargs = dict(progress=None,options=dict(minimum=140))
+        separate = solve(t,[.5],[0.,48.],blocks={'*':dict(sheet=5.)},**kwargs)
+        common = solve(t,[.5],[0.,48.],materials={'d':dict(eps=1.)},
+                       blocks={'*':dict(minus='d',plus='air',sheet=5.)},**kwargs)
+        np.testing.assert_array_equal(separate.field,common.field)

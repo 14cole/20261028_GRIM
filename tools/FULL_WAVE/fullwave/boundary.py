@@ -20,6 +20,17 @@ def boundary_values(scene, ghz):
     return np.array(data, complex)
 
 
+def sheet_scale(scene):
+    """Convert Z/eta0 to Z/eta_host only for free-sheet dispersion estimates."""
+    factor = np.ones(len(scene.boundaries),complex)
+    if scene.kind=='region':
+        for i,s in enumerate(scene.boundaries):
+            if 'sheet' in s and s['minus']==s['plus']:
+                eps,mu = scene.materials[s['plus']]
+                factor[i] = np.sqrt(eps/mu)
+    return factor
+
+
 def wave_factor(values, sheet):
     """Wavenumber ratio of weakly damped bound plane waves."""
     ratio = 1.
@@ -33,7 +44,7 @@ def wave_factor(values, sheet):
             if abs(beta.imag)<.35*abs(beta.real):
                 ratio = max(ratio, float(abs(beta.real)))
     if ratio>6:
-        raise ValueError(f"Bound surface wave needs {ratio:.2f} times the air resolution. Impedance out of range")
+        raise ValueError(f"Bound surface wave needs {ratio:.2f} times the host resolution. Impedance out of range")
     return ratio
 
 
