@@ -380,6 +380,7 @@ class UniformStack:
         """
         from scipy.spatial import cKDTree
         from .native import project
+        from .miter import paired_faces,split_offsets
         from .remesh import fit_surface
         from .symmetry import symmetric_mesh
         m = symmetric_mesh(self.base,sym,h,grading=grading,cancel=cancel,max_faces=max_faces,
@@ -418,8 +419,14 @@ class UniformStack:
                 raise ValueError("Inconsistent miter on a symmetric support. Disable symmetry")
             notes.append(f"Maximum miter symmetry adjustment {self.depths[-1]*change:.3g} m")
             delta = reduced
-        n = normals(m.triangles)
-        motion = delta[m.faces]
+        faces,change = paired_faces(m,delta,self.depths,h,cancel)
+        if change:
+            notes.append(change)
+        support,motion,change = split_offsets(m.points,faces,delta,self.depths[-1],h,
+                                              max_faces*sym.order,cancel)
+        if change:
+            notes.append(change)
+        n = normals(support)
         shift = np.einsum('bti,bi->bt',motion,n)
         if np.min(shift)<.5 or np.max(shift)>1.5:
             raise ValueError("Layer depth on the remeshed support is ambiguous. Refine the mesh")
@@ -428,11 +435,11 @@ class UniformStack:
         pieces = []
         for depth in self.depths:
             check(cancel)
-            tri = m.triangles+depth*motion
+            tri = support+depth*motion
             if np.min(np.sum(normals(tri)*n,axis=1))<.5:
                 raise ValueError("Remeshed coating folds at an edge. Refine or draw explicit interfaces")
             pieces.append(tri)
-        out = index(np.concatenate(pieces),np.repeat(self.blocks,len(m.faces)))
+        out = index(np.concatenate(pieces),np.repeat(self.blocks,len(support)))
         out.notes = notes
         return out
 
@@ -440,6 +447,7 @@ class UniformStack:
 def coat(t,labels,specs,materials,*,weld=None,cancel=None,miter_limit=5.,layout=False):
     """Explicit PEC-backed layer surfaces, common interfaces and rim walls."""
     from .topology import prepare_pec
+    from .miter import _folded
     stacks = []
     for spec in specs:
         if (set(spec)-{'minus','plus','layers'} or spec.get('minus')!='pec' or
@@ -490,12 +498,14 @@ def coat(t,labels,specs,materials,*,weld=None,cancel=None,miter_limit=5.,layout=
         append(base.points[f],'pec',media[i][0])
         if not stack:
             continue
-        n = normals(base.points[f])
+        for j in range(0,len(f),16384):
+            check(cancel)
+            part = f[j:j+16384]
+            if _folded(base.points[part],delta[part],heights[i]).any():
+                raise ValueError("Coating would invert or fold a face. Draw explicit layer interfaces")
         for j,depth in enumerate(heights[i][1:]):
             check(cancel)
             tri = base.points[f]+depth*delta[f]
-            if np.any(np.sum(normals(tri)*n,axis=1)<.5):
-                raise ValueError("Coating would invert or fold a face. Draw explicit layer interfaces")
             append(tri,media[i][j],media[i][j+1])
     _termination_walls(base,delta,groups,heights,media,append,cancel)
     result = np.concatenate(pieces),np.concatenate(tags),out

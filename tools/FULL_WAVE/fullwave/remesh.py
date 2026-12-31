@@ -51,6 +51,12 @@ def _split(mesh, lines, size):
     long = norm(p[e[:, 0]]-p[e[:, 1]]) > 1.38*np.minimum(size[e[:, 0]], size[e[:, 1]])
     if not long.any():
         return mesh, lines, 0
+    return split_marked(mesh, lines, e, order, degree, long)
+
+
+def split_marked(mesh, lines, e, order, degree, long):
+    """Subdivide selected indexed edges once, sharing midpoints across all faces."""
+    p, f = mesh.points, mesh.faces
     m = np.full(len(e), -1, int)
     m[long] = len(p)+np.arange(long.sum())
     p = np.vstack([p, p[e[long]].mean(1)])

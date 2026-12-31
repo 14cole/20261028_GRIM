@@ -1705,3 +1705,22 @@ The 10 GHz physical layer exceeds the surface limit. Next
 try changing the shared diagonal on smooth pairs, leaving the
 miter and all vertex positions unchanged. Continue the 10 GHz
 impedance sweep as a separate resource test.
+
+## Paired coating mesh at a receding junction
+
+Reproduced the 4 GHz failure. The root miter travels along
+the smooth cylinder and a nearby vertex cuts across a diagonal
+after remeshing. Exchange an admissible common diagonal on
+the substrate and all interfaces. This leaves the vertices
+fixed but changes the local facets. Check signed projected
+area over the entire offset, including the input CAD stack.
+Now the outer edges exceeded the panel-length limit. Bisect
+long edges on all skins with the same affine map, preserving
+every surface. See results/MITER.md for the original failure,
+isolated repeat without subdivision, successful plan and all
+measurements. Full plan with eight sectors and 363636 currents,
+no solve yet. Keep the miter warning. With one BLAS thread,
+python -m unittest checks.test_miter checks.test_stacks
+checks.test_regions checks.test_boundary checks.test_joint_symmetry
+passed 21 tests. Next optimize projection and cost estimation
+while monitoring the ongoing large impedance job.

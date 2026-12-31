@@ -418,16 +418,31 @@ vertex. Move the vertex to x + d v for cumulative depth d. Reject a
 fold, a long miter beyond the chosen limit or a self-intersection.
 On a uniformly coated body the noncyclic mesher transports v by
 barycentric interpolation from the original metal mesh. A common fit
-prevents unrelated chord errors from closing a thin layer. For differing
-stacks split the vertical riser at the union of interface heights of
+prevents unrelated chord errors from closing a thin layer. The projection
+of a triangle's oriented area on its original normal is quadratic in
+depth. Check its minimum across the whole offset and require the normal
+cosine at every interface to exceed 0.5. For an isolated fold introduced
+by remeshing, try exchanging the shared diagonal on both the substrate
+and all displaced skins. Require a smooth patch (normal cosine at least
+0.99), shape quality 4√3 area / sum of squared edge lengths at least
+0.12 and diagonal separation at most the smaller of 2% of the target
+mesh spacing and 10% of the first nonzero interface depth. Recheck
+all offsets and the global intersections. No vertex is moved by the
+exchange. Reject overlapping exchanges and unresolved inversions.
+Subdivide edges longer than 1.85 times the target on either end of
+the stack. Use the same midpoints through all layers. A transported
+edge is affine in the depth so the endpoint lengths bound every
+intermediate length by convexity. Complete two marked edges of a
+triangle to three to avoid choosing between symmetric diagonals.
+For differing stacks split the vertical riser at the union of interface heights of
 its two neighbors and split its endpoints at all incident heights.
 Create a panel only for two different media. A miter is a geometric
 choice. A physically rounded tip should be drawn with its actual
 interfaces if this construction changes the part appreciably.
 
-The code paths are in `fullwave/boundary.py`, `regions.py`, `screens.py`,
+The code paths are in `fullwave/boundary.py`, `regions.py`, `miter.py`, `screens.py`,
 `assembly.py` and `native/fields.c`. Use `python -m unittest
-checks.test_boundary checks.test_regions checks.test_stacks
+checks.test_boundary checks.test_regions checks.test_stacks checks.test_miter
 checks.test_screens checks.test_dual checks.test_joint_symmetry` for
 small sign, basis, loading, interface and geometry controls.
 
