@@ -23,7 +23,7 @@ class Cuts(unittest.TestCase):
             d,s = frame(np.repeat(az,len(el)),np.tile(el,len(az)))
             values,info = sample(plan,evaluate,None)
             self.assertFalse(info['fallback'])
-            self.assertEqual(info['evaluated_looks'],plan.cost)
+            self.assertEqual(info['evaluated_looks'],plan.cost+info['direct_nulls'])
             self.assertLess(plan.cost,len(d)//2)
             np.testing.assert_allclose(values,evaluate(d,s),atol=1.e-11,rtol=1.e-11)
             with self.assertRaises(InterruptedError):
@@ -37,6 +37,17 @@ class Cuts(unittest.TestCase):
         self.assertTrue(info['fallback'])
         self.assertEqual(info['evaluated_looks'],720+2*plan.count)
         np.testing.assert_allclose(got,evaluate(*plan.grid(plan.variable)),atol=1.e-14)
+
+    def test_direct_nulls(self):
+        plan = make(np.arange(360.),[0.,30.],np.array([[-.04]*3,[.04]*3]),10.)
+        def evaluate(r,pol):
+            return np.c_[r[:,0],r[:,1],np.ones(len(r)),np.zeros(len(r))].astype(complex)
+        got,info = sample(plan,evaluate,None)
+        self.assertFalse(info['fallback'])
+        self.assertGreater(info['direct_nulls'],0)
+        self.assertLessEqual(info['direct_nulls'],6)
+        ids = [180,181,360,361,540,541]
+        np.testing.assert_array_equal(got[ids],evaluate(*plan.grid(plan.variable))[ids])
 
     def test_volume(self):
         t = bodies.box([-.05]*3,[.05]*3)

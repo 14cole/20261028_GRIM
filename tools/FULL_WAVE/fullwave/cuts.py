@@ -109,13 +109,29 @@ def sample(plan,evaluate,cancel):
     failed = not (full<2.e-6 and rel<.001 and tail<2.e-6 and np.isfinite(values).all())
     values[hold] = ref
     actual = plan.cost
+    extra = 0
     if failed:
         todo = np.setdiff1d(np.arange(len(a)),hold)
         check(cancel)
         values[todo] = plan.arrange(evaluate(*plan.grid(a[todo])),len(todo))
         actual += len(todo)*len(plan.fixed)
+    else:
+        # A tiny absolute interpolation error can fill an isolated
+        # polarization null. At the entire channel's noise floor the
+        # dB quotient is undefined, so only test channels with signal
+        # elsewhere on the same cut. Reuse the direct holdout values.
+        scale = abs(values).max(axis=0)
+        near = np.any((abs(values)<1.e-4*peak)&(scale>1.e-3*peak),axis=-1)
+        near[hold] = False
+        i,j = np.nonzero(near)
+        if len(i):
+            check(cancel)
+            angles = a[i],plan.fixed[j]
+            values[i,j] = evaluate(*frame(*angles if plan.azimuth else angles[::-1]))
+            extra = len(i)
+            actual += extra
     info = dict(axis='azimuth' if plan.azimuth else 'elevation',cuts=len(plan.fixed),
                 samples_per_cut=n,held_indices=hold.tolist(),estimated_looks=plan.cost,
-                evaluated_looks=actual,relative_peak=full,relative_floor=rel,
+                evaluated_looks=actual,direct_nulls=extra,relative_peak=full,relative_floor=rel,
                 relative_tail=tail,fallback=failed)
     return plan.flatten(values),info

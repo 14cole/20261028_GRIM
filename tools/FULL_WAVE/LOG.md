@@ -1181,3 +1181,17 @@ worst through the floor. Two weak cross-polar samples at 180 degrees
 showed up to 148.7 dB due to leakage of 5.37e-10 m versus direct
 values below 3e-18 m. Next resolve these isolated nulls explicitly.
 python -m unittest checks.test_cuts checks.test_volume passed nine.
+
+## Deep nulls in sampled volume sweeps
+
+Reproduce results/volume_checked.jsonl with the same checked commands
+as above. Repeat the earlier values at 71d1128. Match a likely null
+in a channel with visible energy to a direct solve. Kept the general
+angular cache and its holdouts. On EPYC 9V74 Linux one thread with
+the other gap benchmark active, sphere 67 of 360 looks, 4.49 s, 65.86
+MiB, 0.3144 dB co-polar worst against Mie. Box 65 of 360 looks, 9.43 s,
+63.73 MiB. Differences from direct volume iteration up to 0.000229 dB
+above and 0.000396 dB below the cutoff for the tensor case. This is
+a numerical consistency test on a coarse grid. No exact result known
+for that medium. python -m unittest checks.test_cuts passed including
+explicit null reevaluation. Next improve complex media assembly.

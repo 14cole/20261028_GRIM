@@ -342,5 +342,7 @@ samples and directly test additional requested directions on every cut.
 This also works with spatially varying and anisotropic properties.
 Inspect `angular` for the largest held-out error, Fourier tail and
 fallback flag. A failed check recomputes the remaining requested looks.
+An isolated deep minimum in an otherwise visible channel also gets
+a direct solve. `direct_nulls` counts those extra directions.
 A plan shows both possible counts. Verification and strict mode use
 all directions directly on both volume grids.

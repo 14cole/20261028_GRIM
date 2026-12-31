@@ -498,7 +498,11 @@ Keep 13 separate requested directions on each cut and solve them
 directly. Reject interpolation for relative error of 0.001 or larger
 with denominator floor 1e−4 times peak. Also reject a peak-normalized
 error or the sum of the outer three Fourier orders on each side
-reaching 2e−6. Keep direct values at check directions. On failure
+reaching 2e−6. Keep direct values at check directions. Directly solve
+additional directions below 1e−4 of peak in a channel reaching 1e−3
+of peak elsewhere on the cut. This limits artificial filling of deep
+nulls by interpolation. A whole channel at the numerical noise floor
+still needs to be interpreted in meters. On failure
 solve every remaining requested direction. Interpolated sweeps use
 GMRES tolerance 2e−8 instead of 2e−7. Disable this option for a direct
 comparison or use verification. See `checks/test_cuts.py` for an
