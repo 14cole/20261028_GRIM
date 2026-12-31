@@ -186,9 +186,31 @@ the property. Save coordinate arrays `x_m, y_m, z_m` and the corresponding
 `eps` or `mu` array, with those three axes first and optional final axes
 of shape `(3,3)`. Cover the occupied cell centers. In Python a callable
 `property(points_m, ghz)` can return a scalar, a tensor or one of either
-per point. The volume route requires bulk materials without conducting
-boundaries. A high-contrast or unresolved model can be refused. Inspect
+per point. A high-contrast or unresolved model can be refused. Inspect
 the field changes before using the extrapolated amplitude.
+
+A bulk medium can also touch or surround a closed PEC. Use a named
+metal interface with `minus` set to `pec` and `plus` set to the adjacent
+medium, or use a layer stack. This selects an experimental coupled
+volume and surface solve if a property varies or `volume_cells` is set.
+With homogeneous materials, prefer the transmission surface solver
+by leaving `volume_cells` unset.
+
+The coupled method uses a dense in-memory conductor factor, even when
+the volume grid is large. Use `algorithm` set to `auto` or `dense`, omit
+`scratch_dir`, and check the plan. The conductor uses the electric
+equation and automatic interior constraints. The closed PEC magnetic
+share and user-specified CHIEF option do not control this path. Open
+metal, sheet resistance and impedance conditions coupled directly to
+volume currents are unsupported.
+
+Check `conductor.held_max`, `conductor.boundary_residual` and
+`mean_thickness_cells`. Verification refines both discretizations.
+For a thin or graded region, increase `volume_cells` and compare
+again. A change in the conductor mesh alone can destabilize a coarse
+volume solution. If the volume grid and surface mesh are incompatible
+the solver stops. Automatic volume extrapolation is disabled for the
+coupled method.
 
 ## Accuracy, speed and limits
 

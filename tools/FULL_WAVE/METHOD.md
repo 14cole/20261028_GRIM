@@ -435,6 +435,86 @@ the two direct grids before extrapolation. Set
 `python -m unittest checks.test_volume`, `python -m checks.volume_runs`
 and `python -m checks.volume_convergence` with one BLAS thread.
 
+### Coupled conductor and variable volume
+
+For a PEC in or near an inhomogeneous medium solve for surface J
+and volume polarizations v = (p, q) in a common air background.
+This is an experimental dense surface and FFT volume method. Remove
+the PEC from the volume fill. Reconstruct its closed skin, remesh
+and test the reciprocal electric equation. Let C map J to (E, η₀H)
+at the volume test points and D = diag(I, −I) in each cell.
+Electromagnetic reciprocity gives the volume load on the skin as
+S v = j k₀ d³ Cᵀ D v for cell width d. Test both signs against Cartesian
+derivatives of the point Green function with `checks.hybrid_link`.
+
+Use a thin QR of the tall matrix M = [Z, h Cᵢ] stacked vertically,
+where Cᵢ maps the currents to electric fields at interior points.
+Here h is the conductor target edge length. Let K map the augmented
+right side b = [B, −h Eᵢ] to its least-squares solution. Eᵢ includes
+the incident wave and volume radiation at the fit points. Keep
+independent held-out locations to test cancellation. In addition to
+monitoring this initial fit, use the stationary bilinear reaction to
+restore reciprocity. With A selecting the boundary rows of b, form
+
+```text
+u = K b
+H b = Aᵀ u + Kᵀ (A b − Z u) .
+```
+
+H is symmetric under transpose, since Z is. The least-squares map
+satisfies K M = I, so Mᵀ H b = A b. Check this last identity on
+each solved excitation. The lower entries of H b are auxiliary
+weights for the fit locations. Retain them in the volume feedback and
+the receive test. Discarding them breaks reciprocity. The held-out
+check uses the fit before introduction of the auxiliary weights.
+
+Denote by T the full augmented volume load, including the lower
+rows for volume radiation at the fit locations. For F₀ the incident
+fields at the volume points, b₀ the augmented plane-wave load, Gᵥ
+the FFT volume propagator and W = D Tᵀ/(j k₀ d³), solve
+
+```text
+v = χ ( F₀ + Gᵥ v + W H (b₀ + T v) ) .
+```
+
+Use GMRES with the conductor QR reused for every matrix product.
+Add the reaction of the augmented receive vectors to the direct
+volume radiation. The reaction multiplier is −j k₀/(4π). Require
+enough RAM for the dense transfer matrix and the QR factors.
+The joint verification pass refines both the PEC mesh and the
+Cartesian grid. Volume extrapolation is off by default for this
+method. The geometry of the coating and its thickness must be
+resolved independently of the linear residual.
+
+At a wall, sample each intercepted cell at tensor Gauss points
+outside the metal. Average their plane waves and conductor fields
+with the same normalized weights. If all samples miss a sliver,
+use a point just outside the closest metal face and report it. Use
+the same sources for the interior fit. Cap target spacing on a
+touching surface at half the volume cell diagonal. Use the larger
+of two and ceil(d/h) samples per axis, with a maximum of four.
+Reject thinner under-resolved combinations. The mean depth
+indicator 2V/S approaches thickness for a thin slab, but can miss
+one small detail attached to a large region.
+
+For an exterior volume fraction v, form the laminate on the exterior
+part of the cell and multiply its contrast by v. Call this χₑ.
+Approximate the exterior as a prism of dimensions 1 × 1 × v along
+the local normal n. Integration of the end-face solid angles at
+the center gives the normal static depolarization factor
+Nₙ = (2/π) atan2(1, v√(2+v²)). The equal transverse factors are
+Nₜ = (1−Nₙ)/2. With N = Nₜ I + (Nₙ−Nₜ) nnᵀ, use
+
+```text
+χ = [I + χₑ (N/v − I/3)]⁻¹ χₑ .
+```
+
+This replaces the cubic self-field by a local slab estimate without
+double counting the FFT self term. It is approximate for a curved
+or oblique cut and for a cell containing several boundary normals.
+Keep the [failed variants and field comparisons](results/HYBRID.md)
+in mind when interpreting small residuals.
+
 ## Solving a surface sweep
 
 ### Symmetry and illumination

@@ -31,6 +31,14 @@ def subject(name):
         names = ('left','right','contact')
         mats = dict(left=dict(eps=1.8,mu=1.4),right=dict(eps=2.2))
         return (t,b,names),dict(blocks=dict(zip(names,spec)),materials=mats),False
+    if name in ('coupled','coupled_loss'):
+        t,b,_ = divided_box()
+        tags = dict(left=dict(minus='pec',plus='air'),right=dict(minus='d',plus='air'),
+                    cut=dict(minus='pec',plus='d'))
+        loss = -.08j if name=='coupled_loss' else 0.
+        mats = dict(d=dict(eps=dict(diagonal=[1.55+loss,1.72+loss,1.92+loss]),
+                           mu=dict(axis='x',at_m=[0.,.1],values=[1.,1.23])))
+        return (t,b,tuple(tags)),dict(blocks=tags,materials=mats),bool(loss)
     if name in ('step','step_loss'):
         t,b,_ = divided_box()
         t = t[:-2]
@@ -70,6 +78,9 @@ def balance(name,minimum=480,ghz=.69,order=13,**kwargs):
     options = dict(minimum=minimum,**kwargs)
     if name=='tensor':
         options.update(volume_cells=10,volume_extrapolate=False)
+    if name in ('coupled','coupled_loss'):
+        options.setdefault('volume_cells',8)
+        options['volume_extrapolate'] = False
     result = solve(t,[ghz],az,el,transmitter=tx,options=options,progress=None,**args)
     f = result.field[:,:,0]
     # At the antipode V is unchanged and H reverses sign in GRIM's convention.
@@ -94,9 +105,18 @@ if __name__=='__main__':
     p.add_argument('--ghz',type=float,default=.69)
     p.add_argument('--order',type=int,default=13)
     p.add_argument('--threads',type=int,default=4)
+    p.add_argument('--volume-cells',type=int)
+    p.add_argument('--initial-contacts',action='store_true')
     p.add_argument('--names',nargs='+',default=['sphere','can','sheet','resistive','loaded','reactive',
                                                'hard','solid','loss','layer','joint','tensor'])
     a = p.parse_args()
     for name in a.names:
         start = perf_counter()
-        report('energy',start,**balance(name,a.minimum,a.ghz,a.order,threads=a.threads))
+        options = {} if a.volume_cells is None else dict(volume_cells=a.volume_cells)
+        if a.initial_contacts:
+            from .hybrid_stages import variant
+            with variant('slab'):
+                result = balance(name,a.minimum,a.ghz,a.order,threads=a.threads,**options)
+        else:
+            result = balance(name,a.minimum,a.ghz,a.order,threads=a.threads,**options)
+        report('energy',start,**result)

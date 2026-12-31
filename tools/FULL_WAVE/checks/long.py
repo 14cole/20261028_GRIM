@@ -11,6 +11,24 @@ from .reference import fields
 
 
 class Long(unittest.TestCase):
+    def test_magnetic_shell_coarse_cells(self):
+        # At order two the interactions of the fine conductor with
+        # these coarse cells shifted both channels by more than 3 dB.
+        from fullwave import solve
+        from .sweeps import exact
+        t = bodies.ball_mesh(.1,2)
+        shape = np.concatenate([t,.6*t]),np.repeat([0,1],len(t)),('a','m')
+        eps,mu = 1.65-.01j,1.19-.003j
+        out = solve(shape,[.52],[12.],[24.],
+                    blocks=dict(a=dict(minus='v',plus='air'),m=dict(minus='pec',plus='v')),
+                    materials=dict(v=dict(eps=eps,mu=mu)),progress=None,
+                    options=dict(volume_cells=6,minimum=650))
+        info = out.diagnostics[0]
+        self.assertEqual(info['conductor']['cut_cell_order'],3)
+        truth = exact.sphere(.06,[(.1,eps,mu)],.52)
+        self.assertLess(abs(20*np.log10(abs(out.field.reshape(4)[:2]/truth))).max(),1.)
+        self.assertTrue(any('mean thickness' in s for s in info['alerts']))
+
     def test_dense_convergence(self):
         r, v, _ = bodies.looks_of(np.array([0., 31., 90.]), np.zeros(3))
         exact = bodies.ball_field(.1, .5)
@@ -42,9 +60,11 @@ class Long(unittest.TestCase):
     def test_power(self):
         from .balance import balance
         for name in ['sphere','can','sheet','resistive','loaded','reactive','hard',
-                     'solid','loss','layer','joint','tensor','aperture','film','film_loss','step','step_loss']:
+                     'solid','loss','layer','joint','tensor','aperture','film','film_loss','step','step_loss',
+                     'coupled','coupled_loss']:
             with self.subTest(name=name):
-                result = balance(name)
+                result = (balance(name,minimum=240,ghz=.52,order=11,volume_cells=6)
+                          if name.startswith('coupled') else balance(name))
                 self.assertLess(result['violation'],.012)
                 self.assertGreater(min(result['extinction_m2']),0.)
                 if result['lossy']:

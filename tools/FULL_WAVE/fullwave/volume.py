@@ -5,6 +5,7 @@ source integration and zero-padded FFT convolution. Distances are meters.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from itertools import product
 import math
 from time import perf_counter
@@ -94,6 +95,8 @@ def fraction(t, shape, lower, cell, samples, cancel=None):
             continue
         lo = np.maximum(0,np.floor(np.minimum(np.minimum(a,b),c)[:2]*samples).astype(int))
         hi = np.minimum(np.array([nx,ny])*samples,np.ceil(np.maximum(np.maximum(a,b),c)[:2]*samples).astype(int))
+        if np.any(lo>=hi):
+            continue
         ix,iy = np.mgrid[lo[0]:hi[0],lo[1]:hi[1]]
         # A common infinitesimal transverse shift breaks ties at shared CAD edges.
         dx = (ix+.5+1.731e-8)/samples-a[0]
@@ -210,6 +213,38 @@ class Convolution:
         return out[(slice(None),*self.index)].T
 
 
+def _exterior(mesh,pairs,combined,shape,lower,d,samples,cancel):
+    """Fraction of each volume cell outside the conducting substrate."""
+    if not any('pec' in pair for pair in pairs):
+        return None
+    t = mesh.triangles
+    sign = np.array([incidence_sign(pair,'pec') for pair in pairs])[mesh.block]
+    metal = np.concatenate([t[sign<0],t[sign>0,::-1]])
+    fraction_pec = fraction(metal,shape,lower,d,samples,cancel)
+    return np.maximum(combined,1.-fraction_pec)
+
+
+def _cut_contrast(chi,v,normal):
+    """Static self-field of a partial cell next to a PEC wall.
+
+    Approximate its exterior by a unit square slab of thickness v
+    normal to the interface. For a uniform polarization the normal
+    depolarization factor at the center is the solid angle subtended
+    by the two end faces divided by 4 pi. The trace is one. Remove
+    the cube's self-field, which remains in the FFT matrix product.
+    """
+    cut = v<1.-1.e-12
+    if not cut.any():
+        return chi
+    f = v[cut]
+    nn = normal[cut,:,None]*normal[cut,None,:]
+    axial = 2./np.pi*np.arctan2(1.,f*np.sqrt(2.+f*f))
+    lateral = .5*(1.-axial)
+    delta = ((axial-lateral)[:,None,None]*nn+(lateral-f/3.)[:,None,None]*np.eye(3))/f[:,None,None]
+    chi[cut] = np.linalg.solve(np.eye(3)+chi[cut]@delta[:,None],chi[cut])
+    return chi
+
+
 def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel):
     fills = {}
     combined = np.zeros(shape)
@@ -245,6 +280,13 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel):
     chi = np.zeros((len(active),2,3,3),complex)
     vec = np.zeros((len(active),2,3),complex)
     inv = np.ones((len(active),2),complex)
+    external = _exterior(mesh,pairs,combined,shape,lower,d,samples,cancel)
+    if external is not None:
+        # Adjacent to PEC the electric field is sampled on the exterior
+        # of the metal. Homogenize only that exterior and scale the
+        # resulting polarization by its fraction of the entire cell.
+        # Treating the conductor part as air biases normal polarization.
+        inv[:] = external.ravel()[flat,None]
     for name,(cells,part) in fills.items():
         check(cancel)
         ix = np.searchsorted(flat,cells)
@@ -266,6 +308,8 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel):
             inv[ix,i] += part*(1/den-1)
             chi[ix,i] += part[:,None,None]*contrast-u[:,:,None]*a[:,None,:]
     chi += vec[:,:,:,None]*vec[:,:,None,:]/inv[:,:,None,None]
+    if external is not None:
+        chi = _cut_contrast(chi,external.ravel()[flat],normal)
     if not np.any(chi[:,1]):
         chi = chi[:,:1]
     return active,points,chi
@@ -275,7 +319,22 @@ def _apply(tensor, x):
     return np.einsum('nsij,nsj->nsi',tensor,x.reshape(tensor.shape[:2]+(3,))).reshape(len(tensor),-1)
 
 
-def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, progress=None):
+def _depths(mesh,pairs,media):
+    """A global under-resolution check. 2V/S tends to the sheet thickness."""
+    t = mesh.triangles
+    areas = .5*norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]))
+    out = {}
+    for name in media:
+        sign = np.array([incidence_sign(pair,name) for pair in pairs])[mesh.block]
+        if not np.any(sign):
+            continue
+        shell = np.concatenate([t[sign<0],t[sign>0,::-1]])
+        out[name] = float(2.*signed_volume(shell)/areas[sign!=0].sum())
+    return out
+
+
+def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, progress=None,
+            conductor=None):
     """Left-preconditioned volume-polarization solve for each independent RHS."""
     k = kd/d
     n, count = len(points), chi.shape[1]*3
@@ -283,7 +342,10 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
     def matvec(u):
         check(cancel)
         x = u.reshape(n,count)
-        return (x-_apply(chi,conv.apply(x))).ravel()
+        field = conv.apply(x)
+        if conductor is not None:
+            field += conductor.feedback(conductor.load(x))
+        return (x-_apply(chi,field)).ravel()
     def precondition(u):
         return _apply(pre,u).ravel()
     size = n*count
@@ -297,10 +359,16 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
     for l,(direction,basis) in enumerate(zip(send,polar)):
         # Average the plane wave over a Cartesian cell, using NumPy's normalized sinc.
         phase = np.exp(1j*k*(points@direction))*np.prod(np.sinc(kd*direction/(2*np.pi)))
+        if conductor is not None:
+            illumination = conductor.incidence(direction,basis)
+            conductor.replace_phase(phase,direction)
         for j,e in enumerate(basis):
             check(cancel)
             incident = np.r_[e,np.cross(e,direction)][:count]
-            rhs = _apply(chi,phase[:,None]*incident).ravel()
+            field = phase[:,None]*incident
+            if conductor is not None:
+                field += conductor.feedback(illumination[:,j])
+            rhs = _apply(chi,field).ravel()
             steps = []
             u, status = gmres(a, rhs, M=m, rtol=tolerance, atol=0., restart=30,
                               maxiter=10, callback=steps.append, callback_type='pr_norm')
@@ -311,6 +379,8 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
             iterations.append(len(steps))
             stats.notify('Solved volume excitations',len(iterations),len(send)*2)
             source = u.reshape(n,count)
+            if conductor is not None:
+                current = conductor.check(illumination[:,j]+conductor.load(source))
             wanted = slice(l,l+1) if transmitter is None else slice(None)
             for start in range(0,len(r[wanted]),32):
                 check(cancel)
@@ -318,11 +388,20 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
                 directions = r[wanted][part]
                 receive = pol[wanted][part]
                 outgoing = np.exp(1j*k*(directions@points.T))
-                amplitude = (outgoing@source)*np.prod(np.sinc(kd*directions/(2*np.pi)),1)[:,None]
+                factor = np.prod(np.sinc(kd*directions/(2*np.pi)),1)[:,None]
+                if conductor is not None:
+                    outgoing *= factor
+                    conductor.replace_phase(outgoing,directions)
+                    amplitude = outgoing@source
+                else:
+                    amplitude = (outgoing@source)*factor
                 electric = amplitude[:,:3]
                 if count==6:
                     electric -= np.cross(directions,amplitude[:,3:])
-                result[wanted, :, j][part] = np.einsum('nai,ni->na',receive,electric)
+                radiation = np.einsum('nai,ni->na',receive,electric)
+                if conductor is not None:
+                    radiation += conductor.radiation(current,directions,receive)
+                result[wanted, :, j][part] = radiation
     result *= k*k*d**3/(4*np.pi)
     return result[:,[0,1,0,1],[0,1,1,0]], max(iterations), worst
 
@@ -332,15 +411,23 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
     if not isinstance(blocks,dict) or set(blocks)-set(names)-{'*'}:
         raise ValueError("Map every volume block to two explicitly named media")
     specs = [blocks.get(name,blocks.get('*')) for name in names]
+    if any(isinstance(s,dict) and 'layers' in s for s in specs):
+        if not all(isinstance(s,dict) for s in specs):
+            raise ValueError("Specify both sides of every coating block")
+        from .regions import coat
+        t,labels,specs = coat(t,labels,specs,materials,weld=opts.weld_m,cancel=cancel,
+                              miter_limit=opts.miter_limit)
     if any(not isinstance(spec,dict) or set(spec)!={'minus','plus'} for spec in specs):
-        raise ValueError("Volume cells need only named plus and minus media")
+        raise ValueError("Volume cells require named plus and minus media without sheets or impedances")
     if set(materials)&{'air','pec'} or not materials:
         raise ValueError("Define at least one volume material. air and pec are reserved")
     pairs = sides(specs)
     for pair in pairs:
-        if 'pec' in pair or any(v!='air' and v not in materials for v in pair):
-            raise ValueError("FFT volume currents require defined bulk materials without metal, sheets or impedances")
-    representative = {'air':'air'}
+        if any(v not in ('air','pec') and v not in materials for v in pair):
+            raise ValueError("FFT volume currents need a definition for every named material")
+        if pair==('pec','pec'):
+            raise ValueError("An interface inside the conductor is not an exposed surface")
+    representative = {'air':'air','pec':'pec'}
     distinct = {}
     for name,spec in materials.items():
         if not isinstance(spec,dict):
@@ -355,32 +442,66 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
         raise ValueError("Volume discretization needs at least one boundary against air")
     used, ids = np.unique(labels[keep],return_inverse=True)
     pairs = [pairs[i] for i in used]
-    mesh, junction = prepare_regions(t[keep], ids.ravel(), [dict(minus=a,plus=b) for a,b in pairs],
-                                     weld=opts.weld_m, cancel=cancel)
+    active_specs = [dict(minus=a,plus=b) for a,b in pairs]
+    try:
+        mesh, junction = prepare_regions(t[keep], ids.ravel(),active_specs,weld=opts.weld_m,cancel=cancel)
+    except ValueError:
+        if not all(b=='air' for a,b in pairs):
+            raise
+        from .regions import material_contacts
+        mesh,junction,active_specs = material_contacts(t[keep],ids.ravel(),active_specs,opts.weld_m,cancel)
+        pairs = sides(active_specs)
+    hybrid = any('pec' in p for p in pairs)
+    if not any(v in distinct for pair in pairs for v in pair):
+        raise ValueError("Volume discretization needs a bulk material boundary. Use the metal surface solver")
     r, pol = frame(np.repeat(az,len(el)),np.tile(el,len(az)))
     diagnostics = []
     result = None if plan else np.empty((len(az),len(el),len(freq),4),complex)
     changes = None
-    extent = np.ptp(mesh.points,axis=0)
-    center = (mesh.points.min(0)+mesh.points.max(0))/2
+    domain = mesh.points
+    if hybrid:
+        # A distant isolated conductor needs no empty FFT cells. Bound
+        # the polarization domain by the bulk interfaces alone.
+        involved = np.array([any(v in distinct for v in pair) for pair in pairs])[mesh.block]
+        domain = mesh.triangles[involved].reshape(-1,3)
+    extent = np.ptp(domain,axis=0)
+    center = (domain.min(0)+domain.max(0))/2
+    depths = _depths(mesh,pairs,distinct)
+    thin = min(depths,key=depths.get)
+    if depths[thin]<=0:
+        raise ValueError(f"No enclosed positive volume for material {thin!r}")
     for i,ghz in enumerate(freq):
         check(cancel)
         records, fields = [], []
         k = 2*np.pi*ghz*1e9/C0
+        wall = None
         base = opts.volume_cells if opts.volume_cells is not None else {'survey':10,'standard':16,'fine':24}[opts.quality]
         if type(base) is not int or not 4<=base<=1024:
             raise ValueError("volume_cells must be an integer from 4 through 1024")
-        base = max(base,int(np.ceil(mesh.size*k*12/(2*np.pi))))
+        base = max(base,int(np.ceil(extent.max()*k*12/(2*np.pi))))
+        if opts.volume_cells is None:
+            base = max(base,int(math.ceil(extent.max()/depths[thin])))
         project_grid = opts.volume_extrapolate
         if project_grid is None:
-            project_grid = opts.volume_cells is None and opts.quality!='survey'
+            project_grid = opts.volume_cells is None and opts.quality!='survey' and not hybrid
         repeats = [base,math.ceil(base*1.6)] if project_grid or opts.verify or opts.strict else [base]
         for cells in repeats:
             start = perf_counter()
-            d = mesh.size/cells
+            d = extent.max()/cells
+            choice = opts
+            if hybrid and (wall is None or opts.verify or opts.strict):
+                from .hybrid import skin
+                if cells!=base:
+                    spacing,grading,minimum = opts.settings()
+                    choice = replace(opts,spacing=max(.01,spacing*.77),grading=max(.15,grading*.9),
+                                     minimum=min(300000,int(1.6*minimum)),quality='fine')
+                wall = skin(mesh,pairs,k,choice,cancel,cell=d)
             shape = tuple(int(np.ceil(x/d-1e-10)) for x in extent)
             if min(shape)<3:
                 raise ValueError("Too few cells across the thin direction. Increase volume_cells")
+            if depths[thin]<.5*d:
+                raise ValueError(f"Material {thin!r} has a mean thickness below half a volume cell. "
+                                 "Increase volume_cells or use homogeneous transmission surfaces")
             padded = math.prod(next_fast_len(2*n-1) for n in shape)
             mem = int(120e6+16*(padded*32+math.prod(shape)*300))
             illuminations = len(r) if transmitter is None else 1
@@ -389,15 +510,33 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                     not (opts.strict or opts.verify)):
                 from .cuts import make
                 half = .5*np.asarray(shape)*d
-                sampling = make(az,el,np.array([center-half,center+half]),k)
+                bounds = np.array([center-half,center+half])
+                if hybrid:
+                    bounds = np.concatenate([bounds,wall.mesh.points])
+                sampling = make(az,el,bounds,k)
                 if sampling is not None:
                     mem += 16*4*len(r)*12+16*256*sampling.count
                     illuminations = sampling.cost
             magnetic = any('mu' in item or 'table' in item for item in distinct.values())
             step = .00065+padded*math.log2(padded)*1.45e-8
             seconds = 1.+2*illuminations*20*step*(1.85 if magnetic else 1.)
-            info = dict(ghz=float(ghz),method='volume',cell_m=d,shape=shape,estimated_bytes=mem,
+            if hybrid:
+                extra,time = wall.plan(math.prod(shape),magnetic,illuminations,opts)
+                mem += extra
+                seconds += time
+            info = dict(ghz=float(ghz),method='hybrid' if hybrid else 'volume',cell_m=d,shape=shape,estimated_bytes=mem,
                         estimated_seconds=seconds, budget_bytes=budget, alerts=[], notes=[])
+            info['mean_thickness_cells'] = {name:float(h/d) for name,h in depths.items()}
+            if depths[thin]<1.5*d:
+                info['alerts'].append(f"Material {thin!r} has fewer than 1.5 cells per mean thickness")
+            if hybrid:
+                info['surface_dof'] = wall.current.shape[1]
+                info['surface_spacing_m'] = wall.spacing
+                info['cut_cell_order'] = wall.order
+                info['notes'].append("Experimental volume and conductor coupling")
+                if not (opts.verify or opts.strict):
+                    info['alerts'].append("Check the surface and volume discretizations with verify")
+                info['notes'].append("Dense reciprocal electric conductor system with automatic interior constraints")
             records.append(info)
             if sampling is not None:
                 info['angular_plan'] = dict(requested=len(r),estimated_looks=illuminations,
@@ -422,15 +561,19 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 info['alerts'].append("Fewer than twelve cells per internal wavelength")
             if index>2:
                 info['alerts'].append("High-contrast volume model requires a convergence check")
+            conductor = None
+            if hybrid:
+                from .hybrid import Coupled
+                conductor = Coupled(wall,points,d,chi.shape[1]*3,choice,info,cancel)
             conv = Convolution(shape,k*d,active,chi.shape[1]==2,cancel)
             if sampling is None:
-                f,it,res = _fields(points,chi,k*d,d,conv,r,pol,transmitter,2.e-7,cancel,progress)
+                f,it,res = _fields(points,chi,k*d,d,conv,r,pol,transmitter,2.e-7,cancel,progress,conductor)
             else:
                 from .cuts import sample
                 logs = []
                 def evaluate(directions,polarization):
                     values,steps,err = _fields(points,chi,k*d,d,conv,directions,polarization,None,
-                                               2.e-8,cancel,progress)
+                                               2.e-8,cancel,progress,conductor)
                     logs.append((steps,err))
                     return values
                 f,info['angular'] = sample(sampling,evaluate,cancel)
@@ -439,7 +582,11 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             fields.append(f)
             info.update(dof=3*len(active)*chi.shape[1],max_iterations=it,relative_residual=res,
                         seconds=perf_counter()-start)
-            del conv, chi, active, points
+            if conductor is not None:
+                conductor.report()
+                info['volume_dof'] = info['dof']
+                info['dof'] += info['surface_dof']
+            del conv, chi, active, points, conductor
         if plan:
             diagnostics.extend(records)
             continue
