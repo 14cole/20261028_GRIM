@@ -33,5 +33,27 @@ class Long(unittest.TestCase):
         self.assertFalse(len(contacts(v)))
 
 
+    def test_power(self):
+        from .balance import balance
+        for name in ['sphere','can','sheet','resistive','loaded','reactive','hard',
+                     'solid','loss','layer','joint','tensor']:
+            with self.subTest(name=name):
+                result = balance(name)
+                self.assertLess(result['violation'],.012)
+                self.assertGreater(min(result['extinction_m2']),0.)
+                if result['lossy']:
+                    self.assertGreater(min(result['residual_fraction']),.01)
+
+    def test_rigid(self):
+        import io
+        import contextlib
+        from .rigid import transformed
+        for name in ('pec','solid','sheet','opaque'):
+            with self.subTest(name=name),contextlib.redirect_stdout(io.StringIO()):
+                for row in transformed(name,300,.82):
+                    self.assertLess(row['worst_dB'],.5)
+                    self.assertLess(row['relative_complex_peak'],.015)
+
+
 if __name__ == '__main__':
     unittest.main()

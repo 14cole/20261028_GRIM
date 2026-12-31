@@ -475,3 +475,17 @@ Frobenius norm 4.21e−15 or less. See results/paired_high.jsonl. Use
 paired sin and cos and separate accumulators on even lossless rules.
 Leave loss and the singular recurrence on their original path. Next
 challenge reciprocity, energy and the two-current formulations.
+
+## Power balance and transformations
+
+Commands OPENBLAS_NUM_THREADS=1 python -m checks.balance and python -m
+checks.rigid with the same environment. See results/balance.jsonl and
+results/rigid.jsonl on the four-core Linux EPYC 9V74, one BLAS and
+four native threads, while the 4 GHz reference continued. The largest
+lossless imbalance was 0.365% for the tensor grid and 0.155% for hard
+reactance. The lossy models absorbed power. A rigid translation on a
+sheet changed one sample by 0.161 dB and moved the current count from
+410 to 404. Rounding altered the choice among equal-length edges in
+the remesher. The largest reciprocal discrepancy was 0.00166 dB.
+Next stabilize geometry in an intrinsic coordinate frame. The receive
+and transmit frames and the absolute phase must follow any such change.
