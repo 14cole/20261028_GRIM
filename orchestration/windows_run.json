@@ -2,22 +2,22 @@
   "suite": {
     "include": [
       {
-        "version": "UPD-271",
+        "version": "UPD-271,UPD-272",
         "part": "tests",
         "only": "1/3"
       },
       {
-        "version": "UPD-271",
+        "version": "UPD-271,UPD-272",
         "part": "tests",
         "only": "2/3"
       },
       {
-        "version": "UPD-271",
+        "version": "UPD-271,UPD-272",
         "part": "tests",
         "only": "3/3"
       },
       {
-        "version": "UPD-271",
+        "version": "UPD-271,UPD-272",
         "part": "probes"
       }
     ]
@@ -27,28 +27,16 @@
   },
   "random": {
     "version": [
-      "UPD-271"
+      "UPD-271,UPD-272"
     ],
     "seed": [
-      6740
+      6741
     ]
   },
   "scripts": [
     {
-      "version": "UPD-271",
-      "script": "UPD-271/on_windows/vehicles.py"
-    },
-    {
-      "version": "UPD-271",
-      "script": "UPD-266/on_windows/round_bodies.py"
-    },
-    {
-      "version": "UPD-271",
-      "script": "UPD-266/on_windows/round_levels.py"
-    },
-    {
-      "version": "UPD-271",
-      "script": "UPD-266/on_windows/several_solids.py"
+      "version": "UPD-271,UPD-272",
+      "script": "UPD-272/on_windows/looks_and_turns.py"
     }
   ]
 }

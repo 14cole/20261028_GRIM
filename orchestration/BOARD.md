@@ -48,6 +48,7 @@ Last updated 2026-12-31 01:48 UTC.
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
 | UPD-271 | **PO Solver** · PO Solver: "Solve the round body with GHOST" finds the body beside a large wing or uneven fins | [`bc03249e`](https://github.com/14cole/20261028_GRIM/commit/bc03249e46c71fc06d35ea621c20695a227a7fae) | In review | Checks on Windows and Linux |
+| UPD-272 | **PO Solver** · PO Solver: rounding no longer decides at elevation 0 of a level wing, and beside the foot of a fin | [`46df0dfe`](https://github.com/14cole/20261028_GRIM/commit/46df0dfe08acd5b69ddf3f94abca6b100242f651) | In review | Read completely, complete runs on Windows and Linux together with UPD-271 |
 
 ## Skeptical review of `main`
 

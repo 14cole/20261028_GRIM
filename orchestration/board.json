@@ -4035,6 +4035,18 @@
       "next": "Checks on Windows and Linux",
       "comment": 8240890742,
       "base": "31a7bc503b122c602bc2fd5b122cb29c462b4f31"
+    },
+    {
+      "id": "UPD-272",
+      "area": "PO Solver",
+      "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
+      "title": "PO Solver: rounding no longer decides at elevation 0 of a level wing, and beside the foot of a fin",
+      "branch": "claude/dazzling-clarke-601v96",
+      "sha": "46df0dfe08acd5b69ddf3f94abca6b100242f651",
+      "state": "In review",
+      "next": "Read completely, complete runs on Windows and Linux together with UPD-271",
+      "comment": 8241445302,
+      "base": "31a7bc503b122c602bc2fd5b122cb29c462b4f31"
     }
   ],
   "waiting": [],
@@ -4666,7 +4678,8 @@
     8239723764,
     8239726278,
     8239754132,
-    8240890742
+    8240890742,
+    8241445302
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
