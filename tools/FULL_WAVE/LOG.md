@@ -2915,3 +2915,34 @@ Next fix consistency of the per-run RAM limit. Two 10 GHz plans
 overlapped the Linux long tests. One allowed extra resident blocks
 using newer available memory, then compared that forecast to an
 earlier smaller limit. Preserve that plan as a regression example.
+
+## One resource ceiling per surface plan
+
+See results/pilot10_stage.jsonl. During the long Linux tests one
+preflight saw 13,412,960,000 available bytes and later calculated
+the hierarchy against 13,743,895,347. The larger value was allowed
+to flow into the retention estimate. The reverse happened in
+the 474,408-current historical case. Both are plans, with no fields
+or error claims. Recorded by these commands on 02e5a4b.
+
+~~~bash
+(export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+nice -n 15 python -m checks.legacy_measure rocket 10 --options '{"quality":"survey","algorithm":"symmetric","threads":4,"scratch_dir":"scratch","scratch_gb":27.7,"leaf_size":2048,"pack_scratch":true,"rank_tolerance":0.00003,"compress_joins":true}' --model '{"blocks":{"*":{"minus":"pec","plus":"air","impedance":[100,15]}}}' --plan || exit
+nice -n 15 python -m checks.measure rocket 10 --options '{"quality":"standard","algorithm":"axial","threads":4,"scratch_dir":"scratch","scratch_gb":27.7,"leaf_size":1280,"pack_scratch":true,"spacing":0.194}' --plan || exit
+) >scratch/pilot10_stage.jsonl 2>scratch/tens-stage.log && mv scratch/pilot10_stage.jsonl results/pilot10_stage.jsonl
+~~~
+
+Use the lesser of the initial and post-mesh values for every budget
+in this grid. Plans now flag RAM and local disk shortages separately.
+Send the current preflight warnings to the caller before a long
+assembly begins. Three new unit tests passed on Linux. Also passed
+the prior nine Linux long tests including the coarse-wall warning.
+Repeat with `python -m unittest checks.test_preflight -v`.
+`python -m checks.budget_replay 0` and `python -m checks.budget_replay 1`
+will replay the recorded resource readings on the full problems in
+the next dedicated planning slot.
+
+Current numerical work is the standard resolved layer. The host
+briefly ran the new small pressure tests at low priority during
+its assembly. One Windows workflow at 445ba33 also verified all
+archived control formats. Next accumulate mirror and cyclic costs.

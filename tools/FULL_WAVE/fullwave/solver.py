@@ -379,7 +379,7 @@ def _exterior_sign(scene,mesh):
 
 
 def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache=None,angular_grid=None,
-               requested=None,rim_scan=None,mesh_ghz=None,mesh_index=None):
+               requested=None,rim_scan=None,mesh_ghz=None,mesh_index=None,*,memory_limit=None):
     start = perf_counter()
     k = 2*np.pi*1.e9*ghz/C0
     mesh_k = k if mesh_ghz is None else 2*np.pi*1.e9*mesh_ghz/C0
@@ -553,7 +553,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 full = replace(scene,profile=None,symmetry=Symmetry(np.zeros(3)))
                 retry = _preflight(full,ghz,requested if requested is not None else looks,
                                    options,cancel,progress,mono,mesh_cache,angular_grid,requested,rim_scan,
-                                   mesh_ghz,mesh_index)
+                                   mesh_ghz,mesh_index,memory_limit=memory_limit)
                 retry.diagnostics['notes'].append(f"{exc}. Replanned without cyclic symmetry")
                 return retry
             cyclic = False
@@ -641,6 +641,12 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             transfer = 16*sum(v*v*(6+v/512) for v in sizes)
     algorithm = 'disk' if disk else 'dense'
     hierarchy = None
+    # Available host memory can move in either direction during a long
+    # remesh. Honor the lower of the initial and post-mesh limits. Carry
+    # that same limit through all workspace, paging and retention decisions.
+    budget = _memory_budget(options)
+    if memory_limit is not None:
+        budget = min(budget,memory_limit)
     requested_factor = options.algorithm
     if (not cyclic and not disk and requested_factor=='auto' and scene.kind=='pec' and
             options.precision=='auto' and options.share and options.rank_tolerance<=1.e-5):
@@ -653,10 +659,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         algorithm = 'cyclic'
     elif requested_factor in ('hierarchical','axial','symmetric') or (requested_factor=='auto' and not disk and
             not air_reference and
-            mem>_memory_budget(options) and n>4096):
+            mem>budget and n>4096):
         from .hierarchy import plan as plan_hierarchy
         hierarchy = plan_hierarchy(n,sizes,looks,options.threads,options.precision,options.rank_tolerance,
-                                   options.leaf_size,_memory_budget(options),options.scratch_dir is not None,
+                                   options.leaf_size,budget,options.scratch_dir is not None,
                                    axial_rows=rows if requested_factor in ('axial','symmetric') else 0,
                                    symmetric=requested_factor=='symmetric',pack_scratch=options.pack_scratch)
         if options.pack_scratch:
@@ -752,19 +758,20 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             hierarchy['estimate'] += mem_probes
     if hierarchy is not None and disk:
         from .hierarchy import plan_factor_disk
-        if plan_factor_disk(hierarchy,_memory_budget(options),mem_probes):
+        if plan_factor_disk(hierarchy,budget,mem_probes):
             mem = hierarchy['estimate']
             excess = hierarchy['in_memory_forecast']-mem
             transfers = 2+math.ceil(looks/hierarchy['chunk'])
             seconds += excess*transfers/450e6
             alerts.append("The estimated factors exceed RAM. Completed blocks can move to disk. "
                           "Large ranks or dense fallback can still exceed the working budget")
-        if 'forecast_disk' in hierarchy and hierarchy.get('axial') and mem<=_memory_budget(options):
+        if 'forecast_disk' in hierarchy and hierarchy.get('axial') and mem<=budget:
             retained = min(hierarchy['allocate'],hierarchy['factor_allocate'],hierarchy['solve_allocate'],
                            hierarchy['forecast_disk']-disk)
             hierarchy['ram_retention_limit'] = max(0,int(retained))
-            mem = hierarchy['estimate'] = min(_memory_budget(options),mem+hierarchy['ram_retention_limit'])
+            mem = hierarchy['estimate'] = min(budget,mem+hierarchy['ram_retention_limit'])
     info = dict(ghz=float(ghz), target_m=h, algorithm=algorithm, hierarchy=hierarchy, dof=n, rows=rows,
+                budget_bytes=budget,
                 sectors=scene.profile.count if cyclic else sym.order, sizes=sizes,
                 estimated_bytes=mem, estimated_seconds=seconds, estimated_disk_bytes=disk, max_centroid_error_m=dev,
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
@@ -958,9 +965,9 @@ def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progr
     failed = None
     while True:
         p = _preflight(scene,ghz,looks,choice,cancel,progress,tx is None,cache,grid,len(r),
-                       rim_scan,mesh_ghz,mesh_index)
+                       rim_scan,mesh_ghz,mesh_index,memory_limit=limit)
         info = p.diagnostics
-        info['budget_bytes'] = limit
+        limit = info['budget_bytes']
         mem, seconds = info['estimated_bytes'], info['estimated_seconds']
         if progress:
             progress(f"{ghz:g} GHz, {info['dof']:,} currents, {info['sectors']} sectors. "
@@ -972,15 +979,21 @@ def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progr
         disk = info['estimated_disk_bytes']
         if disk and progress:
             progress(f"Temporary disk budget {disk/1e9:.2f} GB. Speed depends on local storage.")
-            for alert in info['alerts']:
-                if alert.startswith(("Scratch cap below","The estimated factors exceed RAM")):
+        stops = []
+        if disk and disk>shutil.disk_usage(choice.scratch_dir).free:
+            stops.append(f"Disk factors require {disk/1e9:.2f} GB of free temporary space")
+        if mem>limit:
+            stops.append(f"Estimated {mem/1e9:.2f} GB exceeds available budget {limit/1e9:.2f} GB")
+        info['alerts'].extend(stops)
+        if info['alerts']:
+            info['preflight_alert_count'] = len(info['alerts'])
+            if progress:
+                for alert in info['alerts']:
                     progress(f"Warning at {ghz:g} GHz. {alert}")
         if plan:
             return None,info,p.k
-        if disk and disk>shutil.disk_usage(choice.scratch_dir).free:
-            raise ValueError(f"Disk factors require {disk/1e9:.2f} GB of free temporary space")
-        if mem>limit:
-            raise ValueError(f"Estimated {mem/1e9:.2f} GB exceeds available budget {limit/1e9:.2f} GB")
+        if stops:
+            raise ValueError(". ".join(stops))
         if p.cut is None:
             value = _run(p,r,pol,tx,choice,cancel,progress)
             if failed is not None:
@@ -1174,7 +1187,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         if opts.strict and info['alerts']:
             raise ValueError("Strict verification failed. "+' '.join(info['alerts']))
         if progress:
-            for message in info['alerts']:
+            for message in info['alerts'][info.get('preflight_alert_count',0):]:
                 progress(f"Warning at {ghz:g} GHz. {message}")
         diagnostics[i] = info
         data[:, :, i] = fields[-1].reshape(len(az), len(el), 4)

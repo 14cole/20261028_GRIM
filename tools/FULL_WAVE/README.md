@@ -32,9 +32,11 @@ reports currents, factor sizes and estimated wall time, RAM and temporary
 disk by frequency. Estimates depend on the processor, BLAS, geometry and
 numerical ranks. See the [time model](results/FORECAST.md) and
 [errors on long metal bodies](results/ESTIMATES.md) before scheduling
-a large sweep. A plan can describe a job that won't fit. The solver
-checks the available budget before assembly. For expensive jobs, start
-with one frequency.
+a large sweep. A plan can describe a job that won't fit. Surface
+plans report a shortage of RAM or free scratch space in `alerts`.
+The solver prints these and geometry warnings before assembly.
+It refuses to begin assembly when the estimated working set exceeds
+the available budget. For expensive jobs, start with one frequency.
 
 The x64 libraries in `fullwave/lib` require only baseline x86-64
 instructions. They check the CPU and operating system before using

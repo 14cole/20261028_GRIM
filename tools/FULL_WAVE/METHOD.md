@@ -1189,6 +1189,15 @@ array multiplication if the BLAS signature is unavailable. Divide large
 products along both output axes to allow stop checks. See
 [the alternating-library experiment](results/COMPACT.md).
 
+Use the smaller of the RAM limits sampled before and after surface
+meshing. Hold it fixed through factor and solve workspace calculations,
+selection of an in-memory or disk factor, and the final preflight.
+Do not expand a running calculation into memory freed by other
+programs during the remesh. A lower reading can reduce the budget.
+Check disk free space independently. A dry run can report both
+shortages in one response. The resource checks and geometry warnings
+are emitted before assembling the first matrix block.
+
 The forecast assumes estimated ranks. With a local scratch directory,
 the planner checks the active strip, range-finding and solve workspaces
 separately before considering displacement. It reports the unmodified
