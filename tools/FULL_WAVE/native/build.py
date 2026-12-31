@@ -15,7 +15,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parent/'fullwave/lib'
 TARGETS = {'linux': ('x86_64-linux-gnu.2.28', 'wave.so'), 'windows': ('x86_64-windows-gnu', 'wave.dll')}
-EXPORTS = ['fw_project', 'fw_independent']
+EXPORTS = ['fw_project', 'fw_independent', 'fw_assemble']
 
 
 def digest(path):

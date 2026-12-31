@@ -130,3 +130,100 @@ def symmetric_mesh(original, symmetry, h, **kwargs):
     m.notes = original.notes+[
         f"Meshed one of {symmetry.order} sectors. Maximum sampled symmetry mismatch {symmetry.error:.3g} m"]
     return m
+
+
+@dataclass
+class Sector:
+    """A signed lift Q from independent coefficients to full currents.
+
+    rows are the representatives where Q restricts to the identity.
+    An optional second lift is carried by the same factorization.
+    """
+    rows: np.ndarray
+    lifts: tuple
+    multiplicity: np.ndarray
+
+
+def _edge_action(mesh, symmetry, op, edges, direction, tree):
+    distance, image = tree.query((mesh.points-symmetry.center)@op.T+symmetry.center)
+    if distance.max()>mesh.size*1.e-9 or len(np.unique(image))!=len(image):
+        raise ValueError("Refined mesh lacks a one-to-one symmetry")
+    endpoints = np.sort(image[edges], axis=1)
+    base = np.int64(len(mesh.points))
+    keys = edges[:, 0]*base+edges[:, 1]
+    idx = np.searchsorted(keys, endpoints[:, 0]*base+endpoints[:, 1])
+    if idx.max()>=len(edges) or not np.array_equal(edges[idx], endpoints):
+        raise ValueError("Symmetry does not preserve adjacency")
+    d = direction @ op.T
+    sign = np.sign(np.sum(d*direction[idx], 1))
+    if not (sign!=0).all() or norm(d-sign[:, None]*direction[idx]).max()>mesh.size*1.e-8:
+        raise ValueError("Symmetry changes the support of a current")
+    return idx, sign
+
+
+def _character(actions, code, n):
+    from scipy.sparse import csr_matrix
+    # Compose signed permutations, adjoining each reflection after its
+    # subgroup. For an exchange, use only characters agreeing on both axes.
+    images, signs = [np.arange(n)], [np.ones(n)]
+    for (idx, sign), chi in zip(actions, code):
+        signs += [v*sign[i]*chi for i, v in zip(images, signs)]
+        images += [idx[i] for i in images]
+    first = np.amin(images, 0)
+    weight = np.zeros(n)
+    for i, s in zip(images, signs):
+        weight += np.where(i==first, s, 0.)
+    present = np.nonzero(weight)[0]
+    if not len(present):
+        return None
+    rows, cols, counts = np.unique(first[present], return_inverse=True, return_counts=True)
+    lift = csr_matrix((np.sign(weight[present]), (present, cols.ravel())), shape=(n, len(rows)))
+    return Sector(rows, (lift,), counts)
+
+
+def sectors(mesh, symmetry, a, edges):
+    """Real one-dimensional parities and repeated two-dimensional D4 blocks."""
+    from scipy.sparse import eye, csr_matrix
+    from scipy.spatial import cKDTree
+    n = a.shape[1]
+    if symmetry.order==1:
+        return [Sector(np.arange(n), (eye(n, format='csr'),), np.ones(n))]
+    if len(np.unique(edges, axis=0))!=len(edges):
+        raise ValueError("Junction current basis requires the unsplit system")
+    direction = a.T @ np.repeat(mesh.triangles.mean(1), 3, axis=0)
+    tree = cKDTree(mesh.points)
+    def action(r):
+        return _edge_action(mesh, symmetry, r, edges, direction, tree)
+    actions = []
+    for i in symmetry.axes:
+        r = np.eye(3)
+        r[i, i] = -1
+        actions.append(action(r))
+    if symmetry.swap:
+        i, j = symmetry.swap
+        left, right = symmetry.axes.index(i), symmetry.axes.index(j)
+        swap = np.eye(3)
+        swap[[i, j]] = swap[[j, i]]
+        exchange = action(swap)
+        perm = csr_matrix((exchange[1], (exchange[0], np.arange(n))), shape=(n, n))
+    result = []
+    for code in product((1, -1), repeat=len(actions)):
+        if symmetry.swap and code[left]==code[right]:
+            for sign in (-1, 1):
+                part = _character(actions+[exchange], code+(sign,), n)
+                if part:
+                    result.append(part)
+        elif symmetry.swap:
+            if code[left]<0:
+                continue
+            part = _character(actions, code, n)
+            if part:
+                part.lifts = (part.lifts[0], (perm@part.lifts[0]).tocsr())
+                result.append(part)
+        else:
+            part = _character(actions, code, n)
+            if part:
+                result.append(part)
+    if sum(len(q.rows)*len(q.lifts) for q in result)!=n:
+        raise ValueError("Incomplete symmetry decomposition")
+    return result

@@ -1,0 +1,191 @@
+"""Galerkin assembly in dimensionless material parameters and SI coordinates."""
+from __future__ import annotations
+
+import ctypes as ct
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
+from functools import lru_cache
+import math
+
+import numpy as np
+from scipy.sparse import coo_matrix, csr_matrix
+
+from .native import library, I, P
+from .topology import edge_index, check, normals, norm
+
+
+def fluxes(mesh):
+    """Map local opposite-vertex halves to independent current fluxes."""
+    edges, order, off = edge_index(mesh.faces)
+    count = np.diff(off)
+    # Pair the first incident half with each of the others.
+    active = np.ones(len(order), bool)
+    active[off[:-1]] = False
+    plus = np.repeat(order[off[:-1]], count-1)
+    minus = order[active]
+    if not len(plus):
+        raise ValueError("Mesh is too coarse. No edge supports a surface current")
+    n = len(plus)
+    weights = np.r_[np.ones(n), -np.ones(n)]
+    a = coo_matrix((weights, (np.r_[plus, minus], np.tile(np.arange(n), 2))),
+                   shape=(mesh.faces.size, n)).tocsr()
+    return a, np.repeat(edges, count-1, axis=0)
+
+
+@lru_cache(None)
+def quadrature(name):
+    """Gauss rules as barycentric coordinates followed by normalized weight."""
+    def orbit(a, w):
+        return [[*np.roll([1.-2*a, a, a], i), w] for i in range(3)]
+    if name=='three':
+        data = orbit(1/6, 1/3)
+    elif name=='six':
+        data = orbit(.445948490915965, .223381589678011)+orbit(.091576213509771, .109951743655322)
+    elif name=='seven':
+        data = [[1/3, 1/3, 1/3, .225]]+orbit(.470142064105115, .132394152788506)+orbit(.101286507323456, .125939180544827)
+    elif name=='twelve':
+        from itertools import permutations
+        data = orbit(.063089014491502, .050844906370207)+orbit(.249286745170910, .116786275726379)
+        data += [[*v, .082851075618374] for v in permutations((.310352451033785, .636502499121399, .053145049844816))]
+    else:
+        n = int(name)
+        x, w = np.polynomial.legendre.leggauss(n)
+        data = []
+        for i, u in enumerate((x+1)/2):
+            for j, v in enumerate((x+1)/2):
+                height = u**2
+                s = .5*(1-np.cos(np.pi*v))
+                point = np.array([0., (1-height)*s, (1-height)*(1-s)])+height/3
+                weight = w[i]*w[j]*np.pi*u*(1-height)*np.sin(np.pi*v)/6
+                data.extend([[*np.roll(point, k), weight] for k in range(3)])
+    rule = np.ascontiguousarray(data, float)
+    rule[:, 3] /= rule[:, 3].sum()
+    return rule
+
+
+class _Map(ct.Structure):
+    _fields_ = [('start', P), ('index', P), ('value', P)]
+
+    def __init__(self, a):
+        self.a = csr_matrix(a, dtype=np.float64)
+        if self.a.indices.dtype!=np.int32 or self.a.indptr.dtype!=np.int32:
+            raise ValueError("Too many current indices for the native kernel")
+        super().__init__(self.a.indptr.ctypes.data, self.a.indices.ctypes.data, self.a.data.ctypes.data)
+
+
+class _Rule(ct.Structure):
+    _fields_ = [('n', I), ('data', P)]
+
+
+def active_indices(mapping, nt):
+    active = np.diff(mapping.indptr).reshape(-1, nt, 3).any(axis=(0, 2))
+    return np.ascontiguousarray(np.flatnonzero(active), np.int32)
+
+
+class Operator:
+    """A single homogeneous Green function over a real half-function map."""
+    def __init__(self, mesh, mapping, k0, *, share=0., high=False,
+                 eps=1., mu=1., both=False, sheet=None, rules=None):
+        self.t = np.ascontiguousarray(mesh.triangles, float)
+        self.map = csr_matrix(mapping, dtype=float)
+        self.nt = len(self.t)
+        if self.map.shape[0] != (6 if both else 3)*self.nt:
+            raise ValueError("Incorrect current-map length")
+        if not 0<=share<=1 or not k0>0:
+            raise ValueError("Invalid wave number or combined-field share")
+        self.size = self.map.shape[1]
+        self.k0, self.share, self.both = k0, share, both
+        k = k0*np.sqrt(complex(eps*mu))
+        if k.imag>0:
+            k = -k
+        if not np.isfinite(k) or k==0:
+            raise ValueError("Zero or nonfinite propagation constant")
+        h = norm(self.t-np.roll(self.t, 1, axis=1)).max()
+        if abs(k)*h>3.5:
+            raise ValueError("A panel is too long for near quadrature. Reduce the mesh spacing")
+        self.par = np.array([k0, k.real, k.imag, eps.real, eps.imag, mu.real, mu.imag,
+                             share, int(high), int(both)], dtype=float)
+        if rules is None:
+            rules = ('six', 'twelve', 6, 8) if high else ('three', 'six', 4, 6)
+        data = [quadrature(q) for q in rules]
+        self.rules = (_Rule*4)(*[_Rule(len(q), q.ctypes.data) for q in data])
+        self.sheet = None if sheet is None else np.ascontiguousarray(sheet, complex)
+        if self.sheet is not None and self.sheet.shape != (self.nt,):
+            raise ValueError("Expected one sheet impedance per triangle")
+        self.cols = active_indices(self.map, self.nt)
+        self.cm = _Map(self.map)
+        self.native = library()
+
+    def submatrix(self, rows, columns=None, *, threads=1, cancel=None):
+        """Requested global row and column indices, one writer per row."""
+        rows = np.asarray(rows, int)
+        c, cols = self.cm, self.cols
+        if columns is not None:
+            c = _Map(self.map[:, columns])
+            cols = active_indices(c.a, self.nt)
+        width = c.a.shape[1]
+        result = np.zeros((len(rows), width), complex)
+        stop = I(0)
+        check(cancel)
+        def block(i, j):
+            r = _Map(self.map[:, rows[i:j]])
+            tris = active_indices(r.a, self.nt)
+            status = self.native.fw_assemble(self.nt, self.t.ctypes.data, len(tris), tris.ctypes.data,
+                len(cols), cols.ctypes.data, ct.byref(r), ct.byref(c), width, result[i:j].ctypes.data,
+                self.par.ctypes.data, self.rules, None if self.sheet is None else self.sheet.ctypes.data,
+                ct.byref(stop))
+            if status<0:
+                raise MemoryError("Panel assembly ran out of memory")
+            if status>0:
+                raise InterruptedError("Assembly canceled")
+        workers = max(1, min(int(threads), 64))
+        if not len(rows) or not width:
+            return result
+        if workers==1 and cancel is None:
+            block(0, len(rows))
+        else:
+            with ThreadPoolExecutor(workers) as pool:
+                step = math.ceil(len(rows)/workers)
+                pending = {pool.submit(block, i, i+step) for i in range(0, len(rows), step)}
+                try:
+                    while pending:
+                        done, pending = wait(pending, timeout=.05, return_when=FIRST_COMPLETED)
+                        check(cancel)
+                        for job in done:
+                            job.result()
+                finally:
+                    stop.value = 1
+        if not np.isfinite(result).all():
+            raise ValueError("Nonfinite integral. Check degenerate panels or overlaps")
+        return result
+
+
+def waves(mesh, a, k, r, pol, *, share=0., magnetic=None, cancel=None):
+    """All incident projections and radiation tests for pairs of V,H vectors."""
+    t = mesh.triangles
+    rule = quadrature('twelve')
+    points = rule[:, :3] @ t
+    normal = normals(t)
+    def local(moment, e):
+        return np.einsum('taqi,qpi->taqp', moment, e, optimize=True).reshape(a.shape[0], -1)
+    b = np.empty((a.shape[1], len(r)*2), complex)
+    out = np.empty_like(b) if share or magnetic is not None else b
+    step = max(1, min(64, 200000//len(t)))
+    for start in range(0, len(r), step):
+        check(cancel)
+        sl = slice(start, start+step)
+        dest = slice(2*start, 2*(start+step))
+        q, e = r[sl], pol[sl]
+        phase = np.exp(1j*k*(points@q.T))*rule[None, :, 3:4]
+        m = np.einsum('tqr,tqd->trd', phase, points)
+        moment = .5*(m[:, None]-phase.sum(1)[:, None, :, None]*t[:, :, None])
+        electric = a.T @ local(moment, e)
+        b[:, dest] = electric
+        if share or magnetic is not None:
+            h = np.cross(e, q[:, None])
+            if share:
+                rotated = np.cross(moment, normal[:, None, None])
+                b[:, dest] = (1-share)*electric + share*(a.T @ local(rotated, h))
+            if magnetic is not None:
+                b[:, dest] -= magnetic.T @ local(moment, h)
+            out[:, dest] = electric if magnetic is None else electric - magnetic.T @ local(moment, h)
+    return b, out

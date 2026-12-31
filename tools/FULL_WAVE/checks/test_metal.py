@@ -1,0 +1,53 @@
+import unittest
+import numpy as np
+from fullwave.assembly import Operator, fluxes, waves
+from fullwave.files import frame
+from fullwave.direct import solve_blocks
+from fullwave.symmetry import Symmetry, detect, sectors, symmetric_mesh
+from fullwave.topology import prepare_pec, orient
+from orchestration.checks.full_wave import bodies
+from . import reference as ref
+
+
+class Metal(unittest.TestCase):
+    def test_matrix_and_excitation(self):
+        r, p = frame([1., 61.], [25., 30.])
+        for t in (bodies.ball_mesh(.1, 0), bodies.box([0., 0., 0.], [.1, .1, .002])):
+            m = prepare_pec(t)
+            a = ref.incidence(m.triangles)
+            op = Operator(m, a, 10., high=True)
+            z = op.submatrix(np.arange(op.size), threads=2)
+            exact = ref.matrix(m.triangles, 10., order=8)
+            self.assertLess(np.linalg.norm(z-exact)/np.linalg.norm(exact), 4e-5)
+            b, w = waves(m, a, 10., r, p)
+            np.testing.assert_allclose(b[:, ::2], a.T @ ref.incident(m.triangles, 10., r, p[:, 0]), atol=1.e-8)
+            np.testing.assert_allclose(b, w)
+            np.testing.assert_allclose(op.submatrix([0, 2], [0, 3]), z[np.ix_([0, 2], [0, 3])])
+
+    def test_split(self):
+        m = prepare_pec(bodies.turned(bodies.CAN, 12))
+        s = detect(m)
+        m = symmetric_mesh(m, s, .09, rounds=3)
+        orient(m)
+        a, edges = fluxes(m)
+        r, p = frame(np.arange(0., 360., 30.), np.linspace(-30., 30., 12))
+        b, w = waves(m, a, 12., r, p, share=.03)
+        op = Operator(m, a, 12., share=.03)
+        def run(sym):
+            return solve_blocks(op, sectors(m, sym, a, edges), b, w, threads=2)
+        np.testing.assert_allclose(run(s), run(Symmetry(s.center)), atol=1.e-11)
+
+    def test_phase(self):
+        t = bodies.ball_mesh(.1, 1)
+        k = 2*np.pi*1.e9*.5/bodies.C0
+        offset = np.array([.511, -.2, .23])
+        r, p = frame([0., 90., 47.], [1., -12., 3.])
+        def solve(t):
+            mesh = prepare_pec(t)
+            a, edges = fluxes(mesh)
+            b, w = waves(mesh, a, k, r, p, share=.03)
+            op = Operator(mesh, a, k, share=.03)
+            return solve_blocks(op, sectors(mesh, Symmetry(np.zeros(3)), a, edges), b, w, threads=2)
+        f = solve(t)
+        np.testing.assert_allclose(solve(t+offset), f*np.exp(2j*k*(r@offset))[:, None, None], atol=1.e-10)
+        np.testing.assert_allclose(f[:, 0, 0], bodies.ball_field(.1, .5), rtol=.06)

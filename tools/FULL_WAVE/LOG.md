@@ -107,3 +107,18 @@ Avoid blind interpolation. Next implement the fast metal system independently
 of the comparator. Then impedance and sheets, material junctions, spatial
 variation, optimization, challenge runs and handoff. Keep testing actual
 phase and weak returns, not just matrix residuals.
+
+## First production metal kernel
+
+Native double complex matrix and symmetry-reduced LU share incident
+directions. With the same edge ordering the high rule agrees with the
+Python matrix to 3.6e−6 on the level-one sphere and 2.5e−5 on a thin box
+(relative Frobenius norm). `python -m unittest checks.test_metal` checks
+integration, translation and symmetry. `python -m checks.profile NAME GHZ`
+for the cases in results/metal_initial.jsonl reproduces the first
+profile at this commit. At 1.5 GHz the scaled rocket took 13.35 s and
+1202 MiB with 13 samples over 3 dB versus the other solver above the
+floor. Too early to claim equal accuracy. Ordinary can and spindle also
+missed individual looks. First targets are excitation, resolving sharp
+features, near testing and dense memory. Windows 52961674646 passed
+including both initial geometry rebuilds.

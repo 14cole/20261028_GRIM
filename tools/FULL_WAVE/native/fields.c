@@ -1,0 +1,249 @@
+/* Galerkin surface integral kernel. One owner for every destination row.
+   Scalar potentials exclude 1/(4 pi); all surface quadrature uses averages. */
+#include "vector.h"
+#include <complex.h>
+#include <stdlib.h>
+#include <string.h>
+#define PI 3.14159265358979323846264338327950288
+#define FOURPI (4.*PI)
+typedef double _Complex z;
+typedef struct { z x,y,zv; } cv;
+static inline cv cmul(vec a,z s){return (cv){s*a.x,s*a.y,s*a.z};}
+static inline cv scale(cv a,double w){return (cv){a.x*w,a.y*w,a.zv*w};}
+static inline cv plus(cv a,cv b){return (cv){a.x+b.x,a.y+b.y,a.zv+b.zv};}
+static inline z inner(vec a,cv b){return a.x*b.x+a.y*b.y+a.z*b.zv;}
+static inline cv outer(vec a,cv b){
+    return (cv){a.y*b.zv-a.z*b.y,a.z*b.x-a.x*b.zv,a.x*b.y-a.y*b.x};
+}
+
+typedef struct {
+    vec c,n,r[3],side[3],out[3];
+    double l[3],area,h,variance;
+} Panel;
+
+static Panel panel(const vec *t){
+    Panel p;
+    p.c=mul(add(add(t[0],t[1]),t[2]),1./3);
+    vec normal=cross(sub(t[1],t[0]),sub(t[2],t[0]));
+    p.area=.5*len(normal);
+    p.n=mul(normal,.5/p.area);
+    p.h=p.variance=0.;
+    for(int i=0;i<3;i++){
+        p.r[i]=sub(p.c,t[i]);
+        p.variance+=sq(p.r[i])/12.;
+        vec e=sub(t[(i+1)%3],t[i]);
+        p.l[i]=len(e);
+        p.h=max_d(p.h,p.l[i]);
+        p.side[i]=mul(e,1./p.l[i]);
+        p.out[i]=cross(p.side[i],p.n);
+    }
+    return p;
+}
+
+static inline double gram(const Panel *p,int i,int j){
+    return .25*(dot(p->r[i],p->r[j])+p->variance)/p->area;
+}
+
+typedef struct { int n; const double *data; } Rule;
+static inline vec point(const Panel *p,const double *w){
+    return mul(add(mul(p->r[0],w[0]-w[2]),mul(p->r[1],w[1]-w[2])),-1.);
+}
+
+typedef struct {
+    z k,eps,mu;
+    double k0,share,ak;
+    int both, high;
+    Rule far,mid,near,self;
+} Params;
+
+static inline z wave(z k,double r){
+    double angle=creal(k)*r;
+    z phase=cos(angle)-I*sin(angle);
+    return cimag(k)==0?phase:phase*exp(cimag(k)*r);
+}
+
+typedef struct {z s; cv v,g;} Potential;
+
+/* R^p surface moments reduced to edge integrals, including the exact
+   static singularity. Work in panel-size units to keep powers in range. */
+static Potential near_field(const Panel *b,vec delta,const Params *op,int gradient){
+    double inv=1./b->h;
+    vec r[3];
+    double d[3],a[3],u[3],v[3],perp2[3],line[2][3],power[3];
+    double height=dot(delta,b->n)*inv;
+    if(fabs(height)<1.e-14)height=0.;
+    double h2=height*height;
+    double area=b->area*inv*inv;
+    double rmax=0.;
+    for(int i=0;i<3;i++){
+        r[i]=mul(add(delta,b->r[i]),-inv);
+        a[i]=len(r[i]);
+        rmax=max_d(rmax,a[i]);
+        d[i]=dot(r[i],b->out[i]);
+        u[i]=dot(r[i],b->side[i]);
+        v[i]=u[i]+b->l[i]*inv;
+        perp2[i]=h2+d[i]*d[i];
+        double w=sqrt(max_d(perp2[i],1.e-60));
+        line[1][i]=asinh(v[i]/w)-asinh(u[i]/w);
+        line[0][i]=b->l[i]*inv;
+        power[i]=a[i];
+    }
+    double den=a[0]*a[1]*a[2]+dot(r[0],r[1])*a[2]+dot(r[1],r[2])*a[0]+dot(r[2],r[0])*a[1];
+    double omega=height==0.?0.:2.*atan2(2.*area*fabs(height),den);
+    double moment[2]={area,-fabs(height)*omega};
+    for(int j=0;j<3;j++)moment[1]+=d[j]*line[1][j];
+    z s=0.,normal=0.,edges[3]={0},first[3]={0};
+    z fact=1.;
+    double kr=op->ak*rmax*b->h;
+    int end=(op->high?15:11)+(int)(3.0*min_d(kr,10.));
+    for(int m=-1;m<end;m++){
+        int bit=(m+2)&1;
+        double *l=line[bit];
+        double hterm=m==-1?(height<0?omega:-omega):height*m*moment[bit];
+        if(m>=1){
+            double boundary=d[0]*l[0]+d[1]*l[1]+d[2]*l[2];
+            moment[bit]=(boundary+height*hterm)/(m+2);
+        }
+        s+=fact*moment[bit];
+        if(gradient)normal+=fact*hterm;
+        for(int i=0;i<3;i++){
+            if(gradient)edges[i]-=fact*l[i];
+            l[i]=(v[i]*power[(i+1)%3]-u[i]*power[i]+(m+2)*perp2[i]*l[i])/(m+3);
+            first[i]+=fact*(l[i]/(m+2));
+        }
+        for(int i=0;i<3;i++)power[i]*=a[i];
+        fact*=(-I*op->k*b->h)/(m+2);
+    }
+    Potential f={s*inv/area,{0,0,0},{0,0,0}};
+    f.v=cmul(sub(delta,mul(b->n,height*b->h)),f.s);
+    if(gradient)f.g=cmul(b->n,normal/b->area);
+    for(int i=0;i<3;i++){
+        f.v=plus(f.v,cmul(b->out[i],first[i]/area));
+        if(gradient)f.g=plus(f.g,cmul(b->out[i],edges[i]/b->area));
+    }
+    return f;
+}
+
+static inline Potential regular(const Panel *b,vec delta,const Params *op,Rule rule,int gradient){
+    Potential f={0};
+    for(int j=0;j<rule.n;j++){
+        const double *w=rule.data+4*j;
+        vec v=point(b,w);
+        vec d=sub(delta,v);
+        double rr=sq(d),r=sqrt(rr);
+        z g=wave(op->k,r)*(w[3]/r);
+        f.s+=g;
+        f.v=plus(f.v,cmul(v,g));
+        if(gradient)f.g=plus(f.g,cmul(d,(-1.-I*op->k*r)*g/rr));
+    }
+    return f;
+}
+
+typedef struct {
+    z s,w,curl;
+    cv u,v,g,h,j;
+} Moments;
+
+static inline Moments moments(const Panel *a,const Panel *b,const Params *op,int self){
+    vec diff=sub(a->c,b->c);
+    double dist2=sq(diff),scale2=max_d(a->h,b->h);
+    scale2*=scale2;
+    int near=self || dist2<(op->high?3.24:1.9)*scale2;
+    int gradient=!self && (op->both || op->share>0.);
+    Rule rule=near?(self?op->self:op->near):
+                   (dist2<16.*scale2?op->mid:op->far);
+    Moments m={0};
+    for(int l=0;l<rule.n;l++){
+        const double *w=rule.data+4*l;
+        vec u=point(a,w),delta=add(diff,u);
+        Potential f=near?near_field(b,delta,op,gradient):regular(b,delta,op,rule,gradient);
+        z s=f.s*w[3];
+        m.s+=s;
+        m.u=plus(m.u,cmul(u,s));
+        m.v=plus(m.v,scale(f.v,w[3]));
+        m.w+=w[3]*inner(u,f.v);
+        if(gradient){
+            /* grad G is parallel to x-y. Replace y-b_j by x-b_j. */
+            vec test=op->both?u:cross(u,a->n);
+            cv g=scale(f.g,w[3]);
+            cv h=outer(mul(delta,-1.),g);
+            m.g=plus(m.g,g);
+            m.h=plus(m.h,h);
+            m.j=plus(m.j,outer(test,g));
+            m.curl+=inner(test,h);
+        }
+    }
+    return m;
+}
+
+static inline z potential_entry(const Panel *a,const Panel *b,const Moments *m,int i,int j){
+    return .25*(m->w+inner(a->r[i],m->v)+inner(b->r[j],m->u)+dot(a->r[i],b->r[j])*m->s);
+}
+
+static inline z curl_entry(vec x,vec y,const Moments *m){
+    return .25*(inner(x,m->h)+inner(y,m->j)+m->curl+inner(cross(y,x),m->g));
+}
+
+/* A real sparse map from half functions to the requested current basis. */
+typedef struct {const int *start,*index; const double *value;} Map;
+static inline void scatter(z *out,int width,const Map *r,int i,const Map *c,int j,z value){
+    for(int a=r->start[i];a<r->start[i+1];a++){
+        z *row=out+(size_t)width*r->index[a];
+        z v=value*r->value[a];
+        for(int b=c->start[j];b<c->start[j+1];b++)row[c->index[b]]+=v*c->value[b];
+    }
+}
+
+API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int *cols,
+                    const Map *r,const Map *c,int width,z *out,const double *par,
+                    const Rule *rules,const double *sheet,const volatile int *stop){
+    Params op={0};
+    op.k0=par[0]; op.k=par[1]+I*par[2];
+    op.eps=par[3]+I*par[4]; op.mu=par[5]+I*par[6];
+    op.share=par[7]; op.high=(int)par[8]; op.both=(int)par[9];
+    op.ak=cabs(op.k);
+    op.far=rules[0]; op.mid=rules[1]; op.near=rules[2]; op.self=rules[3];
+    Panel *panels=malloc((size_t)nt*sizeof(Panel));
+    if(!panels)return -1;
+    for(int i=0;i<nt;++i)panels[i]=panel(t+3*i);
+    const z electric=I*op.k0*op.mu/FOURPI;
+    const z scalar=-I/(op.k0*op.eps*FOURPI);
+    const z magnetic=I*op.k0*op.eps/FOURPI;
+    const z dual=-I/(op.k0*op.mu*FOURPI);
+    for(int ii=0;ii<nr;ii++){
+        int i=rows[ii];
+        const Panel *a=panels+i;
+        for(int jj=0;jj<nc;jj++){
+            if((jj&255)==0 && *stop){free(panels);return 1;}
+            int j=cols[jj];
+            const Panel *b=panels+j;
+            Moments m=moments(a,b,&op,i==j);
+            for(int l=0;l<3;l++){
+                int row=3*i+l;
+                vec test=op.both?a->r[l]:cross(a->r[l],a->n);
+                for(int h=0;h<3;h++){
+                    int col=3*j+h;
+                    z value=potential_entry(a,b,&m,l,h);
+                    z e=electric*value+scalar*m.s;
+                    double mass=i==j?gram(a,l,h):0.;
+                    z impedance=sheet==NULL?0.:sheet[2*i]+I*sheet[2*i+1];
+                    if(op.both){
+                        z k=curl_entry(test,b->r[h],&m)/FOURPI;
+                        z d=magnetic*value+dual*m.s;
+                        scatter(out,width,r,row,c,col,e);
+                        scatter(out,width,r,row,c,col+3*nt,k);
+                        scatter(out,width,r,row+3*nt,c,col,k);
+                        scatter(out,width,r,row+3*nt,c,col+3*nt,-d);
+                    }else{
+                        z entry=(1.-op.share)*e+mass*impedance;
+                        if(op.share>0.)
+                            entry+=op.share*(.5*mass-curl_entry(test,b->r[h],&m)/FOURPI);
+                        scatter(out,width,r,row,c,col,entry);
+                    }
+                }
+            }
+        }
+    }
+    free(panels);
+    return 0;
+}
