@@ -54,3 +54,19 @@ I had also tried to keep Python's collector in the thread of the windows, 50 lin
 
 - I had suspected the classes of two dialogs that are made while GRIM runs, because only the collector can free them. Freeing them in another thread more than 2,200 times on Windows did no harm (`collect_elsewhere.py`, `cycles.py`).
 - I had written that the crash is rarer with Python 3.11. I had compared 6.12.0 on Python 3.12 with 6.11.1 on Python 3.11. The version of PySide6 made the difference: with 6.12.0 it crashes on both.
+
+## A second way: an error inside a method that Qt calls, with Python 3.11
+
+Found on 2026-12-31 in random use, on switching to the PO Solver tab. It has nothing to do with the fault above.
+
+GRIM's windows replace methods that Qt calls, such as `showEvent`, `event` and `paintEvent`. If compiled code raises an error in one of them, PySide6 crashes while it reports the error, and GRIM ends without a message. Compiled code raises for a division by zero, an index beyond the end, `int("abc")`, `len(None)` or a widget that is deleted already. An error of `raise` in Python code is only told on the console, and GRIM goes on.
+
+[`error_in_override.py`](error_in_override.py) shows it without a line of GRIM:
+
+| | Python 3.11 | Python 3.12 and 3.13 |
+|---|---|---|
+| PySide6 6.10.3, 6.11.1 (the one GRIM asks for), 6.12.1 | crash, every time | no crash, the error is told |
+
+6.11.0, 6.11.2 and 6.11.3 crash with Python 3.11 as well. So another PySide6 is no remedy; Python 3.12 or later is one.
+
+The one place in GRIM that is known: the PO Solver tab with **Full wave** checked and 0 among the frequencies, see [UPD-276](../UPD-276/README.md).

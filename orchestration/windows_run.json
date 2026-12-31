@@ -1,46 +1,18 @@
 {
   "suite": {
-    "include": [
-      {
-        "version": "UPD-276",
-        "part": "tests",
-        "only": "1/3"
-      },
-      {
-        "version": "UPD-276",
-        "part": "tests",
-        "only": "2/3"
-      },
-      {
-        "version": "UPD-276",
-        "part": "tests",
-        "only": "3/3"
-      },
-      {
-        "version": "UPD-276",
-        "part": "probes"
-      }
-    ]
+    "include": []
   },
   "ghost": {
     "version": []
   },
   "random": {
-    "version": [
-      "UPD-276"
-    ],
-    "seed": [
-      6746
-    ]
+    "version": [],
+    "seed": []
   },
   "scripts": [
     {
-      "version": "UPD-276",
-      "script": "UPD-276/on_windows.py"
-    },
-    {
-      "version": "UPD-276",
-      "script": "UPD-275/on_windows.py"
+      "version": "main",
+      "script": "crash_in_background/override_on_windows.py"
     }
   ]
 }

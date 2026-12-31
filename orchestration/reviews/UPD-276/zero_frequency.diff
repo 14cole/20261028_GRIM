@@ -1,0 +1,51 @@
+diff --git a/GRIM_Backend/po/workspace.py b/GRIM_Backend/po/workspace.py
+index 0265fd030..fea0c191a 100644
+--- a/GRIM_Backend/po/workspace.py
++++ b/GRIM_Backend/po/workspace.py
+@@ -646,13 +646,13 @@ class PoSolverWorkspace(QWidget):
+         survey, frequencies = self._survey, self._entered("frequencies_ghz")
+         if not (self.full_wave.isChecked() and survey is not None and survey.full_size and len(frequencies)):
+             return None, None, ""
+-        try:
+-            impedance, share = self._coated_skin(tuple(frequencies))
+-        except (OSError, ValueError):           # Solve says what is wrong with the file
+-            return None, None, ""
+         scale, idle = UNIT_SCALE_M[self.units.currentData()], self._thread is None
+         looks = math.prod(len(self._entered(key)) for key in ("azimuths_deg", "elevations_deg"))
+-        plan = full_wave.Plan(survey.full_size._replace(coated=share), frequencies, looks, impedance, scale)
++        try:
++            impedance, share = self._coated_skin(tuple(frequencies))
++            plan = full_wave.Plan(survey.full_size._replace(coated=share), frequencies, looks, impedance, scale)
++        except (OSError, ValueError, ArithmeticError):
++            return None, None, ""               # Solve says what is wrong with the file or the frequencies
+         if said := plan.too_much(sure=3.0, idle=idle):      # whatever the count is
+             return plan, None, said
+         top, side = plan.largest()
+diff --git a/GRIM_Backend/tests/test_po_solver.py b/GRIM_Backend/tests/test_po_solver.py
+index 624389c30..512866872 100644
+--- a/GRIM_Backend/tests/test_po_solver.py
++++ b/GRIM_Backend/tests/test_po_solver.py
+@@ -2163,6 +2163,23 @@ class PoSolver(BuildFiles):
+         self.choose(page.mesh, self.dir / "body.stl")
+         self.assertTrue(full.isEnabled())
+ 
++    def test_frequencies_on_the_way_to_others(self):
++        """The 0 of 0.5 GHz is no fault yet: with Python 3.11 an error in ``event`` would end GRIM."""
++        write_stl(self.dir / "body.stl", box((0.1, 0.3, 0.05)))
++        page = self.page
++        self.enter("body.stl", frequencies="1")
++        page.full_wave.click()
++        self.look()
++        self.assertRegex(page.run_time.text(), "^Takes ")
++        for typed in ("0", "-1", "0, 1", "1e-300", "1e300"):
++            with self.subTest(typed), mock.patch.object(sys, "excepthook") as failed:
++                enter_samples(page.axes["frequencies_ghz"], typed)
++                self.app.sendEvent(page, QEvent(QEvent.Type.WindowActivate))    # back from another window
++                self.assertEqual((page.run_time.text(), page.mesh_hint.text(), failed.call_count), ("", "", 0))
++        enter_samples(page.axes["frequencies_ghz"], "0.5")
++        self.look()
++        self.assertRegex(page.run_time.text(), "^Takes ")
++
+     def test_counts_azimuth_in_the_axes_of_the_mesh(self):
+         page = self.page
+         self.corner()
