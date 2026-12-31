@@ -13,6 +13,7 @@ GROUPS = [
     ('External controls and the comparison solver', {
         'FAMILY':'Sphere series, round-body controls and the external dense solver',
         'AUSTIN':'Published computations and measured RCS, separated by source',
+        'PRIME':'UT Austin metal, resin and open-duct aircraft holdouts',
         'MATCHED':'Fresh processes, same host and common finer-mesh controls',
         'COHERENCE':'Local phasor changes even when RCS agrees',
         'EQUAL':'Baseline mesh sensitivity and the fastest runs at common error targets',
@@ -77,6 +78,8 @@ GROUPS = [
         'BANDS':'Approximate the distant columns first and handle the near end separately',
         'CHAIN':'Effects of column bands on the parent rank and factor',
         'TREES':'Frozen physical sectors, full residuals and recompression timing',
+        'RESPONSE':'Reduce distant inverse images while constructing a symmetric join',
+        'CUTS':'Diagonal thresholds and nonuniform partitions through all sectors',
         'EARLY':'Disk savings and extra work from merging before factorization',
         'PACKING':'Reduced-precision scratch files and lifted field differences',
         'LEAVES':'Local symmetric factors with a stability check and LU fallback',

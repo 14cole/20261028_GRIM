@@ -2600,3 +2600,22 @@ Next repeat the covered metal plate at a shorter target, check the
 PRIME aircraft as holdouts and measure the full effect of the sector
 threshold and partition rule. Keep the mesh and current order fixed
 when comparing factor choices.
+
+## Full sweeps with different factor trees
+
+See results/CUTS.md for the 15 complete runs, costs, diagnostics,
+all fields and comparison commands. On the physical layer the prior
+survey control at 5e5000a lacked the eight paired edge midpoints.
+The new mesh moved VV at 36° and 144° by 3.866 dB and two weaker HH
+samples by 4.743 dB. Changing the diagonal threshold on that same
+mesh moved all samples by at most 0.000152 dB. Isolate the cap and
+check at a finer spacing before drawing any physical conclusion.
+
+A lower threshold usually saves some factor storage but failed to
+repeat the sector timing benefit on the 3 GHz loaded case and the
+layer. Integration also varied between runs. Keep 1,536 while trying
+the boundary-crossing rule again on the 3 GHz loaded case. The
+largest change from repartitioning the loaded 3 GHz mesh was under
+0.0026 dB even below the floor. Check results against independent
+meridians and aircraft next. The test cases in the evidence index
+appear as their reports are added.
