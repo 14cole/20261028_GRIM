@@ -2874,3 +2874,20 @@ Include changes to the additional long tests and release helper in
 the Windows workflow trigger. Check the evidence catalog on Windows
 as well. The two Linux suites are running. The local layer controls
 are both complete. Next collect the layer sensitivity table.
+
+## Local miter splits versus implementation changes
+
+[MESH_LAYER](results/MESH_LAYER.md) isolates the effect of changing
+the paired basis. With no splits the newer solver and the original
+56,772-current calculation agree within 0.001 dB, including weak
+returns. Eight paired edge midpoints cause changes up to 3.866 dB
+through the original floor and 4.743 dB below. With 80 added midpoints
+those maxima fall to 1.524 and 2.145 dB. The geometry is piecewise
+planar and unchanged in all three tests. The different responses near
+nulls are evidence against treating independent residual projections
+as a mesh error bound. The long miter itself still requires a warning.
+
+Next add the standard quality calculation to this table and compare
+each pair again. The new windows-2022 workflow includes the catalog
+check. Linux platform work is complete and the regression suites are
+running in order before the next timed solve.
