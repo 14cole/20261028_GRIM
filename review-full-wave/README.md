@@ -2,6 +2,25 @@
 
 These experiments by Codex live only on the review branch. No GRIM runtime code is changed. All commands assume the repository root, Linux, g++ with OpenMP, Python 3.12, NumPy 2.3.5, SciPy 1.17.0 and Matplotlib 3.10.8. Use `sh review-full-wave/run.sh B1` and substitute the experiment number where indicated. The Python scripts use cached reference data. To regenerate the BoR data, move the corresponding ref_*.csv files aside and run `sh review-full-wave/run.sh refs` from a checkout containing tools/GHOST at ababc8cf5.
 
+## Issue 81 reports
+
+|Check|Report|
+|---|---|
+|B1|[Magnetic share and interior probes](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245474843)|
+|B2|[Average-field equations and small loss](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245511262)|
+|A1|[Whole-body and joined desktop budgets](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245512243)|
+|A2|[Three independently meshed bodies](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245737229)|
+|C1|[Flat faces, rims and a blind duct](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245595970)|
+|C1|[Fin-foot refinement](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245696809)|
+|B3|[Thin coated surfaces](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245596947)|
+|A3|[Shared-kernel bias](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245650808)|
+|B4|[Coating-to-metal junction](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245617445)|
+|B5|[Layer model vs scalar impedance](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245598678)|
+|B6|[Precision and cancellation](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245618158)|
+|C2|[CAD acceptance fixtures](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245651854)|
+|C3|[Two-mesh counterexamples](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245597802)|
+|D2|[Batching and symmetry timing](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245697596)|
+
 ## Reading results
 
 Each row is one look, retaining weak looks. A miss means strictly more than 3 dB in absolute value. Peak is the maximum reference across the sampled angles and both co-polarizations of the run. Weak means more than 20 dB below it. No dB floor or reference filter is applied unless explicitly stated. Console summary columns after the run name give misses, weak misses, weak total, misses with reference change at most 0.5 dB, total meeting that criterion, then the worst absolute difference with its angle, polarization, test, reference, signed difference, depth and reference change. All levels are dBsm. All cuts start at +x toward +y at zero elevation unless indicated. HH has horizontal E in the xy plane, VV has E along +z at zero elevation.
@@ -28,3 +47,5 @@ The independent code uses the nominal dimensions from the body definitions in is
 The vehicle tests use the same independently written kernel across meshes, with 5% magnetic, double precision LU and four reflection parities. For these rows only one representative of each symmetry orbit is assembled and no post-assembly transpose averaging is done. A2 uses the 0.20 mesh as the reference. The reference-change column compares 0.24 and 0.20. These are correlated numerical comparisons, not independent truth. Use only the 0.30 rows for scoring. The 0.24 rows record the reference comparison itself. The roots experiment compares two additional trials at similar numbers of edges to that same pair. The D2 timing harness compares equivalent operators, using double assembly and complex64 LU. The reported reference change is the direct complex64 vs direct complex128 difference.
 
 From the review-full-wave directory, `python counts.py` regenerates coverage.csv. Nose and tail mean within 30° of ±x. The conditional sample uses absolute reference change ≤0.5 dB. `python verify.py` checks CSV arithmetic, counts, duplicate looks and image integrity. `python inputs.py` exports the coarse meshes and a sphere as binary STL in inches to scratch/window and reads them back to check closure. D1 and D3 require the pending application build.
+
+For B1 and B3, `sh review-full-wave/run.sh fin` tests a rectangular fin of thickness 0.02 wavelength, span 0.46 and chord 0.74, attached to a 0.16 by 0.24 support of the same length. The bare case compares shares and probes. The coating cases apply 100 ohms to +z only or to both broad faces, with all other surfaces PEC. The cut is at 10° elevation. The comparator and reference-change estimate use the same external kernel at maximum sides 0.06036 and 0.07509 wavelength. For metal both reference meshes use 5% magnetic. Run labels begin with generator spacing, 0.19 or 0.125, corresponding to longest sides 0.24459 and 0.16863 wavelength. The two reference arrays for each material case are in fin_reference.npz.
