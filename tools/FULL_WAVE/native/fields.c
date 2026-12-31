@@ -172,14 +172,37 @@ static inline void wave_pair(__m128d angle,__m128d *cs,__m128d *sn){
     *cs=_mm_xor_pd(c,_mm_and_pd(mask,_mm_cmpgt_pd(x,V(PI*.5))));
 #undef V
 }
-/* Even quadrature rules in lossless regions. Reduce the two lanes
+/* exp(Im(k) R) for a passive medium. Subtract an integral multiple
+   of log(2), evaluate the Taylor polynomial on [-log(2)/2,log(2)/2]
+   and restore the binary exponent. The neglected tail is below
+   7e-18. Discard factors smaller than exp(-708). */
+static inline __m128d decay(__m128d x){
+#define V(a) _mm_set1_pd(a)
+    __m128d keep=_mm_cmpge_pd(x,V(-708.));
+    x=_mm_max_pd(x,V(-708.));
+    __m128d n=(x*V(1.44269504088896340736)+V(0x1.8p52))-V(0x1.8p52);
+    __m128d r=(x-n*V(0.69314718036912381649))-n*V(1.90821492927058781614e-10);
+    __m128i e=_mm_cvttpd_epi32(n+V(1023.));
+    __m128d f=_mm_castsi128_pd(_mm_slli_epi64(_mm_unpacklo_epi32(e,_mm_setzero_si128()),52));
+    __m128d r2=r*r;
+    __m128d a=V(1./479001600.),b=V(1./6227020800.);
+    a=V(1./3628800.)+r2*a; b=V(1./39916800.)+r2*b;
+    a=V(1./40320.)+r2*a; b=V(1./362880.)+r2*b;
+    a=V(1./720.)+r2*a; b=V(1./5040.)+r2*b;
+    a=V(1./24.)+r2*a; b=V(1./120.)+r2*b;
+    a=V(.5)+r2*a; b=V(1./6.)+r2*b;
+    return _mm_and_pd(keep,f*(V(1.)+(r+r2*(a+r*b))));
+#undef V
+}
+
+/* Even quadrature rules. Reduce the two lanes
    separately before summing. No changes to abscissae or weights. */
 static inline double hsum(__m128d x){
     return _mm_cvtsd_f64(_mm_add_sd(x,_mm_unpackhi_pd(x,x)));
 }
 
 static inline Potential regular_even(const Panel *b,vec delta,const Params *op,
-                                      Rule rule,int gradient){
+                                      Rule rule,int gradient,int lossy){
     __m128d zero=_mm_setzero_pd();
     __m128d sx=zero,sy=zero,rx=zero,ry=zero,rz=zero,ix=zero,iy=zero,iz=zero;
     __m128d grx=zero,gry=zero,grz=zero,gix=zero,giy=zero,giz=zero;
@@ -194,13 +217,19 @@ static inline Potential regular_even(const Panel *b,vec delta,const Params *op,
         __m128d phase=_mm_set1_pd(creal(op->k))*r,c,s;
         wave_pair(phase,&c,&s);
         __m128d f=_mm_set_pd(w[7],w[3])/r;
+        __m128d damping=_mm_set1_pd(1.);
+        if(lossy){
+            __m128d arg=_mm_set1_pd(cimag(op->k))*r;
+            f*=decay(arg);
+            damping-=arg;
+        }
         __m128d x=c*f,y=-s*f;
         sx+=x; sy+=y;
         rx+=x*vx; ry+=x*vy; rz+=x*vz;
         ix+=y*vx; iy+=y*vy; iz+=y*vz;
         if(gradient){
             __m128d inv=_mm_set1_pd(-1.)/rr;
-            __m128d gx=(x-phase*y)*inv,gy=(y+phase*x)*inv;
+            __m128d gx=(damping*x-phase*y)*inv,gy=(damping*y+phase*x)*inv;
             grx+=dx*gx; gry+=dy*gx; grz+=dz*gx;
             gix+=dx*gy; giy+=dy*gy; giz+=dz*gy;
         }
@@ -214,7 +243,7 @@ static inline Potential regular_even(const Panel *b,vec delta,const Params *op,
 }
 
 static inline Moments three_by_three(const Panel *a,const Panel *b,const Params *op,
-                                     vec diff,int gradient){
+                                     vec diff,int gradient,int lossy){
     Moments m={0};
     double rr[10],re[10],im[10],gr[10],gi[10];
     vec d[9],v[3],u[3];
@@ -234,13 +263,19 @@ static inline Moments three_by_three(const Panel *a,const Panel *b,const Params 
         __m128d ang=k*r,c,s;
         wave_pair(ang,&c,&s);
         __m128d f=_mm_set1_pd(1./9.)/r;
+        __m128d damping=_mm_set1_pd(1.);
+        if(lossy){
+            __m128d arg=_mm_set1_pd(cimag(op->k))*r;
+            f*=decay(arg);
+            damping-=arg;
+        }
         __m128d x=c*f,y=-s*f;
         _mm_storeu_pd(re+q,x);
         _mm_storeu_pd(im+q,y);
         if(gradient){
             __m128d g=_mm_set1_pd(-1.)/r2;
-            _mm_storeu_pd(gr+q,(x-ang*y)*g);
-            _mm_storeu_pd(gi+q,(y+ang*x)*g);
+            _mm_storeu_pd(gr+q,(damping*x-ang*y)*g);
+            _mm_storeu_pd(gi+q,(damping*y+ang*x)*g);
         }
     }
     for(int i=0;i<3;i++){
@@ -286,7 +321,8 @@ static inline Moments moments(const Panel *a,const Panel *b,const Params *op,int
     }
     int paired=op->fast && dist2*op->ak*op->ak<1.e12;
     if(paired && op->far.n==3 && dist2>=16.*scale2)
-        return three_by_three(a,b,op,diff,gradient);
+        return cimag(op->k)==0.?three_by_three(a,b,op,diff,gradient,0):
+                                three_by_three(a,b,op,diff,gradient,1);
     Rule rule=near?(self?op->self:op->near):
                    (dist2<16.*scale2?op->mid:op->far);
     Moments m={0};
@@ -294,7 +330,9 @@ static inline Moments moments(const Panel *a,const Panel *b,const Params *op,int
         const double *w=rule.data+4*l;
         vec u=point(a,w),delta=add(diff,u);
         Potential f=near?near_field(b,delta,op,gradient):
-                     (paired && !(rule.n&1))?regular_even(b,delta,op,rule,gradient):
+                     (paired && !(rule.n&1))?
+                     (cimag(op->k)==0.?regular_even(b,delta,op,rule,gradient,0):
+                                       regular_even(b,delta,op,rule,gradient,1)):
                      regular(b,delta,op,rule,gradient);
         z s=f.s*w[3];
         m.s+=s;
@@ -387,6 +425,41 @@ static inline void air_rows(int i,int j,const Panel *a,const Panel *b,const Mome
     }
 }
 
+/* Simultaneous electric and magnetic currents. The two vector
+   potentials use one common Green integral. An interface may carry
+   only electric current, or only one tested row may be present. */
+static inline void dual_rows(int i,int j,int shift,const Panel *a,const Panel *b,
+        const Moments *m,const Map *r,const Map *c,int width,z *out,
+        z electric,z scalar,z magnetic,z dual){
+    z es=scalar*m->s,ms=dual*m->s;
+    for(int l=0;l<3;l++){
+        int row=3*i+l;
+        int je=r->start[row]!=r->start[row+1];
+        int jm=r->start[row+shift]!=r->start[row+shift+1];
+        if(!je && !jm)continue;
+        vec x=a->r[l];
+        z constant=m->w+inner(x,m->v);
+        cv linear=plus(m->u,cmul(x,m->s));
+        z curl=m->curl+inner(x,m->h);
+        cv rot=plus(m->j,outer(x,m->g));
+        for(int h=0;h<3;h++){
+            int col=3*j+h;
+            int ce=c->start[col]!=c->start[col+1];
+            int cm=c->start[col+shift]!=c->start[col+shift+1];
+            if((je && ce) || (jm && cm)){
+                z value=.25*(constant+inner(b->r[h],linear));
+                if(je && ce)scatter(out,width,r,row,c,col,electric*value+es);
+                if(jm && cm)scatter(out,width,r,row+shift,c,col+shift,-(magnetic*value+ms));
+            }
+            if((je && cm) || (jm && ce)){
+                z k=(.25/FOURPI)*(curl+inner(b->r[h],rot));
+                if(je && cm)scatter(out,width,r,row,c,col+shift,k);
+                if(jm && ce)scatter(out,width,r,row+shift,c,col,k);
+            }
+        }
+    }
+}
+
 API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int *cols,
                     const Map *r,const Map *c,int width,z *out,const double *par,
                     const Rule *rules,const double *sheet,const volatile int *stop,const Panel *cache,
@@ -398,7 +471,7 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
     op.ak=cabs(op.k);
     op.split=par[14]!=0.;
     op.far=rules[0]; op.mid=rules[1]; op.near=rules[2]; op.self=rules[3];
-    op.fast=par[11]!=0. && cimag(op.k)==0.;
+    op.fast=par[11]!=0. && (cimag(op.k)==0. || (par[11]>=2. && cimag(op.k)<0.));
     Panel *temporary=NULL;
     if(!cache){
         temporary=malloc((size_t)nt*sizeof(Panel));
@@ -441,6 +514,10 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
             }
             if(affine){
                 air_rows(i,j,a,b,&m,r,c,width,out,sheet,e0,s0,rot0,op.share);
+                continue;
+            }
+            if(op.both && par[13]>=2. && i!=j){
+                dual_rows(i,j,3*nt,a,b,&m,r,c,width,out,electric,scalar,magnetic,dual);
                 continue;
             }
             for(int l=0;l<3;l++){

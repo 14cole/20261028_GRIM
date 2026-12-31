@@ -161,7 +161,12 @@ class Operator:
                 rules = ('six','twelve',9,11) if high else ('three','six',6,8)
             else:
                 rules = ('six','twelve',6,8) if high else ('three','six',4,6)
-        self.par[11] = float(rules[0] in ('three','six'))
+        # Pair the homogeneous propagators, including passive decay.
+        # Reuse affine source moments for the common lower-order lossy
+        # two-current rule. The high rule did not show a stable gain.
+        self.par[11] = 2. if rules[0] in ('three','six') else 0.
+        if both and k.imag<0 and not high:
+            self.par[13] = 2.
         if len(rules)!=4:
             raise ValueError("Four integration rules are required")
         self._set_rules(rules)

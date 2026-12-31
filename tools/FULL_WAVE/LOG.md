@@ -1195,3 +1195,21 @@ above and 0.000396 dB below the cutoff for the tensor case. This is
 a numerical consistency test on a coarse grid. No exact result known
 for that medium. python -m unittest checks.test_cuts passed including
 explicit null reevaluation. Next improve complex media assembly.
+
+## Paired absorbing-media integration
+
+Before changing native code, profiled two-current operator strips
+with python -m checks.kernel_pair --stages 0 1 --count 32 --repeats 2.
+One thread on EPYC 9V74 Linux overlapping the ring job. The legacy
+paired stage has no effect in lossy media, confirmed by exact equality
+there in results/kernel_before.jsonl. See results/MATERIAL_KERNEL.md
+for the independent timing comparison, hardware, all errors and
+commands after the change. Apply binary range reduction to passive
+attenuation, account for the imaginary wavenumber in the gradient
+and reuse the affine source moments in the lower-order dual kernel.
+At standard order the coating and absorber assembly times improved
+by 21% and 13% respectively, and at fine order by 26% and 13% with
+the chosen settings. Strip errors under 6e-15 relative Frobenius.
+Both new binaries matched on rebuilding. python -m unittest
+checks.test_material_kernel passed. Next check the two-current
+spheres, actual Austin targets and geometry challenge controls.
