@@ -1425,3 +1425,27 @@ checks.test_axial checks.test_hierarchy checks.test_symmetric
 checks.test_factor_store passed in a group of 17 plus the new test
 of different ranks across a complete synthetic system. Next run
 the finned-body comparison when the existing sweep releases the CPU.
+
+## Checked arbitrary surface cuts
+
+Profiled all directions before enabling interpolation. On the shifted
+asymmetric case the direct run spent more time in incident fields,
+substitution and residuals than in assembly. Use a full-period FFT
+of the reaction with 13 additional off-grid directions per cut.
+Account for the fixed transmitter, translation, rotations and
+symmetry reduction in the plan. See results/ANGLES.md for complete
+commands, timings (concurrent with ax10), memory and all-channel
+errors. On the two loaded cuts the number of independent angles
+dropped from 2880 to 81. The largest relative complex change across
+the five tests was 1.16e-14. These test the interpolation only.
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest
+checks.test_cuts checks.test_api checks.test_hierarchy
+checks.test_frequency checks.test_cyclic initially had two planning
+errors after symmetry folding and one disk test with too few
+directions for batching. Lowered the planner threshold and made
+the disk test explicitly request direct evaluation. All eight
+tests of checks.test_cuts and
+checks.test_hierarchy.LowRank.test_spill_and_chunks passed on rerun.
+Windows passes through 6124b85 in run 52998334672. Next check the
+largest storage forecasts and a compression option for adjacent
+axial strips. The earlier ax10 job is still assembling.

@@ -139,6 +139,7 @@ class Prepared:
     modes: object = None
     probe_count: int = 0
     probe_sign: object = None
+    cut: object = None
 
 
 def _input(mesh, units):
@@ -306,7 +307,7 @@ def _exterior_sign(scene,mesh):
     return np.ones(len(mesh.faces),np.int8)
 
 
-def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache=None):
+def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache=None,angular_grid=None):
     start = perf_counter()
     k = 2*np.pi*1.e9*ghz/C0
     spacing, grading, minimum = options.settings()
@@ -416,12 +417,18 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 raise
             cyclic = False
             m.notes.append(f"{exc}. Using full current basis on the rotational mesh")
+    cut = angular_plan = None
     if cyclic:
         rows = len(modes.rows)
         sizes = [rows]*scene.profile.count
         mem, seconds = plan_cyclic(m,modes,k,looks,options.threads,options.quality=='fine',mono,
                                   options.angular_interpolation)
     else:
+        if angular_grid is not None and looks>=32:
+            from .cuts import surface_plan
+            cut,angular_plan = surface_plan(angular_grid,m,sym,k,looks,mono)
+            if cut is not None:
+                looks = angular_plan['estimated_looks']
         sizes = [len(q.rows) for q in parts]
         rows = len(row_plan(parts)[0])
         mem, seconds = cost(n,rows,sizes,looks,options.threads,options.quality=='fine')
@@ -533,7 +540,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
     if gap is not None:
         info['clearance'] = gap
-    return Prepared(m, k, h, operator, a, magnetic, parts, sym, info, alerts,modes,count,sign)
+    if cut is not None:
+        info['angular_plan'] = angular_plan
+        info['notes'].append("Estimates assume the interpolation checks pass. A failure replans the direct grid")
+    return Prepared(m, k, h, operator, a, magnetic, parts, sym, info, alerts,modes,count,sign,cut)
 
 
 def _run(p, r, pol, transmitter, options, cancel, progress=None):
@@ -684,6 +694,66 @@ def _compare(f, other, info):
     return change
 
 
+def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progress,cancel):
+    """Budget each surface attempt before allocating matrix storage."""
+    grid = None
+    if (choice.angular_interpolation and not (choice.chief_points or choice.verify or
+            choice.strict or choice.frequency_tolerance is not None) and
+            not (scene.kind=='pec' and choice.share==0.)):
+        grid = az,el,local
+    failed = None
+    while True:
+        p = _preflight(scene,ghz,looks,choice,cancel,progress,tx is None,cache,grid)
+        info = p.diagnostics
+        info['budget_bytes'] = limit
+        mem, seconds = info['estimated_bytes'], info['estimated_seconds']
+        if progress:
+            progress(f"{ghz:g} GHz, {info['dof']:,} currents, {info['sectors']} sectors. "
+                     f"Estimated {mem/1e9:.2f} GB and {seconds:.1f} s before assembly.")
+            if p.cut is not None:
+                ap = info['angular_plan']
+                progress(f"Checking {ap['estimated_looks']:,} independent directions "
+                         f"for a {ap['requested']:,}-look grid.")
+        disk = info['estimated_disk_bytes']
+        if disk and progress:
+            progress(f"Temporary disk budget {disk/1e9:.2f} GB. Speed depends on local storage.")
+            for alert in info['alerts']:
+                if alert.startswith(("Scratch cap below","The estimated factors exceed RAM")):
+                    progress(f"Warning at {ghz:g} GHz. {alert}")
+        if plan:
+            return None,info,p.k
+        if disk and disk>shutil.disk_usage(choice.scratch_dir).free:
+            raise ValueError(f"Disk factors require {disk/1e9:.2f} GB of free temporary space")
+        if mem>limit:
+            raise ValueError(f"Estimated {mem/1e9:.2f} GB exceeds available budget {limit/1e9:.2f} GB")
+        if p.cut is None:
+            value = _run(p,r,pol,tx,choice,cancel,progress)
+            if failed is not None:
+                info['angular'] = failed['angular']
+                info['angular_plan'] = failed['angular_plan']
+                info['angular']['attempt_s'] = failed['seconds']
+                info['angular']['attempt_looks'] = failed['independent_looks']
+                info['notes'].append("Angular interpolation failed a check. Evaluated the requested grid directly")
+            return value,info,p.k
+        from .cuts import sample
+        def evaluate(d,e):
+            if local is not None:
+                d,e = local.apply(d,e)
+            return _run(p,d,e,tx,choice,cancel,progress)
+        started = perf_counter()
+        value,info['angular'] = sample(p.cut,evaluate,cancel)
+        elapsed = perf_counter()-started
+        info['times']['interpolation'] = max(0.,elapsed-info['seconds'])
+        info['seconds'] = elapsed
+        if value is not None:
+            return value,info,p.k
+        if progress:
+            progress("Angular checks failed. Replanning the direct sweep.")
+        check(cancel)
+        failed,grid = info,None
+        del p
+
+
 def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=None,
           materials=None, transmitter=None, options=None, progress=_tell, cancel=None,
           plan=False, root='.'):
@@ -775,33 +845,15 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         fields = []
         records = []
         for choice,cache in zip(runs,mesh_caches):
-            prepared = _preflight(scene, ghz, looks, choice, cancel, progress,transmitter is None,cache)
-            info = prepared.diagnostics
+            value,info,k = _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx_frame,
+                                     _memory_budget(opts),plan,progress,cancel)
             records.append(info)
-            limit = _memory_budget(opts)
-            info['budget_bytes'] = limit
-            mem, seconds = info['estimated_bytes'], info['estimated_seconds']
-            if progress:
-                progress(f"{ghz:g} GHz, {info['dof']:,} currents, {info['sectors']} sectors. "
-                         f"Estimated {mem/1e9:.2f} GB and {seconds:.1f} s before assembly.")
-            disk = info['estimated_disk_bytes']
-            if disk and progress:
-                progress(f"Temporary disk budget {disk/1e9:.2f} GB. Speed depends on local storage.")
-                for alert in info['alerts']:
-                    if alert.startswith(("Scratch cap below","The estimated factors exceed RAM")):
-                        progress(f"Warning at {ghz:g} GHz. {alert}")
             if not plan:
-                if disk and disk>shutil.disk_usage(opts.scratch_dir).free:
-                    raise ValueError(f"Disk factors require {disk/1e9:.2f} GB of free temporary space")
-                if mem>limit:
-                    raise ValueError(f"Estimated {mem/1e9:.2f} GB exceeds available budget {limit/1e9:.2f} GB")
-                value = _run(prepared,r,pol,tx_frame,choice,cancel,progress)
                 if local is not None:
-                    value *= np.exp(1j*prepared.k*distance)[:,None]
+                    value *= np.exp(1j*k*distance)[:,None]
                 fields.append(value)
             if local is not None:
                 local.describe(info)
-            del prepared
         if plan:
             if opts.frequency_tolerance is not None:
                 info['notes'].append("Budgeted a full solve. Frequency interpolation is tested at run time")

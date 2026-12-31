@@ -93,7 +93,7 @@ class LowRank(unittest.TestCase):
         from pathlib import Path
         a = bodies.turned(bodies.CAN,16)
         opts = dict(minimum=420,leaf_size=128,algorithm='hierarchical',precision='double',
-                    threads=2,compress_rhs=False,symmetry=False)
+                    threads=2,compress_rhs=False,symmetry=False,angular_interpolation=False)
         args = dict(mesh=a,frequencies=[.35],azimuths=np.arange(-60.,60.),progress=None)
         in_memory = solve(**args,options=opts)
         with tempfile.TemporaryDirectory() as folder:

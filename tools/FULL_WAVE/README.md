@@ -209,7 +209,7 @@ Choose settings in `options`. CLI switches `--quality`, `--verify` and
 | `rank_tolerance`, `leaf_size` | Local hierarchical approximation and subdivision controls. Tighter rank tolerances increase memory demand. The tolerance does not control RCS error. |
 | `symmetry`, `align`, `fit` | Enable or disable symmetry, a stable geometry frame and CAD chord correction. Set `weld_m` for an explicit absolute vertex tolerance in meters. |
 | `gap_refine` | True by default. Look for close facing portions of the outer skin, refine near curved gaps and limit fitting motion. Inspect the optional `clearance` report. Open sheets and regular ring meshes use separate mesh rules. |
-| `compress_rhs`, `angular_interpolation` | Select independent excitations, or check angular interpolation on cyclic and volume runs. Disable both for all requested columns apart from symmetry. |
+| `compress_rhs`, `angular_interpolation` | Select independent excitations and check angular interpolation. Disable both for all requested columns apart from symmetry. |
 | `frequency_tolerance` | Optional checked frequency interpolation for combined-field closed PEC. Omit for direct frequency solves. Incompatible with `verify`, `strict`, material or sheet models. |
 | `interior_points` | Off-surface consistency checks on closed boundaries. Zero disables them. No finite set can detect every spurious mode. |
 | `chief_points` | Add interior electric field equations on a closed PEC or impedance skin. Defaults to zero. See the reciprocal surface option below. |
@@ -346,6 +346,21 @@ the original frequency array and start at zero. An interpolated sample
 has no independent mesh, current or residual. Narrow resonances can
 remain undetected. Leave the option unset for an accuracy study or
 when checking a suspected resonance. The plan budgets every frequency.
+
+### Many surface directions
+
+On a dense azimuth or elevation cut the surface solver can sample the
+complex response on a periodic grid. It compares the number of direct
+and sampled looks after symmetry reduction. This works for both
+monostatic and fixed-transmitter bistatic runs. The plan reports the
+estimated number of independent directions in `angular_plan`. The run
+checks requested directions held out of the fit on each cut. Inspect
+`angular` for the errors. An unresolved minimum or a failed test triggers
+a fresh direct solve subject to a new resource check. Allow for this
+extra work. Verification, CHIEF, frequency interpolation and pure PEC
+electric-field runs skip this optimization. Rotational modes have a
+separate spherical sampling scheme. Use `"angular_interpolation": false`
+to suppress both. See [the per-channel controls](results/ANGLES.md).
 
 ### Many monostatic volume directions
 

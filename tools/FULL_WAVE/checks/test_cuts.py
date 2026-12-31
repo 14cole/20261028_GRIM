@@ -8,6 +8,60 @@ from orchestration.checks.full_wave import bodies
 
 
 class Cuts(unittest.TestCase):
+    def test_surface(self):
+        from .surface_angles import model
+        # This also checks the world-frame reference phase after the
+        # solver rotates a shifted, asymmetric target for meshing.
+        for kind in ('asymmetric','box','loaded','magnetic','bistatic'):
+            with self.subTest(kind=kind):
+                mesh,az,el,extra = model(kind,204)
+                args = dict(mesh=mesh,frequencies=[.43],azimuths=az,elevations=el,progress=None,**extra)
+                opts = dict(minimum=95,quality='survey',algorithm='dense',threads=1)
+                summary = solve(**args,options=opts,plan=True)[0]['angular_plan']
+                tested = solve(**args,options=opts)
+                direct = solve(**args,options=dict(opts,angular_interpolation=False))
+                d = tested.diagnostics[0]
+                self.assertFalse(d['angular']['fallback'])
+                self.assertEqual(summary['estimated_looks'],d['independent_looks'])
+                self.assertLess(d['independent_looks'],.72*direct.diagnostics[0]['independent_looks'])
+                self.assertLess(d['estimated_bytes'],direct.diagnostics[0]['estimated_bytes'])
+                np.testing.assert_allclose(tested.field,direct.field,rtol=1.e-9,atol=2.e-12)
+
+    def test_surface_fallback(self):
+        from unittest.mock import patch
+        import fullwave.solver as solver
+        mesh = bodies.box([-.09,-.08,-.04],[.09,.08,.04])
+        args = dict(mesh=mesh,frequencies=[.38],azimuths=np.arange(360.),elevations=[24.],
+                    progress=None)
+        opts = dict(minimum=88,quality='survey',algorithm='dense',threads=1)
+        direct = solve(**args,options=dict(opts,angular_interpolation=False))
+        run = solver._run
+        def corrupt(p,*args,**kwargs):
+            value = run(p,*args,**kwargs)
+            if p.cut is not None:
+                value[-1,1] += 1.e-3
+            return value
+        with patch.object(solver,'_run',corrupt):
+            retry = solve(**args,options=opts)
+        detail = retry.diagnostics[0]
+        self.assertTrue(detail['angular']['fallback'])
+        self.assertEqual(detail['estimated_bytes'],direct.diagnostics[0]['estimated_bytes'])
+        np.testing.assert_allclose(retry.field,direct.field,atol=1.e-13)
+        for cfg in [dict(verify=True),dict(share=0.),dict(frequency_tolerance=.002)]:
+            self.assertTrue(all('angular_plan' not in row for row in
+                                solve(**args,options=dict(opts,**cfg),plan=True)))
+
+    def test_unsampled_null(self):
+        plan = make(np.arange(360.),[24.],np.array([[-.05]*3,[.05]*3]),11.,surface=True)
+        index = next(i for i in (11,13,17) if i not in plan.hold)
+        theta = np.deg2rad(index)
+        def evaluate(d,e):
+            return (d[:,1]*np.cos(theta)-d[:,0]*np.sin(theta))[:,None].astype(complex)
+        values,record = sample(plan,evaluate,None)
+        self.assertTrue(record['fallback'])
+        self.assertIsNone(values)
+        self.assertGreater(record['unchecked_nulls'],0)
+
     def test_axes(self):
         origin = np.array([3.,-103.,2.])
         p = origin+np.array([[-.05,-.12,-.13],[.05,.12,.13]])

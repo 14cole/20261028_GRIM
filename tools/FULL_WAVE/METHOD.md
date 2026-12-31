@@ -488,6 +488,35 @@ amplification by the inverse. At fixed frequency a fixed bistatic
 transmitter needs just two polarized incident fields. In a disk-backed
 sweep, repeated batches can reuse stored plane-wave integrals.
 
+### Independent surface cuts
+
+For a fixed system, the reaction at one direction is wᵀ Z⁻¹ b.
+The receive weights w and incident columns b each have angular
+bandwidth about k₀R plus the transition region of the Bessel
+coefficients and polynomial polarization factors. Their product
+has a maximum path of 2R from a centered origin. At fixed transmitter
+only w varies so the path is R. Use the cyclic bandwidth estimate
+with the appropriate path, and round the number of full-period
+samples up to a multiple of four. This includes the cardinal axes.
+Work in the requested world polarization frame, with the translation
+phase removed. For azimuth use the transverse radius times the
+maximum absolute cosine of the fixed elevations.
+
+Use the cheaper periodic cut with 13 additional requested angles
+off the training grid on each cut. Require at least 28% fewer
+independent directions after mirrors. Apply the held-out and
+spectral tests described for the volume method below. Keep direct
+values on shared grid angles and check points. In a channel exceeding
+1e−3 of peak, an unsampled value smaller than the larger of 5e−11
+of peak or 1000 times the maximum observed absolute error or spectral
+tail triggers a full direct solve. This also applies if the holdout or
+tail fails. Each factor is released after its sector, so repeat the
+resource check and assembly. No sampled test can rule out every
+unseen error. With the [complete controls](results/ANGLES.md)
+the largest absolute field change divided by peak was below 1.2e−14.
+The test suite also injects a wrong held-out field and a null between
+training angles to exercise direct fallback.
+
 ### Independent volume cuts
 
 For a monostatic volume sweep, the matrix and material tensors are
