@@ -6,6 +6,17 @@ g++ -O3 -fopenmp -fPIC -shared kernel.cpp -o kernel.so
 case "$1" in
   B1) python b1.py && python band.py ;;
   B2) python b2.py && python b2.py B2 ;;
+  B2exterior)
+    mkdir -p data/exterior
+    g++ -O3 -fopenmp -fPIC -shared rings.cpp -o rings.so
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python exterior_refs.py
+    OPENBLAS_NUM_THREADS=1 python exterior_cases.py
+    OPENBLAS_NUM_THREADS=1 python validate_exterior.py
+    python components.py
+    OPENBLAS_NUM_THREADS=1 python disk_scan.py
+    python exterior_poles.py
+    python exterior_report.py
+    python verify_exterior.py ;;
   B2deep)
     mkdir -p data/deep
     python ghost_check.py
