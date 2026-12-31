@@ -68,10 +68,8 @@ typed('frequencies_ghz', '1')
 page.full_wave.setChecked(True)
 until(lambda: tried() and page.run_time.text().startswith('Takes'))
 if 'coated' in sys.argv[2:]:
-    for key in page.materials.lines():
-        name = key[0] if isinstance(key, tuple) else key
-        page.materials.choice(name).set_path(os.path.join(tree, 'GRIM_Backend', 'po', 'example', 'dielectric_100mil.csv'))
-    until(tried)
+    page.materials.coat(list(page.materials.lines()), os.path.join(tree, 'GRIM_Backend', 'po', 'example', 'dielectric_100mil.csv'))
+    until(lambda: tried() and page.run_time.text().startswith('Takes'))
 print(f'Python {sys.version.split()[0]}: {page.run_time.text()}', flush=True)
 
 powers = [f'1e{k}' for k in range(-323, 309, 9)] + ['1e308', '1.7e308', '5e-324']
