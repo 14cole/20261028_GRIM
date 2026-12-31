@@ -154,6 +154,14 @@ Check the plan for the increase in memory and time. On a principal
 plane the ideal cross-polar field may vanish. Inspect its magnitude
 in meters. A relative dB change at a true zero has no meaning.
 
+On directly solved cyclic grids with scalar laws, `mirror_check` tests
+the odd-to-even and even-to-odd reactions. It uses the target's actual
+mirror plane even when V and H are rotated away from it. Look at
+`maximum_m`, `relative_peak` and the number of eligible `directions`.
+A `worst_index` counts from zero in the flattened look grid, elevation
+varying fastest. Leakage exceeding −80 dB of the grid peak generates
+an alert. No channel is set to zero.
+
 If the input samples true circles, set `"smooth_rings": true` in `options`.
 The mesher keeps the original vertices and meridian, adding points
 on the circles to control the two-way phase change. This changes the

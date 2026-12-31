@@ -1005,6 +1005,23 @@ triangular pole fans alone. The fin's largest weak difference fell to
 292.7, 369.5 and 534.6 MiB on four EPYC 9V74 threads. The extra faces make
 this an explicit choice. No cross-channel field is overwritten.
 
+For each directly solved cyclic cut with scalar constitutive laws,
+the possible mirror planes include the rays through polygon corners
+and midpoints. Find the nearest such ray using the direction with
+the larger transverse projection. Require both look vectors to have
+normal components no greater than 2e−12 in magnitude. In each
+polarization frame express the unit mirror normal as a two-component
+vector u and choose its orthogonal complement v in that frame.
+Evaluate the absolute reactions uᵣᵀ F vₜ and vᵣᵀ F uₜ. Both must
+vanish. A rotation, a translation of the phase origin or a change of
+laboratory polarization frame need not preserve the original VH
+magnitude. They preserve this null. Count any direction exceeding
+1e−4 of the peak magnitude over the original channels as suspect.
+This threshold is the same visibility floor as for the weak-look
+refinement alerts. See `python -m unittest checks.test_mirror_check`.
+Skip spatial surface laws because cyclic invariance alone does not
+establish reflection invariance.
+
 For complete labeled polygon rings with the cyclic signed permutation
 use the first block row of the block-circulant matrix. An FFT of the
 signed columns gives one small matrix per discrete angular harmonic.

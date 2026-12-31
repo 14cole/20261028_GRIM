@@ -911,6 +911,15 @@ def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,
             power.report()
     if subtract is not None:
         z = z-subtract['field'][:,[0,2,3,1]].reshape(z.shape)
+    if p.modes is not None and capture is None and 'surface_law' not in p.diagnostics:
+        from .cyclic import mirror_check
+        test = mirror_check(p.modes.profile,r,pol,transmitter,z,cancel)
+        p.diagnostics['mirror_check'] = test
+        if test['above_minus80_db']:
+            hint = ("Check mesh and angular sampling" if options.mirror_rings else
+                    "Try mirror_rings=true to preserve angular symmetry")
+            p.alerts.append(f"Cross-polar leakage above −80 dB of peak at "
+                            f"{test['above_minus80_db']} mirror-plane directions. {hint}")
     if mono and capture is None:
         mismatch = float(np.max(abs(z[:, 0, 1]-z[:, 1, 0]))/max(np.max(abs(z)), 1.e-100))
         p.diagnostics['reciprocity_relative_peak'] = mismatch

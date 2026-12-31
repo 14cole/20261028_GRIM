@@ -383,6 +383,60 @@ def _orbits(profile,perm,sign):
     return Modes(np.asarray(indices),np.asarray(signs),profile)
 
 
+def mirror_check(profile,r,pol,transmitter,z,cancel=None):
+    """Test the odd-even reactions in actual meridian mirror planes.
+
+    V and H are defined by the radar frame, which can be rotated relative
+    to this ring. Use components along and perpendicular to the plane.
+    The caller must exclude anisotropic or angularly varying laws.
+    """
+    u,v = (profile.axis+1)%3,(profile.axis+2)%3
+    period = np.pi/profile.count
+    peak = float(np.max(np.abs(z)))
+    maximum = 0.
+    tested = over = 0
+    index = None
+    scale = max(1.e-100,peak)
+    for start in range(0,len(z),4096):
+        check(cancel)
+        sl = slice(start,start+4096)
+        receiver = r[sl]
+        send,source = (receiver,pol[sl]) if transmitter is None else transmitter
+        # An axial look lies in every meridian. Choose the less axial
+        # direction to select a plane, then independently check both.
+        def angle(d):
+            return np.arctan2(d[:,v],d[:,u])
+        a = np.hypot(receiver[:,u],receiver[:,v])
+        b = np.hypot(send[:,u],send[:,v])
+        phi = np.where(a>=b,angle(receiver),angle(send))
+        theta = profile.phase+period*np.rint((phi-profile.phase)/period)
+        normal = np.zeros_like(receiver)
+        normal[:,u],normal[:,v] = -np.sin(theta),np.cos(theta)
+        def on_plane(d):
+            return np.abs(np.sum(normal*d,axis=1))<=2.e-12
+        valid = on_plane(receiver)&on_plane(send)
+        if not valid.any():
+            continue
+        def pair(p):
+            odd = np.sum(p*normal[:,None,:],axis=2)
+            even = np.column_stack([-odd[:,1],odd[:,0]])
+            return odd,even
+        ro,re = pair(pol[sl])
+        so,se = pair(source)
+        field = z[sl]
+        leak = np.maximum(abs(np.einsum('ni,nij,nj->n',ro,field,se)),
+                          abs(np.einsum('ni,nij,nj->n',re,field,so)))
+        leak[~valid] = 0.
+        tested += int(valid.sum())
+        over += int((leak>1.e-4*scale).sum())
+        i = int(np.argmax(leak))
+        if index is None or leak[i]>maximum:
+            maximum = float(leak[i])
+            index = start+(i if maximum else int(np.flatnonzero(valid)[0]))
+    return dict(directions=tested,above_minus80_db=over,worst_index=index,
+                maximum_m=maximum,grid_peak_m=peak,relative_peak=maximum/scale)
+
+
 def matrix_modes(operator,modes,threads,cancel,stats):
     from scipy.fft import fft
     step = max(8,4_194_304//operator.size)

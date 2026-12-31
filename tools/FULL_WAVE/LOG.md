@@ -3044,3 +3044,19 @@ Run `python -m unittest checks.test_ring_mirrors` and
 Next compare the larger loaded target's full sweep with direct LU.
 The frozen sector has also been rechecked. Short low-priority geometry
 tests and report checks shared the host with the two 3 GHz trials.
+
+## Direct mirror leakage check in the radar's frame
+
+Use both look vectors and the actual V/H frames. Count a mirror-plane
+null as suspect above −80 dB relative to the grid peak. Record the
+absolute maximum, the worst zero-based direction and the number tested.
+Skip non-scalar surface laws since rotational symmetry alone does not
+ensure mirror symmetry. The solver leaves the reported field untouched.
+Three tests passed with `python -m unittest checks.test_mirror_check`,
+including rotated frames, a polar look and a bistatic pair outside the
+same mirror.
+
+Windows passed all steps at db8bcd6 and 11b5326, with the two numerical
+suites passing at 566b71a. The Linux direct disk control at 4 GHz shared
+the host with a short low-priority test of this new diagnostic.
+Next compare factor storage and projected residuals on that cut.
