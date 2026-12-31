@@ -1,9 +1,9 @@
-"""small_part.py CHECKOUT sphere|cylinder RADIUS [GHZ=10] [SIDES=180] [ZETA=0] [AT=0] [ROWS=33] [old] [far] [bare] [OUT=FILE.npz]
+"""small_part.py CHECKOUT sphere|cylinder RADIUS [GHZ=10] [SIDES=180] [ZETA=0] [ROLL=0] [AT=0] [ROWS=33] [old] [far] [bare] [OUT=FILE.npz]
 
 A very small metal half sphere (0.02 wavelengths) on a metal sphere or a long metal cylinder of this radius in meters, as Assembly puts it there, against the exact answer of exact_small.py.
 Its file is written as GHOST writes that of "Fastener in a flat skin", with the exact answer on a flat skin. The body is a mesh (cylinder: along y, eight radii long at each side of the part, SIDES sides),
 its own response next to nothing, so the file with the parts alone counts. Told for the looks above the part's horizon, by how far above: how far VV and HH are off, for looks around the
-cylinder (its plane of incidence is square to the axis), along it, and at a slant. ZETA: the sphere's skin has this impedance over 377 ohm, such as 0.1+0.2j, and so has the flat skin of the file.
+cylinder (its plane of incidence is square to the axis), along it, and at a slant. ZETA: the skin of the body and of the file has this impedance over 377 ohm, such as 0.1+0.2j. ROLL: the part, which is round, turned by so many degrees about its axis: nothing may change.
 AT: the part stands this share of a side beside the middle of a side (0.5: on a corner of the mesh). ROWS: rows of triangles along the cylinder. old: the file is written without the skin's impedance, as before
 Assembly corrected anything. far: looks at every 2.5 degrees. bare: the mesh is left out."""
 import inspect, os, sys, tempfile, time
@@ -17,7 +17,7 @@ from ghost_backend.assembly.line_expansion import _pol_unit_vectors
 from GRIM_Backend.assembly.headless import Vehicle
 from GRIM_Backend.datasets.grid import RcsGrid
 import assembly_lab as lab
-ghz, sides = float(opt.get('GHZ', 10)), int(opt.get('SIDES', 180)); wave = .299792458 / ghz; k0 = 2 * np.pi / wave; small = .02 * wave; zeta = complex(opt.get('ZETA', 0)); aside = float(opt.get('AT', 0)); rows = int(opt.get('ROWS', 33)); folder = tempfile.mkdtemp(prefix='small_part_'); at = lambda name: os.path.join(folder, name); start = time.time()
+ghz, sides = float(opt.get('GHZ', 10)), int(opt.get('SIDES', 180)); wave = .299792458 / ghz; k0 = 2 * np.pi / wave; small = .02 * wave; zeta = complex(opt.get('ZETA', 0)); aside = float(opt.get('AT', 0)); roll = np.radians(float(opt.get('ROLL', 0))); rows = int(opt.get('ROWS', 33)); folder = tempfile.mkdtemp(prefix='small_part_'); at = lambda name: os.path.join(folder, name); start = time.time()
 
 
 def closed(line, n):
@@ -37,7 +37,7 @@ if zeta: H, E_n, H_way = flat(np.radians(aspects), zeta); vv, hh = (np.asarray(f
 takes = 'skin_impedances' in inspect.signature(save_fastener_grim).parameters and 'old' not in sys.argv          # since Assembly corrects for the curve
 save_fastener_grim({ghz: dict(theta_deg=aspects, amp_vv=vv, amp_hh=hh)}, at('part.grim'), **(dict(skin_impedances={ghz: [[zeta, zeta]] * 10}) if takes else {}))
 step = 2.5 if 'far' in sys.argv else 5.; az, el = np.arange(-110., 110.1, step), np.arange(-85., 85.1, step); lab.body(at('body.grim'), az, el, [ghz], 1e-12); lab.stl(at('body.stl'), mesh)
-with open(at('points.csv'), 'w') as f: f.write(f'x,y,z,roll_x,roll_y,roll_z\n{float(face[0])!r},0,0,0,0,1\n')
+with open(at('points.csv'), 'w') as f: f.write(f'x,y,z,roll_x,roll_y,roll_z\n{float(face[0])!r},0,0,0,{float(np.sin(roll))!r},{float(np.cos(roll))!r}\n')
 vehicle = Vehicle(at('body.grim'), *([] if 'bare' in sys.argv else [at('body.stl')]), units='meters'); said = vehicle.add_3d_part(at('part.grim'), at('points.csv')); built = vehicle.build(at('total.grim'))
 grid = RcsGrid.load(str(built.features_only_output_path)); order = [list(map(str, grid.polarizations)).index(p) for p in ('VV', 'HH', 'VH')]; got = np.asarray(grid.rcs)[:, :, 0][:, :, order] / np.sqrt(4 * np.pi)
 if kind == 'cylinder': keep = [i for i, x in enumerate(az) if abs(abs(x) - 90) > 1e-9]; az, got = az[keep], got[keep]          # exactly along an endless cylinder there is no answer

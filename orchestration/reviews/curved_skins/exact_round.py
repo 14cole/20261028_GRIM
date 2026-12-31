@@ -1,7 +1,7 @@
 """What a very small metal half sphere anywhere on the skin of a metal round body with an end, an edge or a point returns: near the end of a tube, on a cone, on an ogive.
 
 Written for these reviews. The skin's field comes from the surface currents of GHOST's round-body solver (its combined equations, checked in many reviews against Mie series), of which GRIM itself
-uses only the far field; by reciprocity the part's return holds that field twice (exact_small.py). ``python exact_round.py CHECKOUT`` checks it against the Mie series on a sphere.
+uses only the far field; by reciprocity the part's return holds that field twice (exact_small.py). ``python exact_round.py CHECKOUT [ZETA]`` checks it against the Mie series on a sphere.
 """
 import os, sys
 import numpy as np
@@ -21,16 +21,16 @@ def panels(corners, wave, per=24, fine=(), least=.004):
     return np.array(out)
 
 
-def currents(line, ghz, thetas, places, turns):
+def currents(line, ghz, thetas, places, turns, zeta=0.):
     """eta0 times the current (along the outline from its top to its bottom, and around the body) and the field out of the skin, for a wave of 1 V/m from ``thetas`` (degrees from the axis, in the
-    plane of azimuth 0), polarized VV (theta) and HH (phi): (place, theta, turn, polarization, 3). ``places``: (radius, height) on the outline. ``turns``: azimuths of the place in radians."""
+    plane of azimuth 0), polarized VV (theta) and HH (phi): (place, theta, turn, polarization, 3). ``places``: (radius, height) on the outline. ``turns``: azimuths of the place in radians. ``zeta``: the skin's impedance over 377 ohm."""
     from ghost_backend.bor import solver as s
     held, plain = {}, s.BorPecSolver.farfield_vv_hh_batch
 
     def keep(self, m, solutions, thetas_deg, *more, **k):
         held.setdefault('solver', self); held.setdefault('modes', {}).setdefault(int(m), {})[tuple(np.atleast_1d(thetas_deg))] = np.array(solutions); return plain(self, m, solutions, thetas_deg, *more, **k)
     s.BorPecSolver.farfield_vv_hh_batch = keep
-    try: result = s.solve_bor(line, ghz * 1e9, np.asarray(thetas, float), 'cfie', workers=1)
+    try: result = s.solve_bor(line, ghz * 1e9, np.asarray(thetas, float), 'cfie', workers=1, **(dict(zs=complex(zeta) * 376.730313668) if zeta else {}))
     finally: s.BorPecSolver.farfield_vv_hh_batch = plain
     body, k0 = held['solver'], 2 * np.pi * ghz * 1e9 / 299792458.; g = body.g; turns = np.asarray(turns, float); eta = 376.730313668
     way = np.r_[0, np.cumsum(np.hypot(np.diff(g.rho), np.diff(g.z)))]; answer = np.zeros((len(places), len(thetas), len(turns), 2, 3), complex)
@@ -57,10 +57,10 @@ if __name__ == '__main__':
     tree = os.path.abspath(sys.argv[1]); here = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [tree, tree + '/tools/GHOST', here]; sys.dont_write_bytecode = True
     import exact_small
     from ghost_backend.assembly.line_expansion import _pol_unit_vectors
-    ghz, radius = 10., .06; k0 = 2 * np.pi * ghz * 1e9 / 299792458.; a = np.linspace(0, np.pi, 2 * int(12 * k0 * radius / 2) + 1); line = np.c_[radius * np.sin(a), radius * np.cos(a)]; line[[0, -1], 0] = 0.
+    ghz, radius, zeta = 10., .06, complex(sys.argv[2]) if len(sys.argv) > 2 else 0.; k0 = 2 * np.pi * ghz * 1e9 / 299792458.; a = np.linspace(0, np.pi, 2 * int(12 * k0 * radius / 2) + 1); line = np.c_[radius * np.sin(a), radius * np.cos(a)]; line[[0, -1], 0] = 0.
     thetas, turns = np.arange(10., 171., 20.), np.radians([0., 30., 60., 80., 95., 120.]); at = np.radians(70.); face = np.array([np.sin(at), np.cos(at)])
-    got = small_part(currents(line, ghz, thetas, [radius * face], turns)[0][0]); worst = 0.
+    got = small_part(currents(line, ghz, thetas, [radius * face], turns, zeta)[0][0]); worst = 0.
     for i, t in enumerate(np.radians(thetas)):
         looks = np.stack([np.sin(t) * np.cos(-turns), np.sin(t) * np.sin(-turns), np.full(len(turns), np.cos(t))], -1); v, h = _pol_unit_vectors(looks); normal = np.array([face[0], 0, face[1]])
-        right = exact_small.small_part('sphere', k0 * radius, looks, v, h, normal) * np.exp(2j * k0 * radius * looks @ normal)[:, None]; worst = max(worst, np.abs(got[i] - right).max()); top = np.abs(right).max()
+        right = exact_small.small_part('sphere', k0 * radius, looks, v, h, normal, zeta=zeta) * np.exp(2j * k0 * radius * looks @ normal)[:, None]; worst = max(worst, np.abs(got[i] - right).max()); top = np.abs(right).max()
     print(f'sphere of k a {k0 * radius:.1f}: largest difference from the Mie series {worst:.4f}, of about {top:.2f}')

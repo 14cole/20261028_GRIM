@@ -1,0 +1,403 @@
+diff --git a/GRIM_Backend/assembly/calculation/skin_bends.py b/GRIM_Backend/assembly/calculation/skin_bends.py
+index cd3ba9ad0..b94cc9762 100644
+--- a/GRIM_Backend/assembly/calculation/skin_bends.py
++++ b/GRIM_Backend/assembly/calculation/skin_bends.py
+@@ -16,12 +16,15 @@ from GRIM_Backend.assembly.line_points import Skin
+ DIRECTIONS = 16
+ _NEAREST, _STEP = 0.05, 1.4         # wavelengths, and the factor from one distance to the next
+ _ROUND = math.cos(math.radians(20.0))       # between two triangles that stand for a round surface
++_FALLEN = 0.7                       # of the radius across the way, up to where the turn of the skin ahead counts
+ _DIGITS = 0.02                      # copies along a tube get the same bends, not almost the same
+ 
+ 
+ def measured_bends(skin: Skin, places, outward, roll, wavenumbers):
+     """For each of the points an array for ``curved_skin.bends_at``, all in the axes of ``skin``.
+ 
++    Its last column holds the angle in degrees of the first direction from the part's x, and the bluntness of each.
++
+     ``outward`` and ``roll`` are the directions of the part's z and x. The bends reach as far as the lowest
+     of the wavenumbers needs.
+     """
+@@ -34,13 +37,18 @@ def measured_bends(skin: Skin, places, outward, roll, wavenumbers):
+     first = roll - np.einsum("ij,ij->i", roll, outward)[:, None] * outward
+     first /= np.linalg.norm(first, axis=1)[:, None]
+     turn = 2.0 * math.pi * np.arange(DIRECTIONS) / DIRECTIONS
+-    toward = (np.cos(turn)[:, None] * first[:, None] + np.sin(turn)[:, None] * np.cross(outward, first)[:, None])
+-    toward -= np.einsum("ijk,ik->ij", toward, up)[..., None] * up[:, None]
+-    toward /= np.linalg.norm(toward, axis=2)[..., None]
++
++    def around(start):
++        """The unit vectors along the skin in all directions, the first one this far from the part's x."""
++        turned = start[:, None] + turn
++        ways = np.cos(turned)[..., None] * first[:, None] + np.sin(turned)[..., None] * np.cross(outward, first)[:, None]
++        ways -= np.einsum("ijk,ik->ij", ways, up)[..., None] * up[:, None]
++        return (ways / np.linalg.norm(ways, axis=2)[..., None]).reshape(-1, 3)
++
++    toward = around(np.zeros(len(places)))
+     count = 1 + math.ceil(math.log(max(skin.size, longest) / (_NEAREST * shortest), _STEP))
+     distances = _NEAREST * shortest * _STEP ** np.arange(count)
+     point, way = np.divmod(np.arange(len(places) * DIRECTIONS), DIRECTIONS)
+-    toward = toward.reshape(-1, 3)
+ 
+     def fall(rays, distance):
+         """The bend of the circle that goes through the skin at this distance, and whether the skin turns there gently."""
+@@ -57,7 +65,13 @@ def measured_bends(skin: Skin, places, outward, roll, wavenumbers):
+     # Closer than one flat piece of a round skin its triangles say nothing. Beside an edge they are meant as they are.
+     everything = np.arange(len(point))
+     piece = skin.piece_widths(feet, up)[point]
+-    there, smooth = fall(everything, np.maximum(piece, distances[0]))
++    near = np.maximum(piece, distances[0])
++    # The first direction is the one along which the skin bends least, such as the length of a tube, however the part is turned.
++    there = fall(everything, near)[0].reshape(-1, DIRECTIONS)
++    swing = there @ np.exp(2j * turn) * 2.0 / DIRECTIONS
++    start = np.where(np.abs(swing) > 0.05 * there.mean(axis=1), np.round(0.5 * np.degrees(np.angle(-swing)), 1), 0.0)
++    toward = around(np.radians(start))
++    there, smooth = fall(everything, near)
+     bends = np.zeros((len(point), count))
+     left = everything
+     for step, distance in enumerate(distances):
+@@ -75,4 +89,27 @@ def measured_bends(skin: Skin, places, outward, roll, wavenumbers):
+     found = bends > 0.0
+     bends[found] = np.exp(np.round(np.log(bends[found]) / _DIGITS) * _DIGITS)
+     bends = bends.reshape(len(places), DIRECTIONS, count)
+-    return np.concatenate([np.broadcast_to(distances, (len(places), 1, count)), bends], axis=1)
++    blunt = _bluntness(skin, feet, up, toward, there, distances)
++    return np.concatenate([np.concatenate([np.broadcast_to(distances, (len(places), 1, count)), bends], axis=1),
++                           np.concatenate([start[:, None, None], blunt], axis=1)], axis=2)
++
++
++def _bluntness(skin, feet, up, toward, there, distances):
++    """For each direction the turn of the skin ahead (radians) over its bend across the way: how blunt a round body is there.
++
++    A slim nose of bare metal lets go of the wave less than its bend alone would: the field closes in around it from the sides.
++    """
++    there = there.reshape(-1, DIRECTIONS)
++    beside = 0.5 * (np.roll(there, DIRECTIONS // 4, axis=1) + np.roll(there, -DIRECTIONS // 4, axis=1)).ravel()
++    turned, rays = np.zeros(len(beside)), np.flatnonzero(beside > 0.0)
++    point = rays // DIRECTIONS
++    for distance in distances:
++        start = feet[point] + distance * toward[rays]
++        gap = start - skin.nearest(start, up[point] + 0.1 * toward[rays])[0]
++        depth = np.linalg.norm(gap, axis=1)
++        turn = np.arccos(np.clip(np.einsum("ij,ij->i", gap, up[point]) / np.maximum(depth, 1e-300), 0.0, 1.0))
++        takes = (depth > 1e-3 * distance) & ((depth * beside[rays] <= _FALLEN) | (turned[rays] == 0.0))
++        turned[rays[takes]] = turn[takes]
++    blunt = np.full(len(beside), 1e6)
++    blunt[rays] = np.round(turned[rays], 2) / np.exp(np.round(np.log(beside[rays]) / _DIGITS) * _DIGITS)
++    return blunt.reshape(-1, DIRECTIONS, 1)
+diff --git a/GRIM_Backend/tests/test_assembly_features.py b/GRIM_Backend/tests/test_assembly_features.py
+index 13df378f7..b874656ee 100644
+--- a/GRIM_Backend/tests/test_assembly_features.py
++++ b/GRIM_Backend/tests/test_assembly_features.py
+@@ -1334,6 +1334,36 @@ class PlacedParts(BuildFiles):
+         self.assertEqual(plan.record_notes.count(note), 1)
+         np.testing.assert_allclose(both, placed + placed[::-1] * [1.0, 1.0, -1.0], atol=1e-3 * np.abs(placed).max())
+ 
++    def test_a_fastener_on_a_slim_nose(self):
++        """The exact field of a metal cone with a tube behind it, seen from the nose, and the same however the part is turned."""
++        self.rivets()
++        wave, lean = C0 / (GHZ * 1e9), np.radians(15.0)
++        wide = 1.27 * wave                                  # the tube's radius
++        turn = np.linspace(0.0, 2.0 * np.pi, 181)
++        rings = [(0.0, wide / np.tan(lean)), *((wide * f, wide / np.tan(lean) * (1.0 - f)) for f in np.linspace(0.0, 1.0, 41)[1:]),
++                 *((wide, -wave * f) for f in np.linspace(0.0, 7.0, 36)[1:]), (0.0, -7.0 * wave)]
++        rings = [np.stack([r * np.cos(turn), np.full(len(turn), y), r * np.sin(turn)], axis=1) for r, y in rings]
++        cone = np.concatenate([np.concatenate([np.stack([a[1:], a[:-1], b[:-1]], axis=1), np.stack([a[1:], b[:-1], b[1:]], axis=1)])
++                               for a, b in zip(rings, rings[1:])])
++        cone = cone[np.linalg.norm(np.cross(cone[:, 1] - cone[:, 0], cone[:, 2] - cone[:, 0]), axis=1) > 1e-12 * wave ** 2]
++        if np.einsum("ij,ij->", cone[:, 0], np.cross(cone[:, 1], cone[:, 2])) < 0.0:
++            cone = cone[:, ::-1]
++        self.AZIMUTHS, self.ELEVATIONS = [90.0], np.array([2.0, 5.0, 10.0])
++        levels = []
++        for turned in (0.0, 10.0, 33.0):
++            a = np.radians(turned)
++            text = "x,y,z,roll_x,roll_y,roll_z\n" + ",".join(map(repr, map(float, (
++                0.0, -wave, wide, np.sin(a), np.cos(a), 0.0)))) + "\n"
++            placed, _ = self.built(text, cone)
++            levels.append(20.0 * np.log10(np.abs(placed[0, :, :2]) / 0.02))
++        np.testing.assert_allclose(levels[1], levels[0], atol=0.2)
++        np.testing.assert_allclose(levels[2], levels[0], atol=0.2)
++        # From the currents of GHOST's round-body solver, once with the field across the skin and once with that along it.
++        exact = np.array([[-1.51, -37.58], [-0.86, -32.93], [-1.36, -26.90]])
++        off = levels[0] - exact
++        self.assertLess(np.abs(off[:, 0]).max(), 2.0, off)
++        self.assertLess(np.abs(off[1:, 1]).max(), 2.0, off)     # H is weak so low above the skin
++
+     def test_a_fastener_from_a_flat_skin_on_a_flat_one(self):
+         """Along a panel nothing changes. Toward an edge close by its low looks do, as the field is weaker there."""
+         self.rivets()
+diff --git a/tools/GHOST/ghost_backend/assembly/curved_skin.py b/tools/GHOST/ghost_backend/assembly/curved_skin.py
+index 10f250fee..4096baf87 100644
+--- a/tools/GHOST/ghost_backend/assembly/curved_skin.py
++++ b/tools/GHOST/ghost_backend/assembly/curved_skin.py
+@@ -21,6 +21,8 @@ _LIT = 2.5              # k R / 2 to the third, times rise, from which a skin is
+ _FADE = 0.6             # the last part before, where one goes over into the other
+ _SHARPEST, _FLATTEST = 0.5, 1000.0          # (k R / 2) ** (1/3)
+ _STEEP = 60.0           # degrees above the skin from which the correction fades, to nothing straight above
++_STRAIGHT = 0.02        # of the largest bend: a least one below that is that of a tube, whose ends fall away
++_SLIM = 2.0             # k times the turn of the skin ahead over its bend across, up to which V loses nothing
+ _WEAK = 0.03            # of the most that the skin lets a part return. Below, its own pattern doesn't show.
+ 
+ 
+@@ -53,7 +55,7 @@ def bends_at(skin_bends, wavenumber):
+     The first row of ``skin_bends`` holds distances. Each other row is for one direction, evenly spaced from
+     the part's x toward its y: the bend of the circle that falls as far below the tangent plane at that distance.
+     """
+-    distance, bend = skin_bends[0], skin_bends[1:]
++    distance, bend = skin_bends[0, :-1], skin_bends[1:, :-1]
+     ahead = distance / settling_way(bend, wavenumber) - 1.0
+     past = ahead >= 0.0
+     step = np.argmax(past, axis=1)
+@@ -63,6 +65,37 @@ def bends_at(skin_bends, wavenumber):
+     return np.where(past.any(axis=1), bend[row, before] + share * (bend[row, step] - bend[row, before]), 0.0)
+ 
+ 
++def toward_look(bends, around):
++    """For these directions (radians from the part's x toward its y): the bend, the twist, and the twist squared over the bend.
++
++    ``bends`` are those of evenly spaced directions. On a smooth skin they go with the cosine and sine of twice the
++    angle, and half their slope is the twist. A tube or a cone is straight along its length, though its ends count as a
++    slight bend there. So the last value takes a least bend of up to ``_STRAIGHT`` of the largest for none.
++    """
++    count = len(bends)
++    step = 2.0 * math.pi / count
++    place = around / step
++    first = np.floor(place).astype(int)
++    share = place - first
++    most = bends.max() / math.cos(0.5 * step) ** 2
++    bend, twist, more = np.zeros((3, len(around)))
++    for middle, weight in ((first, 1.0 - share), (first + 1, share)):
++        turn = 2.0 * step * (place - middle)
++        before, here, after = (bends[(middle + side) % count] for side in (-1, 0, 1))
++        rise = 0.5 * (after - before) / math.sin(2.0 * step)
++        bow = (0.5 * (after + before) - here) / (1.0 - math.cos(2.0 * step))
++        there = np.maximum(here + rise * np.sin(turn) + bow * (1.0 - np.cos(turn)), 0.0)
++        mean, swing = here + bow, np.hypot(rise, bow)
++        largest = np.minimum(mean + swing, most)
++        least = np.maximum(mean - swing - _STRAIGHT * largest, 0.0)
++        bend += weight * there
++        twist += weight * (rise * np.cos(turn) + bow * np.sin(turn))
++        more += weight * (1.0 - np.minimum(least / np.maximum(there, 1e-300), 1.0)) * np.maximum(largest - there, 0.0)
++    # Beside an edge or a fin the bends follow no such law. The twist is never more than the other two allow.
++    limit = np.sqrt(bend * more)
++    return bend, np.clip(twist, -limit, limit), more
++
++
+ def _contour():
+     """Points and weights of Fock's integral, from infinity along 120 degrees to 0 and along the real axis."""
+     turn, places, weights = np.exp(2j * np.pi / 3.0), [], []
+@@ -108,7 +141,7 @@ class FlatSkin:
+         return 2.0 * rise / np.where(below == 0.0, 1.0, below) if channel else np.where(
+             below == 0.0, 2.0, 2.0 * rise / np.where(below == 0.0, 1.0, below))
+ 
+-    def bent(self, channel, rise, bend):
++    def bent(self, channel, rise, bend, blunt=np.inf):
+         flat = self.flat(channel, rise)
+         large = np.clip(np.cbrt(0.5 * self.wavenumber / np.maximum(bend, 1e-12)), _SHARPEST, _FLATTEST)
+         near = large * rise
+@@ -118,6 +151,8 @@ class FlatSkin:
+         round_one = ((1.0 - i) * ((1.0 - j) * table[i0, j0] + j * table[i0, j0 + 1])
+                      + i * ((1.0 - j) * table[i0 + 1, j0] + j * table[i0 + 1, j0 + 1]))
+         share = np.where(bend > 0.0, np.clip((_LIT - near) / _FADE, 0.0, 1.0), 0.0)
++        if channel == 0:
++            share = share * np.maximum(1.0 - _SLIM / (self.wavenumber * np.maximum(blunt, 1e-9)), 0.0)
+         return share * round_one + (1.0 - share) * flat
+ 
+     def shows_from(self, first, second):
+@@ -132,32 +167,51 @@ class FlatSkin:
+             self._shown[first, second] = least, complex((self.flat(first, up) * self.flat(second, up))[0])
+         return self._shown[first, second][0]
+ 
+-    def on_bent_skin(self, fields, elevation_deg, bend, field_at):
++    def on_bent_skin(self, fields, elevation_deg, bend, twist, more, blunt, field_at):
+         """What the bent skin adds to ``fields``, the flat skin's response by (first, second): V (0) or H (1) in and out.
+ 
+         ``field_at(first, second, looks, elevation)`` is that of the flat skin at the azimuths of these looks. Where
+         the flat skin all but shorts the part out, what it would return is taken from a little higher.
+         Straight above, a look comes from no side, so that no direction's bend is the right one.
+         """
+-        changed = {key: np.zeros(np.shape(elevation_deg), complex) for key in fields}
+-        looks = np.flatnonzero((bend > 0.0) & (elevation_deg < 90.0))
+-        elevation_deg, bend = elevation_deg[looks], bend[looks]
++        # A wave whose way along the skin twists meets one that bends more, and V and H mix: P. H. Pathak, N. Wang,
++        # W. D. Burnside and R. G. Kouyoumjian, "A uniform GTD solution for the radiation from sources on a convex surface", 1981.
++        # That is for bare metal. On a coating, whose V weakens along the skin as H does, next to nothing of it is left.
++        changed = {key: np.zeros(np.shape(elevation_deg), complex) for key in ((0, 0), (1, 1), (0, 1))}
+         rise = np.sin(np.radians(elevation_deg))
+-        near = np.cbrt(0.5 * self.wavenumber / np.maximum(bend, 1e-12)) * rise < _LIT
+-        looks, elevation_deg, bend, rise = looks[near], elevation_deg[near], bend[near], rise[near]
++        if self.impedance.any():
++            twist, more = np.zeros_like(bend), np.zeros_like(bend)
++        bend = bend + rise ** 2 * more
++        looks = np.flatnonzero((bend > 0.0) & (elevation_deg < 90.0))
++        near = np.cbrt(0.5 * self.wavenumber / np.maximum(bend[looks], 1e-12)) * rise[looks] < _LIT
++        looks = looks[near]
+         if not len(looks):
+             return changed
++        elevation_deg, bend, rise, twist, more, blunt = (values[looks] for values in (elevation_deg, bend, rise, twist, more, blunt))
+         fade = np.clip((90.0 - elevation_deg) / (90.0 - _STEEP), 0.0, 1.0)
+         flat, bent = ([of(channel, *more) for channel in range(2)]
+-                      for of, more in ((self.flat, (rise,)), (self.bent, (rise, bend))))
+-        for (first, second), field in fields.items():
+-            field = field[looks]
++                      for of, more in ((self.flat, (rise,)), (self.bent, (rise, bend, blunt))))
++        # What the bend adds to H along the way, less what it adds to H across it. A flat skin mixes nothing.
++        beside = (bent[1] - flat[1]) - rise * (bent[0] - flat[0])
++        own, mixed = rise * more / bend * beside, twist / bend * beside
++        field = {(0, 0): bent[0] + own, (1, 1): bent[1] - rise * own,       # (kind of field, polarization of the wave)
++                 (0, 1): -mixed, (1, 0): -rise * mixed}
++        parts = {}
++        for (first, second), alone in fields.items():
+             least = self.shows_from(first, second)
+             low = elevation_deg < least
+-            both = flat[first] * flat[second]
+-            part = np.zeros(field.shape, complex)
+-            part[~low] = field[~low] / both[~low]
++            part = np.zeros(len(looks), complex)
++            part[~low] = alone[looks[~low]] / (flat[first] * flat[second])[~low]
+             if low.any():
+                 part[low] = field_at(first, second, looks[low], least) / self._shown[first, second][1]
+-            changed[first, second][looks] = part * (bent[first] * bent[second] - both) * fade
++            parts[first, second] = part
++            changed[first, second][looks] -= part * flat[first] * flat[second]
++        for (first, second), part in parts.items():
++            for one, other in changed:
++                both = field[first, one] * field[second, other]
++                if first != second:
++                    both = both + field[second, one] * field[first, other]
++                changed[one, other][looks] += part * both
++        for values in changed.values():
++            values[looks] *= fade
+         return changed
+diff --git a/tools/GHOST/ghost_backend/assembly/fields.py b/tools/GHOST/ghost_backend/assembly/fields.py
+index 3f3fa68a9..e725b0904 100644
+--- a/tools/GHOST/ghost_backend/assembly/fields.py
++++ b/tools/GHOST/ghost_backend/assembly/fields.py
+@@ -16,7 +16,7 @@ from typing import Any, Callable, Dict, List, NamedTuple, Optional, Sequence, Tu
+ import numpy as np
+ 
+ from ghost_backend.geometry.io import material_sidecar_paths
+-from ghost_backend.assembly.curved_skin import FlatSkin, bends_at, flat_skin_json, read_flat_skin
++from ghost_backend.assembly.curved_skin import FlatSkin, bends_at, flat_skin_json, read_flat_skin, toward_look
+ from ghost_backend.assembly.line_expansion import (
+     C0,
+     EDGE_ON_DEG,
+@@ -2489,8 +2489,12 @@ def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
+                 _interpolator_cache[skin_key] = skin
+         above = np.flatnonzero(lit & (el_q >= 0.0))
+         toward = bends_at(skin_bends, k)
+-        around = np.degrees(np.arctan2(dc[above, 1], dc[above, 0]))
+-        bend = np.interp(around, 360.0 / len(toward) * np.arange(len(toward)), toward, period=360.0)
++        around = np.arctan2(dc[above, 1], dc[above, 0]) - np.radians(skin_bends[0, -1])
++        between = lambda values: np.interp(
++            np.degrees(around), 360.0 / len(toward) * np.arange(len(toward)), values, period=360.0)
++        ways = (*toward_look(toward, around), between(skin_bends[1:, -1]))
++        if skin.impedance.any():
++            ways = (between(toward), *np.zeros((2, len(around))), np.full(len(around), np.inf))
+         # A round part has no cross-pol.
+         channels = {(0, 0): "VV", (1, 1): "HH", **({(0, 1): "VH"} if Scav["VH"].any() else {})}
+ 
+@@ -2499,8 +2503,8 @@ def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
+             real, imaginary = interp[channels[first, second]]
+             return real(there) + 1j * imaginary(there)
+ 
+-        added = skin.on_bent_skin({pair: Scav[ch][above] for pair, ch in channels.items()}, el_q[above], bend, higher)
+-        for pair, ch in channels.items():
++        added = skin.on_bent_skin({pair: Scav[ch][above] for pair, ch in channels.items()}, el_q[above], *ways, higher)
++        for pair, ch in ((0, 0), "VV"), ((1, 1), "HH"), ((0, 1), "VH"):
+             Scav[ch][above] += added[pair]
+     evc, ehc = _pol_unit_vectors(dc)
+     rc2 = rc[None, :]
+diff --git a/tools/GHOST/tests/test_curved_skin.py b/tools/GHOST/tests/test_curved_skin.py
+index eba1adcd5..11b8cae6c 100644
+--- a/tools/GHOST/tests/test_curved_skin.py
++++ b/tools/GHOST/tests/test_curved_skin.py
+@@ -32,6 +32,14 @@ def on_a_cylinder(radius, z, elevations):
+     return tuple((waves * field).sum(axis=1) / np.exp(1j * x * np.cos(turn[:, 0])) for field in (v, current))
+ 
+ 
++def along_a_cylinder(radius, elevations):
++    """The same for looks along its length, bare metal."""
++    x = WAVENUMBER * radius * np.sin(np.radians(elevations))[:, None]
++    m = np.arange(-int(x.max() + 25), int(x.max() + 25) + 1)
++    waves = 2.0 * 1j ** m / (math.pi * x)
++    return (waves / hankel2(m, x)).sum(axis=1), (waves / h2vp(m, x)).sum(axis=1) * np.sin(np.radians(elevations))
++
++
+ def two_ways(field, exact):
+     return 40.0 * np.log10(np.abs(field / exact))
+ 
+@@ -74,6 +82,7 @@ class FieldTests(unittest.TestCase):
+         self.assertGreater(settling_way(0.1, WAVENUMBER), 4.0 * settling_way(1.0, WAVENUMBER))
+         distances = [0.05, 0.1, 0.2, 0.4, 0.8, 1.6]
+         measured = np.array([distances, [1.0] * 6, [0.0] * 6, [0.0, 0.0, 0.0, 0.0, 0.5, 0.5], [0.02] * 6])
++        measured = np.pad(measured, ((0, 0), (0, 1)))
+         found = bends_at(measured, WAVENUMBER)
+         np.testing.assert_allclose(found[[0, 1, 3]], [1.0, 0.0, 0.0])      # the last one would count from 3.7 on
+         self.assertTrue(0.0 < found[2] < 0.5)
+@@ -107,11 +116,12 @@ class CopyTests(unittest.TestCase):
+         return pattern._replace(flat_skin=np.zeros((len(ELEVATIONS), 1, 2), complex)) if flat_skin else pattern
+ 
+     @staticmethod
+-    def bends(radius):
+-        """A cylinder along y, for a part with its x along x."""
+-        turn = np.radians(np.arange(16) * 22.5)
++    def bends(radius, start=0.0, blunt=1e6):
++        """A cylinder along y, for a part with its x along x. The first direction stands this many degrees beside x."""
++        turn = np.radians(np.arange(16) * 22.5 + start)
+         distances = 0.0015 * 1.4 ** np.arange(16)
+-        return np.concatenate([distances[None], np.repeat(np.cos(turn)[:, None] ** 2 / radius, 16, axis=1)])
++        held = np.concatenate([distances[None], np.repeat(np.cos(turn)[:, None] ** 2 / radius, 16, axis=1)])
++        return np.concatenate([held, np.array([start] + [blunt] * 16)[:, None]], axis=1)
+ 
+     def test_a_copy_on_a_tube(self):
+         radius, pattern = 0.0381, self.pattern()
+@@ -126,17 +136,43 @@ class CopyTests(unittest.TestCase):
+             self.assertLess(np.abs(level).max(), 1.0, level)
+         straight = point_scatterer_amplitude(pattern, np.zeros(3), [0.0, 0.0, 1.0], [[0.0, 0.0, 1.0]], self.FREQUENCY, **options)
+         np.testing.assert_allclose([straight["F_vv"], straight["F_hh"]], 1.0, atol=1e-12)
+-        # Along the tube the skin is flat, and without the bends or the flat skin nothing changes.
+-        along = across[:, [1, 0, 2]]
+-        for looks, changes in ((along, {}), (across, dict(skin_bends=None)), (across, dict(pattern=self.pattern(False)))):
++        # Without the bends or the flat skin nothing changes.
++        for changes in (dict(skin_bends=None), dict(pattern=self.pattern(False))):
+             choice = dict(options, pattern=pattern, **changes) if "pattern" not in changes else dict(options, **changes)
+-            placed = point_scatterer_amplitude(location=np.zeros(3), aperture_normal=[0.0, 0.0, 1.0], directions=looks,
++            placed = point_scatterer_amplitude(location=np.zeros(3), aperture_normal=[0.0, 0.0, 1.0], directions=across,
+                                                frequency_ghz=self.FREQUENCY, **choice)
+-            as_solved = point_scatterer_amplitude(self.pattern(False), np.zeros(3), [0.0, 0.0, 1.0], looks, self.FREQUENCY,
++            as_solved = point_scatterer_amplitude(self.pattern(False), np.zeros(3), [0.0, 0.0, 1.0], across, self.FREQUENCY,
+                                                   roll_ref=[1.0, 0.0, 0.0])
+             for name in placed:
+                 np.testing.assert_allclose(placed[name], as_solved[name], atol=1e-12)
+ 
++    def test_a_copy_seen_along_a_tube(self):
++        """Along its length a tube is straight, but the wave closes in around it: V gets stronger there and H weaker."""
++        radius, pattern = 0.0381, self.pattern()
++        elevations = np.array([5.0, 10.0, 20.0, 60.0])
++        a = np.radians(elevations)
++        along = np.stack([0.0 * a, np.cos(a), np.sin(a)], axis=1)
++        exact = along_a_cylinder(radius / 0.03, elevations)
++        for start in (0.0, 90.0):                   # the measured directions may begin across the tube or along it
++            found = point_scatterer_amplitude(pattern, np.zeros(3), [0.0, 0.0, 1.0], along, self.FREQUENCY,
++                                              roll_ref=[1.0, 0.0, 0.0], skin_bends=self.bends(radius, start))
++            for channel, name in enumerate(("F_vv", "F_hh")):
++                level = 20.0 * np.log10(np.abs(found[name] / (exact[channel] / 2.0) ** 2))
++                self.assertLess(np.abs(level).max(), 1.3, level)
++        flat = 20.0 * np.log10(np.abs((2.0 / exact[0])[:2] ** 2))
++        self.assertLess(flat[0], -3.9)
++
++    def test_v_keeps_its_strength_behind_a_slim_nose(self):
++        """There the wave closes in from the sides. H, which the skin shorts out, falls as on any skin that bends so."""
++        look = [[math.cos(math.radians(5.0)), 0.0, math.sin(math.radians(5.0))]]
++        found = [point_scatterer_amplitude(self.pattern(), np.zeros(3), [0.0, 0.0, 1.0], look, self.FREQUENCY,
++                                           roll_ref=[1.0, 0.0, 0.0], skin_bends=self.bends(0.5, blunt=0.03 * blunt))
++                 for blunt in (0.1, 0.6, 100.0)]
++        v, h = (20.0 * np.log10([abs(each[name][0]) for each in found]) for name in ("F_vv", "F_hh"))
++        self.assertAlmostEqual(v[0], 0.0, delta=0.01)
++        self.assertTrue(v[0] > v[1] + 1.0 > v[2] + 2.0, v)
++        self.assertLess(np.ptp(h), 0.01)
++
+     def test_every_way_to_compute_it_agrees(self):
+         class Open:
+             def visible(self, points, look, cancel_check=None):

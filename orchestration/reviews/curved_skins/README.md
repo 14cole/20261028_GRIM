@@ -3,14 +3,24 @@
 Orchestrator session, 2026-12-31. A tool for reviews, not part of GRIM, and written without looking at any correction in GRIM.
 
 A fastener's file from GHOST's run "Fastener in a flat skin" is right on a flat skin. On a curved one the field that reaches the part differs, most of all when the radar stands low above the part's own horizon.
-For a part that is small against the wavelength, that field alone decides, and it is known exactly on a sphere and on an endless cylinder, also for looks at a slant to its axis.
+For a part that is small against the wavelength, that field alone decides. On a sphere and on an endless cylinder it is known exactly, also for looks at a slant to its axis, and on any round body with a nose, an edge or a rear end it comes from the currents of GHOST's round-body solver.
 By reciprocity the return holds it twice, once for the way in and once for the way out.
 
-- [exact_small.py](exact_small.py): the exact fields and the return of a very small metal half sphere on a sphere (metal, or with a surface impedance), on a metal cylinder and on a flat skin.
+- [exact_small.py](exact_small.py): the exact fields and the return of a very small metal half sphere on a sphere, on an endless cylinder and on a flat skin, all of metal or with a surface impedance.
   Checked: a sphere and a cylinder with a radius of 480 wavelengths agree with the flat skin within 0.3% of the strongest return for 99 looks around the part; at the horizon the fields are Fock's constants, 1.3990 and 0.7758; at a slant a cylinder answers like a sphere of the radius along the way.
-- [small_part.py](small_part.py) `CHECKOUT sphere|cylinder RADIUS [GHZ=10] [SIDES=180]`: writes that part's file as GHOST does, lets Assembly put it on a mesh of the body (`Vehicle.add_3d_part`, `build`) and compares the file with the parts alone. About 5 s.
+- [exact_round.py](exact_round.py): the same anywhere on a round body, metal or with a surface impedance. Checked against the Mie series on a sphere of 2 wavelengths radius: metal within 0.0044 of 1.32, impedances of 0.1+0.2j, 0.5 and 0.3−0.3j within 0.0038 of 1.31, 0.0015 of 0.25 and 0.0018 of 0.26.
+- [full_wave_check.py](full_wave_check.py) `CHECKOUT RWG_FOLDER`: holds exact_round.py against a full-wave solution that shares nothing with it, a whole cone and tube with a real half sphere less the same mesh without it. One wavelength behind a cone of 15 degrees and one wavelength radius, looks within 20 dB of the strongest:
+  a half sphere of 0.05 wavelengths agrees within 1 dB (median 0.4), and within 30 degrees of the nose all looks differ by the same 0.4 dB. One of 0.1 wavelengths differs there by an even 0.7 dB, and by an even 1.1 dB half way up the cone. The difference shrinks with the size of the half sphere, and it doesn't change with the look.
+- [small_part.py](small_part.py) `CHECKOUT sphere|cylinder RADIUS [GHZ=10] [SIDES=180] [ZETA=0] [ROLL=0]`: writes that part's file as GHOST does, lets Assembly put it on a mesh of the body (`Vehicle.add_3d_part`, `build`) and compares the file with the parts alone. About 5 s.
+- [near_ends.py](near_ends.py) `CHECKOUT tube:RADIUS|end:RADIUS|cone:RADIUS:DEG|ogive:RADIUS:LENGTH [GHZ=10] [ZETA=0] [ROLL=0] [nose]`: the same on bodies with ends. 10 to 100 s, less once the exact answers are kept (`EXACT=FOLDER`).
+  `ROLL` turns the part, which is round, about its own axis: nothing may change.
+- [any_shape.py](any_shape.py) `CHECKOUT[,CHECKOUT...] RWG_FOLDER SHAPE[,SHAPE...]`: the same on bodies that aren't round, also with fins, a pod or a channel beside the part, about 3 wavelengths in size, against my own full-wave solution. The body's currents give the field at the part's place.
+  Checked: on a short tube it agrees with exact_round.py within 0.6 dB for all looks within 20 dB of the strongest, with triangles of 0.1 and of 0.075 wavelengths. 3 to 23 s for each body.
+- [build_time.py](build_time.py) `CHECKOUT`: how long Assembly takes for 200 copies.
 
-## `main` today (32429c8b), 10 GHz
+Used for [UPD-273](../UPD-273/README.md), with the trial [twist_and_slim_noses.diff](twist_and_slim_noses.diff). [twist.diff](twist.diff) is an early form of its second part alone.
+
+## Without a correction (`main` 32429c8b), 10 GHz
 
 How far Assembly's copy is off, in dB, by how far the radar stands above the part's horizon. First E in the plane of incidence, then E square to it. Median of the looks at every 5 degrees.
 
@@ -30,4 +40,4 @@ How far Assembly's copy is off, in dB, by how far the radar stands above the par
 
 ## What it doesn't tell
 
-A real fastener is not small at 10 GHz (0.375 in is a third of a wavelength), and parts near an edge, a fin or another part see other fields. For those take a full solution of the body with and without the part ([UPD-264/on_a_body.py](../UPD-264/on_a_body.py) for the nose of a round body).
+A real fastener is not small at 10 GHz (0.375 in is a third of a wavelength), and parts beside a fin or another part see other fields. For those take a full solution of the body with and without the part ([UPD-264/on_a_body.py](../UPD-264/on_a_body.py) for the nose of a round body).
