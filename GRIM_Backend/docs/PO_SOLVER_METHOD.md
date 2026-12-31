@@ -80,6 +80,12 @@ What counts as such a rounding:
 - It does not cross the border of a coating. Under one, it gets the edge of the coated skin.
 - A bend of more than 70 degrees, as at a square-cut end, stays an edge of its own, but for low steps.
 
+A triangle side longer than 1/80 of the body is judged in pieces of at most that length. So a post, a pylon or a
+pocket beside a long edge takes strength only from the pieces that it stands beside, and an edge drawn as one side
+gives the same as one with many corners along it. All other pieces count as the middle of the side does, or the
+nearest piece to the middle that nothing stands beside and that no other solid covers, as a fuselage does with
+a wing drawn in one piece from tip to tip.
+
 A step, a rib or a gap much lower than the wavelength is no edge, whether its corners are drawn sharp or
 round: behind it the skin goes on as before. So an inward bend takes its angle from the outward ones within
 0.1 wavelengths of it along the skin, from each in proportion to its own. This counts where the skin bends
@@ -135,9 +141,9 @@ The number of steps matters little: from 0.03 to 0.17 wavelengths and up to 3 de
 steps agree within 1.5 dB at every frequency tried, and within 0.5 dB on average.
 
 Between about 0.13 and 0.4 wavelengths a fillet there is neither an edge nor smooth, and physical optics is
-several dB off with the rule or without. At 0.38 wavelengths the rule makes HH worse from 10 to 30 degrees from
-the nose, -15 to -10 dB instead of -9 to -7 dB. With the round body solved by GHOST, the rim is right at every
-radius.
+several dB off with the rule or without. At 0.38 wavelengths the rule makes VV worse from 10 to 30 degrees from
+the nose at elevation 0, -15 to -10 dB instead of -9 to -7 dB. With the round body solved by GHOST, the rim is
+right at every radius.
 
 A mesh can be too rough for the rule. Where the flat faces of irregular triangles cut more than about a quarter
 of one step of the fillet into the curve of the body, the bends of the fillet drown in those of the mesh, and the
@@ -169,8 +175,8 @@ solid has them:
   where more than two meet, one leads into a solid, and the next one out of it.
 
 Average level of a rocket body of two solids (length 1.6 m, width 0.2 m) less that of the same body in one, with
-the edge at the joint and without it, for a nose with a shoulder in a bored tube, 0 to 30 degrees from the nose,
-VV / HH:
+the edge at the joint and without it, for a nose with a shoulder in a bored tube, 0 to 30 degrees from the nose
+at elevation 0, HH / VV:
 
 | Frequency | With it | Without it | Looks within 3 dB with it, 0 to 180 degrees | Without it |
 | --- | --- | --- | --- | --- |
@@ -378,8 +384,8 @@ PEC, over the looks in each range (degrees, 0 is the nose):
 | Ogive pointed at both ends, 10 wavelengths | 29 dB | 1.4 dB | 0.2 dB | 1.4 dB | 29 dB |
 
 Near the ends of the last three the estimate is always too low. What returns there is the
-wave that runs along the skin to the far end and back, strongest in VV. The estimate leaves
-it out, and says so wherever it is shown.
+wave that runs along the skin to the far end and back, strongest with the field in the plane of
+the axis, which is HH at elevation 0. The estimate leaves it out, and says so wherever it is shown.
 
 How the triangles lie matters little. Average level in VV / HH less that of `solve_monostatic_rcs_bor`
 over 0 to 3 degrees from the nose at elevation 0, bare metal, bodies 96 in long and 8 in wide with about 40
@@ -443,26 +449,27 @@ F = F_estimate(whole mesh) - F_estimate(round body) + F_BoR(round body)
 
 `round_body.py` finds that body in the mesh. Lines that the normals of most of the skin meet are tried as
 its axis. Each triangle counts there with its whole face, so it does not matter how a flat side is cut into
-triangles. One within 0.00005 of the body size of an axis of the mesh is that axis. 29 cuts along the axis,
-at odd angles so that some pass between the fins, each give an outline from one end of the axis to the
-other. The one whose surface shows the most in the mesh is taken, and at least 60% of its surface must be
-there. Each triangle counts with the part of it that lies within 0.001 of the body size of the outline.
-Those that face around the axis, as the sides of fins do, do not count, so a cut along a fin does not turn
-it into a disk. Fins hide only their feet. As their tips and edges pull a bit at the axis, it is then
-fitted once more to the skin in this cut alone. If other round solids lie outside that outline on the same
-axis, the body is all of them together, as most of the cuts show them. The way along the outline of the
-topmost one goes over to the next one where it goes into it, or meets it from outside within 0.002 of the
-body size, and so on to the axis. It passes one that only goes on inside of the solid it is on, such as the
-end of a nose cone that goes into the tube. A layer that sticks out by 0.00025 of the body size or more is
-in the outline, a thinner one stays with the estimate. So does a ring that touches none of the others, such as a
-ring wing on struts, unless it goes along more than half of the body or past its ends. Then, or if one of
-the solids is not inside the outline, there is no such body, and the user is told so. For several solids
-the round body is estimated with their own triangles and the same points for the rays, so that what the
-estimate gets wrong where they touch cancels as well. That holds only if these triangles make up the whole
-outline. If fins are one solid with a part of the body, a mesh of the outline is used, as for a body of one
-solid. A flat strip on the skin goes around only a part of the axis, so it stays with the estimate, however
-low it is. On the finned rocket below, the outline was within 0.03 in of the one that the mesh was made
-from, on a length of 119 in.
+triangles. Of a mesh of more than 20,000 triangles, the search looks at all large ones, such as those of
+fins, and at an even part of the others, which then count for all of them. An axis within 0.00005 of the
+body size of an axis of the mesh is that axis. 29 cuts along the axis, at odd angles so that some pass
+between the fins, each give an outline from one end of the axis to the other. The one whose surface shows
+the most in the mesh is taken, and at least 60% of its surface must be there. Each triangle counts with the
+part of it that lies within 0.001 of the body size of the outline. Those that face around the axis, as the
+sides of fins do, do not count, so a cut along a fin does not turn it into a disk. Fins hide only their
+feet. As their tips and edges pull a bit at the axis, it is then fitted once more to the skin in this cut
+alone. If other round solids lie outside that outline on the same axis, the body is all of them together, as
+most of the cuts show them. The way along the outline of the topmost one goes over to the next one where it
+goes into it, or meets it from outside within 0.002 of the body size, and so on to the axis. It passes one
+that only goes on inside of the solid it is on, such as the end of a nose cone that goes into the tube. A
+layer that sticks out by 0.00025 of the body size or more is in the outline, a thinner one stays with the
+estimate. So does a ring that touches none of the others, such as a ring wing on struts, unless it goes
+along more than half of the body or past its ends. Then, or if one of the solids is not inside the outline,
+there is no such body, and the user is told so. For several solids the round body is estimated with their
+own triangles and the same points for the rays, so that what the estimate gets wrong where they touch
+cancels as well. That holds only if these triangles make up the whole outline. If fins are one solid with a
+part of the body, a mesh of the outline is used, as for a body of one solid. A flat strip on the skin goes
+around only a part of the axis, so it stays with the estimate, however low it is. On the finned rocket
+below, the outline was within 0.03 in of the one that the mesh was made from, on a length of 119 in.
 
 The estimate of a round body of one solid is that of a mesh of this outline with as many flat sides around as the
 whole mesh has, with the same coatings and bounces, so that what both leave out or get wrong on the
