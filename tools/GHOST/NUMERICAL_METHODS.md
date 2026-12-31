@@ -1051,7 +1051,7 @@ Both effects follow known laws in the plate's radius `a` and the wavenumber `k`:
 - **Front edge.** The factor `(1 + F)^2`, where `F` is Sommerfeld's Fresnel integral for the edge of a half
   plane, times `1/sqrt(sin(t) + 2/(pi k a))` for the round edge that gathers the wave at its axis. `t`
   is the angle from the axis. On a coating or an impedance the ground wave of that skin takes the place of the wave
-  along metal. Its impedance follows from the layers at that angle.
+  along metal. Its impedance follows from the layers for a wave along the skin, whatever the look.
 - **Waves by way of an edge.** Four terms with the phases `exp(-j k a (1 - sin t))`, `exp(-j k a (1 + sin t))`,
   `exp(-2j k a (1 - sin t))` and `exp(-2j k a)`. Their sizes depend on the fastener and are not known.
 
@@ -1065,30 +1065,49 @@ out on its way. Straight on, V and H are the same look, and both get their mean.
 **Guided waves.** A thick coating with little loss guides a wave along the skin. It comes back from the plates' edges
 with a phase of its own, and none of the terms above stands for it. GHOST therefore also looks at what the fit leaves
 over, at seven angles from 15 to 75 degrees, in units of the assumed 3 percent of the response. It stops with a message if
-that is more than 0.7 plus 0.3 per wavelength that the fastener reaches from the middle of the skin. For a metal rivet at 10 GHz, solved on these plates and on four others from 3.17 wavelengths on:
+that is more than 0.7 plus 0.3 per wavelength that the fastener reaches from the middle of the skin. For a metal rivet
+head 0.3 in wide and 0.08 in high at 10 GHz, solved on these plates and on four others from 3.17 wavelengths on:
 
 | Coating | Left over | Largest change from one set of plates to the other |
 |---|---|---|
-| `eps_r = 3 - 0.03j`, 0.02 in | 0.18 | 0.3 dB |
-| the same, 0.04 in | 0.39 | 0.8 dB |
-| `eps_r = 8 - 0.5j`, 0.04 in | 0.60 | 1.5 dB |
-| `eps_r = 3 - 0.03j`, 0.06 in | 0.93 | 3.9 dB, refused |
-| `eps_r = 3 - 0.3j`, 0.1 in | 3.2 | 14 dB, refused |
+| `eps_r = 3 - 0.03j`, 0.02 in | 0.13 | 0.2 dB |
+| the same, 0.04 in | 0.29 | 0.6 dB |
+| the same, 0.06 in | 0.63 | 1.6 dB |
+| `eps_r = 8 - 0.5j`, 0.04 in | 0.53 | 1.0 dB |
+| `eps_r = 3 - 0.3j`, 0.1 in | 1.3 | 8.5 dB, refused |
 
 Large parts on bare metal leave more, although they are right: a half sphere of 0.2, 1.5 and 4 wavelengths radius
-0.14, 0.62 and 1.2, all within 2 dB of the exact answer except for one deep null, and a post 2 wavelengths high 0.9.
+0.13, 0.61 and 1.2, all within 2.3 dB of the exact answer except for one deep null, and a post 2 wavelengths high and
+0.5 wide 0.7.
 
 **Mesh.** The drawn lines keep their points and their N. Where N is not a positive count, a line gets
 small panels at its corners. The first is a tenth of the shortest line there, or of the distance to the next corner if
 that is shorter, and each next one is 1.5 times as long. They are for narrow gaps. Six coated fasteners with gaps
 0.012 inches wide change by up to 0.12 dB on the finer mesh at 2 GHz, where the gap is 0.002 wavelengths wide.
-Without the small panels the check refuses two of them there. The added skin has 10 panels per
-wavelength in what it touches, or the drawn skin's N if that is negative. It is the same with and without the
-fastener, except in the fastener's place. Small panels also stand next to the fastener and at the
-plate's corners, the first 0.005 wavelengths long. A coated fastener can return
+Without the small panels the check refuses two of them there. They also stand on the skin's side of the outermost
+corner. With larger panels there, a gap 0.01 wavelengths wide that was full of `eps_r = 1.0001` was 1.5 dB off the
+empty gap straight on, and up to 7 dB in the weakest looks, on a plate 0.8 wavelengths wide.
+
+The added skin has 10 panels per wavelength in the denser medium beside it, at least 20 per wavelength in air, or the
+drawn skin's N if that is negative. It is the same with and without the fastener. In the fastener's place the bare
+skin keeps the panels of every face that is level with it, such as the top of a flush head or a coating that goes on
+over the fastener. Small panels also stand next to the fastener and at the plate's corners, the first 0.005
+wavelengths long. A coated fastener can return
 less than a hundredth of what its plate returns. Without the small panels at the corners the plate's own error
 was a third of such a response. Most of that error cancels, as it is the same on both plates. For this the solver
 also weighs the equations of both plates by all materials of the drawing, although only one of them holds the fastener's.
+
+Light coatings and narrow gaps are the hardest cases. At 10 GHz, up to 80 degrees from straight on, the gaps up to 85:
+
+| Fastener | Largest difference, VV | HH |
+|---|---|---|
+| Metal half sphere, 0.05 wavelengths, under 1.8 mm of foam (`eps_r = 1.05`), against the exact bare one | 0.5 dB | 0.2 dB |
+| Plug with 5 percent more `eps_r` in 1 mm of absorber under the same foam, against the exact one without foam | 1.3 dB | 0.7 dB |
+| Ring gap 0.012 in wide and 0.06 in deep, full of `eps_r = 1`, against the empty gap | 0.3 dB | 0.1 dB |
+| The same, 0.003 in wide and 0.03 in deep | 0.6 dB, 3 dB in a null 42 dB deep | 0.1 dB |
+
+A gap that is full of a real material is refused at low frequencies: 0.012 in wide at 3 GHz, 0.003 in wide at 5 GHz. Draw
+it empty then. At 10 GHz a resin with `eps_r = 3` changes the levels of these two gaps by up to 1 dB, but for the null.
 
 With the finer mesh of the usual check, only the smallest plate is solved again. Its change is added to
 all four differences, and the usual limits apply to the fastener's own response.
