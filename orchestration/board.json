@@ -4003,6 +4003,24 @@
       "alone": true,
       "merge": "31a7bc503b122c602bc2fd5b122cb29c462b4f31",
       "merged_on": "2026-12-31"
+    },
+    {
+      "id": "UPD-270",
+      "area": "GHOST 2-D",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "GHOST round bodies: fasteners under light coatings and with narrow gaps",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "d421632f9b820b4decd4982d5bd4ae5df82e25e8",
+      "state": "In review",
+      "next": "Read, right; exact checks and the complete Windows run passed on top of `main`; the complete Linux run is going",
+      "comment": 8239321836,
+      "base": "53fb39ba4566192dd185e9859fe755f36b3412ce",
+      "alone": true,
+      "plus": [
+        "fbc3827b13b0b6d93678d40c5915444e1cd3b403",
+        "07cd92113c1ceff1aa2b58778434a8b3c7a8fd6d",
+        "9b547662a71828a5d34f2b606dbab61c331e2520"
+      ]
     }
   ],
   "waiting": [],
@@ -4625,7 +4643,8 @@
     8238134825,
     8238144227,
     8238222751,
-    8238556510
+    8238556510,
+    8239321836
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

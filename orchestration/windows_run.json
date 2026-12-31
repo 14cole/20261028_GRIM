@@ -1,37 +1,22 @@
 {
   "suite": {
-    "include": [
-      {
-        "version": "UPD-268,UPD-269+UPD-264/session.diff",
-        "part": "tests",
-        "only": "1/3"
-      },
-      {
-        "version": "UPD-268,UPD-269+UPD-264/session.diff",
-        "part": "tests",
-        "only": "2/3"
-      },
-      {
-        "version": "UPD-268,UPD-269+UPD-264/session.diff",
-        "part": "tests",
-        "only": "3/3"
-      },
-      {
-        "version": "UPD-268,UPD-269+UPD-264/session.diff",
-        "part": "probes"
-      }
-    ]
+    "include": []
   },
   "ghost": {
     "version": []
   },
   "random": {
-    "version": [
-      "UPD-268,UPD-269+UPD-264/session.diff"
-    ],
-    "seed": [
-      6739
-    ]
+    "version": [],
+    "seed": []
   },
-  "scripts": []
+  "scripts": [
+    {
+      "version": "UPD-270",
+      "script": "UPD-270/on_windows/rings_1.py"
+    },
+    {
+      "version": "UPD-270",
+      "script": "UPD-270/on_windows/rings_2.py"
+    }
+  ]
 }
