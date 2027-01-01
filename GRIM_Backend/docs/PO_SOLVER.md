@@ -4,7 +4,7 @@ The PO Solver tab computes the radar cross section of a whole body from its surf
 physical optics (PO). A small body takes seconds, a large one with many looks hours. The
 result is an estimate: the table under [Accuracy](#accuracy) says how close it comes. Where the
 computer has the memory for it, **Full wave** solves the whole body with all its waves instead, and
-98 to 100% of the single looks come within 3 dB (see [Full wave](#full-wave)).
+99 to 100% of the single looks come within 3 dB (see [Full wave](#full-wave)).
 
 1. **Body**: choose the surface mesh, or drop its file anywhere on the tab. The list beside the
    name holds the meshes that you solved lately. The units are inches unless you choose others.
@@ -156,14 +156,14 @@ triangles:
 
 | Vehicle | PO, 1.5 GHz | Full wave, 1.5 GHz | PO, 3 GHz | Full wave, 3 GHz |
 | --- | --- | --- | --- | --- |
-| Rocket with four canards and four tail fins | 49% | 99.7% | 55% | 99.7% |
-| Rocket with four wings and four tail fins | 43% | 99.9% | 45% | 99.7% |
+| Rocket with four canards and four tail fins | 49% | 99.7% | 55% | 99.8% |
+| Rocket with four wings and four tail fins | 43% | 99.8% | 45% | 99.6% |
 | Cruise missile with one straight wing | 48% | 99.9% | 52% | 99.7% |
-| Rocket with four tail fins | 43% | 100% | 49% | 98.2% |
+| Rocket with four tail fins | 43% | 100% | 49% | 98.9% |
 
-The looks that were further off are all weaker than -26 dBsm. The average level within 30 degrees of the nose was
-at most 0.2 dB off, and with PO up to 12 dB. A solver that is not part of GRIM and has triangles of its own, finer
-at the edges too, was run for three of the vehicles: 99.6% of the looks were within 3 dB of it in full wave.
+The looks that were further off are all weaker than -25 dBsm. The average level within 30 degrees of the nose was
+at most 0.1 dB off, and with PO up to 12 dB. A solver that is not part of GRIM and has triangles of its own, finer
+at the edges too, was run for three of the vehicles: 99.8% of the looks were within 3 dB of it in full wave.
 
 Coatings are solved as well, from the same material files: on the whole body, on a part of it or on its blocks.
 This is how many looks above -40 dBsm were within 3 dB for the rocket with canards at 1 GHz, at every second
@@ -174,12 +174,12 @@ solver that is not part of GRIM:
 | --- | --- | --- |
 | 60 + 170j ohm all over | 36% | 98.3% |
 | 113 + 151j ohm on the canards and fins | 43% | 99.3% |
-| 188 + 113j ohm on the body, bare canards and fins | 43% | 99.4% |
+| 188 + 113j ohm on the body, bare canards and fins | 43% | 99.6% |
 
 The others were at least 28 dB below the highest look.
 
 To save memory the triangles get coarser as the frequency rises, up to sides of 0.22 wavelengths. Bodies 84 to
-100 in long have the coarsest ones from 2.1 to 2.8 GHz on, the example rocket from 3.5 GHz. With them about 98%
+100 in long have the coarsest ones from 2.1 to 2.8 GHz on, the example rocket from 3.5 GHz. With them about 99%
 of the looks above -40 dBsm were within 3 dB, on two round bodies, bare and coated, at 3.5 to 6 GHz against GHOST.
 
 Full wave has its price: twice the frequency, or a body twice as long, takes up to 16 times the memory and 64 times

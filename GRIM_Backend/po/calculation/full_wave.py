@@ -37,7 +37,7 @@ _ROUNDS = 6
 _CUT, _SHORTEST, _TIP = 0.33, 0.15, 0.5
 # The share of the magnetic field equation on bare metal. The electric one alone has false resonances
 # of the closed body, at single frequencies.
-_SHARE = 0.05
+_SHARE = 0.01
 # And the least loss of the inner side of a coating, per size of its impedance.
 _LOSS = 0.1
 # Waves along a coating that lose more than this per 1/k are gone before they matter, and no triangles
