@@ -162,6 +162,7 @@ GROUPS = [
         'FOLD':'Share a spatial basis across sectors',
         'COMPACT':'Recompress a projected basis after symmetry reduction',
         'STRIP_STABILITY':'Stability of successive projections and direct tests of shortened right factors',
+        'REAL_RANGE':'Real arithmetic and removal of the phase before range compression',
         'STRIPS':'Compression profiles and basis choices on individual physical rectangles',
         'STACKS':'Physical matrix stacks, alternative range finders and row selection',
         'BANDS':'Approximate the distant columns first and handle the near end separately',

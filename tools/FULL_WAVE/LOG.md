@@ -6377,3 +6377,20 @@ Do not require identical arrays from different quadrature orderings.
 
 Next finish the single-worker graded references, monitor the full
 coordinate trials and profile a change to range projection.
+
+## Measure real row bases before changing complex range compression
+
+The earlier `checks.compression_profile` shows most of the
+single-thread range cost in the two complex BLAS products.
+Use the same rank and storage cutoffs on a real range shared
+between both parts of each complex column. Also test removing
+a traveling phase and fitting an empirical phase per row.
+Rebuild the sector on the current mesh. Measure projection alone,
+full compression including dense fallback, factorization, complex
+response, residual and memory. Do not infer a net gain from one
+product. The first smoke sequence passed with `python -m
+checks.real_range` using `prepare --ghz .41`, `blocks --ghz .41
+--cases 0` and `factor --ghz .41 --leaf 32 --batch 16`.
+Run both 2 and 3 GHz at one worker after the graded folded-sheet
+experiment. The full sweeps with different processor partitions
+are still running on the main queue.

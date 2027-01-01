@@ -19,21 +19,21 @@ from .baseline import fixture
 from .metrics import report, score
 
 
-def prepare(ghz,path):
+def prepare(ghz,path,workers=4):
     t,az,el,_ = fixture('rocket',ghz)
-    opts = Options(quality='survey')
+    opts = Options(quality='survey',threads=workers)
     scene = _model(t,np.zeros(len(t),int),('',),None,{},'.',opts,None,ghz)
     p = _preflight(scene,ghz,360,opts,None,None)
     op = p.operator
     idx = np.argmax([len(q.rows) for q in p.blocks])
     q = p.blocks[idx]
     r,pol,_ = fold_looks(p.symmetry,op.k0,*frame(az,el))
-    b,w = waves(p.mesh,p.electric,op.k0,r,pol,share=op.share)
+    b,w = waves(p.mesh,p.electric,op.k0,r,pol,share=op.share,threads=workers)
     rhs = np.column_stack([lift.T@b for lift in q.lifts])/q.multiplicity[:,None]
     receive = np.column_stack([lift.T@w for lift in q.lifts])
     active = np.max(abs(rhs),axis=0)>np.max(abs(b))*2e-13
     basis, sub, _ = rhs_subset(rhs[:,active],None)
-    z = assemble(op,p.blocks,4,None,Stats())[idx]
+    z = assemble(op,p.blocks,workers,None,Stats())[idx]
     x = factor_and_solve(z,basis,Stats(),precision='scipy')
     # Evaluate the sector contribution with both receiving polarizations
     # at the same incidences used as independent right-hand sides.
