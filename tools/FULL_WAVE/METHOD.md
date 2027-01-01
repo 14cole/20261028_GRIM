@@ -2015,6 +2015,30 @@ below 0.5%. Comparing complex amplitudes in a second solve found all
 of the co-polar misses exceeding 3 dB on those cuts. The magnitude
 test alone missed some. Both tests can miss a shared bias.
 
+### Reusing frequency-dependent matrices
+
+The dense [operator trials](results/OPERATOR.md) compare storing
+samples of fZ, reusing a previous LU with residual correction, and
+interpolating the field. Multiplication by frequency removes the
+explicit inverse frequency from the charge term. It does not remove
+dispersion, resonances, or the oscillatory part of the kernel.
+Reintegrate selected rows, and check their action on solved currents.
+The sample can miss a localized error. Even with that shortcut,
+storing six operator samples cost more memory than interpolating
+fields on all the narrow bands tested. On the displaced box the
+joint method used 162.5 MiB and 8.472 s, compared with 96.4 MiB
+and 10.205 s for fields alone. Both changed every above-floor
+sample by less than 1e−8 dB relative to fresh solves. On the wider
+sphere band a fresh solve won. Both sphere controls have much larger
+spatial errors against series. See the linked tables for hardware,
+measured peaks, weak looks and commands.
+
+Keep the field schedule optional. The joint method couples the
+training and checking calculations through a shared matrix
+approximation. The small gains here do not justify that risk or
+its storage in the public solver. A previous LU was helpful on the
+film but lost time on both spheres, even with a small iteration cap.
+
 ### Timing the factorization
 
 Group the time between successive changes of operation in each

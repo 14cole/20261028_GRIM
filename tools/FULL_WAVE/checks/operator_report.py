@@ -53,7 +53,9 @@ def write(collect):
     assert all(r['threshold']==2.e-7 and r['case']=='operators' for r in rows)
     title = ['# Dense sweeps with reused operators and factors','',
         f'Linux x64 on {cpu}, {nthreads} native and BLAS workers per case. Each case runs '
-        'in a new process. Time covers geometry preparation inside `solve`, remeshing, '
+        'in a new process. Brief low-priority geometry and tip checks and report generation '
+        'shared the host during parts of the sweep. Time covers geometry preparation '
+        'inside `solve`, remeshing, '
         'assembly, factors, field synthesis and runtime checks. MiB is process peak '
         'resident memory through scoring. The same mesh at the band’s upper end, the '
         'same survey quadrature and the same angular settings apply across methods. '

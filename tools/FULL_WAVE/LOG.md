@@ -4298,3 +4298,18 @@ all polarizations. It has discretization error of its own.
 Catalog passed. Operator trials are comparing matrix and field
 reuse over the same frequency grid. Next assemble a short review
 command that can verify the key published comparisons offline.
+
+## Compare operator, factor and field reuse on the same mesh
+
+Generated and reread [OPERATOR.md](results/OPERATOR.md) from thirty
+fresh processes with `python -m checks.operator_report --collect`.
+Checked field interpolation won over neighboring factors on all
+three narrow box and film examples. Joint interpolation improved
+the displaced box with extra storage. The wide sphere needed the
+whole frequency grid. Its worst above-floor series error was
+0.139 dB, the wall sphere’s was 0.393 dB, both much larger than
+the interpolation errors. Keep operator and nearby-factor reuse
+experimental. Catalog passed. Windows passed for the signed
+assembly, parity and geometry targeting commits. The DG runs
+are complete. Next audit those seams and compare a newer
+revision of the independent dense solver.
