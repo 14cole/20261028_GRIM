@@ -18,6 +18,7 @@ GROUPS = [
         'PRIME':'UT Austin metal, resin and open-duct aircraft holdouts',
         'CHECKED':'Per-look verification on the finned body against both control meshes',
         'CURRENT':'Delivered edge ordering, comparison solver and multiple finned-body controls',
+        'SHARP':'Third external pin with changed convex crease settings',
         'REVISED':'Updated comparison solver with independent edge settings on both controls',
         'MATCHED':'Fresh processes, same host and common finer-mesh controls',
         'COHERENCE':'Local phasor changes even when RCS agrees',

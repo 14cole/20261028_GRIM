@@ -105,8 +105,9 @@ def write(files,collect):
        '| Version | GHz | Side m | Unknowns | Plan s | MiB | Estimated GiB | Over guard |',
        '|:---|---:|---:|---:|---:|---:|---:|:---|']
     plan = read(ROOT/'loaded_baseline_plan.jsonl')
-    if 'revised' in comparators:
-        plan += read(ROOT/'loaded_revised_plan.jsonl')
+    for tag in ('revised','sharp'):
+        if tag in comparators:
+            plan += read(ROOT/f'loaded_{tag}_plan.jsonl')
     for r in plan:
         assert r['cpu']==ext['cpu'] and r['threads']==4
         label, = [k for k,x in comparators.items() if x['rev']==r['rev']]
@@ -161,13 +162,14 @@ def write(files,collect):
         'following [COATING.md](COATING.md). Omit `--collect` when rescoring the archive.','',
         '~~~bash','export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4',
         'for g in 1.5 3 4; do python -m checks.loaded_baseline --ghz "$g" --plan || exit; done >results/loaded_baseline_plan.jsonl'])
-    if 'revised' in comparators:
-        lines.append('for g in 1.5 3 4; do python -m checks.loaded_baseline --revised --ghz "$g" --plan || exit; done >results/loaded_revised_plan.jsonl')
+    for tag in ('revised','sharp'):
+        if tag in comparators:
+            lines.append(f'for g in 1.5 3 4; do python -m checks.loaded_baseline --{tag} --ghz "$g" --plan || exit; done >results/loaded_{tag}_plan.jsonl')
     for file in files:
         lines.append('(')
         for r in read(file):
             if 'rev' in r:
-                flag = ' --revised' if r['rev']!=ext['rev'] else ''
+                flag = ' --'+key(r) if r['rev']!=ext['rev'] else ''
                 lines.append(f'  python -m checks.loaded_baseline --ghz 1.5{flag} || exit')
             else:
                 opt = json.dumps(r['options'],separators=(',',':'))
@@ -180,6 +182,7 @@ def write(files,collect):
 if __name__=='__main__':
     p = ArgumentParser()
     p.add_argument('files',nargs='*',default=['results/loaded_compare.jsonl']+
-                   (['results/loaded_revised.jsonl'] if (ROOT/'loaded_revised.jsonl').exists() else []))
+                   [str(ROOT/name) for name in ('loaded_revised.jsonl','loaded_sharp.jsonl')
+                    if (ROOT/name).exists()])
     p.add_argument('--collect',action='store_true')
     write(**vars(p.parse_args()))

@@ -4325,3 +4325,15 @@ the 1,308-unknown conforming run. The jump penalty alone missed
 the 1 dB target throughout. Keep the geometrical overlay.
 The finer layered fin controls are running. Next check the
 comparison changes and the retained-field audit.
+
+## Pin a third comparison solver without overwriting the original runs
+
+The external branch advanced to `852b41e3eb7cfc5d68d114abf6c00bdba8b81469`.
+Compare six mesh and matrix layouts with `checks.comparator_mesh`.
+All change despite the same binary libraries and the same magnetic
+share. See [preflight rows](results/comparator_mesh.jsonl) and
+commands in METHOD. Replayed the second and first comparison
+reports with no differences. Added separate sharp and loaded
+repeats to the queue and kept the original measurements. The first
+two layered fin controls are complete. Next make the field and
+error audit independent of the development scratch files.

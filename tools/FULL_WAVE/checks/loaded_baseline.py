@@ -4,7 +4,7 @@ from pathlib import Path
 from time import perf_counter,process_time
 import numpy as np
 
-from .baseline import load,fixture,REV,REVISED
+from .baseline import load,fixture,REV,REVISED,SHARP
 from .coated_suite import model
 from .metrics import report
 from .rocket_suite import detail
@@ -12,8 +12,8 @@ from fullwave.materials import ETA0
 from fullwave.files import frame
 
 
-def run(ghz,kind,reference,plan,limit,revised=False):
-    revision = REVISED if revised else REV
+def run(ghz,kind,reference,plan,limit,revised=False,sharp=False):
+    revision = SHARP if sharp else REVISED if revised else REV
     other = load(revision)
     from GRIM_Backend.po.calculation.mesh_estimate import MeshShape
     t,az,el,_ = fixture('rocket',ghz)
@@ -46,7 +46,7 @@ def run(ghz,kind,reference,plan,limit,revised=False):
         return report('refused',start,**args,reason=str(exc))
     times = dict(mesh=made-start,assembly=filled-made,factor=factored-filled,fields=done-factored)
     args['elapsed_cpu_s'] = process_time()-cpu
-    label = 'revised' if revised else 'external'
+    label = 'sharp' if sharp else 'revised' if revised else 'external'
     path = Path('scratch')/f'{kind}-{label}-rocket-{ghz:g}.npy'
     control = Path('scratch')/f'{kind}-{reference}-rocket-{ghz:g}.npy'
     np.save(path,x)
@@ -61,5 +61,7 @@ if __name__=='__main__':
     p.add_argument('--reference',default='fine')
     p.add_argument('--plan',action='store_true')
     p.add_argument('--limit',type=float,default=11.)
-    p.add_argument('--revised',action='store_true',help='Use the second pinned comparator')
+    version = p.add_mutually_exclusive_group()
+    version.add_argument('--revised',action='store_true',help='Use the second pinned comparator')
+    version.add_argument('--sharp',action='store_true',help='Use the third pinned comparator')
     run(**vars(p.parse_args()))

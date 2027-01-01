@@ -17,13 +17,15 @@ from orchestration.checks.full_wave import bodies
 ROOT = Path(__file__).resolve().parents[3]
 REV = '9f3ea0a0147df0587cea2e44eb8eae80a0510d09'
 REVISED = 'e84b8b4638921963881225dba30fc8de76e9ad83'
+SHARP = '852b41e3eb7cfc5d68d114abf6c00bdba8b81469'
 sys.path[:0] = [str(ROOT), str(ROOT/'tools/GHOST')]
 
 
 def load(revision=REV):
-    if revision not in (REV,REVISED):
+    roots = {REV:'baseline',REVISED:'revised',SHARP:'sharp'}
+    if revision not in roots:
         raise ValueError('Choose a pinned comparison commit')
-    folder = Path('scratch/baseline' if revision==REV else 'scratch/revised')
+    folder = Path('scratch')/roots[revision]
     (folder/'native').mkdir(parents=True, exist_ok=True)
     name = 'full_wave.windows-amd64.dll' if sys.platform == 'win32' else 'full_wave.linux-x86_64.so'
     for file in ['full_wave.py', 'native/'+name]:
@@ -55,9 +57,11 @@ def main():
     p.add_argument('--limit', type=float, default=11., help='GiB, allocation guard')
     p.add_argument('--compare')
     p.add_argument('--save')
-    p.add_argument('--revised',action='store_true',help='Use the second pinned comparator')
+    version = p.add_mutually_exclusive_group()
+    version.add_argument('--revised',action='store_true',help='Use the second pinned comparator')
+    version.add_argument('--sharp',action='store_true',help='Use the third pinned comparator')
     args = p.parse_args()
-    revision = REVISED if args.revised else REV
+    revision = SHARP if args.sharp else REVISED if args.revised else REV
     base = load(revision)
     from GRIM_Backend.po.calculation.mesh_estimate import MeshShape
     t, az, el, truth = fixture(args.name, args.ghz)

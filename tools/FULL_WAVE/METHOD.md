@@ -259,6 +259,21 @@ git diff --raw --abbrev=12 9f3ea0a0147df0587cea2e44eb8eae80a0510d09 e84b8b463892
 python -m checks.equal 4 1 --plan --revised --limit 13.25
 ~~~
 
+A third version, `852b41e3eb7cfc5d68d114abf6c00bdba8b81469`,
+uses a different convex crease threshold and a different edge set
+for bulk sizing. The two native blobs match the second pin. The
+resulting [six meshes](results/comparator_mesh.jsonl) all change.
+At 4 GHz with a metal skin the unknown count changes from 39,000
+to 38,823. Use `--sharp` for this third pin. In the following
+preflight, `seconds` includes the two successive setups and
+array comparisons, with no factorization or field solve.
+
+~~~bash
+git fetch --depth=1 --filter=blob:none --no-tags origin 852b41e3eb7cfc5d68d114abf6c00bdba8b81469
+git diff --raw --abbrev=12 e84b8b4638921963881225dba30fc8de76e9ad83 852b41e3eb7cfc5d68d114abf6c00bdba8b81469 -- ../../GRIM_Backend/po/calculation/{full_wave.py,native/full_wave.linux-x86_64.so,native/full_wave.windows-amd64.dll}
+OPENBLAS_NUM_THREADS=1 python -m checks.comparator_mesh >results/comparator_mesh.jsonl
+~~~
+
 [Repeating with the revised default](results/REVISED.md) changes the
 accuracy comparison. The following runs use four native workers and
 BLAS threads on the same Linux EPYC 9V74. The slower external times
