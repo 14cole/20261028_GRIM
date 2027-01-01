@@ -26,6 +26,7 @@ class Stats:
     fallbacks: int = 0
     factors: list = field(default_factory=list)
     factor_detail: list = field(default_factory=list)
+    modal: dict | None = None
     angular: dict | None = None
     axial: dict | None = None
     wave_cache: dict | None = None

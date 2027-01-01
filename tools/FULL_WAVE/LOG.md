@@ -4806,3 +4806,21 @@ control cannot bound physical error. Next add an explicit option
 with refusal on broken symmetry and run the finer tests.
 The restart sweep has finished computing its six records. Its
 queue resumes after the new fine beveled coating job.
+
+## Offer checked dihedral reduction on noncircular surface problems
+
+Promoted the sector detector, welded vertex projection and signed
+reflection operator to fullwave/dihedral.py. The `dihedral` option
+is explicit. In addition to label, flux and load tests it checks
+independently assembled physical rows and both sides of each
+reflected mode pair before sharing factors. It preserves a residual
+test in every original active mode. The air companion gets a separate
+symmetry record. The plan allows storage for all factors.
+
+`python -m unittest checks.test_lobes checks.test_cyclic checks.test_transparent checks.test_ring_mirrors`
+passed 20 tests including dense same-mesh comparisons in all channels.
+`python bundle.py` and a solve of `checks.lobes.geometry(3)` from
+a fresh extraction worked. Earlier Windows runs 53103110613,
+53102550665 and 53102087613 passed. Next record the large restart
+check and extend the comparisons. The fine bevel is still assembling.
+Short tests ran with one lower-priority process.

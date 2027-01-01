@@ -242,6 +242,27 @@ shows how that distinction can affect a weak return. You can combine
 both options. They require recognized rotational strips and the
 in-memory cyclic solver.
 
+For faceted parts with **noncircular repeated sectors**, try
+`"algorithm": "dihedral"`. This is an explicit, in-memory option for
+surface equations with a rotation order from 3 through 32 and mirrors
+through the same axis. The labels and integrated constitutive laws
+must follow both generators. The solver meshes one wedge, reproduces
+the entire skin and solves angular Fourier systems. It shares the
+factors for opposite orders only after checking the relation between
+the matrices. The `dihedral` report includes the number of mesh
+copies, sampled geometric and rotational errors, maximum relative
+reflection error, and the actual LU count and storage. The estimate
+allows for an independent factor at every order.
+
+A plane containing a whole face, a short current orbit on the axis,
+loss of symmetry during remeshing or an inconsistent matrix check can
+prevent this reduction. So can an ambiguous principal axis. Leave
+`smooth_rings` and `mirror_rings` off. If detection fails, use
+`"algorithm": "auto"`. Use `"symmetry": false` as well for a full
+comparison. The [repeated sector tests](results/LOBES.md) compare
+against a full matrix on identical triangles. Check refinement
+separately.
+
 ## Boundary and material choices
 
 Complex properties use `[real, imaginary]`. A plain number means real.
@@ -469,7 +490,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `spacing`, `grading`, `minimum` | Override the target edge in local wavelengths, feature-to-bulk edge ratio, and minimum target resolution based on total area. The final number of currents can differ. A bulk edge target longer than the survey target triggers an alert. See [two large misses](results/BAND_DETAIL.md) despite power balance within 0.5%. |
 | `near_tolerance` | Optional control of ordered near-panel integration, e.g. `0.0001`. Expect substantial extra cost. Look at `near_integrals`. |
 | `share` | Closed metal magnetic share. Zero enables an electric-only trial with a resonance warning. |
-| `algorithm` | `auto`, `dense`, `hierarchical`, `axial`, `symmetric` or `cyclic`. Complete regular rings can use Fourier sectors. Long PEC bodies can use [automatic axial compression](results/CROSSOVER.md). Other in-memory surfaces normally start with dense LU when it fits. |
+| `algorithm` | `auto`, `dense`, `hierarchical`, `axial`, `symmetric`, `cyclic` or `dihedral`. Complete regular rings can use Fourier sectors. Long PEC bodies can use [automatic axial compression](results/CROSSOVER.md). Other in-memory surfaces normally start with dense LU when it fits. |
 | `smooth_rings` | False by default. Interpret complete regular rings as sampled circles. Requires in-memory cyclic symmetry and the same law around every strip. |
 | `memory_gb`, `scratch_dir` | RAM budget in decimal GB. Set a directory on a local drive for temporary factors. Use `algorithm: hierarchical` with scratch for compressed pieces. Always check the plan first. |
 | `precision` | `auto`, `double`, or `mixed`. Dense mixed LU checks and corrects solutions using the original double matrix. Compressed single factors have a separate projected residual test. |
@@ -481,7 +502,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `symmetry`, `align`, `fit` | Enable or disable symmetry, a stable geometry frame and CAD chord correction. Set `weld_m` for an explicit absolute vertex tolerance in meters. |
 | `gap_refine` | True by default. Look for close facing portions of the outer skin, refine near curved gaps and limit fitting motion. Inspect the optional `clearance` report. Open sheets and regular ring meshes use separate mesh rules. |
 | `geometry_tolerance` | Optional positive limit on sampled remeshing error, in radians at the free-space wavenumber. For example, `0.04` requests local retries where the sample test fails. Refuse the grid if the test still fails. Forces ordinary surface triangles. Omit for a single remesh with geometry warnings. |
-| `tip_refine` | Set true for a longer zone of smaller triangles at isolated tips. The test runs on the whole skin before symmetry cuts, works through local gap and fin grading and limits movement of the tip during the surface fit. Read `tip_refinement`. This selects the ordinary triangle mesher even on a round body. Incompatible with cyclic settings and volume materials. Default false. See [tip trials](results/TIPS.md). |
+| `tip_refine` | Set true for a longer zone of smaller triangles at isolated tips. The test runs on the whole skin before symmetry cuts, works through local gap and fin grading and limits movement of the tip during the surface fit. Read `tip_refinement`. This selects the ordinary triangle mesher even on a round body. Incompatible with cyclic ring settings and volume materials. Default false. See [tip trials](results/TIPS.md). |
 | `fin_refine` | Refine creases beside thin closed walls. Automatic on standard bare PEC unless you set `spacing`, `grading` or `minimum`. Choose true to request it at other settings, false to disable it. When a rim is found, cap the automatic bulk spacing at 0.16 wavelengths and the rim size at 42% of that bulk spacing. Explicit `spacing` takes priority over the bulk cap. Inspect `fin_refinement`. Free sheets and regular rotational meshes have separate rules. See [the fin measurements](results/FINS.md) and [independent controls](results/RIMS.md). |
 | `compress_rhs`, `angular_interpolation` | Select independent excitations and check angular interpolation. Disable both for all requested columns apart from symmetry. |
 | `frequency_tolerance` | Optional checked frequency interpolation for combined-field PEC and eligible scalar material surfaces. Omit for direct frequency solves. Incompatible with `verify`, `strict`, `power_check`, zero `share`, spatial surface laws and volume media. |

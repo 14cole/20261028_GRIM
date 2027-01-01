@@ -4,8 +4,9 @@ from math import pi
 
 import numpy as np
 
-from fullwave.native import project
-from fullwave.topology import check,norm
+from .native import project
+from .symmetry import IncompatibleBasis
+from .topology import check,norm
 
 
 @dataclass
@@ -147,7 +148,6 @@ def detect(mesh,cancel=None,*,maximum=32):
     return None
 
 
-
 def project_group(mesh,wedge,cancel=None):
     """Restore all stabilizers after welding, including points on the axis."""
     from scipy.spatial import cKDTree
@@ -165,3 +165,91 @@ def project_group(mesh,wedge,cancel=None):
     points = wedge.center+total/wedge.order
     return replace(mesh,points=points)
 
+
+
+@dataclass
+class Reflection:
+    target: np.ndarray
+    shift: np.ndarray
+    sign: np.ndarray
+    count: int
+
+    def phases(self,i):
+        return self.sign*np.exp((2j*np.pi*i/self.count)*self.shift)
+
+    def defect(self,i,z,cancel=None):
+        """Intertwining residual on the full pair, including regional jumps."""
+        a,b = z[i],z[-i]
+        w = self.phases(i)
+        total = scale = 0.
+        for j in range(0,len(w),max(1,524288//len(w))):
+            check(cancel)
+            sl = slice(j,j+max(1,524288//len(w)))
+            error = a[np.ix_(self.target[sl],self.target)]*w[None,:]-b[sl]*w[sl,None]
+            total += np.sum(abs(error)**2)
+            scale += np.sum(abs(b[sl])**2)
+        return float(np.sqrt(total/max(scale,1.e-100)))
+
+    def solve(self,i,factor,b,cancel=None):
+        """Solve block -i through the factor for block i."""
+        p = self.target
+        w = self.phases(i)
+        rhs = np.empty(b.shape,complex,order='F')
+        rhs[p] = w[:,None]*b
+        y = factor.solve(rhs,cancel,overwrite=True)
+        return y[p]*w.conj()[:,None]
+
+
+def pairing(modes,perm,sigma,cancel=None):
+    """Convert the signed reflection on physical currents to modal coordinates."""
+    idx,s = modes.index,modes.sign
+    n,m = idx.shape
+    location = np.empty(idx.size,dtype=int)
+    location[idx.ravel()] = np.arange(idx.size)
+    shift,p = divmod(location[perm[idx[0]]],m)
+    sign = sigma[idx[0]]*s[shift,p]
+    if (not np.array_equal(p[p],np.arange(m)) or not np.array_equal(shift[p],shift) or
+            not np.array_equal(sign[p],sign)):
+        raise IncompatibleBasis("Reflection does not square to identity in the modal basis")
+    for j in range(n):
+        check(cancel)
+        target = (shift-j)%n
+        if (not np.array_equal(perm[idx[j]],idx[target,p]) or
+                not np.array_equal(sigma[idx[j]]*s[j],sign*s[target,p])):
+            raise IncompatibleBasis("Reflection does not reverse the rotation on all currents")
+    return Reflection(p,shift,sign,n)
+
+
+def check_rotation(operator,modes,lo,rows,threads,cancel,info):
+    """Compare signed physical rows before the FFT can hide assembly errors."""
+    width = len(modes.rows)
+    ids = np.linspace(0,width-1,min(16,width),dtype=int)
+    ids = ids[(ids>=lo)&(ids<lo+len(rows))]
+    batch = max(1,262144//operator.size)
+    for i in range(0,len(ids),batch):
+        check(cancel)
+        take = ids[i:i+batch]
+        other = operator.submatrix(modes.index[1,take],threads=threads,cancel=cancel)
+        actual = other[:,modes.index]*modes.sign
+        actual *= modes.sign[1,take,None,None]
+        expected = np.roll(rows[take-lo],1,axis=1)
+        scale = np.maximum(np.linalg.norm(expected,axis=(1,2)),1.e-100)
+        defect = float(np.max(np.linalg.norm(actual-expected,axis=(1,2))/scale))
+        if not defect<=1.e-9:
+            raise ValueError(f"Rotation changed a current row by {defect:g} relative. "
+                             "Use algorithm=auto with symmetry=false")
+        info['rotated_rows'] += len(take)
+        info['rotation_relative'] = max(info['rotation_relative'],defect)
+
+
+def check_pairs(modes,z,cancel,info):
+    """Require intertwining of all pairs before using any reflected factor."""
+    defect = 0.
+    for i in range(1,(len(z)+1)//2):
+        check(cancel)
+        error = modes.pair.defect(i,z,cancel)
+        if not error<=1.e-9:
+            raise ValueError(f"Reflection changed angular mode {i} by {error:g} relative. "
+                             "Use algorithm=auto with symmetry=false")
+        defect = max(defect,error)
+    info['reflection_relative'] = defect

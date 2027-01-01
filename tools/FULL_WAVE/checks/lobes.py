@@ -8,7 +8,7 @@ from fullwave.cyclic import flux_orbits
 from fullwave.solver import Options
 from fullwave.symmetry import Symmetry,symmetric_mesh
 from fullwave.topology import index,orient,contacts
-from .lobe_geometry import detect,project_group
+from fullwave.dihedral import detect,project_group
 
 
 def blank(n,phase=.38,*,fold=False,flat=False):

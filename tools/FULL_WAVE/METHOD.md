@@ -1539,6 +1539,20 @@ The test compares currents and radiated fields with direct dense
 assembly on the same mesh. Both paths share the elements and
 quadrature.
 
+The opt-in `dihedral` surface path accepts a measured generator
+displacement up to 1e−8 of the mesh size. It checks half-basis maps
+and integrated loads just as in the plane-reflection solver. Before
+taking the FFT it independently assembles one rotation of up to 16
+evenly spaced representative rows. It requires relative row errors
+and relative Frobenius defects of every nontrivial reflected mode
+pair no larger than 1e−9. Factor storage then covers at most
+⌊n/2⌋+1 modes. Active modes with zero and half-turn indices retain
+their own solves. Substitution still uses the original right-hand
+sides and checks each original modal residual. The physical row test
+samples the isometry and can miss localized assembly errors. The
+[public API tests](checks/test_lobes.py) cover tilt, a fixed
+transmitter, surface loads, and the transparent companion solve.
+
 #### Oblique four-channel holdouts
 
 For an independent monostatic control on a tilted round body, express

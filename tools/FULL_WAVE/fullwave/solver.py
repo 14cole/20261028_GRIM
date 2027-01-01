@@ -115,9 +115,10 @@ class Options:
                 raise ValueError(f"{name} must be a finite real number")
         if self.scratch_dir is not None and not isinstance(self.scratch_dir,(str,os.PathLike)):
             raise ValueError("scratch_dir must be a path")
-        if self.algorithm not in ('auto','dense','hierarchical','axial','symmetric','cyclic'):
-            raise ValueError("Algorithm must be auto, dense, hierarchical, axial, symmetric or cyclic")
-        if self.algorithm=='cyclic' and (not self.symmetry or self.scratch_dir or self.precision=='mixed'):
+        if self.algorithm not in ('auto','dense','hierarchical','axial','symmetric','cyclic','dihedral'):
+            raise ValueError("Algorithm must be auto, dense, hierarchical, axial, symmetric, cyclic or dihedral")
+        if self.algorithm in ('cyclic','dihedral') and (
+                not self.symmetry or self.scratch_dir is not None or self.precision=='mixed'):
             raise ValueError("Cyclic modes require symmetry and in-memory double precision")
         if self.projection_looks is not None:
             if (type(self.projection_looks) is not int or self.projection_looks<1
@@ -265,6 +266,15 @@ def _input(mesh, units):
 
 
 def _symmetries(mesh,kind,options,cancel):
+    if options.algorithm=='dihedral':
+        from .dihedral import detect as detect_wedge
+        wedge = detect_wedge(mesh,cancel)
+        if wedge is None:
+            raise ValueError("Dihedral reduction needs 3 to 32 repeated labeled sectors, a principal "
+                             "axis and meridian mirrors without coincident faces. Use algorithm=auto")
+        # The mesher cuts by both mirrors. Only proper rotations are
+        # used to fold illumination or diagonalize the discrete system.
+        return Symmetry(np.zeros(3)),wedge
     profile = None
     if (options.symmetry and not options.tip_refine and options.geometry_tolerance is None and
             options.algorithm in ('auto','cyclic') and
@@ -466,6 +476,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if mesh_index is not None:
         ratio = max(ratio,mesh_index)
     cyclic = scene.profile is not None
+    lobed = options.algorithm=='dihedral'
+    if lobed and not cyclic:
+        raise ValueError("Dihedral reduction requires a verified rotational profile")
     if (options.algorithm=='cyclic' or options.smooth_rings or options.mirror_rings) and not cyclic:
         raise ValueError("Cyclic modes need complete, aligned polygon rings with uniform labels on every strip")
     def target(spacing,minimum):
@@ -475,7 +488,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     survey_h = target(survey_spacing,survey_count)
     rings = None
     rims = fin = None
-    if cyclic:
+    if cyclic and not lobed:
         # Resolve circumferential current variation on long strips.
         from .cyclic import circular_resolution,reduce_lines
         h *= .74
@@ -506,7 +519,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if guess>450000:
         raise ValueError(f"About {guess:,} currents would exceed the surface mesh limit. Check units and frequency")
     sym = scene.symmetry
-    key = (h,grading,options.fit,cyclic,options.gap_refine,options.quality,options.tip_refine,
+    mesh_sym = scene.profile if lobed else sym
+    key = (h,grading,options.fit,cyclic,lobed,options.gap_refine,options.quality,options.tip_refine,
            (options.geometry_tolerance,mesh_k) if options.geometry_tolerance is not None else None,
            scene.profile.count if cyclic else 0,rim_scan if fin is not None else None,options.mirror_rings)
     reused = mesh_cache is not None and key in mesh_cache
@@ -523,7 +537,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         m = replace(original,faces=original.faces.copy() if region else original.faces,
                     notes=original.notes.copy())
     else:
-        if not cyclic and options.gap_refine:
+        if (not cyclic or lobed) and options.gap_refine:
             from .proximity import discover
             clearance = discover(scene.mesh,_exterior_sign(scene,scene.mesh),h,cancel,
                                  sag=.01 if options.quality=='fine' else .0225)
@@ -541,18 +555,23 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 sizing = TipSizing(sizing,points,h)
                 tips.update(target_m=sizing.tip,growth=sizing.growth)
         def build(bounds):
-            kwargs = dict(grading=grading,cancel=cancel,max_faces=max(50000,600000//sym.order),
+            kwargs = dict(grading=grading,cancel=cancel,max_faces=max(50000,600000//mesh_sym.order),
                           clearance=bounds)
-            if cyclic:
+            if cyclic and not lobed:
                 from .cyclic import ring_mesh
                 candidate = ring_mesh(scene.profile,h,grading,cancel,local=True,kind=scene.kind,
                                       mirror=options.mirror_rings)
             elif region:
-                candidate = regions.mesh_regions(scene,h,fit=options.fit,**kwargs)
+                target_scene = replace(scene,symmetry=mesh_sym) if lobed else scene
+                candidate = regions.mesh_regions(target_scene,h,fit=options.fit,**kwargs)
             else:
-                candidate = symmetric_mesh(scene.mesh,sym,h,**kwargs)
+                candidate = symmetric_mesh(scene.mesh,mesh_sym,h,**kwargs)
                 if options.fit:
-                    candidate = fit_surface(candidate,scene.mesh,sym,h,cancel,bounds)
+                    candidate = fit_surface(candidate,scene.mesh,mesh_sym,h,cancel,bounds)
+            if lobed:
+                from .dihedral import project_group
+                candidate = project_group(candidate,mesh_sym,cancel)
+            if (not cyclic or lobed) and not region:
                 orient(candidate,allow_open=scene.kind=='sheet',junctions=scene.kind=='sheet')
             if len(contacts(candidate,cancel)):
                 raise ValueError("The remeshed skin intersects itself. Reduce spacing or disable the surface fit")
@@ -600,9 +619,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if cyclic:
         from .cyclic import flux_orbits,plan as plan_cyclic
         try:
-            modes = flux_orbits(m,scene.profile,operator)
+            modes = flux_orbits(m,scene.profile,operator,pair=lobed,cancel=cancel)
         except IncompatibleBasis as exc:
-            if options.algorithm=='cyclic' or options.smooth_rings or options.mirror_rings:
+            if lobed or options.algorithm=='cyclic' or options.smooth_rings or options.mirror_rings:
                 raise
             if laws is not None:
                 # A full solve of a ring mesh can be unnecessarily large.
@@ -717,7 +736,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             m.notes.append(f"Automatic axial factor for elongated PEC. Effective sector size "
                            f"{effective_size(sizes):,.0f}")
     if cyclic:
-        algorithm = 'cyclic'
+        algorithm = 'dihedral' if lobed else 'cyclic'
     elif requested_factor in ('hierarchical','axial','symmetric') or (requested_factor=='auto' and not disk and
             not air_reference and
             mem>budget and n>4096):
@@ -880,6 +899,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if stronger:
         info['reactive_minimum'] = minimum
         info['notes'].append("Raised the resolution minimum for a reactive sheet in a material region")
+    if lobed:
+        info['dihedral'] = dict(order=mesh_sym.count,mesh_copies=mesh_sym.order,
+                                 maximum_mismatch_m=mesh_sym.error,working_axis=mesh_sym.axis,
+                                 working_phase_rad=mesh_sym.phase)
     if rings is not None:
         info['rings'] = rings
         if rings.get('chains'):
@@ -904,7 +927,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         info['notes'].append(f"Graded {fin['lines']} creases beside thin walls. "
                              f"Smallest inward ray {fin['minimum_m']:.4g} m")
     elif options.fin_refine:
-        info['notes'].append("Ring mesh uses meridian grading" if cyclic else
+        info['notes'].append("Ring mesh uses meridian grading" if cyclic and not lobed else
                              "No thin wall with a sharp rim found on the closed exterior")
     if cut is not None:
         info['angular_plan'] = angular_plan
@@ -943,7 +966,9 @@ def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,
                                             r,pol,transmitter,options.threads,stats,cancel,
                                             options.angular_interpolation,observer)
         p.diagnostics.update(active_modes=active,angular=stats.angular)
-        stats.factors = ['double-cyclic']*active
+        if stats.modal is not None:
+            p.diagnostics['dihedral'].update(stats.modal)
+        stats.factors = ['double-cyclic']*(stats.modal['factors'] if stats.modal is not None else active)
     else:
         # Fit points are deliberately spread over the body and need
         # not respect its mirrors. Preserve every original illumination.
@@ -1000,7 +1025,7 @@ def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,
         test = mirror_check(p.modes.profile,r,pol,transmitter,z,cancel)
         p.diagnostics['mirror_check'] = test
         if test['above_minus80_db']:
-            hint = ("Check mesh and angular sampling" if options.mirror_rings else
+            hint = ("Check mesh and angular sampling" if options.mirror_rings or stats.modal else
                     "Try mirror_rings=true to preserve angular symmetry")
             p.alerts.append(f"Cross-polar leakage above −80 dB of peak at "
                             f"{test['above_minus80_db']} mirror-plane directions. {hint}")
@@ -1244,6 +1269,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         from .materials import prepare_tables
         blocks,materials = prepare_tables(freq,blocks,materials,root,cancel)
     if volume:
+        if opts.algorithm=='dihedral':
+            raise ValueError("Dihedral reduction requires the triangle surface solver")
         if opts.tip_refine or opts.geometry_tolerance is not None:
             name = 'tip_refine' if opts.tip_refine else 'geometry_tolerance'
             raise ValueError(f"{name} is available only for the triangle surface solver")

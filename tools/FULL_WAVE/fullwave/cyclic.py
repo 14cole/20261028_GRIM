@@ -1,4 +1,4 @@
-"""Cyclic current sectors for regular polygonal surfaces of revolution.
+"""Cyclic current sectors for polygon rings and repeated noncircular wedges.
 
 The polygonal wedges belong to the input. Refinement subdivides each flat
 strip in its original planes. No assumption of a smooth circular skin.
@@ -15,6 +15,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
 from .topology import check, norm, index, orient
+from .dihedral import Wedge,Reflection
 from .blocked import product as modal_product
 
 
@@ -303,7 +304,8 @@ def ring_mesh(profile,h,grading,cancel=None,local=False,kind='pec',*,mirror=Fals
 class Modes:
     index: np.ndarray
     sign: np.ndarray
-    profile: Profile
+    profile: Profile | Wedge
+    pair: Reflection | None = None
 
     @property
     def rows(self):
@@ -349,7 +351,7 @@ def orbit_map(m,profile,magnetic_edges=None):
     return _orbits(profile,perm,sign)
 
 
-def flux_orbits(m,profile,operator):
+def flux_orbits(m,profile,operator,*,pair=False,cancel=None):
     """Rotate every half, including fluxes hidden from the exterior."""
     from .symmetry import flux_action
     maps = []
@@ -358,7 +360,13 @@ def flux_orbits(m,profile,operator):
         if op.both:
             maps.append((op.map[m.faces.size:],True))
     action = flux_action(m,profile,maps,getattr(operator,'load',None))
-    return _orbits(profile,*action(profile.rotation()))
+    check(cancel)
+    modes = _orbits(profile,*action(profile.rotation()))
+    if pair:
+        from .dihedral import pairing
+        check(cancel)
+        modes.pair = pairing(modes,*action(profile.reflection()),cancel=cancel)
+    return modes
 
 
 def _orbits(profile,perm,sign):
@@ -442,6 +450,9 @@ def matrix_modes(operator,modes,threads,cancel,stats):
     step = max(8,4_194_304//operator.size)
     count,width = modes.index.shape
     z = np.empty((count,width,width),complex)
+    if modes.pair is not None:
+        from .dihedral import check_rotation,check_pairs
+        stats.modal = dict(rotated_rows=0,rotation_relative=0.)
     for lo in range(0,width,step):
         check(cancel)
         part = slice(lo,lo+step)
@@ -450,10 +461,16 @@ def matrix_modes(operator,modes,threads,cancel,stats):
         stats.record('assembly',start)
         start = perf_counter()
         t = raw[:,modes.index]*modes.sign
+        if modes.pair is not None:
+            check_rotation(operator,modes,lo,t,threads,cancel,stats.modal)
         z[:,part] = fft(t,axis=1,workers=threads,overwrite_x=True).swapaxes(0,1)
         stats.record('reduction',start)
         del raw,t
         stats.notify('Assembled modal rows',min(lo+step,width),width)
+    if modes.pair is not None:
+        start = perf_counter()
+        check_pairs(modes,z,cancel,stats.modal)
+        stats.record('reduction',start)
     return z
 
 
@@ -469,6 +486,7 @@ def cyclic_fields(mesh,electric,magnetic,operator,modes,r,pol,transmitter,thread
         r,pol,unfold = modes.fold(k,r,pol)
     z = matrix_modes(operator,modes,threads,cancel,stats)
     factors = {}
+    used = set()
     peak = 0.
     chunk = max(1,1_250_000//operator.size)
     def projection(r,pol,incident):
@@ -491,14 +509,19 @@ def cyclic_fields(mesh,electric,magnetic,operator,modes,r,pol,transmitter,thread
         active = np.max(abs(send),axis=0)>peak*2.e-13
         if not active.any():
             return None
-        if i not in factors:
+        used.add(i)
+        key = min(i,len(z)-i) if modes.pair is not None else i
+        if key not in factors:
             start = perf_counter()
-            factors[i] = Dense(block,cancel)
-            stats.minimum_pivot = min(stats.minimum_pivot,factors[i].pivot)
+            factors[key] = Dense(z[key],cancel)
+            stats.minimum_pivot = min(stats.minimum_pivot,factors[key].pivot)
             stats.record('factor',start)
         start = perf_counter()
         rhs = send if active.all() else send[:,active]
-        x = factors[i].solve(rhs,cancel)
+        if key==i:
+            x = factors[key].solve(rhs,cancel)
+        else:
+            x = modes.pair.solve(key,factors[key],rhs,cancel)
         stats.solved_columns += x.shape[1]
         stats.incident_columns += x.shape[1]
         stats.record('solve',start)
@@ -574,7 +597,9 @@ def cyclic_fields(mesh,electric,magnetic,operator,modes,r,pol,transmitter,thread
         out,samples = sample_modes(mesh.points,k,modes.profile,r,pol,evaluate,stats,cancel)
     else:
         out,samples = evaluate(r,pol),len(r)
-    return (unfold(out) if mono else out),samples,len(factors)
+    if modes.pair is not None:
+        stats.modal.update(factors=len(factors),factor_bytes=sum(f.bytes for f in factors.values()))
+    return (unfold(out) if mono else out),samples,len(used)
 
 
 def plan(m,modes,k,looks,threads,high,mono,interpolate):
@@ -591,4 +616,8 @@ def plan(m,modes,k,looks,threads,high,mono,interpolate):
     mem = int(110.e6+size*(work*16*1.15+700*threads))
     seconds = (1.+(5.e-7 if high else 2.e-7)*size*width+1.5e-10*count*width**3
                + 3.e-7*looks*size+1.4e-9*looks*size*width)
+    if modes.pair is not None:
+        # Budget unreduced LU storage plus the independent row and pair checks.
+        mem += 64_000_000+size*100
+        seconds *= 1.1+min(1.,16./width)
     return mem,seconds*4/min(threads,4)

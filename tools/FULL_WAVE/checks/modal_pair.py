@@ -1,5 +1,4 @@
 """Same-mesh current checks for sharing opposite azimuthal orders under reflection."""
-from dataclasses import dataclass
 from time import perf_counter
 
 import numpy as np
@@ -9,41 +8,8 @@ from fullwave.assembly import waves
 from fullwave.cyclic import matrix_modes
 from fullwave.direct import contract,Stats
 from fullwave.lowrank import Dense
-from fullwave.symmetry import flux_action,IncompatibleBasis
-from fullwave.topology import check
-
-
-@dataclass
-class Reflection:
-    target: np.ndarray
-    shift: np.ndarray
-    sign: np.ndarray
-    count: int
-
-    def phases(self,i):
-        return self.sign*np.exp((2j*np.pi*i/self.count)*self.shift)
-
-    def defect(self,i,z,cancel=None):
-        """Intertwining residual on the full pair, including regional jumps."""
-        a,b = z[i],z[-i]
-        w = self.phases(i)
-        total = scale = 0.
-        for j in range(0,len(w),max(1,524288//len(w))):
-            check(cancel)
-            sl = slice(j,j+max(1,524288//len(w)))
-            error = a[np.ix_(self.target[sl],self.target)]*w[None,:]-b[sl]*w[sl,None]
-            total += np.sum(abs(error)**2)
-            scale += np.sum(abs(b[sl])**2)
-        return float(np.sqrt(total/max(scale,1.e-100)))
-
-    def solve(self,i,factor,b,cancel=None):
-        """Solve block -i through the factor for block i."""
-        p = self.target
-        w = self.phases(i)
-        rhs = np.empty(b.shape,complex,order='F')
-        rhs[p] = w[:,None]*b
-        y = factor.solve(rhs,cancel,overwrite=True)
-        return y[p]*w.conj()[:,None]
+from fullwave.symmetry import flux_action
+from fullwave.dihedral import pairing
 
 
 def mirror(mesh,modes,operator,rotation,cancel=None):
@@ -53,23 +19,7 @@ def mirror(mesh,modes,operator,rotation,cancel=None):
         if op.both:
             maps.append((op.map[mesh.faces.size:],True))
     action = flux_action(mesh,modes.profile,maps,getattr(operator,'load',None))
-    perm,sigma = action(rotation)
-    idx,s = modes.index,modes.sign
-    n,m = idx.shape
-    location = np.empty(idx.size,dtype=int)
-    location[idx.ravel()] = np.arange(idx.size)
-    shift,p = divmod(location[perm[idx[0]]],m)
-    sign = sigma[idx[0]]*s[shift,p]
-    if (not np.array_equal(p[p],np.arange(m)) or not np.array_equal(shift[p],shift) or
-            not np.array_equal(sign[p],sign)):
-        raise IncompatibleBasis("Reflection does not square to identity in the modal basis")
-    for j in range(n):
-        check(cancel)
-        target = (shift-j)%n
-        if (not np.array_equal(perm[idx[j]],idx[target,p]) or
-                not np.array_equal(sigma[idx[j]]*s[j],sign*s[target,p])):
-            raise IncompatibleBasis("Reflection does not reverse the rotation on all currents")
-    return Reflection(p,shift,sign,n)
+    return pairing(modes,*action(rotation),cancel=cancel)
 
 
 def compute(op,mesh,j,u,modes,r,pol,tx,method,threads):
