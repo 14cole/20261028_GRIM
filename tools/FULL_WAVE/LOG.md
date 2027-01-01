@@ -6325,3 +6325,15 @@ tests. All 12 focused loop and power tests, the expanded compatibility
 group before the last moment test, the bundle build, archive audit
 and catalog checks passed here. Next evaluate the independent Bempp
 comparison and the block coordinate trials.
+
+## Fix the BLAS scheduling experiment before collecting timings
+
+Preflighted `python -m checks.blas_runs metal 1 --plan` and its
+skin counterpart at one BLAS worker. The two 3 GHz plans have
+44,748 and 49,536 currents. Repeat each end to end with four
+native workers and one, two and four BLAS workers. Alternate
+orders three times, record involuntary and voluntary switches,
+separate CPU and wall time and check saved phasors on the same
+mesh with `python -m checks.blas_report`. Keep these full runs
+separate from the large coordinate trials. Windows testing of
+`c67cba0` is running. Next score the Bempp controls.
