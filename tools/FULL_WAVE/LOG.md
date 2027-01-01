@@ -7701,3 +7701,12 @@ with 11.07× and 5.07× on the first EPYC. The second 4 GHz external
 run stopped at 12.443 GiB, just short of its estimate of 12.546 GiB.
 Try a focused 4 GHz comparison with a smaller additional reserve and
 the same minimum total reserve. The first two declines remain recorded.
+
+## Isolate the largest dense Windows timing
+
+The focused runner command `python -m checks.windows_sweeps --four`
+times the 4 GHz comparator first, then the lean and default paths on
+the same host. Allow 768 MiB of additional free headroom and retain
+the total runner reserve. Preserve both earlier commands and guard
+checks. Both runner-only tests pass. Wait for this separate timing and
+the normal Windows verification, then review each control.

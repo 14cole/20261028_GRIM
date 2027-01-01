@@ -69,14 +69,22 @@ def show(tag,row,field=None):
     print('FW_CASE '+json.dumps(row,separators=(',',':'),allow_nan=False),flush=True)
 
 
-def external_limit(total,available,first=False):
-    """Reserve at least 2.5 GiB for the rest of the runner, with 1 GiB still available."""
+def sequence(first=False,four=False):
+    if first and four:
+        raise ValueError("Choose either the original comparison or the focused one")
+    if four:
+        return [t for t in reversed(TASKS) if t[1]==4.]
+    return TASKS if first else TASKS[::-1]
+
+
+def external_limit(total,available,first=False,four=False):
+    """Reproduce earlier guards. Keep a 2.5 GiB total reserve on the focused job."""
     if first:
         return min(.82*available,.80*total)/2**30
-    return max(0.,min(available/2**30-1.,total/2**30-2.5))
+    return max(0.,min(available/2**30-(.75 if four else 1.),total/2**30-2.5))
 
 
-def test_one(name,g,*,plan=False,first=False):
+def test_one(name,g,*,plan=False,first=False,four=False):
     import psutil
     tag = key(name,g)
     print('Timing '+tag,flush=True)
@@ -87,7 +95,7 @@ def test_one(name,g,*,plan=False,first=False):
     ref = reference(name,g)
     np.save(control,next(iter(ref.values())))
     m = psutil.virtual_memory()
-    limit = external_limit(m.total,m.available,first)
+    limit = external_limit(m.total,m.available,first,four)
     env = dict(os.environ,OPENBLAS_NUM_THREADS='4',MKL_NUM_THREADS='4',OMP_NUM_THREADS='4')
     if name=='sharp':
         args = ['checks.baseline','rocket',str(g),'--sharp','--limit',str(limit),'--record-guard',
@@ -141,8 +149,10 @@ if __name__=='__main__':
     p = ArgumentParser()
     p.add_argument('--only',choices=[key(*t) for t in TASKS])
     p.add_argument('--plan',action='store_true')
-    p.add_argument('--first',action='store_true',help='Replay the original order and fractional reserve')
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument('--first',action='store_true',help='Replay the original order and fractional reserve')
+    mode.add_argument('--four',action='store_true',help='Focus on 4 GHz and leave 768 MiB available')
     a = p.parse_args()
-    for t in (TASKS if a.first else reversed(TASKS)):
+    for t in sequence(a.first,a.four):
         if a.only is None or a.only==key(*t):
-            test_one(*t,plan=a.plan,first=a.first)
+            test_one(*t,plan=a.plan,first=a.first,four=a.four)

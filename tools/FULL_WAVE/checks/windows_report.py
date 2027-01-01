@@ -8,7 +8,7 @@ import re
 import numpy as np
 
 from .audit import compare,independent,require,RESULTS as ROOT
-from .windows_sweeps import TASKS,reference,linux,decode,key,SHARP,external_limit
+from .windows_sweeps import sequence,reference,linux,decode,key,SHARP,external_limit
 
 
 def parse(lines,tasks):
@@ -36,14 +36,15 @@ def assert_score(record,actual):
         np.testing.assert_allclose(record[k],v,rtol=1.e-9,atol=2.e-10)
 
 
-def run(source,run_id,version,repeat):
-    tasks = TASKS[::-1] if repeat else TASKS
-    prefix = 'windows_repeat' if repeat else 'windows'
+def run(source,run_id,version,repeat,four=False):
+    first = not (repeat or four)
+    tasks = sequence(first,four)
+    prefix = 'windows_four' if four else 'windows_repeat' if repeat else 'windows'
     data = ROOT/(prefix+'_sweeps.jsonl')
     fields = ROOT/(prefix+'_fields.npz')
     misses = ROOT/(prefix+'_misses.csv')
-    option = ' --repeat' if repeat else ''
-    replay = '' if repeat else ' --first'
+    option = ' --four' if four else ' --repeat' if repeat else ''
+    replay = ' --four' if four else '' if repeat else ' --first'
     if source:
         require(run_id and version,'Supply the Actions run and commit')
         rows,x = parse(source.read_text(encoding='utf8').splitlines(),tasks)
@@ -68,7 +69,7 @@ def run(source,run_id,version,repeat):
         external = method.startswith('sharp')
         if external:
             require(r['revision']==SHARP,'Different external version')
-            cap = external_limit(r['total_bytes'],r['available_bytes'],first=not repeat)
+            cap = external_limit(r['total_bytes'],r['available_bytes'],first=first,four=four)
             np.testing.assert_allclose(r['limit_GiB'],cap)
             if label in x:
                 require(r['estimate_GiB']<=cap,'Exceeded the external guard')
@@ -138,7 +139,7 @@ def run(source,run_id,version,repeat):
 
 # The printed log contains only computed fields and public process metrics.
     lines = [
-        '# Windows '+('reverse order trial' if repeat else 'comparison on a single runner'),'',
+        '# Windows '+('4 GHz trial' if four else 'reverse order trial' if repeat else 'comparison on a single runner'),'',
         f'[Windows Server 2022 x64, Actions run {run_id}](https://github.com/14cole/20261028_GRIM/actions/runs/{run_id})',
         f'at `{version}`, Python 3.11,',
         f"NumPy {observed['numpy']}, SciPy {observed['scipy']}. {cpu},",
@@ -204,6 +205,8 @@ if __name__=='__main__':
     p.add_argument('--source',type=Path)
     p.add_argument('--run-id',type=int)
     p.add_argument('--version')
-    p.add_argument('--repeat',action='store_true')
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument('--repeat',action='store_true')
+    mode.add_argument('--four',action='store_true')
     a = p.parse_args()
-    run(a.source,a.run_id,a.version,a.repeat)
+    run(a.source,a.run_id,a.version,a.repeat,a.four)

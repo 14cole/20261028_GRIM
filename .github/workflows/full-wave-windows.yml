@@ -62,7 +62,7 @@ jobs:
           python -m unittest checks.compat -v
 
   assembly-times:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[windows timings]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[windows timings]') || contains(github.event.head_commit.message, '[windows four]')
     runs-on: windows-2022
     timeout-minutes: 120
     defaults:
@@ -86,4 +86,8 @@ jobs:
       - name: Fetch the pinned comparison code without checking it out
         run: git fetch --depth=1 --no-tags --no-write-fetch-head origin 852b41e3eb7cfc5d68d114abf6c00bdba8b81469
       - name: Time independent processes on one runner and retain the complex fields
+        if: "!contains(github.event.head_commit.message, '[windows four]')"
         run: python -m checks.windows_sweeps
+      - name: Time the three 4 GHz runs on one runner
+        if: contains(github.event.head_commit.message, '[windows four]')
+        run: python -m checks.windows_sweeps --four
