@@ -9,7 +9,8 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../checks/full_wave"))
+sys.path[:0] = [sys.argv[1], os.path.join(sys.argv[1], "tools/GHOST"),
+                os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../checks/full_wave")]
 IN = 0.0254
 STEP = 0.5
 
