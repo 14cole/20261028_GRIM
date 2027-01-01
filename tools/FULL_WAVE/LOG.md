@@ -3975,3 +3975,19 @@ brief low-priority timings overlapped the long revised 4 GHz
 external run. Validate on larger selections before adopting.
 Catalog passed. Next profile the map arithmetic inside the
 native integrator.
+
+## Specialize the native integrator in an isolated trial
+
+`python -m checks.pair_kernel` builds a comparison library in
+scratch from our own sources at `d2628ab`. Keep the old branch
+point so later changes can be checked. [SCATTER](results/SCATTER.md)
+shows the initial 1.5 GHz EPYC 9V74, one-worker comparison. The fixed
+current type and single denominator reduced median CPU seconds for
+PEC from 0.2357 to 0.1698 at 97.2 MiB. Relative change 1.45e−16.
+Signed single destinations took 0.4769 vs 0.5958 CPU seconds at
+122.2 MiB on the impedance case with no matrix change. The
+approximate reciprocal square root was slower in the PEC trial.
+Keep testing at both widths and multiple worker counts. This
+low-priority developer work overlapped the revised 4 GHz timing.
+Catalog passed. Next inspect verification and whether the changes
+to signed entry evaluation should go into the public build.

@@ -83,6 +83,7 @@ GROUPS = [
         'DAMPED':'Absorbing media and evanescent factors',
         'SIX':'Higher-order integration at different SIMD widths',
         'MATERIAL_KERNEL':'Avoiding repeated operations for coupled currents',
+        'SCATTER':'Current specialization, signed destinations and reciprocal square roots',
         'SELECTION':'Restricting current maps and finding active triangles before integration',
         'ORBITS':'Shared worker dispatch and direct writes to all symmetry sectors',
         'PROJECTIONS':'Symmetry projection, sparse maps and gathers',
