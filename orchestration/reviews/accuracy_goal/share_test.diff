@@ -1,0 +1,56 @@
+diff --git a/GRIM_Backend/tests/test_po_full_wave.py b/GRIM_Backend/tests/test_po_full_wave.py
+index 3e60020af..4af22f4c6 100644
+--- a/GRIM_Backend/tests/test_po_full_wave.py
++++ b/GRIM_Backend/tests/test_po_full_wave.py
+@@ -85,25 +85,33 @@ class FullWave(unittest.TestCase):
+         self.assertLess(max(unknowns), 12_000)
+ 
+     def test_a_resonance_inside_the_body_does_not_show(self):
+-        """The electric field equation alone has a second solution there, and the turned magnetic one takes
+-        it away."""
+-        skin = even(skin_of(MeshShape(ball(6, 0.1))), 0.03)
+-        # Of these triangles the first resonance is a bit above that of the sphere, at 1.309 GHz.
+-        band = np.linspace(1.30, 1.36, 9)
+-
+-        def least(share):
+-            """The least singular value over the band, per the middle one."""
++        """The electric field equation alone returns a wrong field at the frequency at which the inside of a
++        thin closed box resonates, and a share of the turned magnetic one takes that away."""
++        skin = even(skin_of(MeshShape(box((0.15, 0.15, 0.0127)))), 0.0233)
++        looks = toward_radar(20.0, 50.0, 80.0, 110.0, 140.0)
++
++        def solved(ghz, share):
+             with mock.patch.object(full_wave, "_SHARE", share):
+-                found = []
+-                for ghz in band:
+-                    system = System(skin, ghz, full_wave.threads_here())
+-                    system.fill()
+-                    values = np.linalg.svd(system.matrix, compute_uv=False)
+-                    found.append(values[-1] / np.median(values))
+-            return min(found) / np.median(found)
+-
+-        self.assertLess(least(0.0), 0.35)
+-        self.assertGreater(least(full_wave._SHARE), 0.6)
++                system = System(skin, ghz, full_wave.threads_here())
++                system.fill()
++                matrix = system.matrix.copy()
++                system.factor()
++                return matrix, system.fields(looks)[:, :2]
++
++        # The resonance of these triangles: there the matrix of the electric equation has no inverse.
++        ghz = 1.4137
++        for _again in range(2):
++            there, slope = solved(ghz, 0.0)[0], (solved(ghz + 2e-4, 0.0)[0] - solved(ghz - 2e-4, 0.0)[0]) / 4e-4
++            inverse = np.linalg.eigvals(np.linalg.solve(there.astype(complex), slope))
++            ghz -= (1.0 / inverse[np.argmax(np.abs(inverse))]).real
++        beside = sum(solved(ghz + off, 0.0)[1] for off in (-5e-4, 5e-4)) / 2.0
++
++        def off(share):
++            """The largest difference in dB, a kilohertz beside it: nearer, single precision decides."""
++            return np.abs(level(solved(ghz + 1e-6, share)[1]) - level(beside)).max()
++
++        self.assertGreater(off(0.0), 3.0)
++        self.assertLess(off(full_wave._SHARE), 0.2)
+ 
+     def test_a_coated_sphere_returns_what_the_exact_solution_says(self):
+         """Level and phase with loss, with either sign of the reactance, and with one for each frequency."""

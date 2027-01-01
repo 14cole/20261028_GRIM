@@ -1,8 +1,8 @@
 # What **Full wave** needs to keep 3 dB down to -40 dBsm
 
-2026-12-31, for [the owner's goal](README.md): on whole vehicles 84 to 100 in long each look within 3 dB down to -40 dBsm. This is the orchestrator's trial outside GRIM. The owner said yes to the first step on 2026-12-31, so the PO Solver session builds it. Nothing of it is in `main` yet.
+2026-12-31, for [the owner's goal](README.md): on whole vehicles 84 to 100 in long each look within 3 dB down to -40 dBsm. This is the orchestrator's trial outside GRIM. The owner said yes to the finer edges on 2026-12-31 and to the smaller share on 2027-01-01, so the PO Solver session builds both, one after the other. Nothing of it is in `main` yet.
 
-**In short:** nearly all of what **Full wave** gets wrong comes from the triangles along sharp edges and at pointed tips. Cutting each of them in two takes the looks above -40 dBsm that are within 3 dB from 96.9 to 99.4%, over four finned vehicles of bare metal at 1.5 and 3 GHz. With coatings it is 98.1 → 99.7% (two of them, 1.5 GHz). The 66 bare looks that still miss are all weaker than -22 dBsm. Edges that turn inward, as at the foot of a fin, need no cut. Without cuts there it takes 1.2 to 1.4 times the memory at 3 GHz, and the highest frequency that fits a PC with 32 GB drops by 4 to 10%. A share of 0.01 instead of 0.05 of the magnetic equation would bring long bodies closer near the nose, at no cost. A further step, to solve only one side of a vehicle whose left and right are alike, would more than pay for that. It can wait until Codex's separate solver, which has this built in, has been reviewed.
+**In short:** nearly all of what **Full wave** gets wrong comes from the triangles along sharp edges and at pointed tips. Cutting each of them in two takes the looks above -40 dBsm that are within 3 dB from 96.9 to 99.4%, over four finned vehicles of bare metal at 1.5 and 3 GHz. With coatings it is 98.1 → 99.7% (two of them, 1.5 GHz). The 66 bare looks that still miss are all weaker than -22 dBsm. Edges that turn inward, as at the foot of a fin, need no cut. Without cuts there it takes 1.2 to 1.4 times the memory at 3 GHz, and the highest frequency that fits a PC with 32 GB drops by 4 to 10%. A share of 0.01 instead of 0.05 of the magnetic equation brings long bodies closer near the nose, at no cost. A further step, to solve only one side of a vehicle whose left and right are alike, would more than pay for that. It can wait until Codex's separate solver, which has this built in, has been reviewed.
 
 ## Where the misses come from
 
@@ -139,6 +139,7 @@ Does 0.01 still keep **Full wave** right at false resonances? They were found on
 | | 1,488.37 MHz | none, 0.6 dB | none, 0.4 dB | none, 0.2 dB | none, 0.1 dB |
 | | 2,995.59 MHz | 17.0%, 30.0 dB | none, 1.5 dB | | none, 0.6 dB |
 | | 3,008.33 MHz | 9.8%, 28.5 dB | none, 3.0 dB | | none, 0.8 dB |
+| Box, 150 by 150 by 12.7 mm (2) | 1,413.75 MHz | 19.2%, 16.2 dB | none, 0.1 dB | none, 0.0 dB | none, 0.0 dB |
 | Four canards (2) | 1,508.96 MHz | 1.5%, 15.3 dB | none, 1.3 dB | none, 0.6 dB | none, 0.4 dB |
 | | 1,509.01 MHz | 0.5%, 6.8 dB | none, 1.3 dB | none, 0.6 dB | none, 0.4 dB |
 | Finned rocket (2) | 1,512.81 MHz | 0.1%, 6.5 dB | | | none, 0.7 dB |
@@ -168,7 +169,7 @@ Exact round bodies through GRIM's own path, the cut along outward edges in both,
 
 So the narrow groove's misses come from the magnetic equation. (With the edges at its bottom cut, too, the largest was 10.1 dB with 0.05.) The other bodies stay as they were.
 
-With 0.01 GRIM's 20 tests of **Full wave** pass but one: `test_a_resonance_inside_the_body_does_not_show` wants the least singular value of a small ball's matrix at its first false resonance above 0.6 of the usual one. It is 0.91 with a share of 0.05, 0.64 with 0.02, 0.39 with 0.01 and 0.07 with none. The ball's levels are the same with all of them. So the test would have to ask for the levels of a body that is wrong without the share, such as one of the plates.
+With 0.01 GRIM's 20 tests of **Full wave** pass but one: `test_a_resonance_inside_the_body_does_not_show` wants the least singular value of a small ball's matrix at its first false resonance above 0.6 of the usual one. It is 0.91 with a share of 0.05, 0.64 with 0.02, 0.39 with 0.01 and 0.07 with none. The ball's levels are the same with all of them. [`share_test.diff`](share_test.diff) asks for levels instead, a kilohertz beside the false resonance of that thin box: 9 dB off without the share, at most 0.02 dB with 0.01 or 0.05. It passes with 0.01 and with 0.05, on Python 3.11 and 3.13.
 
 ### Coated vehicles
 
@@ -240,7 +241,7 @@ With the cut 66 of the 11,539 looks above -40 dBsm still miss by 3 dB or more, 2
 ## Recommendation
 
 1. **Build the first step into Full wave.** It is one change in one file, nothing new in the window, and it takes the looks above -40 dBsm within 3 dB from 96.9 to 99.4%.
-2. **Lower the share of the magnetic equation to 0.01**, after the first step. It is one number and one test, and costs neither time nor memory. The finned rocket at 5 GHz goes from 97.9 to 99.1% within 3 dB with it. The owner hasn't decided on this yet.
+2. **Lower the share of the magnetic equation to 0.01**, after the first step. It is one number and one test, and costs neither time nor memory. The finned rocket at 5 GHz goes from 97.9 to 99.1% within 3 dB with it. The owner said yes on 2027-01-01.
 3. **Hold the second step.** It would buy back the memory of the first one and more. But Codex is writing a separate full-wave solver that has mirror planes and compressed matrices built in, and a new session is to review it. If that one passes, this work would be for nothing.
 
 ## Scripts
@@ -250,6 +251,7 @@ With the cut 66 of the 11,539 looks above -40 dBsm still miss by 3 dB or more, 2
 | [`drawings`](drawings) | the four vehicles, triangles in meters, nose along +z |
 | [`references`](references) | their finer solutions: `F` in meters, 724 looks (elevations 0, 10, 20 and 30, each with 181 azimuths from the nose to the tail) by VV and HH; `N` unknowns |
 | [`finer_edges.diff`](finer_edges.diff) | the first step in GRIM's code, on `main` `b443c78af`, with the cut along outward edges only |
+| [`share_test.diff`](share_test.diff) | a test of the share on levels, for `test_po_full_wave.py` |
 | `mirrored.py CHECKOUT MESH.npy GHZ [name=value …]` | one vehicle, with cuts and mirror planes; CHECKOUT is `main` with the diff |
 | `apart.py [floor=-40] REFERENCE.npz CASE.npz …` | how far solutions lie from a reference |
 | `edges_plot.py REFERENCE.npz TODAY.npz WITH.npz LABEL ELEVATION OUT.png TITLE` | the picture |
