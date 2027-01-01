@@ -6656,3 +6656,14 @@ of peak with the second projection. Count them as numerical
 zeros and retain leakage. At 0.02 weak misses survive this check.
 Next finish the two native field sequences and compare exact
 rotations of the input to the ordinary generated skin.
+
+## Compare complete factor operations on a loaded sector
+
+[Reopened each response](results/PRODUCT_TILES.md) for the
+ordinary repeats and nine alternative product methods. The
+largest observed CPU reduction was 18.51% with short reductions.
+Both timing variability and the fraction of solve time outside
+the product wrappers matter. Keep the same production products
+for now. The independent one-thread shape trial is running.
+Check the same dimensions with four workers, then a full
+sweep. Continue with the transmission and skin trials.

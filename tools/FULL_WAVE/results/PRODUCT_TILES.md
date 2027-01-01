@@ -50,6 +50,37 @@ One factorization and one block substitution. Time excludes loading, writing and
 | Experiment | Factor s | Solve s | CPU s | Peak MiB | With audit MiB | Residual | Δx | Band dB | Weak dB |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | profile | 146.957 | 5.678 | 74.943 | 928.8 | 1130.5 | 1.0999e-06 | 0 | 0 | 0 |
+| ordinary | 154.135 | 15.735 | 82.795 | 929.0 | 1130.6 | 1.0999e-06 | 0 | 0 | 0 |
+| balance | 104.160 | 8.632 | 69.035 | 929.1 | 1130.6 | 1.0999e-06 | 0 | 0 | 0 |
+| slice | 130.453 | 7.085 | 71.339 | 929.1 | 1130.4 | 1.0963e-06 | 1.0409e-06 | 3.528e-06 | 0.00053082 |
+| shallow | 126.427 | 13.156 | 63.631 | 929.0 | 1130.5 | 1.1014e-06 | 1.2653e-06 | 5.9719e-06 | 0.00049754 |
+| wide | 189.490 | 10.770 | 77.452 | 928.9 | 1130.9 | 1.101e-06 | 7.5964e-07 | 2.8729e-06 | 0.00033566 |
+| gauss | 208.772 | 10.195 | 76.683 | 946.0 | 1131.8 | 1.1269e-06 | 1.5511e-06 | 5.7702e-06 | 0.00035821 |
+| update | 182.733 | 5.951 | 74.935 | 928.8 | 1129.9 | 1.0997e-06 | 7.7313e-07 | 2.8083e-06 | 0.00087019 |
+| square | 264.397 | 17.078 | 82.296 | 928.5 | 1130.4 | 1.0987e-06 | 1.1026e-06 | 3.2933e-06 | 0.00058969 |
+| half | 188.914 | 9.585 | 73.852 | 928.9 | 1130.4 | 1.0971e-06 | 1.1153e-06 | 3.7493e-06 | 0.00048264 |
+| guard | 163.725 | 5.504 | 69.067 | 928.9 | 1130.5 | 1.0971e-06 | 1.1153e-06 | 3.7493e-06 | 0.00048264 |
+| ordinary | 238.800 | 37.784 | 73.378 | 928.8 | 1130.6 | 1.0999e-06 | 0 | 0 | 0 |
+
+## Candidate changes
+
+The ordinary path divides large products across the output and normally leaves the reduction intact. Balance keeps the reduction together where possible and favors square output tiles. Slice, shallow and wide choose tile areas for reduction lengths of 1,024, 384 and 4,096, then fit a balanced number of reductions to the work limit of 320 million complex terms per call. Gauss computes the complex product with three real products plus conversions. Update changes only subtractions. Square combines slice with update.
+
+Half also reflects the upper triangle of nominally symmetric products at the joins. Since the two factors contain rounding errors, the lower triangle can differ. Guard checks six sign probes with a relative Frobenius tolerance of 1e−5 and repeats the full product on failure. No test is made for small products. Use the mean CPU time of the two ordinary trials as the denominator for changes. Temporal noise can exceed a small effect.
+
+| Candidate | Products changed | Updates changed | Reflected | Retried | Probe defect | Factor CPU s | Solve CPU s | CPU change |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| balance | 45 | 0 | 0 | 0 | – | 65.101 | 3.934 | -11.59% |
+| slice | 45 | 0 | 0 | 0 | – | 66.510 | 4.829 | -8.64% |
+| shallow | 45 | 0 | 0 | 0 | – | 58.884 | 4.747 | -18.51% |
+| wide | 45 | 0 | 0 | 0 | – | 72.837 | 4.616 | -0.81% |
+| gauss | 45 | 0 | 0 | 0 | – | 71.458 | 5.225 | -1.80% |
+| update | 0 | 80 | 0 | 0 | – | 71.502 | 3.433 | -4.04% |
+| square | 45 | 80 | 0 | 0 | – | 78.042 | 4.254 | +5.39% |
+| half | 45 | 80 | 12 | 0 | – | 66.250 | 7.602 | -5.42% |
+| guard | 45 | 80 | 12 | 0 | 8.17e-07 | 64.709 | 4.359 | -11.55% |
+
+The two ordinary process times differed by 12.06% of their mean. A promising result here requires checking a complete sweep before changing a solver default.
 
 ## Repeat from tools/FULL_WAVE
 
@@ -65,5 +96,10 @@ In the current checkout run
 ~~~bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 nice -n 19 python -m checks.product_profile profile >results/product_profile.jsonl
-python -m checks.product_report
+j=0
+for method in ordinary balance slice shallow wide gauss update square half guard ordinary; do
+  nice -n 19 python -m checks.product_profile "$method" --trial "$j" || exit
+  j=$((j+1))
+done >results/product_search.jsonl
+python -m checks.product_report --search
 ~~~

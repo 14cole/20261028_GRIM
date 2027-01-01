@@ -3879,6 +3879,15 @@ of length 4,738 and 4,716. The top of the tree instead has rank
 at both shapes. Changing the reduction order can affect a weak
 reaction even when the residual remains small.
 
+In this sector, tiling with the 384-entry reduction target
+saved 18.51% of process time relative to the mean of the two
+ordinary runs, themselves 12.06% apart. The largest weak response
+change was 0.000498 dB. Guarded reflection of nominally symmetric
+products checked all 12 affected joins within 8.17e−7 but changed
+the weak response by a similar amount. Keep the unmodified
+default pending repetitions at representative product shapes
+and measurements on a whole sweep.
+
 ### Nested elimination on the same physical sector
 
 Use an independent approximate factor to solve for all columns.
