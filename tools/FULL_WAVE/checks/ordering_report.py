@@ -28,10 +28,12 @@ def checked(r):
     return s
 
 
-def write(canonical=False):
+def write(canonical=False,external=False):
     files = ['initial','fixed','field_initial','field_fixed','paired']
     if canonical:
         files.append('canonical')
+    if external:
+        files.append('external')
     raw = {f:read(ROOT/f'order_{f}.jsonl') for f in files}
     cpu, = {r['cpu'] for group in raw.values() for r in group}
     assert all(r['threads']==1 and r['system']=='linux' for group in raw.values() for r in group)
@@ -107,7 +109,7 @@ def write(canonical=False):
                 f"{s['pct_1dB']:.2f}% | {s['over_3dB']} | {s['worst_dB']:.4f} | "
                 f"{s['looks']-s['above_floor']} | {s['weak_over_3dB']} | {s['weak_worst_dB']:.4f} | "
                 f"{s['relative_complex_peak']:.5g} |")
-    for tag in ['paired']+(['canonical'] if canonical else []):
+    for tag in files[4:]:
         group = raw[tag]
         assert len(group)==30 and all(r['same_rotation'] for r in group)
         lines += ['',f"## Same rigid transforms, {tag}",'',
@@ -128,12 +130,15 @@ def write(canonical=False):
             x,y,z = [field(a,'solution') for a in three]
             q,u = score(y,x),score(z,x)
             largest = max(abs(x-y).max(),abs(x-z).max())
+            if tag=='external':
+                assert largest==0.
             lines.append(f"| {r['name']} | {r['seed']} | {q['worst_dB']:.5g} | {q['weak_worst_dB']:.5g} | "
                 f"{u['worst_dB']:.5g} | {u['weak_worst_dB']:.5g} | {largest:.5g} | "
                 f"{max(a['worst_dB'] for a in measured):.5g} | {max(a['weak_worst_dB'] for a in measured):.5g} |")
     lines += ['','## Repeat in tools/FULL_WAVE','',
         'Use `5a9ed17` for initial and field_initial. Use `cf17bca` for fixed, field_fixed '
-        'and paired. Canonical also sorts joined triangles and removes artificial PEC seams. '
+        'and paired. Canonical at `a129bc6` sorts joined triangles and removes artificial PEC seams. '
+        'External also determines the alignment after contact recovery. '
         'Restore records to the same paths '
         'after changing revisions. Each invocation gets a new process.','',
         '~~~bash','export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1']
@@ -145,15 +150,16 @@ def write(canonical=False):
                 lines += [f'  {command} shuffled pair long brick fan opposite partition shell --fields --seeds 816 817 || exit']
             lines += [f') >results/order_{tag}.jsonl']
         else:
-            paired = tag in ('paired','canonical')
+            paired = tag in ('paired','canonical','external')
             modes = 'blocked shuffled labeled' if paired else 'shuffled blocked labeled'
             extra = ' pair opposite partition brick shell --same-rotation --fields --seeds 817 819' if paired else ''
             lines += [f'for mode in {modes}; do',f'  {command} "$mode"{extra} || exit',f'done >results/order_{tag}.jsonl']
-    lines += ['python -m checks.ordering_report'+(' --canonical' if canonical else ''),'~~~','']
+    lines += ['python -m checks.ordering_report'+(' --canonical' if canonical else '')+(' --external' if external else ''),'~~~','']
     (ROOT/'ORDERING.md').write_text('\n'.join(lines),encoding='utf8')
 
 
 if __name__=='__main__':
     p = ArgumentParser()
     p.add_argument('--canonical',action='store_true')
+    p.add_argument('--external',action='store_true')
     write(**vars(p.parse_args()))

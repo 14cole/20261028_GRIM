@@ -86,6 +86,29 @@ class Bonds(unittest.TestCase):
         self.assertFalse(scene.mesh.joined)
         np.testing.assert_array_equal(scene.mesh.block,labels)
 
+    def test_external_frame(self):
+        from .ordering import field
+        answers = []
+        for mode in ('blocked','labeled','shuffled'):
+            t,labels,_ = shape('pair',mode,819,same_rotation=True)
+            result = field(t,labels)
+            self.assertIn('joined bare PEC exterior',' '.join(result.diagnostics[0]['notes']))
+            answers.append(result.field)
+        for answer in answers[1:]:
+            np.testing.assert_allclose(answer,answers[0],atol=1.e-12,rtol=1.e-11)
+
+    def test_invisible_block_does_not_return(self):
+        from fullwave import solve
+        t,_,_ = shape('pair','blocked',819,same_rotation=True)
+        # An air-to-air block can even be open. A second pass over all
+        # input triangles would add it back and spoil the exterior.
+        triangles = np.concatenate([t,t[:1]+[0.,.5,0.]])
+        item = (triangles,np.arange(len(triangles))//len(t),('metal','invisible'))
+        blocks = {'metal':dict(minus='pec',plus='air'),'invisible':dict(minus='air',plus='air')}
+        record, = solve(item,[.83],[30.],blocks=blocks,options={'minimum':320},plan=True,progress=None)
+        self.assertGreater(record['dof'],0)
+        self.assertNotIn('Working frame from the joined',' '.join(record['notes']))
+
     def test_real_gap(self):
         a = box([0.]*3,[1.]*3)
         t = np.r_[a,a+[1.+1.e-7,0.,0.]]

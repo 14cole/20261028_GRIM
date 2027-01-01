@@ -1387,12 +1387,11 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         order = schedule(freq,data,diagnostics,world,r,tx_frame,opts.frequency_tolerance,cancel,progress,policy)
     if not plan and (opts.verify or opts.strict):
         radius = .5*float(np.linalg.norm(np.ptp(world.reshape(-1,3),axis=0)))
-    del world
-    if local is not None:
-        distance = (r+(r if tx_frame is None else tx_frame[0]))@local.origin
-        r,pol = local.apply(r,pol)
-        if tx_frame is not None:
-            tx_frame = local.apply(*tx_frame)
+    # Bind the observation frame on the first frequency that isn't restored.
+    # A bare metal union can change the working axes of the input mesh.
+    pending_alignment = True
+    if not opts.align or materials or tables:
+        world = None
     changes = np.zeros(shape,np.float32) if not plan and (opts.verify or opts.strict) else None
     difference = np.zeros_like(data) if changes is not None else None
     for i in order:
@@ -1412,6 +1411,28 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         if scene is None or dispersive or tables:
             specs,props = policy.at(ghz,blocks,materials) if tables else (blocks,materials or {})
             scene = _model(t, labels, names, specs, props, root, opts, cancel, ghz)
+        if pending_alignment:
+            pending_alignment = False
+            if (world is not None and scene is not None and scene.kind=='pec' and scene.mesh.joined
+                    and (specs is None or all(s=={'minus':'pec','plus':'air'} for s in specs.values()))):
+                # The buried triangles and their order should not decide the
+                # surface discretization. Recover the exterior from the
+                # original coordinates to avoid a rounded round trip.
+                exterior = prepare_pec(world,labels,weld=opts.weld_m,cancel=cancel)
+                t,local = align(exterior.triangles,opts)
+                labels = np.zeros(len(t),int)
+                scene = _model(t,labels,names,specs,props,root,opts,cancel,ghz)
+                scene.mesh.joined = True
+                if np.ptp(exterior.block):
+                    exterior.notes.append("Removed artificial block seams on the joined bare PEC exterior")
+                scene.mesh.notes[:0] = exterior.notes+["Working frame from the joined bare PEC exterior"]
+                del exterior
+            world = None
+            if local is not None:
+                distance = (r+(r if tx_frame is None else tx_frame[0]))@local.origin
+                r,pol = local.apply(r,pol)
+                if tx_frame is not None:
+                    tx_frame = local.apply(*tx_frame)
         if scene is None:
             if opts.chief_points:
                 raise ValueError("CHIEF needs a scattering boundary")

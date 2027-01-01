@@ -5310,3 +5310,17 @@ the revised fixed-angle shell comparison at seed 819 still moved
 3.7604 dB below the floor. The assembly was aligned before finding
 the exterior. Next choose its working frame from the exposed
 surface and check every channel on the same rotations.
+
+## Use exterior axes for a bare PEC union
+
+`python -m checks.ordering_report --canonical --external`. Thirty
+fixed-rotation comparisons now agree bitwise across blocked,
+shuffled and labeled versions. The blocked shell at seed 819 still
+differs from one solid box by 0.43216 dB in band and up to
+5.1675 dB below the floor, two weak misses. Linux AMD EPYC 9V74,
+one low-priority thread on a shared four-core quota, 3.5412 s
+and 77.5 MiB for the assembly, 0.4357 s for the comparison box.
+34 Linux tests passed across bonds, topology, checkpoint, frequency
+and alignment suites. Leave air-to-air and material simplifications
+alone. Next test refinement and compare these weak looks with an
+independent external calculation.

@@ -92,7 +92,18 @@ discarded triangle by winding. They must lie inside. A real gap
 does not supply a pair. This test cannot resolve arbitrary
 nonmatching contact edges. Perform the enclosed-shell test after
 ordinary Boolean unions too, since joining pieces can seal a cavity.
-See [shuffled STL contacts](results/ORDERING.md).
+For an entirely bare PEC union, rotate each surviving triangle
+to start with its lowest vertex index, order the faces and remove
+artificial block seams. With automatic alignment, repeat the union
+in the original coordinates. Compute the working axes from this
+exterior before rotating the illumination and receiver. This avoids
+orienting a symmetric body by a discarded face or quantizing it
+twice. As shown in [shuffled STL contacts](results/ORDERING.md),
+the shell in the paired trial changed by 5.5536 dB on shuffling
+in one weak direction. The reordered results using exterior axes
+agreed to the last stored bit. Independent re-triangulation of the
+same box still moved a weak result by 5.1675 dB at the coarse
+minimum. Consistency under permutation cannot demonstrate accuracy.
 
 The remesher marks rims, sharp dihedrals and block seams before refinement.
 It splits long edges, collapses independent short edges subject to a link

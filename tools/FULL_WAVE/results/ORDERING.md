@@ -82,9 +82,26 @@ For each seed require an identical single-box reference for all input orders. Co
 | shell | 817 | 0.36453 | 0 | 0.36453 | 0 | 0.00022286 | 0.36117 | 0 |
 | shell | 819 | 0.34775 | 3.7604 | 0.34775 | 3.7604 | 0.00015507 | 0.66024 | 4.4962 |
 
+## Same rigid transforms, external
+
+For each seed require an identical single-box reference for all input orders. Compare shuffled and labeled solutions to the blocked one. Give worst dB differences in band and below, and maximum absolute change in meters. The final columns compare all three solutions against the independently meshed box. [Fields and resource use](order_external.jsonl).
+
+| Case | Seed | Shuffled dB | Weak | Labeled dB | Weak | ΔF m | Box dB | Box weak dB |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| pair | 817 | 0 | 0 | 0 | 0 | 0 | 0.003437 | 0 |
+| pair | 819 | 0 | 0 | 0 | 0 | 0 | 0.02072 | 0.021098 |
+| opposite | 817 | 0 | 0 | 0 | 0 | 0 | 0.003437 | 0 |
+| opposite | 819 | 0 | 0 | 0 | 0 | 0 | 0.02072 | 0.021098 |
+| partition | 817 | 0 | 0 | 0 | 0 | 0 | 0.10498 | 0 |
+| partition | 819 | 0 | 0 | 0 | 0 | 0 | 0.21392 | 0.022752 |
+| brick | 817 | 0 | 0 | 0 | 0 | 0 | 0.028717 | 0 |
+| brick | 819 | 0 | 0 | 0 | 0 | 0 | 0.17848 | 0.023261 |
+| shell | 817 | 0 | 0 | 0 | 0 | 0 | 0.17663 | 0 |
+| shell | 819 | 0 | 0 | 0 | 0 | 0 | 0.43216 | 5.1675 |
+
 ## Repeat in tools/FULL_WAVE
 
-Use `5a9ed17` for initial and field_initial. Use `cf17bca` for fixed, field_fixed and paired. Canonical also sorts joined triangles and removes artificial PEC seams. Restore records to the same paths after changing revisions. Each invocation gets a new process.
+Use `5a9ed17` for initial and field_initial. Use `cf17bca` for fixed, field_fixed and paired. Canonical at `a129bc6` sorts joined triangles and removes artificial PEC seams. External also determines the alignment after contact recovery. Restore records to the same paths after changing revisions. Each invocation gets a new process.
 
 ~~~bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
@@ -107,5 +124,8 @@ done >results/order_paired.jsonl
 for mode in blocked shuffled labeled; do
   nice -n 19 python -m checks.ordering "$mode" pair opposite partition brick shell --same-rotation --fields --seeds 817 819 || exit
 done >results/order_canonical.jsonl
-python -m checks.ordering_report --canonical
+for mode in blocked shuffled labeled; do
+  nice -n 19 python -m checks.ordering "$mode" pair opposite partition brick shell --same-rotation --fields --seeds 817 819 || exit
+done >results/order_external.jsonl
+python -m checks.ordering_report --canonical --external
 ~~~
