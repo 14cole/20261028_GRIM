@@ -3781,3 +3781,18 @@ the original control. The measured external default was 6.70
 times slower, relative to an accuracy threshold it missed itself.
 Next include the revised comparator and recompute the threshold
 search on both controls. Do not equate either control with truth.
+
+## Recheck mirror symmetry with the public option
+
+[Public mirror runs](results/STRAIGHT.md) compare production
+`mirror_rings=true` with GHOST for eight cases. Worst angular
+difference through the floor 0.5133 dB over 2,264 samples. Worst
+of 56 weaker samples 2.1173 dB. No manual zeroing of the nulls.
+The 4-thread EPYC 9V74 capacitive disk took 17.328 s and
+1,273.4 MiB, reached 0.4977 dB through the floor and supplied the
+largest weak discrepancy. Retain the warnings. These cases do
+not justify suppressing alerts for difficult reactances.
+
+Run `python -m checks.ring_geometry_report results/straight.jsonl results/dihedral.jsonl results/ring_public.jsonl --collect`.
+Verified report regeneration from stored fields. Next review the
+end-to-end sweep including CLI and GRIM loading.

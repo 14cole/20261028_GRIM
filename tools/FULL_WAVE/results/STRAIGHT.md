@@ -21,7 +21,9 @@ Subdivide each original meridian segment uniformly at a specified maximum edge l
 
 ## Symmetry of the triangular supports
 
-Original alternates the diagonal from one meridian interval to the next. It preserves cyclic symmetry and can break mirror symmetry. Paired reflects the alternate wedges through their bisectors. The face count stays constant and the rotational group order halves. Centers replaces both triangles of a trapezoid with four triangles about their common centroid. Keep pole fans. The full rotational symmetry remains. The last two methods verify a material-preserving face permutation through a meridian ray. The symmetry checks are included in their times. None of the trials sets a scattered amplitude to zero after the solve. Each uses the shared BLAS dispatch from [POOL](POOL.md).
+Original alternates the diagonal from one meridian interval to the next. It preserves cyclic symmetry and can break mirror symmetry. Paired reflects the alternate wedges through their bisectors. The face count stays constant and the rotational group order halves. Centers replaces both triangles of a trapezoid with four triangles about their common centroid. Keep pole fans. The full rotational symmetry remains. The last two methods verify a material-preserving face permutation through a meridian ray. The symmetry checks are included in their times. None of the trials sets a scattered amplitude to zero after the solve. Each uses the shared BLAS dispatch from [POOL](POOL.md). Brief lower-priority geometry tests ran during the large disk trials.
+
+Public builds the four triangles directly in the solver with `mirror_rings=true`. Centers first builds the ordinary mesh and splits its diagonals in a separate pass. It also checks the entire permutation after that split. Expect a different face order.
 
 ## Cost and leakage
 
@@ -63,6 +65,14 @@ Wall s covers mesh preparation and all field evaluations. MiB is peak process RS
 | washer-inductive-mirror-original | 23,040 | 80 | 288 | 2.284 | 6.401 | 334.3 | 2.22e-14 | 6.067e-05 | 0.0004926 |
 | washer-inductive-mirror-paired | 23,040 | 40 | 576 | 4.080 | 11.897 | 558.0 | 3.07e-14 | 1.067e-15 | 8.661e-15 |
 | washer-inductive-mirror-centers | 45,600 | 80 | 570 | 7.282 | 21.980 | 846.1 | 4.83e-14 | 1.857e-15 | 1.508e-14 |
+| fin-mirror-public | 30,240 | 80 | 378 | 8.167 | 19.284 | 535.3 | 8.06e-14 | 3.895e-16 | 2.193e-15 |
+| duct-mirror-public | 29,520 | 80 | 369 | 8.942 | 24.252 | 534.6 | 8.73e-15 | 3.523e-16 | 2.443e-15 |
+| washer-mirror-public | 22,800 | 80 | 285 | 4.322 | 11.327 | 379.3 | 4.31e-14 | 1.46e-15 | 6.899e-15 |
+| skirt-mirror-public | 22,320 | 80 | 279 | 3.257 | 7.918 | 378.9 | 2.9e-14 | 1.05e-15 | 6.148e-15 |
+| channel-mirror-public | 28,560 | 80 | 357 | 4.324 | 10.548 | 492.5 | 1.6e-14 | 1.427e-14 | 1.205e-13 |
+| disk-loaded-mirror-public | 60,480 | 80 | 756 | 15.680 | 46.176 | 1327.9 | 4.66e-15 | 1.925e-16 | 1.921e-15 |
+| disk-capacitive-mirror-public | 60,480 | 80 | 756 | 17.328 | 50.989 | 1273.4 | 5.08e-14 | 2.834e-16 | 2.06e-15 |
+| washer-inductive-mirror-public | 45,600 | 80 | 570 | 11.007 | 33.873 | 848.1 | 3.38e-14 | 1.917e-15 | 1.557e-14 |
 
 ## Accuracy against GHOST
 
@@ -102,6 +112,16 @@ Wall s covers mesh preparation and all field evaluations. MiB is peak process RS
 | washer-inductive-mirror-original | 290 | 100.00% | 0 | 0.3135 | 0 | 0 | 0.04915 |
 | washer-inductive-mirror-paired | 290 | 100.00% | 0 | 0.3268 | 0 | 0 | 0.04971 |
 | washer-inductive-mirror-centers | 290 | 100.00% | 0 | 0.1759 | 0 | 0 | 0.03064 |
+| fin-mirror-public | 267 | 100.00% | 0 | 0.5133 | 0 | 2.03 | 0.001914 |
+| duct-mirror-public | 290 | 100.00% | 0 | 0.4324 | 0 | 0 | 0.006135 |
+| washer-mirror-public | 290 | 100.00% | 0 | 0.08378 | 0 | 0 | 0.001735 |
+| skirt-mirror-public | 290 | 100.00% | 0 | 0.3036 | 0 | 0 | 0.002567 |
+| channel-mirror-public | 290 | 100.00% | 0 | 0.1544 | 0 | 0 | 0.009689 |
+| disk-loaded-mirror-public | 290 | 100.00% | 0 | 0.1235 | 0 | 0 | 0.001223 |
+| disk-capacitive-mirror-public | 257 | 100.00% | 0 | 0.4977 | 0 | 2.117 | 0.002838 |
+| washer-inductive-mirror-public | 290 | 100.00% | 0 | 0.1759 | 0 | 0 | 0.03064 |
+
+The public option ran 8 cases. The worst of 2,264 samples through the floor differed by 0.5133 dB. Among 56 weaker samples the worst difference was 2.1173 dB. The maximum cross-polar leakage was 1.427e-14 m. Every case is a rotational shape with a principal mirror cut. A small cross field in that cut cannot establish accuracy at other angles or validate strong surface waves. The diagnostic alerts below still apply.
 
 ## Alerts and refusals
 
@@ -114,6 +134,9 @@ Wall s covers mesh preparation and all field evaluations. MiB is peak process RS
 * washer-inductive-mirror-paired. Surface waves may return from the rims. Check a finer mesh
 * washer-inductive-mirror-paired. Exterior fields fail to cancel inside the body (maximum 0.319 times the incident field). Check mesh resolution, resonances and material interfaces
 * washer-inductive-mirror-centers. Surface waves may return from the rims. Check a finer mesh
+* disk-capacitive-mirror-public. Surface waves may return from the rims. Check a finer mesh
+* washer-inductive-mirror-public. Surface waves may return from the rims. Check a finer mesh
+* washer-inductive-mirror-public. Exterior fields fail to cancel inside the body (maximum 0.36 times the incident field). Check mesh resolution, resonances and material interfaces
 
 ## Reproduce
 
@@ -160,5 +183,15 @@ python -m checks.restore_rings
   python -m checks.dihedral washer-inductive paired || exit
   python -m checks.dihedral washer-inductive centers || exit
 ) >results/dihedral.jsonl
-python -m checks.ring_geometry_report --collect results/straight.jsonl results/dihedral.jsonl
+(
+  python -m checks.dihedral fin public || exit
+  python -m checks.dihedral duct public || exit
+  python -m checks.dihedral washer public || exit
+  python -m checks.dihedral skirt public || exit
+  python -m checks.dihedral channel public || exit
+  python -m checks.dihedral disk-loaded public || exit
+  python -m checks.dihedral disk-capacitive public || exit
+  python -m checks.dihedral washer-inductive public || exit
+) >results/ring_public.jsonl
+python -m checks.ring_geometry_report --collect results/straight.jsonl results/dihedral.jsonl results/ring_public.jsonl
 ~~~

@@ -131,6 +131,18 @@ def write(files,collect):
         out.append(f"| {block(r)} | {r['above_floor']} | {r['pct_1dB']:.2f}% | {r['over_3dB']} | "
                    f"{r['worst_dB']:.4g} | {r['weak_over_3dB']} | {r['weak_worst_dB']:.4g} | "
                    f"{r['relative_complex_peak']:.4g} |")
+    public = [r for r in active if r['tag']=='mirror-public']
+    if public:
+        count = sum(r['above_floor'] for r in public)
+        weak = sum(r['looks'] for r in public)-count
+        out += ['',f"The public option ran {len(public)} cases. "
+                f"The worst of {count:,} samples through the floor differed by "
+                f"{max(r['worst_dB'] for r in public):.4f} dB. Among {weak} weaker samples "
+                f"the worst difference was {max(r['weak_worst_dB'] for r in public):.4f} dB. "
+                f"The maximum cross-polar leakage was {max(r['cross_m'] for r in public):.4g} m. "
+                'Every case is a rotational shape with a principal mirror cut. A small cross '
+                'field in that cut cannot establish accuracy at other angles or validate '
+                'strong surface waves. The diagnostic alerts below still apply.']
     notes = []
     for r in records:
         if r['case']=='refused':

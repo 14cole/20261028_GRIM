@@ -1166,6 +1166,13 @@ triangular pole fans alone. The fin's largest weak difference fell to
 292.7, 369.5 and 534.6 MiB on four EPYC 9V74 threads. The extra faces make
 this an explicit choice. No cross-channel field is overwritten.
 
+The [public mirror option](results/STRAIGHT.md#accuracy-against-ghost)
+was separately run on eight polygonal targets. The largest GHOST
+discrepancy was 0.5133 dB through the floor and 2.1173 dB below.
+The maximum absolute leakage at a principal-plane null was
+1.427 × 10⁻¹⁴ m. Two cases still warned of possible returning surface
+waves. The inductive washer also gave an interior cancellation alert.
+
 For each directly solved cyclic cut with scalar constitutive laws,
 the possible mirror planes include the rays through polygon corners
 and midpoints. Find the nearest such ray using the direction with
