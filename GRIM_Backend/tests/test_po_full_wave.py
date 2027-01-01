@@ -198,6 +198,38 @@ class FullWave(unittest.TestCase):
         strong = np.abs(exact[..., :2]) > 0.1 * np.abs(exact[..., :2]).max()
         self.assertLess(np.abs(level(field[..., :2]) - level(exact[..., :2]))[strong].max(), 1.0)
 
+    def test_sharp_edges_and_a_tip_return_what_ghost_says(self):
+        """The currents peak there. Without finer triangles the first would be 2.2% off, the second 0.7%."""
+        ghz, looks = np.array([1.5]), toward_radar(*np.arange(0.0, 181.0, 3.0))
+        for line, most in (([(0.0, 0.2), (0.1, -0.2), (0.0, -0.2)], 0.006),
+                           ([(0.0, 0.002), (0.15, 0.002), (0.15, -0.002), (0.0, -0.002)], 0.004)):
+            with self.subTest(line):
+                line = np.array(line)
+                body = round_body.RoundBody(np.array([0.0, 0.0, 1.0]), np.zeros(3), line,
+                                            np.zeros(len(line) - 1, int), 1.0, 0.0, 180)
+                exact = round_body.solved_fields(body, looks, ghz)
+                field, _unknowns = solved_fields(MeshShape(round_mesh(line, 144)), looks, ghz)
+                self.assertLess(np.linalg.norm(field - exact), most * np.linalg.norm(exact))
+
+    def test_only_edges_that_turn_outward_have_finer_triangles(self):
+        """Not the one in the corner of an L: no current peaks there."""
+        side, around = 0.05, 0.5 * np.array([(0, 0), (1, 0), (2, 0), (2, 1), (1, 1), (1, 2), (0, 2), (0, 1)])
+        at = lambda corners, z: [(*around[corner], z) for corner in corners]
+        ends = [at(corners, z) for z in (0.0, 0.5) for corners in (
+            (0, 1, 4), (0, 4, 7), (1, 2, 3), (1, 3, 4), (7, 4, 5), (7, 5, 6))]
+        walls = [each for a in range(8) for b in [(a + 1) % 8] for each in (
+            at((a, b), 0.0) + at((b,), 0.5), at((a,), 0.0) + at((b, a), 0.5))]
+        t = even(skin_of(MeshShape(np.array(ends + walls))), side).triangles
+
+        def heights(edge):
+            """Of the triangles with a side on this upright edge, over the wanted side."""
+            on = np.linalg.norm(t[..., :2] - edge, axis=2) < 1e-9
+            there = on.sum(axis=1) == 2
+            return np.linalg.norm(t[there][~on[there]][:, :2] - edge, axis=1) / side
+
+        self.assertLess(heights(around[0]).max(), 0.5)
+        self.assertGreater(np.median(heights(around[4])), 0.6)      # its ends lie on edges that turn outward
+
     def test_a_turned_body_returns_the_same_in_its_own_axes(self):
         shape, ghz = grown(OUTLINE, 24, 12, 6, 0.05), np.array([1.5])
         looks = toward_radar(20.0, 75.0, 160.0)

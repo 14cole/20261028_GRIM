@@ -575,45 +575,55 @@ average and not inside: that took a quarter off the error of a round body.
 The wanted side is 0.22 wavelengths. Where the body then has fewer than 12,000 unknowns, it is shorter, down to
 0.11. Frequencies within 5% of each other share their triangles.
 
+The currents peak along sharp edges that turn outward, at pointed tips and at corners, and even triangles cannot
+follow them there. So each triangle that touches such an edge is cut in two along it, at a third of its height.
+At a tip or a corner, where the angles around the point fall short of a full turn by more than half a radian,
+the sides that leave it are cut, also those along an edge. Sides shorter than 0.15 of the wanted one stay whole.
+This comes on top of the 12,000 unknowns. On a disk, a tube and a cone with a pointed tip at 1.5 GHz it took what is
+wrong to a quarter. Edges that turn inward, as at the foot of a fin, have no such peak and are not cut.
+
 ### Checks
 
 Against the exact solution of a sphere, 0.7 to 1.3 wavelengths across, level and phase are within 1.2%, also at its
 first resonance. A round body, 1 m long and 0.12 m wide with a pointed nose, was compared with GHOST's
-solution at 181 looks from nose to tail:
+solution at 361 looks from nose to tail:
 
 | Frequency | Unknowns | Average difference, VV / HH | Largest, VV / HH | Looks within 1 dB |
 | --- | --- | --- | --- | --- |
-| 1.5 GHz | 4,053 | 0.21 / 0.07 dB | 2.3 / 0.4 dB | 98% |
-| 3 GHz | 11,664 | 0.17 / 0.07 dB | 2.7 / 0.4 dB | 99% |
-| 5 GHz | 12,075 | 0.37 / 0.26 dB | 4.5 / 2.5 dB | 95% |
+| 1.5 GHz | 4,650 | 0.04 / 0.06 dB | 0.2 / 0.8 dB | 100% |
+| 3 GHz | 12,801 | 0.03 / 0.06 dB | 0.2 / 0.4 dB | 100% |
+| 5 GHz | 13,326 | 0.17 / 0.14 dB | 1.9 / 0.9 dB | 99% |
 
 Most looks that are over 1 dB off lie in nulls. The table under "Full wave" in the [guide](PO_SOLVER.md) has four vehicles
-with fins. Their references are moment-method solutions that are not part of GRIM, each with its own triangles.
-Where two of them agree within 0.5 dB, 26 of 7,807 looks were more than 3 dB off, by up to 8.1 dB. 21 of these lie
-8 dB or more below the lobe beside them. At 1.5 GHz two of the vehicles were also solved here with about three
-times as many unknowns: at least 98.5% of all looks changed by less than 3 dB, and 90% by less than 1 dB.
+with fins. Their references have sides of 0.11 wavelengths at 1.5 GHz and 0.16 at 3 GHz, cut twice at the edges,
+and the electric field equation alone: 22,044 to 64,938 unknowns. Of 11,539 looks above -40 dBsm 46 were 3 dB or
+more off, by up to 9.9 dB, and 96.5% were within 1 dB. Of all looks, deep nulls included, 99.4% were within 3 dB.
+
+A moment-method solver that is not part of GRIM and shares no code with it was run for three of the vehicles at
+3 GHz and for one at 1.5 GHz, on triangles of its own that were cut at the edges in the same way. 99.6% of 5,774 looks above
+-40 dBsm were within 3 dB of it and 96.8% within 1 dB. Without the cut in GRIM it was 96.6% and 78%.
 
 With coatings, spheres 0.9 wavelengths across are within 2% of the exact solution. The round body was compared with
 GHOST again, with the coatings of the example rocket, in ohm:
 
 | Coating | Frequency | Unknowns | Average difference, VV / HH | Looks within 1 dB | Within 3 dB |
 | --- | --- | --- | --- | --- | --- |
-| Magnetic, 15+89j, all over | 1.5 GHz | 8,184 | 0.30 / 0.08 dB | 97.0% | 99.4% |
-| Dielectric, 0+31j, all over | 1.5 GHz | 8,184 | 0.26 / 0.05 dB | 97.2% | 99.7% |
-| Magnetic on the front half | 1.5 GHz | 6,426 | 0.35 / 0.08 dB | 95.9% | 99.4% |
-| Magnetic in front, dielectric behind | 1.5 GHz | 8,142 | 0.32 / 0.07 dB | 95.9% | 98.9% |
-| Magnetic, 59+169j, all over | 3 GHz | 24,138 | 0.24 / 0.21 dB | 96.4% | 98.9% |
-| Magnetic on the front half | 3 GHz | 16,738 | 0.10 / 0.17 dB | 98.3% | 99.4% |
-| Magnetic in front, dielectric behind | 3 GHz | 21,258 | 0.12 / 0.12 dB | 99.4% | 100% |
+| Magnetic, 15+89j, all over | 1.5 GHz | 9,300 | 0.07 / 0.14 dB | 99.6% | 100% |
+| Dielectric, 0+31j, all over | 1.5 GHz | 9,300 | 0.04 / 0.07 dB | 99.9% | 100% |
+| Magnetic on the front half | 1.5 GHz | 7,239 | 0.07 / 0.14 dB | 99.3% | 99.9% |
+| Magnetic in front, dielectric behind | 1.5 GHz | 9,258 | 0.06 / 0.11 dB | 99.2% | 100% |
+| Magnetic, 59+169j, all over | 3 GHz | 25,602 | 0.17 / 0.17 dB | 97.2% | 99.0% |
+| Magnetic on the front half | 3 GHz | 17,731 | 0.14 / 0.06 dB | 98.9% | 99.6% |
+| Magnetic in front, dielectric behind | 3 GHz | 22,728 | 0.12 / 0.11 dB | 99.3% | 99.7% |
 
-A disk 2 wavelengths wide and 0.02 thick, as thin as a fin, was coated all over, on both faces or on one: 96 to
-100% of the looks were within 3 dB of GHOST. With 5-150j ohm, which absorbs next to nothing, 80% were, and 97% with
-sides of 0.035 wavelengths. Such a wave clings to the sharp edge.
+A disk 2 wavelengths wide and 0.02 thick, as thin as a fin, was coated all over, on both faces or on one: 95 to
+100% of the looks were within 3 dB of GHOST. With 5-150j ohm, which absorbs next to nothing, 84% were. Such a wave
+clings to the sharp edge.
 
 The finned rocket with coatings in the guide was compared with bempp-cl 0.4.2, which is not part of GRIM, on other
-triangles, 5,934 of them. For spheres that setup was within 0.3 dB of the exact solution, and within 1.3 dB
-with 75+188j ohm. With 1.3 times as many triangles here, 99.8 to 100% of the looks changed by less than 3 dB at
-1 GHz, and with 1.75 times as many 99.3 to 99.6% at 2 GHz.
+triangles, 7,720 of them, that were cut at the edges in the same way. For spheres that setup was within 0.3 dB of the exact
+solution, and within 1.3 dB with 75+188j ohm. Without the cut in GRIM 98.2 to 98.7% of the looks above -40 dBsm
+were within 3 dB of it, now 98.3 to 99.4%.
 
 The time that is told is reckoned from some of the triangles of the body itself, which are tried against
 all of them, and from a system of 3,200 unknowns. Runs with 10,000 to 22,000 unknowns took 0.8 to 1.4 times as
