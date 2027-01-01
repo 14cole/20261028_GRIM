@@ -9,6 +9,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 ## External controls and the comparison solver
 
 * [Offline check of the headline comparisons](ACCEPTANCE.md) — Rescore the main comparisons offline from retained complex amplitudes.
+* [Four-channel holdouts](BLIND.md) — Held-out shape and material tests with independent controls.
 * [All four polarizations on the supplied round-body angles](FAMILY_ANGLE.md) — All four channels at original fixture angles with independently refined meridians.
 * [Carry the round-body extrapolation over to narrow slots](ROUND_CHANGE.md) — Apply the selected second-order field formula to resonant slots.
 * [End-to-end test of the smooth PEC correction](RING_CUT.md) — Recompute weak returns with the public two-grid circular option.

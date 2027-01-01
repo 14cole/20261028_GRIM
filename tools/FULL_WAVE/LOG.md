@@ -7163,3 +7163,20 @@ volume directions. Test projected operator responses against a fresh
 FFT on every proposed column before adopting a faster test. Check
 complementary impedance walls against both duality and physical
 controls, including matched and almost matched walls.
+
+## Seal the independent references for the remaining holdouts
+
+The [reserved cases](results/BLIND.md) include four turned
+profiles and six oblique sphere-cluster experiments. Use
+`python -m checks.blind_report --controls` to replay control
+resolution changes. On Linux EPYC 9V74 with one worker per
+control sharing the host, the impedance flare changed most
+through −40 dB, 0.3752 dB in 32.79 s at 146.4 MiB. It also had
+the largest weak difference, 0.7988 dB. The six cluster controls
+agree very closely between truncations. Convergence is a check
+on the reference itself. Keep target settings frozen. The GHOST
+body preflight refused the hollow annulus because neither end
+of the generating curve touches the axis. Keep this recorded
+and construct a separate transmission control for this case
+without changing the hole. Do not run the 3-D solver against
+the ten cases until the production changes are settled.

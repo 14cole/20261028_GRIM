@@ -101,7 +101,7 @@ def write(only):
         'in that order. The Cartesian grid has 19 azimuths and five elevations. Use 380 '
         'complex values per run. Each sample counts, including every cross-polarized null.','',
         f'Linux x64 on {cpu} under a four-core quota. Fresh processes with the thread counts '
-        'given below. Other short tests and report generation shared the host. MiB gives peak RSS. '
+        'given below. Low-priority volume sweeps and development tests shared the host. MiB gives peak RSS. '
         'Use one joint reference peak per frequency. Band extends through −40 dB. '
         'ΔF is maximum absolute complex difference divided by that reference peak.','',
         '## Independent controls','',
