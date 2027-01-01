@@ -7005,3 +7005,22 @@ tensors. A synthetic test exercises both large and small
 per-cell changes. All 19 symmetry, mean response and file
 tests passed. Continue the long angular comparisons on the
 original predictor commit. Those materials never use this term.
+
+## Trial previous frequencies on repeated angular cuts
+
+Windows reruns 53170908557 and 53171115540 passed. The latter
+ran 636 quick, 11 long and 147 compatibility tests. Both native
+products matched the rebuild. At b0e92a1 compare six complete runs
+with 24 frequencies per target, analytic fields, nonzero weak samples
+and absolute leakage, in [VOLUME_CUTS](results/VOLUME_CUTS.md).
+CPU on a shared Linux EPYC 9V74 four-core quota with one worker
+fell from 133.109 to 107.388 s, 168.118 to 96.702 s and
+113.327 to 24.956 s. Largest peak RSS rose from 74.2 to
+97.0 MiB. Elapsed time increased on the first case. No cold retry.
+The largest change at a nonzero sample was below 2.31e−7 dB.
+This does not cure the coarse tilted ellipsoid. Both modes
+miss 192 main and 144 weak samples by over 3 dB. The largest
+errors are 6.6872 and 9.1623 dB with all frequencies flagged.
+Next install the bounded history, repeat and check automatic
+resolution on that cut. Also isolate the loss of symmetry when
+the nearest triangle is tied at an edge.
