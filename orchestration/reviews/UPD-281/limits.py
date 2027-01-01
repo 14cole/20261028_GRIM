@@ -3,8 +3,8 @@
 MESH holds triangles in meters or inches with the axis along z. One line for each mesh: the edges that PO takes, those that
 run around the axis, and how many pieces and inches each checkout leaves out. Edges only, nothing is solved.
 """
+import json
 import pathlib
-import pickle
 import subprocess
 import sys
 
@@ -15,7 +15,6 @@ def count(tree, meshes):
     sys.path[:0] = [str(tree), str(tree / "tools/GHOST")]
     from GRIM_Backend.po.calculation import mesh_estimate as m
     from GRIM_Backend.po.calculation.round_body import find_round_body
-    told = []
     for each in meshes:
         name, _, ghz = each.partition("@")
         t = np.load(name).astype(float)
@@ -25,8 +24,8 @@ def count(tree, meshes):
         kept = m._real_edges(edges, body, shape.triangles)
         away = np.cross(body.axis, edges.middle - body.foot)
         around = np.abs(np.einsum("ij,ij->i", edges.along, away)) >= 0.95 * np.linalg.norm(away, axis=1)
-        told.append((len(edges.length), int(around.sum()), len(edges.length) - len(kept.length), (edges.length.sum() - kept.length.sum()) / 0.0254))
-    sys.stdout.buffer.write(pickle.dumps(told))
+        print(json.dumps([len(edges.length), int(around.sum()), len(edges.length) - len(kept.length),
+                          float(edges.length.sum() - kept.length.sum()) / 0.0254]), flush=True)
 
 
 if __name__ == "__main__":
@@ -35,8 +34,8 @@ if __name__ == "__main__":
     else:
         trees = [each for each in sys.argv[1:] if "@" not in each]
         meshes = sys.argv[1 + len(trees):]
-        runs = [subprocess.Popen([sys.executable, "-W", "ignore", __file__, "one", tree, *meshes], stdout=subprocess.PIPE) for tree in trees]
-        found = [pickle.loads(run.communicate()[0]) for run in runs]
-        for mesh, *rows in zip(meshes, *found):
+        runs = [subprocess.Popen([sys.executable, "-W", "ignore", __file__, "one", tree, *meshes], stdout=subprocess.PIPE, text=True) for tree in trees]
+        for mesh in meshes:
+            rows = [json.loads(run.stdout.readline()) for run in runs]
             print(f"{pathlib.Path(mesh).name}: {rows[0][0]} pieces of edge, {rows[0][1]} around the axis; out "
-                  + ", ".join(f"{pathlib.Path(tree).name} {row[2]} ({row[3]:.1f} in)" for tree, row in zip(trees, rows)))
+                  + ", ".join(f"{pathlib.Path(tree).name} {row[2]} ({row[3]:.1f} in)" for tree, row in zip(trees, rows)), flush=True)

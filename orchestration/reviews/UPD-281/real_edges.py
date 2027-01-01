@@ -1,5 +1,5 @@
 """real_edges.py mesh FOLDER [CASE]              environment GMSH, LD_LIBRARY_PATH (gmsh 5)
-real_edges.py counts AFTER FOLDER
+real_edges.py counts AFTER FOLDER [CASE,...]
 real_edges.py looks AFTER FOLDER GHZ CASE[,...]
 
 What does the rule of UPD-281 take from real edges that lie close to the round skin, in irregular triangles by the mesh
@@ -17,7 +17,8 @@ import tempfile
 
 import numpy as np
 
-ROWS = {"3": (40, 0.8, 0.2), "6": (60, 0.5, 0.15), "10": (72, 0.45, 0.1), "18": (103, 0.3, 0.07)}
+ROWS = {"3": (40, 0.8, 0.2), "6": (60, 0.5, 0.15), "10": (72, 0.45, 0.1), "18": (103, 0.3, 0.07),
+        "3fine": (40, 0.8, 0.2), "10fine": (72, 0.45, 0.1)}         # by the rows for 3 and 10 GHz, but 0.15 in along the flat
 WIDTHS = (1.5, 3.0, 5.0)
 CASES = {f"flat{wide:g}_{row}": (wide, row) for row in ROWS for wide in WIDTHS}
 AZ = np.arange(-90.0, 90.01, 1.0)
@@ -37,6 +38,18 @@ def mesh(folder, case):
     for key, value in {"MeshSizeMin": least, "MeshSizeMax": size, "MeshSizeExtendFromBoundary": 1, "MeshSizeFromPoints": 0,
                        "Algorithm": 5, "MeshSizeFromCurvature": edges}.items():
         gmsh.option.setNumber("Mesh." + key, value)
+    if row.endswith("fine"):                                   # 0.15 in beside its two long edges, growing from there
+        field, near = gmsh.model.mesh.field, [tag for dim, tag in gmsh.model.getEntitiesInBoundingBox(deep - .01, -6, 39.9, deep + .01, 6, 70.1, 1)
+                                              if gmsh.model.occ.getMass(dim, tag) > 29]
+        gmsh.option.setNumber("Mesh.MeshSizeMin", min(least, 0.15))
+        gmsh.option.setNumber("Mesh.MeshSizeExtendFromBoundary", 0)
+        field.add("Distance", 1)
+        field.setNumbers(1, "CurvesList", near)
+        field.setNumber(1, "Sampling", 400)
+        field.add("Threshold", 2)
+        for key, value in {"InField": 1, "SizeMin": 0.15, "SizeMax": size, "DistMin": 0.1, "DistMax": 3 * size}.items():
+            field.setNumber(2, key, value)
+        field.setAsBackgroundMesh(2)
     solid = gmsh.model.getEntities(3)
     gmsh.model.mesh.generate(2)
     ids, xyz, _ = gmsh.model.mesh.getNodes()
@@ -61,13 +74,13 @@ def long_edges(edges, wide, m):
     return (np.abs(at[:, 0] - deep) < 0.01) & (np.abs(np.abs(at[:, 1]) - wide / 2) < 0.01) & (at[:, 2] > 40.01) & (at[:, 2] < 69.99)
 
 
-def counts(folder):
+def counts(folder, cases):
     from GRIM_Backend.po.calculation import mesh_estimate as m
     from GRIM_Backend.po.calculation.round_body import find_round_body
     for case, (wide, row) in CASES.items():
-        if (folder / f"{case}.npy").exists():
+        if case in cases and (folder / f"{case}.npy").exists():
             shape = m.MeshShape(m.to_axis_frame(drawn(folder, case) * IN))
-            taken = m.MeshBody(shape, bounces=1).edges_at([float(row)])
+            taken = m.MeshBody(shape, bounces=1).edges_at([float(row.removesuffix("fine"))])
             kept = m._real_edges(taken, find_round_body(shape.triangles, shape.skin), shape.triangles)
             before, after = (each.length[long_edges(each, wide, m)].sum() / IN for each in (taken, kept))
             turn = np.degrees(taken.angle[long_edges(taken, wide, m)] - np.pi)
@@ -117,4 +130,7 @@ if __name__ == "__main__":
     else:
         sys.path[:0] = [str(pathlib.Path(sys.argv[2]).resolve()), str(pathlib.Path(sys.argv[2]).resolve() / "tools/GHOST")]
         where = pathlib.Path(sys.argv[3])
-        counts(where) if sys.argv[1] == "counts" else looks(where, float(sys.argv[4]), sys.argv[5].split(","))
+        if sys.argv[1] == "counts":
+            counts(where, sys.argv[4].split(",") if len(sys.argv) > 4 else list(CASES))
+        else:
+            looks(where, float(sys.argv[4]), sys.argv[5].split(","))
