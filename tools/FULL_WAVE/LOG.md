@@ -3136,3 +3136,22 @@ replay the machine had less free disk than the requested cap. Cleared
 temporary copies of generated strips and trial currents after verifying
 the saved numerical records. Retained the physical sector and its
 reference solution. The higher-frequency aircraft controls are running.
+
+## Experimental corrected inverse
+
+The experimental driver `checks.defect_trial` leaves the accurate
+operator intact, using private reads for elimination and checking
+every column in the unshortened strips. Both symmetric and general
+matrices passed direct comparisons in memory, on disk and on packed
+disk. Also checked cancellation, a failed correction and a binding
+memory ceiling with `python -m unittest checks.test_defect -v`.
+The four Linux tests shared a short interval with the 7 GHz IVB case
+at low priority. A corrected sector takes additional memory. The
+sweep trial still uses the original preflight estimate. Its operational
+memory guard charges the retained arrays and residual loads.
+
+Next measure the physical Maxwell sector at four tolerances, then
+the seven 3/4 GHz sweeps, including the 3.5 GB stress case. This stage
+is first in `scratch/jobs5b.sh`, after the aircraft and material bands.
+Keep it experimental until the measurements and preflight support
+a release decision.
