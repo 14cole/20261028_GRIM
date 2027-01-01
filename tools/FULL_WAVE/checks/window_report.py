@@ -17,7 +17,7 @@ def write():
         grouped[r['kind'],r['ghz'],r['leaf'],r['width']].append(r)
     assert len(grouped)==6
     lines = ['# Sparse row windows for large systems','',
-        f'Linux x64, {cpu}, four-core quota. A fresh process per rectangle. '
+        f'Linux x64, {cpu}, four-core quota shared with development tests. A fresh process per rectangle. '
         'Prepare the same folded mesh and current selections as [the map tests](SELECTION.md). '
         'Use one serial loop or a four-worker pool per slab. Four workers use disjoint '
         'sets of test rows and share a source map. These are setup operations. '

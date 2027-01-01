@@ -96,6 +96,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Fine quadrature on x64](SIX.md) — Higher-order integration at different SIMD widths.
 * [Two-current integration profile](MATERIAL_KERNEL.md) — Avoiding repeated operations for coupled currents.
 * [Selecting the scatter path and radial denominator](SCATTER.md) — Current specialization, signed destinations and reciprocal square roots.
+* [Sparse row windows for large systems](WINDOWS_MAPS.md) — Fixed and variable sparse row windows across native workers.
 * [Locating active triangle halves before integration](SELECTION.md) — Restricting current maps and finding active triangles before integration.
 * [Assigning integration work to CPU cores](WORKERS.md) — Splitting physical triangle work across rows, columns or disjoint panels.
 * [Writing all symmetry sectors from one physical panel](ORBITS.md) — Shared worker dispatch and direct writes to all symmetry sectors.

@@ -107,6 +107,7 @@ GROUPS = [
         'MATERIAL_KERNEL':'Avoiding repeated operations for coupled currents',
         'COMBINED':'Complete sweeps combining CPU optimizations on the same meshes',
         'SCATTER':'Current specialization, signed destinations and reciprocal square roots',
+        'WINDOWS_MAPS':'Fixed and variable sparse row windows across native workers',
         'SELECTION':'Restricting current maps and finding active triangles before integration',
         'WORKERS':'Splitting physical triangle work across rows, columns or disjoint panels',
         'ORBITS':'Shared worker dispatch and direct writes to all symmetry sectors',

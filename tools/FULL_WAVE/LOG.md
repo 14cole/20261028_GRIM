@@ -5140,3 +5140,15 @@ keeping the last selection. Setup 13.871 ms for the latter,
 columns the simpler column version wins on total CPU. Test
 whether a fixed test map saves more, then measure complete solves.
 The thin-layer volume change is still in development.
+
+## Restrict the native row offsets to active faces
+
+`python -m checks.window_report` scores 144 measurements in
+results/WINDOWS_MAPS.md. Linux EPYC 9V74, shared four-core
+quota. Four workers, loaded 10 GHz and 117,800 columns, three
+passes per trial. Median time 3147.363 ms to 284.106 ms,
+peak 369.8 MiB, identical maps. Single worker fixed indexing
+was faster still at 42.250 ms. The kernel consumes only a
+part of a CSR map. Validate that contract separately, then
+check the effect on complete sweeps. Windows runs 53109654542
+and 53109880997 passed for 4b33ddf and 76c3735.
