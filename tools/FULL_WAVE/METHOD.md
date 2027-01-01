@@ -953,6 +953,15 @@ See `fullwave/bevel.py` and `python -m unittest checks.test_bevel`
 for closed-form volume and boundary checks on a coated prism,
 including both types of termination and reflection.
 
+In the [layered bicone test](results/BEVEL.md), changing only the
+outer termination changed the reference by up to 13.746 dB through
+the floor. Against the finer meridian control the 144-sided explicit
+flat cap reached 0.196 dB worst through the floor and 0.091 dB
+below. A similarly refined point differed by 1.601 dB and 14.655 dB.
+The two finer independent point controls were within 0.272 dB of
+each other below the floor. The weak misses on the pointed 3-D model
+remain a serious limitation.
+
 The code paths are in `fullwave/boundary.py`, `regions.py`, `miter.py`, `screens.py`,
 `assembly.py` and `native/fields.c`. Use `python -m unittest
 checks.test_boundary checks.test_regions checks.test_stacks checks.test_miter

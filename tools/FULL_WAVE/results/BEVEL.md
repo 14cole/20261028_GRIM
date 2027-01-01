@@ -17,6 +17,13 @@ The circular core has radius 96 mm with slope 0.1. Move both faces normally by 2
 | point-drawn-standard-72 | 30,024 | 8.195 | 546.3 | 4.19e-14 | 3.92e-16 |
 | point-automatic-fine-72 | 41,040 | 33.293 | 831.9 | 3.13e-14 | 6.51e-05 |
 | flat-automatic-fine-144 | 13,680 | 13.237 | 411.2 | 6.36e-15 | 1.64e-18 |
+| flat-G64 and G32 | – | 65.791 | 687.8 | – | – |
+| flat-drawn-fine-144 | 80,784 | 49.249 | 1228.9 | 4.86e-14 | 9.21e-16 |
+| flat-automatic-fine-72-mirror | refused | 0.340 | 78.8 | – | – |
+| point-G64 and G32 | – | 80.521 | 681.5 | – | – |
+| point-drawn-fine-144 | 80,784 | 47.226 | 1251.2 | 8.64e-14 | 6.9e-16 |
+| point-automatic-fine-72-mirror | 80,784 | 93.781 | 2565.2 | 9.33e-14 | 4.36e-16 |
+| point-automatic-fine-144 | 41,040 | 21.387 | 518.6 | 4.78e-14 | 6.52e-05 |
 
 ## Every co-polar sample
 
@@ -33,9 +40,22 @@ The second field sets the joint co-polar peak and the −40 dB floor. The weak c
 | point-drawn-standard-72 | point-G32 | 333 | 100.00% | 0 | 0.74599 | 125° HH | 2 | 5.0013 | 0.006628 |
 | point-automatic-fine-72 | point-G32 | 333 | 98.80% | 0 | 1.9904 | 125° HH | 2 | 15.526 | 0.006561 |
 | flat-automatic-fine-144 | flat-G32 | 337 | 100.00% | 0 | 0.44078 | 60° HH | 0 | 0.22443 | 0.005395 |
-| flat-G32 | point-G32 | 333 | 61.86% | 46 | 13.698 | 55° HH | 5 | 40.591 | 0.06567 |
+| flat-G32 | flat-G64 | 337 | 100.00% | 0 | 0.03317 | 122° HH | 0 | 0.0040958 | 0.0001609 |
+| flat-drawn-fine-144 | flat-G64 | 337 | 100.00% | 0 | 0.19621 | 60° HH | 0 | 0.090723 | 0.002921 |
+| point-G32 | point-G64 | 333 | 100.00% | 0 | 0.074105 | 123° HH | 0 | 0.27108 | 0.0001539 |
+| point-drawn-fine-144 | point-G64 | 333 | 98.80% | 0 | 1.6008 | 55° HH | 2 | 14.655 | 0.004791 |
+| point-automatic-fine-72-mirror | point-G64 | 333 | 98.80% | 0 | 1.0445 | 55° HH | 2 | 10.585 | 0.00389 |
+| point-automatic-fine-144 | point-G64 | 333 | 97.60% | 0 | 2.4988 | 55° HH | 2 | 18.265 | 0.007361 |
+| flat-automatic-standard-72 | flat-G64 | 337 | 100.00% | 0 | 0.81029 | 60° HH | 0 | 0.22522 | 0.0092 |
+| flat-drawn-standard-72 | flat-G64 | 337 | 100.00% | 0 | 0.63834 | 59° HH | 0 | 0.13584 | 0.005875 |
+| flat-automatic-fine-72 | flat-G64 | 337 | 100.00% | 0 | 0.57803 | 60° HH | 0 | 0.18492 | 0.006487 |
+| point-automatic-standard-72 | point-G64 | 333 | 97.60% | 0 | 2.3308 | 55° HH | 2 | 16.958 | 0.01115 |
+| point-drawn-standard-72 | point-G64 | 333 | 100.00% | 0 | 0.67968 | 55° HH | 2 | 5.2723 | 0.006754 |
+| point-automatic-fine-72 | point-G64 | 333 | 98.80% | 0 | 1.9241 | 55° HH | 2 | 15.797 | 0.006454 |
+| flat-automatic-fine-144 | flat-G64 | 337 | 100.00% | 0 | 0.459 | 60° HH | 0 | 0.22127 | 0.005509 |
+| flat-G64 | point-G64 | 333 | 61.86% | 46 | 13.746 | 125° HH | 5 | 40.84 | 0.06561 |
 
-The termination alone changes 46 samples by over 3 dB through the pointed model’s floor. The largest change there is 13.698 dB. Successive GHOST grids test convergence of the independent control. Flat and pointed results must each be scored against their own profile. The weak pointed result changes by over 3 dB between G16 and G32. Treat its weak differences as unresolved. The automatic point case also leaks cross polarization, even on the finer mesh. The explicit drawing with mirror planes largely removes this.
+The termination alone changes 46 samples by over 3 dB through the pointed model’s floor. The largest change there is 13.746 dB. Successive GHOST grids test convergence of the independent control. Flat and pointed results must each be scored against their own profile. The weak pointed result changes by over 3 dB between G16 and G32. Between G32 and G64 the weak maximum drops to 0.27108 dB. The finer drawn point still has large errors there. The automatic point case also leaks cross polarization, even on the finer mesh. The explicit drawing with mirror planes largely removes this.
 
 ## Bicone alerts
 
@@ -46,6 +66,11 @@ The termination alone changes 46 samples by over 3 dB through the pointed model�
 * point-automatic-fine-72. Long coating miter at a sharp edge. Check the modeled tip against the physical part
 * point-automatic-fine-72. Cross-polar leakage above −80 dB of peak at 80 mirror-plane directions. Try mirror_rings=true to preserve angular symmetry
 * flat-automatic-fine-144. Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh
+* flat-automatic-fine-72-mirror. Cyclic modes need complete, aligned polygon rings with uniform labels on every strip
+* point-drawn-fine-144. Exterior fields fail to cancel inside the body (maximum 0.178 times the incident field). Check mesh resolution, resonances and material interfaces
+* point-automatic-fine-72-mirror. Long coating miter at a sharp edge. Check the modeled tip against the physical part
+* point-automatic-fine-144. Long coating miter at a sharp edge. Check the modeled tip against the physical part
+* point-automatic-fine-144. Cross-polar leakage above −80 dB of peak at 80 mirror-plane directions. Try mirror_rings=true to preserve angular symmetry
 
 ## Finned rocket at 1.5 GHz
 
@@ -88,11 +113,20 @@ export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
   python -m checks.bevel_wave point automatic --ghz 1.7 --sides 72 --panels 32 --quality fine --threads 4 || exit
   python -m checks.bevel_wave flat automatic --ghz 1.7 --sides 144 --panels 32 --quality fine --threads 4 || exit
 ) >results/bevel_cones.jsonl
+(
+  OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -m checks.bevel_wave flat ghost --ghz 1.7 --sides 72 --panels 64 --quality standard --threads 1 || exit
+  python -m checks.bevel_wave flat drawn --ghz 1.7 --sides 144 --panels 64 --quality fine --threads 4 || exit
+  python -m checks.bevel_wave flat automatic --ghz 1.7 --sides 72 --panels 64 --quality fine --threads 4 --mirror || exit
+  OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -m checks.bevel_wave point ghost --ghz 1.7 --sides 72 --panels 64 --quality standard --threads 1 || exit
+  python -m checks.bevel_wave point drawn --ghz 1.7 --sides 144 --panels 64 --quality fine --threads 4 || exit
+  python -m checks.bevel_wave point automatic --ghz 1.7 --sides 72 --panels 64 --quality fine --threads 4 --mirror || exit
+  python -m checks.bevel_wave point automatic --ghz 1.7 --sides 144 --panels 64 --quality fine --threads 4 || exit
+) >results/bevel_checks.jsonl
 python -c "import numpy as np; from checks.large_pec import load; np.save('scratch/layer-survey-rocket-1.5.npy',load('layer-survey-rocket-1.5','cut_fields.csv')); np.save('scratch/layer-standard-rocket-1.5.npy',load('standard','mesh_layer_fields.csv'))"
 (
   python -m checks.legacy_measure rocket 1.5 --options '{"quality":"survey","algorithm":"symmetric","threads":4,"bevel_ratio":3}' --model '{"blocks":{"*":{"minus":"pec","plus":"air","layers":[{"material":"outer","thickness_m":0.002}]}},"materials":{"outer":{"eps":[2.72,-0.08],"mu":[1.15,-0.02]}}}' --save scratch/bevel-survey-rocket-1.5.npy --compare scratch/layer-survey-rocket-1.5.npy || exit
   python -m checks.legacy_measure rocket 1.5 --options '{"quality":"standard","algorithm":"symmetric","threads":4,"bevel_ratio":3}' --model '{"blocks":{"*":{"minus":"pec","plus":"air","layers":[{"material":"outer","thickness_m":0.002}]}},"materials":{"outer":{"eps":[2.72,-0.08],"mu":[1.15,-0.02]}}}' --save scratch/bevel-standard-rocket-1.5.npy --compare scratch/layer-standard-rocket-1.5.npy || exit
 ) >results/bevel_rocket.jsonl
-python -m checks.bevel_report --collect
-python -m checks.bevel_report
+python -m checks.bevel_report --larger --collect
+python -m checks.bevel_report --larger
 ~~~

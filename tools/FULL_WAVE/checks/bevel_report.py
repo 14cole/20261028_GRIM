@@ -156,8 +156,12 @@ def cones(rows,w):
         f"the pointed model’s floor. The largest change there is {change['worst_dB']:.5g} dB. "
         'Successive GHOST grids test convergence of the independent control. Flat and pointed '
         'results must each be scored against their own profile. The weak pointed result '
-        'changes by over 3 dB between G16 and G32. Treat its weak differences '
-        'as unresolved. The automatic point case also leaks cross polarization, even '
+        'changes by over 3 dB between G16 and G32. '+
+        (f"Between G32 and G64 the weak maximum drops to "
+         f"{score(fields['point-G32'],fields['point-G64'])['weak_worst_dB']:.5g} dB. "
+         "The finer drawn point still has large errors there. " if top==64 else
+         "Treat its weak differences as unresolved. ")+
+        'The automatic point case also leaks cross polarization, even '
         'on the finer mesh. The explicit drawing with mirror planes largely removes this.','',
         '## Bicone alerts','',*(remarks or ['None.'])]
     return lines

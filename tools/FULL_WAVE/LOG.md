@@ -4356,3 +4356,15 @@ Linux passed with the installed NumPy and the later build in
 scratch/versions. Catalog passed. Include the offline check in
 Windows CI. Next finish the larger laminate controls and use
 the measured assembly and factor costs to target the longest jobs.
+
+## Finer control for the pointed and flat coating terminations
+
+Generated [BEVEL.md](results/BEVEL.md) with `python -m
+checks.bevel_report --larger --collect`. Stored fields rescore.
+At 1.7 GHz, the two independent pointed GHOST controls differ at
+most 0.27108 dB below the floor. The 144-sided drawn fine point
+still differs by 14.655 dB at worst there and by 1.6008 dB
+above. The flat version differs by 0.090723 dB and 0.19621 dB.
+Do not use the bevel to remove a physical point. The models have
+very different returns. Catalog passed. Next study meridian grading
+and near quadrature there. The finite element trials have started.
