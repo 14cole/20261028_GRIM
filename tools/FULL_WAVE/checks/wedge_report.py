@@ -33,7 +33,7 @@ def write(collect):
     controls = {name:lookup(name + '-G64') for name in ['flat','point']}
     lines = ['# Resolving the coating near a buried ridge', '',
         f'Linux x64 on {cpu}, four-core quota, four native and BLAS workers. A fresh process '
-        'per case with some brief low-priority development work on the same host. Wall time '
+        'per case with low-priority one-thread validation runs on the same host. Wall time '
         'from the 3-D solve through scoring and saving fields, process peak RSS in MiB.', '',
         'Use the explicitly drawn two-interface [coated bicone](BEVEL.md) at 1.7 GHz. '
         'Keep the piecewise planar surfaces, mirror-plane subdivision and ordinary '

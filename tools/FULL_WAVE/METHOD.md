@@ -1562,6 +1562,15 @@ interval and 3.64 dB for transmission. Neither solve issued an
 alert. A normal job removes such an air boundary before assembly.
 This diagnostic isolates the behavior of the discrete equations.
 
+Sampling the projected position of a buried metal ridge is also
+[unreliable on its own](results/WEDGE.md). In the 144-sided
+explicit transmission model it cut the largest in-band error from
+4.519 to 0.20054 dB and the worst weak error from 23.263 to
+1.6941 dB. In the 72-sided model the same rule increased those
+errors from 0.67968 to 2.5617 dB and from 5.2723 to 18.153 dB.
+Changing the near tolerance alone to 0.001 left the latter plain
+mesh at 0.67157 and 5.1638 dB. Keep this an experiment.
+
 #### Metal ridge at the base of a bevel
 
 A flat cap adds triangles to the outer surface. On each of these

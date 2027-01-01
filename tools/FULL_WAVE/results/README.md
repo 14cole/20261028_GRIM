@@ -45,6 +45,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Compression sensitivity of the two-current surface](RANKS.md) — Effects of block width and local rank thresholds on impedance fields.
 * [Loaded skin and explicit layer on the finned body](COATING.md) — Keep the local surface model separate from the resolved dielectric.
 * [Sharp layer at the fin root](MITER.md) — Corner offsets, physical displacement and resource limits.
+* [Resolving the coating near a buried ridge](WEDGE.md) — Sampling at the projected metal rim inside a layered point.
 * [Closing a physical layer over a ridge](CAPS.md) — Prisms over a conducting ridge with a regularized tangential field.
 * [The material at a sharp edge](BEVEL.md) — Flat ridge caps and pointed miters with separate independent meridians.
 * [Sensitivity of a resolved 2 mm coating on fins](MESH_LAYER.md) — Coating sensitivity to resolved corners and independent mesh size changes.

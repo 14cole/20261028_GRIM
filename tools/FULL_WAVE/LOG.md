@@ -5568,3 +5568,16 @@ air transmission solve missed by 3.6433 dB. A slope of 1 gave
 0.0694 dB with the same ordinary prism formulation. Keep these
 prototypes outside the package. Next test the intermediate
 profile with real material, then evaluate the acute-edge warning.
+
+## Vary the placement of rings opposite the metal ridge
+
+`python -m checks.wedge_report --collect`. In 17 transmission
+tests, projection cut the 144-side maximum from 4.519 dB to
+0.20054 dB. Costs were 30.309 s and 809.6 MiB or 35.157 s
+and 876.3 MiB on the Linux EPYC 9V74 shared four-core quota,
+four workers. At 72 sides the maximum went up from 0.67968 to
+2.5617 dB and the worst weak error exceeded 18 dB. Tighter near
+integration did little there. Keep the rule for experiments
+only. Check acute material edges in explicit as well as offset
+geometries. Continue conical caps, real-material control cases
+and full polarization rescores.
