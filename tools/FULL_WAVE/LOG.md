@@ -3079,3 +3079,31 @@ shared the host with the current disk control. The existing Windows
 workflow also runs on changes to the bundler or sample inputs.
 All steps at 566b71a passed. Compare the new quick-run ZIP hash
 with that printed on Linux for the same commit.
+
+## Disk LU and seven impedance comparisons
+
+The interrupted session completed the full 4 GHz direct and compressed
+sweeps before this restart. Rechecked the seven records by regenerating
+[INVERSE](results/INVERSE.md) from the saved complex amplitudes. Rebuild it
+with `python -m checks.inverse_report results/inverse.jsonl`. The original
+survey mesh is common to all methods at each frequency. At 4 GHz the
+disk-backed dense solve took 561.92 s, basic compressed 77.39 s, reduced
+84.64 s and packed 87.67 s. Their largest deviations from the dense
+solution were below 0.001 dB through the floor and 0.004 dB below it.
+Leave child compression off by default. It helped at 3 GHz and cost more
+at 4 GHz. The thin-wall warning still applies. The test measures only
+the change from solving and integrating on that mesh.
+
+[Windows at 80a3efc](https://github.com/14cole/20261028_GRIM/actions/runs/53058497424)
+passed 285 quick tests, nine long tests, catalog and native rebuilds.
+The SHA-256 printed by `python -m unittest checks.test_standalone -v`
+was `03f09517d0eb07ed0555ce5a59588d8c4ae0d2c98b6bc82f23deac084df55ef5`
+on both Linux and Windows for this revision.
+
+On resumption the frozen sector trials started in `scratch/jobs5a.sh`,
+then conservative budget replay, higher PRIME frequencies and
+material bands. `scratch/jobs5b.sh` is queued for the coating controls,
+delivered edge order, external mesh variations, finer controls and
+the direct mirror implementation. Do not rerun finished groups.
+Keep incomplete records in scratch. Next check the stationary reactions
+and choose a strategy for larger impedance systems.

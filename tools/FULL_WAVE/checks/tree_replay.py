@@ -22,7 +22,7 @@ from .tree_data import load,audit
 QUARTERS = {'quarter':'current','q2':'two','q3':'tri','qsvd':'svd3','qnorm':'norm'}
 LEAVES = {'dense25':2500,'dense5':5000,'dense10':10000,'denseAuto':10000,
           'denseMixed':10000,'denseCost':10000}
-KERNELS = ('panels','wide','single','column','ldl','lu','medium','packed256','packed768')
+KERNELS = ('panels','wide','single','column','ldl','lu','medium','packed256','packed768','responses')
 
 
 @contextmanager
@@ -102,7 +102,9 @@ def alternative(h,variant,details,*,minrows=800,shape=3.,batch=96):
             stack.enter_context(patch.object(blocked,'substitute',panels))
             stack.enter_context(patch.object(blocked,'decompose',decompose))
         # Freeze the threshold used by the original, pre-tuning control.
-        threshold = 768 if variant in ('ldl','packed256','packed768') else 1536
+        if variant=='responses':
+            stack.enter_context(patch.object(h.cfg,'compress_joins',True))
+        threshold = 768 if variant in ('ldl','packed256','packed768','responses') else 1536
         stack.enter_context(patch.object(reciprocal,'MIN_SIZE',10**9 if variant=='lu' else threshold))
         if variant=='single':
             stack.enter_context(patch.object(blocked,'_PRODUCT_WORK',1_280_000_000))
@@ -155,6 +157,8 @@ def run(path,variant,label,reference,profile,minrows,shape,batch):
                 profile=stats.factor_detail,times=stats.seconds,projected=stats.residual,
                 row_id=h.cfg.budget.row_interpolation,reductions=rows,
                 packed=h.cfg.budget.reciprocal)
+    if variant=='responses':
+        info['responses'] = h.cfg.budget.responses
     if profile:
         info['instrumented'] = True
         records = ProfileStats(clock).stats

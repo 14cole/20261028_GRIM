@@ -85,6 +85,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Spatial bands through a join and substitution](CHAIN.md) — Effects of column bands on the parent rank and factor.
 * [Replaying a full physical symmetry sector](TREES.md) — Frozen physical sectors, full residuals and recompression timing.
 * [Low-rank incident fields within a direct factor](RESPONSE.md) — Reduce distant inverse images while constructing a symmetric join.
+* [Testing compressed child solves on complete sweeps](INVERSE.md) — Bounded low-rank child solves against direct sweeps and a full-row check.
 * [Strip boundaries and diagonal thresholds on complete problems](CUTS.md) — Diagonal thresholds and nonuniform partitions through all sectors.
 * [When to merge the row strips](EARLY.md) — Disk savings and extra work from merging before factorization.
 * [Precision of temporary matrix storage](PACKING.md) — Reduced-precision scratch files and lifted field differences.
