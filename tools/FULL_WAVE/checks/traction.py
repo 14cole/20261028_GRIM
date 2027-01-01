@@ -99,7 +99,7 @@ def xyz(p,r,pol,x,field,internal,threads):
     assert np.all(abs(sign)==1)
     tic = perf_counter()
     vec = evaluate(t,p.k,normals(t)*sign[:,None],p.electric,p.magnetic,x,internal)
-    values = dict(field=field)
+    values = dict(field=field.copy())
     for label,g in vec.items():
         a = np.einsum('id,diab->iab',v,g)
         b = g-v.T[:,:,None,None]*z[None]
@@ -107,6 +107,18 @@ def xyz(p,r,pol,x,field,internal,threads):
         values[label+'_length'] = np.linalg.norm(np.stack([channels(c) for c in b]),axis=0)
     return values,dict(derivative_s=perf_counter()-tic,reprojection=err,
                        directions=len(v),storage=x.nbytes)
+
+
+def restore(values,az,el,ghz,detail):
+    """Move all complex reactions from the solver frame to the input origin."""
+    if 'working_origin_m' not in detail:
+        return
+    r = solver.frame(az,el)[0]
+    k = 2.*np.pi*1.e9*ghz/solver.C0
+    phase = np.exp(1j*k*((r+r)@detail['working_origin_m']))[:,None]
+    for v in values.values():
+        if np.iscomplexobj(v):
+            v *= phase
 
 
 @contextmanager

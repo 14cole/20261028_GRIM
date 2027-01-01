@@ -11,7 +11,7 @@ from .baseline import fixture
 from .matched_report import restore
 from .large_pec import load
 from .metrics import report
-from .traction import collect
+from .traction import collect,restore
 
 
 LIST = {'IVA':(1,2,3),'IVB':(1,),'IVC':(1,2),'rocket':(1.5,3.,4.),'loaded':(1.5,)}
@@ -58,6 +58,7 @@ def run(case,number,plan):
     archive = dict(az=az)
     errors = {}
     for tag,v,x in zip(grids,values,stages,strict=True):
+        restore(v,az,np.zeros_like(az),ghz,out.diagnostics[0])
         np.testing.assert_allclose(v['field'],x,atol=1.e-10*abs(x).max(),rtol=0.)
         archive.update({tag+'_'+k:w for k,w in v.items()})
         errors[tag] = {}

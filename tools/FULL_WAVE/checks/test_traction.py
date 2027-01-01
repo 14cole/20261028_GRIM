@@ -57,6 +57,32 @@ class Traction(TestCase):
         for v in a.values():
             np.testing.assert_allclose(v,derivative(t,k,j,x),atol=1.e-10)
 
+    def test_offset(self):
+        from orchestration.checks.full_wave.bodies import box
+        from fullwave import solve
+        from fullwave.files import frame
+        from fullwave.materials import C0
+        from .traction import collect,restore
+        az = np.array([0.,53.,127.,-53.])
+        el = np.full(4,19.)
+        shift = np.array([.218,-.5,1.7])
+        size = np.array([.048,.035,.026])
+        t = box(-size,size)
+        opts = dict(threads=1,minimum=60,angular_interpolation=False,interior_points=0)
+        series = []
+        for origin in (np.zeros(3),shift):
+            results,stats = [],[]
+            with collect(None,results,stats):
+                data = solve(t+origin,[.78],az,[el[0]],progress=None,options=opts)
+            v, = results
+            restore(v,az,el,.78,data.diagnostics[0])
+            np.testing.assert_allclose(v['field'],data.field[:,0,0],atol=1.e-13)
+            series.append(v)
+        factor = np.exp((4j*np.pi*.78e9/C0)*(frame(az,el)[0]@shift))[:,None]
+        for label,raw in series[0].items():
+            expected = raw*factor if np.iscomplexobj(raw) else raw
+            np.testing.assert_allclose(series[1][label],expected,atol=2.e-10,rtol=2.e-9)
+
     def test_transparent(self):
         t = np.eye(3)[None,:,:]
         x = np.arange(6).reshape(3,2).astype(complex)

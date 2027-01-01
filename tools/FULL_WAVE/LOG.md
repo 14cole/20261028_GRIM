@@ -7543,3 +7543,15 @@ recorded counters. They describe the entire VM and do not correct
 or normalize any time. Checked counter deltas, no-data handling
 and the Linux sampler. The committed five-case study is complete.
 Continue delivery, same-grid PEC at 10 GHz and the loaded cases.
+
+## Restore the original phase on every experimental traction
+
+The pilot had kept a reference to the output array before the
+solver applied its translation. That would have left derivatives
+in the working frame for a displaced body. Keep a separate copy
+and explicitly rephase all complex outputs. The earlier 24 pair
+runs all have zero working origins. Added a three-coordinate
+displacement test on a box. The three traction tests pass. The
+public solver is unchanged. Next compare normal displacements
+for an explicit interface with the exact radius derivative and
+retain both the angular and phase-sensitive results.

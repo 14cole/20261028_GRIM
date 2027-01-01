@@ -8,7 +8,7 @@ import numpy as np
 from fullwave import solve
 from . import gaps
 from .metrics import report
-from .traction import collect
+from .traction import collect,restore
 
 
 def pair(kind,mm):
@@ -44,6 +44,7 @@ def run(kind,mm,level,threads,plan):
     d, = result.diagnostics
     v, = values
     f = result.field.reshape(-1,4)
+    restore(v,np.repeat(az,len(el)),np.tile(el,len(az)),ghz,d)
     np.testing.assert_allclose(v['field'],f,atol=1.e-10*abs(f).max(),rtol=0.)
     np.savez(Path('scratch')/f'traction-{label}.npz',az=az,el=el,reference=truth,**v)
     def err(a,b):
