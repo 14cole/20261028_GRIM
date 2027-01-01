@@ -788,10 +788,39 @@ operator or magnetic unknown. In assembly each region has its own
 support and Green function, even when its material occupies several
 disjoint volumes. Equal media merge at the requested frequency. A
 material identical to air with no remaining surfaces returns a zero
-field. The homogeneous surface equation here assumes positive real
-parts, passive loss and isotropic bulk parameters. For close-to-air
+field. Use passive isotropic bulk parameters. For close-to-air
 material, subtraction of equivalent currents can magnify relative
 errors. The shortest material wavelength controls the common mesh.
+
+#### Lossy sign changes
+
+For each nonpositive real coefficient require strictly negative
+imaginary part. For k = k₀√(εμ) select Im k ≤ 0. With double-negative
+material the real wavenumber then points against the energy flow.
+Use the original complex ε and μ in the two field operators. Disable
+frequency interpolation. A local planar screen supplements sizing
+by the magnitude of the bulk index.
+
+Let nᵢ² = εᵢ μᵢ. For a TM wave put (p,q) = (ε₁,ε₂), and for TE use
+(μ₁,μ₂). With β the tangential wavenumber divided by k₀, set
+
+~~~text
+β² = (q² n₁² − p² n₂²) / (q² − p²)
+gᵢ = √(β² − nᵢ²)
+q g₁ + p g₂ = 0
+~~~
+
+Skip identical coefficients. Refuse near complements within 10⁻¹⁰
+relative to the larger magnitude. Require Re gᵢ > 0 on both sides
+and test the unsquared equation to 10⁻⁷ relative to the sum of
+the term magnitudes. Count a root with |Im β| ≤ 0.35 Re β toward
+the shortest mesh wavelength. Refuse Re β above 6 for such roots.
+Flag a relative difference below 2% between ε₁μ₂ and ε₂μ₁ as a
+possible cancellation. These screens in [regions.py](fullwave/regions.py)
+cannot estimate the error of an edge or cavity field. The
+[complex controls](results/NEGATIVE.md) found a 30.7% normalized
+field error in a nearly matched sphere even on the finest grid tested.
+Always warn the caller.
 
 #### A transparent reference
 

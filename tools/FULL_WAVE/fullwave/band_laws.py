@@ -54,8 +54,8 @@ class Windows:
 def inspect(f,blocks,materials,root,cancel=None):
     """Characterize only simple lossy media and scalar sheets or skins in air.
 
-    Every bulk permittivity and permeability must remain passive and have
-    positive real part. Disable material interpolation for the entire sweep
+    Interpolate only passive bulk materials with positive real parts.
+    Disable material interpolation for the entire sweep
     on a possible topology or transparent-reference transition. Tables are
     interpolated linearly, so the endpoints bound the real components on
     each segment. Evaluate the actual requested samples for discrete tests.
@@ -74,7 +74,7 @@ def inspect(f,blocks,materials,root,cancel=None):
     # Limit large changes in the material parameters even inside a
     # linear segment. The unit of a tabulated frequency is Hz here.
     def table(key,name,path):
-        nonlocal slope
+        nonlocal slope,cause
         if not isinstance(path,(str,Path)):
             raise ValueError("Use a file name for a material table")
         t = tables[key,name] = read_table(Path(root)/path)
@@ -89,6 +89,8 @@ def inspect(f,blocks,materials,root,cancel=None):
         for a,body,b in zip(first,t.data,last):
             check(cancel)
             y = np.r_[a,body[inside],b]
+            if key=='bulk' and np.any(y.real<=0.):
+                cause = "A bulk table crosses a sign change. Check each frequency directly"
             if hi>lo:
                 # Use the real part as a lower bound on magnitude.
                 denom = np.minimum(y[:-1].real,y[1:].real)
@@ -106,15 +108,19 @@ def inspect(f,blocks,materials,root,cancel=None):
             e,m = table('bulk',name,spec['table'])
         else:
             e,m = map(np.asarray,bulk(spec,lo,root))
-        if np.any(e.real<=0.) or np.any(m.real<=0.):
-            raise ValueError("Surface transmission requires positive real relative eps and mu")
+        signed = np.any(e.real<=0.) or np.any(m.real<=0.)
+        if signed:
+            from .materials import require_damping
+            require_damping(e,m)
+            cause = "Sign-changing media require direct frequencies and separate surface-wave checks"
         if np.any(abs(e-1.)+abs(m-1.)<=THRESHOLD):
             cause = "A material approaches air. Keep all frequencies for the transparent reference"
         if any(np.any((e==other_e)&(m==other_m)) for other_e,other_m in media):
             cause = "Material regions coincide. The interface layout can change"
         media.append((e,m))
         index = max(index,float(np.sqrt(abs(e*m)).max()))
-        loss = min(loss,float(np.min(-e.imag/e.real-m.imag/m.real)))
+        if not signed:
+            loss = min(loss,float(np.min(-e.imag/e.real-m.imag/m.real)))
     if index>3.:
         cause = "High bulk index. Check the interior wavelength at every frequency"
     for name,spec in blocks.items():

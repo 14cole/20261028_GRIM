@@ -472,7 +472,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         raise ValueError("CHIEF currently requires a closed PEC or opaque impedance skin")
     ratio = (max(wave_factor((values*sheet_scale(scene))[free],True),wave_factor(values[~free],False))
              if laws is None else laws.planned_ratio)
-    screen = None
+    screen = signed_media = None
     stronger = False
     reactive = laws.hard if laws is not None else any(
         (v.imag*376.73>200 and v.real*376.73<100) or
@@ -488,6 +488,12 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         material_index = max(float(np.sqrt(abs(eps*mu))) for name,(eps,mu) in scene.materials.items()
                              if name in used)
         ratio *= material_index
+        signed_media = regions.surface_modes(regions.sides(scene.boundaries),scene.materials)
+        if signed_media is not None:
+            if screen is not None or laws is not None or options.prism_intervals is not None:
+                raise ValueError("Sign-changing regions need homogeneous transmission surfaces without "
+                                 "sheets, impedance or prism_intervals")
+            ratio = max(ratio,signed_media['index'])
     if mesh_index is not None:
         ratio = max(ratio,mesh_index)
     cyclic = scene.profile is not None
@@ -712,6 +718,12 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if (scene.kind=='opaque' or attached or layered_wall) and (
             laws.matched if laws else np.any(abs(values[~free]-1)<.03)):
         alerts.append("Nearly matched impedance. Small backscatter can be dominated by discretization error")
+    if signed_media is not None:
+        alerts.append("Lossy material with a nonpositive real coefficient. Surface waves and corners "
+                      "can require more refinement. Check an independent solution")
+        if signed_media['nearly_matched']:
+            alerts.append("Nearly matched wave impedances at a sign change. A physical null can be "
+                          "hidden by faceting and cancellation error")
     if region:
         if screen is not None:
             alerts.append("Conducting sheet in a material model. Check rim currents and resonances under refinement")
@@ -935,6 +947,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         info['power_plan'] = power_plan
     if laws is not None:
         info['surface_law'] = laws.describe()
+    if signed_media is not None:
+        info['sign_changing_media'] = signed_media
     if stronger:
         info['reactive_minimum'] = minimum
         info['notes'].append("Raised the resolution minimum for a reactive sheet in a material region")

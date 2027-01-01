@@ -4893,3 +4893,20 @@ and 0.7188 dB. Two intervals gave 1.844 s, 85.9 MiB and 0.7288 dB.
 See results/PRISM_API.md for phase-sensitive differences and cross
 leakage. Next assess non-spherical and large shells. The fine bevel
 has reached strip 48.
+
+## Lossy sign-changing regions and the local interface wave
+
+Windows run 53106703323 passed the prism build. Added a direct
+surface option for nonpositive real scalar coefficients with loss.
+Screen TE and TM roots, raise sampling, always alert and refuse
+extreme modes or unsupported couplings. Disable response interpolation.
+Fixed the separate CSV preload check on direct sweeps. Both CSV routes
+now have tests. Eight tests passed in checks.test_negative and
+checks.test_material_bands. Rebuild results/NEGATIVE.md with
+`python -m checks.negative_report`. Linux EPYC 9V74, four-core quota,
+one lower-priority thread alongside coating and validation jobs.
+The electric layer reached 0.8327 dB worst in 40.197 s and 349.2 MiB.
+The nearly matched solid at fine resolution still missed by 1.531 dB,
+30.7% in complex amplitude, in 70.667 s and 822.7 MiB. See the full
+CSV including the exploratory 3.688 dB failure. Next score the large
+beveled coating, the early memory refusal and warning calibration.

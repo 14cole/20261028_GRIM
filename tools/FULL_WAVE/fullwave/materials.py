@@ -122,6 +122,15 @@ class TableInput:
     data: Table
 
 
+def require_damping(eps,mu):
+    """For a sign change, take the absorbing branch and avoid a lossless interface pole."""
+    for values,name in ((eps,'permittivity'),(mu,'permeability')):
+        z = np.asarray(values)
+        if np.any((z.real<=0.)&(z.imag>=0.)):
+            raise ValueError(f"Zero or negative real {name} needs measured loss (negative imaginary "
+                             "part). Lossless sign changes and zero coefficients are unsupported")
+
+
 def prepare_tables(frequencies, blocks, materials, root, cancel):
     """Check every requested frequency before meshing. Never edit the input maps."""
     from .topology import check
@@ -150,11 +159,9 @@ def prepare_tables(frequencies, blocks, materials, root, cancel):
         if set(spec)!={'table'}:
             raise ValueError("Supply a bulk CSV alone or specify eps and mu")
         entry = load(spec['table'],'bulk')
-        data = entry.data
-        for component in data.data:
-            check(cancel)
-            if np.any(np.interp(frequencies*1.e9,data.hz,component.real)<=0.):
-                raise ValueError(f"The table for {name} needs positive real eps and mu at every frequency")
+        check(cancel)
+        require_damping(*(np.interp(frequencies*1.e9,entry.data.hz,component)
+                          for component in entry.data.data))
         props[name] = dict(table=entry)
 
     specs = blocks

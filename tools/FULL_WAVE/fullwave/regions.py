@@ -9,7 +9,7 @@ from scipy.sparse import coo_matrix, csr_matrix, hstack, vstack
 
 from .assembly import fluxes, Operator
 from .boundary import opaque_maps
-from .materials import bulk
+from .materials import bulk, require_damping
 from .symmetry import sectors, flux_sectors
 from .topology import (Mesh, index, orient, edge_index, contacts, normals,
                        check, winding, signed_volume, norm)
@@ -19,14 +19,63 @@ def sides(specs):
     return [(spec['minus'], spec['plus']) for spec in specs]
 
 
+def surface_modes(pairs,media):
+    """Screen the local planar TE and TM dispersion relations for sign changes.
+
+    Write tangential wavenumber as k0 b. Enforce both decaying roots and
+    check the original equation after solving the squared relation.
+    """
+    names = {name for p in pairs for name in p if name!='pec'}
+    signed = sorted(name for name in names if any(x.real<=0 for x in media[name]))
+    if not signed:
+        return None
+    poles = []
+    bound = 1.
+    match = False
+    for a,b in sorted({tuple(sorted(p)) for p in pairs if 'pec' not in p}):
+        if a==b or not (a in signed or b in signed):
+            continue
+        e,m = media[a]
+        f,n = media[b]
+        if abs(e*n-f*m)<.02*max(abs(e*n),abs(f*m)):
+            match = True
+        k1,k2 = e*m,f*n
+        for p,q,pol in ((e,f,'TM'),(m,n,'TE')):
+            if p.real>0 and q.real>0:
+                continue
+            scale = max(abs(p),abs(q))
+            p,q = p/scale,q/scale
+            if abs(p+q)<1.e-10:
+                raise ValueError(f"Almost complementary {pol} coefficients at {a}/{b}. "
+                                 "The interface wave cannot be resolved reliably")
+            if p==q:
+                continue
+            z = (q*q*k1-p*p*k2)/((q-p)*(q+p))
+            g,h = np.sqrt(complex(z-k1)),np.sqrt(complex(z-k2))
+            if not (np.isfinite(g) and np.isfinite(h)):
+                raise ValueError("A surface-wave estimate overflowed. Check material scales")
+            if (min(g.real,h.real)<=0. or
+                    abs(q*g+p*h)>1.e-7*(abs(q*g)+abs(p*h))):
+                continue
+            beta = np.sqrt(complex(z))
+            if abs(beta.imag)>.35*beta.real:
+                continue
+            bound = max(bound,float(beta.real))
+            poles.append(dict(interface=[a,b],polarization=pol,index=float(beta.real),
+                              attenuation=float(abs(beta.imag))))
+    if bound>6.:
+        raise ValueError(f"Bound interface wave needs {bound:.2f} times free-space resolution. "
+                         "The sign-changing material is outside the validated mesh range")
+    return dict(regions=signed,nearly_matched=match,index=bound,planar_modes=poles)
+
+
 def media_at(materials, root, ghz):
     found = {'air': (1.+0j, 1.+0j)}
     for name, spec in materials.items():
         if not name or name in ('pec', 'air'):
             raise ValueError("The material names air and pec are reserved")
         eps, mu = bulk(spec, ghz, root)
-        if eps.real<=0 or mu.real<=0:
-            raise ValueError("Surface transmission requires positive real relative eps and mu")
+        require_damping(eps,mu)
         found[name] = eps, mu
     return found
 

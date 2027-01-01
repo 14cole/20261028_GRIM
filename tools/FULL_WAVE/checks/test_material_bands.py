@@ -54,7 +54,13 @@ class MaterialBands(unittest.TestCase):
             self.assertTrue(np.all(result.field[:,:,1]==0))
             self.assertFalse(result.diagnostics[2]['mesh_reused'])
             table.write_text(header+'.6,2,-.08,1,0\n.61,-2,-.05,1,0\n.62,2,-.08,1,0\n')
-            with self.assertRaisesRegex(ValueError,'positive real'):
+            result = solve(**args,options=OPTIONS)
+            self.assertTrue(all(d['frequency_policy']['direct_reason'] for d in result.diagnostics))
+            self.assertIn('sign_changing_media',result.diagnostics[1])
+            self.assertNotIn('sign_changing_media',result.diagnostics[2])
+            self.assertGreater(result.diagnostics[1]['dof'],0)
+            table.write_text(header+'.6,2,-.08,1,0\n.61,-2,0,1,0\n.62,2,-.08,1,0\n')
+            with self.assertRaisesRegex(ValueError,'needs measured loss'):
                 solve(**args,options=OPTIONS)
 
     def test_rapid_change(self):

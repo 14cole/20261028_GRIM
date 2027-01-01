@@ -87,6 +87,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 
 * [x64 instruction set checks](PORTABLE.md) — Baseline CPU execution in emulation and comparison with vector paths.
 * [Source-panel SIMD](WIDE.md) — Vectorization across source triangles.
+* [Passive materials with a nonpositive real coefficient](NEGATIVE.md) — Lossy sign-changing scalar solids, layers and interface waves.
 * [Parallel evaluation of damped waves](DAMPED.md) — Absorbing media and evanescent factors.
 * [Fine quadrature on x64](SIX.md) — Higher-order integration at different SIMD widths.
 * [Two-current integration profile](MATERIAL_KERNEL.md) — Avoiding repeated operations for coupled currents.

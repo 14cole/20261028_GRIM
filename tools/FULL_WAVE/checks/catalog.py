@@ -97,6 +97,7 @@ GROUPS = [
     ('Assembly kernels and processor paths', {
         'PORTABLE':'Baseline CPU execution in emulation and comparison with vector paths',
         'WIDE':'Vectorization across source triangles',
+        'NEGATIVE':'Lossy sign-changing scalar solids, layers and interface waves',
         'DAMPED':'Absorbing media and evanescent factors',
         'SIX':'Higher-order integration at different SIMD widths',
         'MATERIAL_KERNEL':'Avoiding repeated operations for coupled currents',

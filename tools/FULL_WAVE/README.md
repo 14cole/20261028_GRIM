@@ -300,6 +300,18 @@ matrix. Use fixed input files throughout a sweep.
 Examples include [a resistive plate](examples/sheet.json)
 and [its table](examples/resistance.csv).
 
+A uniform scalar solid or coating can have a nonpositive real part
+of ε or μ if that property has a strictly negative imaginary part.
+For example, use `{"eps":[-2.4,-0.38],"mu":1}`. This trial uses direct
+frequencies, the absorbing root and a planar surface-wave check. It
+always raises a warning. Use `--verify` and an independent control,
+especially if the wave impedances almost match. Mesh refinement
+alone did not resolve a near null in [the sphere tests](results/NEGATIVE.md).
+Lossless sign changes, extreme interface waves and combinations
+with impedance, sheets, volume grids or `prism_intervals` are refused.
+Supply measured dispersion over a band. The loader checks loss at
+the requested frequencies and does not test causality.
+
 If every material is nearly air and the model has only transmission
 interfaces, the solver computes a second field with air throughout.
 It subtracts the numerical leakage of that problem. The extra solve
