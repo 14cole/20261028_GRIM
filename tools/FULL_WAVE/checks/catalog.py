@@ -78,6 +78,7 @@ GROUPS = [
         'MOVED':'Shifting the same narrow band relative to two volume grids',
         'HIGH_CONTRAST':'The volume grid against both sphere theory and surface transmission',
         'LONG_WAVE':'Charge cancellation and conditioning at small electrical sizes',
+        'SHEET_LIMIT':'Comparing loaded cycle bases on sheets and a three-way conductor edge',
         'KRYLOV':'Volume iteration, memory use and short recurrences',
         'VOLUME_TIME':'Forecasting iteration counts before allocating the volume grid',
         'RECURRENCE':'High contrast and near cancellation in volume iteration',

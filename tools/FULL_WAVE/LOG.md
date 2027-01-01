@@ -6420,3 +6420,16 @@ and portable zip check. Prior Windows run on `c67cba0` passed
 quick, long, compatibility and both build checks. Run the six
 remaining radial, warped and graded NPZ fields after real-basis
 trials. Continue the graded Bempp sheet and main sweeps.
+
+## Compare loop coordinates for resistive sheets
+
+Extend the small-body investigation to resistive sheets. Use the
+sheet-current jump to reduce the air sphere series with the Riccati
+Wronskian. The PEC limit and the independent radial determinant
+agree in the overlap (`checks.loaded_report_low.check_series`).
+Run `python -m checks.loaded_loops NAME KA METHOD` for each
+combination in `checks/loaded_report_low.py` on one worker. Measure
+impedance-aware tree construction with and without reordering
+incident halves and compare to a dense SVD that isolates the
+loaded currents. Retain every complex field. No production change
+yet. Continue the main sweep, the folded sheet and Windows tests.
