@@ -5267,3 +5267,18 @@ hybrid and sheet cells plus the ten blocked and tiling tests passed
 with the older wheels. The 17 volume and subcell tests also passed
 on NumPy 2.3.5 and SciPy 1.17.0. See README for commands. Added a
 compatibility step at the end of the existing Windows workflow.
+
+## Shuffled anonymous contacts and hidden cavities after a union
+
+Added `checks.ordering` with four deterministic order and orientation
+seeds. Run each of shuffled, blocked and labeled with no extra flags,
+then `python -m checks.ordering blocked shell --fields --seeds 816 817`.
+With e60f714 all 28 valid shuffled cases were refused. All 56 blocked
+or labeled cases joined, but all eight hollow assemblies retained a
+shielded interior, giving 11.11% excess area and 3.70% excess volume.
+All 60 invalid cases were refused. At 0.83 GHz the rotated shell gave
+0.3007 dB worst against an independent rectangular exterior. Linux
+EPYC 9V74, one low-priority worker on shared four-core quota, solve
+1.6482 s, control 0.3661 s, process peak 76.2 MiB. The control has
+its own discretization error. Next recover coincident internal patches
+only when the remaining surface and both sides of each patch check out.
