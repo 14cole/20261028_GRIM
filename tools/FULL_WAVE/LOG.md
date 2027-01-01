@@ -6700,3 +6700,16 @@ checked against eight double-precision directions. Wrote
 to the four-worker shape repeats. The plan recovered all 75,024
 currents. No production change yet. Next compare laminate normals
 and verify anisotropic static polarizabilities on tilted bodies.
+
+## Evaluate exact rotations of labeled input skins
+
+[Compare all receive amplitudes](results/DUAL_ORBITS.md) under
+one, three, twelve and twenty-four transformations of the same
+input sphere. Three cyclic frames reduced the worst main error
+for the strong material to 0.3102 dB and the single shell to
+1.3424 dB. The coarse two-layer case still missed by 3.7205 dB.
+The larger group did little for main samples. Near air the weak
+misses at k₀a = 0.02 survive even the larger group. Retain the
+small group for a public test with orientation checks. Also
+measure a volume formulation where polarization follows the
+actual material contrast directly.
