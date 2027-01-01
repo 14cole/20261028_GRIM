@@ -590,6 +590,20 @@ absolute per-sample bound. The later dense configurations
 forecast over 23 GiB at 3 GHz and over 47 GiB at 4 GHz. They
 stopped after planning on the 16 GiB host.
 
+[First boundary variations](results/NORMAL_MOTION.md) test
+whether a normal displacement toward the input surface can undo
+error from remeshing. Across the three size settings it resolved
+14 main errors above 3 dB and caused 5. The largest error increased.
+We left the original fields unchanged.
+
+A related [translation check](results/TRANSLATION.md) evaluates
+the exact identity for moving the whole scatterer. With the
+parallel component and 3 dB threshold it caught all 25 main
+and 27 weak misses on these closed PEC controls. It also
+flagged 1,622 main and 50 weak samples within 1 dB. That is
+promising for locating trouble but requires further tests on
+asymmetric assemblies.
+
 ## Decisions from the prototypes
 
 See [the complete experiment tables](results/INVESTIGATION.md) and raw

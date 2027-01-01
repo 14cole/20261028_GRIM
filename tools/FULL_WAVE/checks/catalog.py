@@ -143,6 +143,7 @@ GROUPS = [
     }),
     ('Model decisions and numerical checks', {
         'ENRICHMENT':'Larger current spaces on fixed faces and warnings against independent fields',
+        'TRANSLATION':'Testing a translation identity on each PEC co-polar response',
         'NORMAL_MOTION':'Surface shape derivatives with full currents and signed remeshing distances',
         'INVESTIGATION':'Initial equation, basis, quadrature and linear algebra choices',
         'PROBES':'False resonances, hard skins and limits of interior point tests',

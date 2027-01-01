@@ -140,6 +140,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 ## Model decisions and numerical checks
 
 * [Enrich the current on fixed faces](ENRICHMENT.md) — Larger current spaces on fixed faces and warnings against independent fields.
+* [Using translation as a check on monostatic fields](TRANSLATION.md) — Testing a translation identity on each PEC co-polar response.
 * [First variation of the field with a moving PEC boundary](NORMAL_MOTION.md) — Surface shape derivatives with full currents and signed remeshing distances.
 * [Preselection measurements](INVESTIGATION.md) — Initial equation, basis, quadrature and linear algebra choices.
 * [Interior continuation and a hard impedance](PROBES.md) — False resonances, hard skins and limits of interior point tests.

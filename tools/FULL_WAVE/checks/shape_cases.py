@@ -33,7 +33,7 @@ def key(name,ghz,size):
     return f"{name}-{ghz:g}-{size}"
 
 
-def run(name,ghz,size,plan,threads):
+def run(name,ghz,size,plan,threads,*,observer=None):
     assert ghz in CASES[name]
     t,az,el,truth,body = test_body(name,ghz)
     start,work = perf_counter(),process_time()
@@ -59,6 +59,8 @@ def run(name,ghz,size,plan,threads):
     begin = perf_counter()
     r,pol,field,x,unfold = solve_currents(p,v,b,threads)
     after = perf_counter()
+    if observer is not None:
+        return observer(p,r,field,x,unfold,truth,az,el,start,work,begin,after,common)
     result,h,shift = evaluate(p,scene.mesh.triangles,r,x,field,unfold,body)
     scale = None
     if name=='ball':

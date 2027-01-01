@@ -7449,3 +7449,17 @@ the returned grids 5.1391e−6 dB. The two terminal variants paired
 against their uncached equivalents met the complex limit on every
 grid. Implement the adaptive version with bounded storage and a
 fallback to the original tolerance. Score the completed shape runs.
+
+## Test longitudinal and full-vector translations on three mesh sizes
+
+[Normal perturbations](results/NORMAL_MOTION.md) on 36 closed-PEC
+problems reduced main errors above 3 dB from 25 to 16 and increased
+the maximum from 6.6116 to 6.7823 dB. Reject the correction. The
+[translation diagnostic](results/TRANSLATION.md) with a 3 dB
+threshold along the ray found all 25 main and 27 weak failures,
+with 1,622 false flags within 1 dB in band and 50 on weak looks.
+Example on the 2 GHz large can, EPYC 9V74 one low-priority worker,
+22.04 s, 325.5 MiB, worst main 1.2247 dB and weak 2.7405 dB.
+Three analytic, symmetry and independent moment tests passed.
+Try the diagnostic on other geometries. First check the volume
+changes and score the reserved cases as measured.

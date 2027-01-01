@@ -189,7 +189,7 @@ def write(inputs,collect):
         '| case | method | main | % ≤1 dB | >3 | max dB | weak | >3 | max weak dB | cross m | ΔF |',
         '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|',*tests,'',
         '## Repeat from tools/FULL_WAVE','',
-        'Use the reference checkout and GHOST for data generation, then','',
+        'Use the reference checkout and GHOST to generate the control fields.','',
         '~~~bash','export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1',
         'python orchestration/checks/full_wave/bodies.py ../.. scratch/fixtures',
         'for q in fin duct; do python -m checks.ghost_compare "$q" --prepare || exit; done',
