@@ -3888,3 +3888,21 @@ direct result. See `python -m checks.panel_report` and the linked
 repeats. The catalog checks passed. Next test a guarded compression
 of partially separated strips on the full operator and measure
 its effect on later factors.
+
+## Guard short coordinates before a full trial
+
+Put the double-precision Gram method in `fullwave.coordinates`.
+Charge for the right factor, regularized Gram, shortened projection
+and lifting work. Estimate the extra error from casting and solving
+the triangular system. Check the lifted columns with a fresh
+signed projection. Retain the near data, and contribute directly
+integrated validation rows to the normal residual sketch exactly
+once, even on fallback. The public solver does not select this
+path yet. Use `checks.coordinate_trial` for a complete comparison.
+
+`python -m unittest checks.test_coordinates -q` passed on Linux.
+Checked a rank-deficient R, two strip orders, three tolerances,
+insufficient rank, memory denial, an injected bad projection and
+cancellation. The revised 1.5 GHz baseline finished. It is visibly
+closer than the first revision on both controls. Keep scoring it at
+the same thresholds while the higher frequencies run.
