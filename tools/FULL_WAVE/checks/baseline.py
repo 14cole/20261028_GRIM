@@ -16,15 +16,18 @@ from orchestration.checks.full_wave import bodies
 
 ROOT = Path(__file__).resolve().parents[3]
 REV = '9f3ea0a0147df0587cea2e44eb8eae80a0510d09'
+REVISED = 'e84b8b4638921963881225dba30fc8de76e9ad83'
 sys.path[:0] = [str(ROOT), str(ROOT/'tools/GHOST')]
 
 
-def load():
-    folder = Path('scratch/baseline')
+def load(revision=REV):
+    if revision not in (REV,REVISED):
+        raise ValueError('Choose a pinned comparison commit')
+    folder = Path('scratch/baseline' if revision==REV else 'scratch/revised')
     (folder/'native').mkdir(parents=True, exist_ok=True)
     name = 'full_wave.windows-amd64.dll' if sys.platform == 'win32' else 'full_wave.linux-x86_64.so'
     for file in ['full_wave.py', 'native/'+name]:
-        blob = subprocess.check_output(['git', 'show', REV+':GRIM_Backend/po/calculation/'+file])
+        blob = subprocess.check_output(['git', 'show', revision+':GRIM_Backend/po/calculation/'+file])
         (folder/file).write_bytes(blob)
     spec = importlib.util.spec_from_file_location('baseline', folder/'full_wave.py')
     module = importlib.util.module_from_spec(spec)
@@ -52,8 +55,10 @@ def main():
     p.add_argument('--limit', type=float, default=11., help='GiB, allocation guard')
     p.add_argument('--compare')
     p.add_argument('--save')
+    p.add_argument('--revised',action='store_true',help='Use the second pinned comparator')
     args = p.parse_args()
-    base = load()
+    revision = REVISED if args.revised else REV
+    base = load(revision)
     from GRIM_Backend.po.calculation.mesh_estimate import MeshShape
     t, az, el, truth = fixture(args.name, args.ghz)
     r, _, _ = bodies.looks_of(az, el)
@@ -79,7 +84,7 @@ def main():
     if args.compare:
         truth = np.load(args.compare)[:, :2]
     scores = score(field[:, :2], truth) if truth is not None else {'truth': 'pending'}
-    report('baseline', start, name=args.name, ghz=args.ghz, rev=REV, dof=system.size,
+    report('baseline', start, name=args.name, ghz=args.ghz, rev=revision, dof=system.size,
            factor=args.factor, side=side, mesh_s=made-start, fill_s=filled-made,
            factor_s=factored-filled, fields_s=done-factored, **scores)
     if args.save:

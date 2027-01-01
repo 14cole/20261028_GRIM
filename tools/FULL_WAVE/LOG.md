@@ -3609,3 +3609,23 @@ passed the quick and long suites, the archive check and the two
 byte comparisons. Next check how RAM and disk use change for the
 relaxed inverse on the largest panel sizes. The external comparison
 and two finer controls still have priority on this host.
+
+## Pin the changed comparator
+
+The specified comparator branch reached
+`e84b8b4638921963881225dba30fc8de76e9ad83`. The Python solver
+changed after the previous object comparison. Both native files
+were unchanged. The revised default has different edge sizing
+and a lower magnetic share. Retain the first revision as a
+historical comparison and add a second run with the same test
+harness, limits and controls. No comparator implementation is
+copied into the solver. `python -m checks.baseline rocket 4 --plan
+--revised --limit 13.25` and the corresponding 3 and 1.5 GHz plans
+all fit. These were brief low-priority mesh estimates during the
+earlier resolution sweep. Both plan and solve now have a second
+pin selectable with `--revised`. The serial queue includes the
+three new defaults in `revised` and six further settings in
+`revised_scale`. Next prepare scores against both controls.
+
+[Windows 7ae1bcb](https://github.com/14cole/20261028_GRIM/actions/runs/53077767002)
+passed including the new right-coordinate experiments.

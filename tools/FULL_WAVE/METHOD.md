@@ -174,6 +174,19 @@ comparison. Four weaker 4 GHz samples changed by more than 3 dB.
 These differences are with respect to a finer solution from the same
 code. They cannot establish the accuracy of that solution.
 
+A later comparator, `e84b8b4638921963881225dba30fc8de76e9ad83`,
+changes the Python entry point. The native libraries match the
+first pin. Keep both data sets. The option `--revised` selects
+the later external revision in `checks.baseline` and `checks.equal`.
+It has its own ignored working directory. No part of the external
+solver is used in FULL_WAVE.
+
+~~~bash
+git fetch --depth=1 --filter=blob:none --no-tags origin e84b8b4638921963881225dba30fc8de76e9ad83
+git diff --raw --abbrev=12 9f3ea0a0147df0587cea2e44eb8eae80a0510d09 e84b8b4638921963881225dba30fc8de76e9ad83 -- ../../GRIM_Backend/po/calculation/{full_wave.py,native/full_wave.linux-x86_64.so,native/full_wave.windows-amd64.dll}
+python -m checks.equal 4 1 --plan --revised --limit 13.25
+~~~
+
 ## Decisions from the prototypes
 
 See [the complete experiment tables](results/INVESTIGATION.md) and raw
