@@ -4760,3 +4760,16 @@ pointwise test. No holdout data has been scored here yet.
 including the differing angular neighborhoods for a fixed source
 and monostatic illumination. Next report the two controls for
 the dense size study when the 4 GHz job completes.
+
+## Reduce the work to dispatch a small integration slab
+
+A second sparse-map experiment fills row starts only for the
+triangles visited by the native test loop. Keep a full workspace
+for addressing. The original source ordering, triangle order and
+duplicate selections are retained. The partial test maps are
+private to this loop and cannot be passed to a generic CSR routine.
+`python -m unittest checks.test_row_windows` passed both tests,
+including exact native matrix comparison under one and four
+workers. Next time these options in randomized orders on the large
+meshes, including setup, memory and worker startup. The second
+baseline is processing 31,953 currents at 4 GHz.
