@@ -105,6 +105,17 @@ comparison with explicit volume interfaces and checks on rotated,
 nested and overlapping solids. The method can refuse cuts that leave
 slivers, inconsistent junctions or gaps too small for the side tests.
 
+[Explicit interface controls](results/ORDERED_SOLIDS.md) compare
+five rectangular cuts against a separate partition of space at
+every distinct input coordinate. The largest standard difference
+through the cutoff was 0.035434 dB on the isotropic cases and
+0.33315 dB with unequal principal values. The weaker discrepancies
+on these examples stayed below 0.18 dB. A concentric example with
+two layers and a PEC core differed from the exact series by up to
+0.12925 dB at standard settings. The directional example originally
+failed with an apparent overlap. The signed cell integrals below
+resolved it without changing the geometry.
+
 For ordered solids retain the directed classification through the
 winding check. An enclosed air pocket need not be the unbounded
 medium. Find the connected PEC boundaries after cutting, with the

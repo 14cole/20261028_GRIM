@@ -6119,3 +6119,15 @@ Fourier product discrepancies below 4e−16 under emulation. Rebuilt
 both libraries twice using Zig. Catalog, bundle and offline audit
 passed. Next close the overlap controls and test internal wavelength
 selection for volume materials.
+
+## Score explicit overlapping solids on full cuts
+
+`python -m checks.ordered_report` compares the ordered geometry
+with five independent partitions of space and a layered PEC sphere
+series. Worst standard discrepancies through the reference cutoff
+were 0.035434 dB for the isotropic boxes, 0.33315 dB with principal
+values and 0.12925 dB for the sphere. Each finite sample including
+weaker returns met 1 dB. Keep the initial directional refusal and
+the successful repeat using clipped cell volumes. Windows started
+run 53138217959 at `8c33384`. Next decide the volume wavelength
+policy after the fine pulse and resolution runs.
