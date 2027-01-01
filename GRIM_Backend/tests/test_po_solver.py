@@ -1445,7 +1445,7 @@ class PoSolver(BuildFiles):
         for path in (*source.glob("*.exo"), *source.glob("*.csv")):
             shutil.copy(path, self.dir / path.name)
         script = runpy.run_path(str(source / "solve_headless.py"))
-        self.enter("rocket.exo", frequencies="10", azimuths="0,60,90,270")
+        self.enter("rocket.exo", frequencies="6", azimuths="0,60,90,270")
         page.units.setCurrentIndex(page.units.findData(script["UNITS"]))
         for block, material in script["MATERIALS"].items():
             if material:
@@ -1724,17 +1724,17 @@ class PoSolver(BuildFiles):
             self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.4 m")
             going_on.set()
             self.look()
-        # The flat sides lie 0.2 * (1 - cos(7.5 degrees)) = 1.71 mm below the round: 1/100 wavelength at 1.752 GHz.
-        self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.4 m, good to 1.7 GHz")
-        for frequencies, said in (("1, 1.7", ""), ("1, 1.71", "The mesh is too coarse above 1.7 GHz.")):
+        # The flat sides lie 0.2 * (1 - cos(7.5 degrees)) = 1.71 mm below the round: 1/250 wavelength at 0.701 GHz.
+        self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.4 m, good to 0.7 GHz")
+        for frequencies, said in (("0.5, 0.7", ""), ("0.5, 0.71", "The mesh is too coarse above 0.7 GHz.")):
             enter_samples(page.axes["frequencies_ghz"], frequencies)
             self.assertEqual(page.mesh_hint.text(), said)
         # The run names the same one.
         enter_samples(page.axes["azimuths_deg"], "0, 90")
         self.solve()
-        self.assertIn("good to 1.7 GHz", " ".join(page.runs.runs[0].checks()))
+        self.assertIn("good to 0.7 GHz", " ".join(page.runs.runs[0].checks()))
         # The same numbers in smaller units are a smaller body, and a finer mesh.
-        for units, size in (("feet", "ft, good to 5.7 GHz"), ("millimeters", "mm, good past 100 GHz")):
+        for units, size in (("inches", "in, good to 27 GHz"), ("millimeters", "mm, good past 100 GHz")):
             page.units.setCurrentIndex(page.units.findData(units))
             self.assertEqual(page.mesh_size.text(), f"0.4 \u00d7 1 \u00d7 0.4 {size}")
             self.assertEqual(page.mesh_hint.text(), "")

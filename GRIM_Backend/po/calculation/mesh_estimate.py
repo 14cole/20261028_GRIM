@@ -63,7 +63,7 @@ CREASE_DEG = 10.0
 _ROUND_DEG = 50.0
 # A mesh is fine enough up to the frequency at which its flats lie this many wavelengths below the round
 # skin, on all but this share of it. What lies nearer than the last number, per body size, is no round skin.
-_BELOW_ROUND, _COARSE_SHARE, _HARDLY_ROUND = 0.01, 0.01, 1e-7
+_BELOW_ROUND, _COARSE_SHARE, _HARDLY_ROUND = 0.004, 0.01, 1e-7
 # A strip of the skin narrower than this share of the body size takes the direction of
 # the skin beside it. CAD exports write triangles with next to no height, whose own
 # direction is rounding noise, and a rounding this small is a sharp edge to the radar.

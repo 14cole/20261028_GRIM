@@ -219,8 +219,8 @@ round body with GHOST** each does its part, in one run:
 2. PO solves the whole mesh, then the round body alone. The difference is what the fins add.
 3. GHOST solves the round body, and the fins are added to it, with their phase.
 
-Mesh one row finer in [the table](#how-fine-the-mesh-has-to-be) than the frequency asks for: for 10 GHz with 3°
-instead of 4°. On a plain round body 99.2 instead of 98.2% of the looks above -40 dBsm are within 3 dB then.
+For 10 GHz take the row for 18 GHz in [the table](#how-fine-the-mesh-has-to-be) of mesh sizes. On a plain round body
+99 instead of 96% of the looks above -40 dBsm are within 3 dB then. Up to 6 GHz a finer mesh changes nothing.
 
 It can be checked when most of the skin lies around one straight axis, in any direction. Materials
 must go all the way around the body, such as a coated nose on a metal tube. Fins can have any.
@@ -338,35 +338,35 @@ Go by the highest frequency of the run. One mesh, with its blocks, then serves e
 size is how long the sides of a triangle get on flat skin, and the angle is how far a triangle may lean from the
 round skin that it stands for. Blocks change nothing here.
 
-| Highest frequency | Size | Angle | Edges around a rim up to 10 in across | Triangles, finned rocket 96 in long |
-| --- | --- | --- | --- | --- |
-| 1 GHz | 2 in | 12° | 15 | 3,610 |
-| 2 GHz | 1.5 in | 9° | 20 | 5,828 |
-| 3 GHz | 1.25 in | 7° | 26 | 9,046 |
-| 4 GHz | 1 in | 6° | 30 | 11,850 |
-| 6 GHz | 0.9 in | 5° | 36 | 16,554 |
-| 10 GHz | 0.7 in | 4° | 45 | 24,890 |
-| 18 GHz | 0.5 in | 3° | 60 | 42,498 |
+| Highest frequency | Size | Angle | Smallest size | Edges around a rim up to 10 in across | Triangles, finned rocket 96 in long |
+| --- | --- | --- | --- | --- | --- |
+| 1 GHz | 1.25 in | 8° | 0.3 in | 23 | 7,450 |
+| 2 GHz | 0.9 in | 5.5° | 0.2 in | 33 | 14,754 |
+| 3 GHz | 0.8 in | 4.5° | 0.2 in | 40 | 20,932 |
+| 4 GHz | 0.7 in | 4° | 0.2 in | 45 | 25,916 |
+| 6 GHz | 0.5 in | 3° | 0.15 in | 60 | 44,836 |
+| 10 GHz | 0.45 in | 2.5° | 0.1 in | 72 | 66,336 |
+| 18 GHz | 0.3 in | 1.75° | 0.07 in | 103 | 135,582 |
 
 ![The rear of a finned rocket, meshed by the table for 1, 3 and 10 GHz, and beside each the same with sides of 1/12 wavelength](images/mesh_by_frequency.png)
 
-Give the mesher a smallest size as well, or it makes tens of thousands of needless triangles along thin rounded
-edges: the radius of the smallest rounded fin edge, or half the radius of the smallest fillet, so that each gets
-its three steps. Take 0.1 in if there is neither.
+Without a smallest size a mesher makes tens of thousands of needless triangles along thin rounded edges. Where the
+body has smaller roundings than the table expects, take less: the radius of a rounded fin edge, or half the radius
+of a fillet, so that each gets its three steps.
 
 Beside the units the tab shows the size of the mesh and up to which frequency it is fine enough, such as "good to
-18 GHz". A mesh made by the table reads more than its row. If yours reads less than the frequency that it is
-for, halve the smallest size.
+7.3 GHz". A mesh made by the table reads its row or more. If yours reads less than the frequency that it is for,
+halve the smallest size, and if that doesn't help, take the next row.
 
-A finer mesh costs time and gains next to nothing. Sides of 1/12 wavelength work too, but at 10 GHz they make
-556,668 triangles instead of 24,890, and reading those takes 49 s.
+A much finer mesh costs time and gains next to nothing. Sides of 1/12 wavelength work too, but at 10 GHz they make
+556,668 triangles instead of 66,336, and reading those takes 49 s.
 
 ### Export from Coreform Cubit
 
 1. Imprint and merge the geometry, so that the mesh has no gaps where blocks meet, and mesh
    the outer surfaces with triangles or quads. For triangles that are
-   [fine enough](#how-fine-the-mesh-has-to-be) for 10 GHz: `surface all size 0.7`, then
-   `surface all scheme trimesh geometry approximation angle 4 minimum size 0.1`, then `mesh surface all`.
+   [fine enough](#how-fine-the-mesh-has-to-be) for 10 GHz: `surface all size 0.45`, then
+   `surface all scheme trimesh geometry approximation angle 2.5 minimum size 0.1`, then `mesh surface all`.
 2. Put the outer surfaces of each material into a block of their own, and name the block:
    `block 1 add surface 1 to 6`, then `block 1 name "nose"`. Once there is a block, Cubit
    exports only what is in one, so every outer surface needs a block. Keep the element types

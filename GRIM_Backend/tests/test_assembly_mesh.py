@@ -548,8 +548,8 @@ class EstimateFields(unittest.TestCase):
         self.assertEqual(MeshShape(wing).coarse_above_ghz(), np.inf)
 
     def test_up_to_which_frequency_a_mesh_is_fine_enough(self):
-        """Its flats may lie 1/100 of a wavelength below the round skin."""
-        below = lambda radius, turn: 0.01 * C0 / (radius * (1.0 - np.cos(0.5 * turn))) / 1e9
+        """Its flats may lie 1/250 of a wavelength below the round skin."""
+        below = lambda radius, turn: 0.004 * C0 / (radius * (1.0 - np.cos(0.5 * turn))) / 1e9
         tube = lambda sides, *nose: round_mesh([*nose, (0.1, 1.0), (0.1, -1.0), (0.0, -1.0)], sides)
         nose = lambda steps: [(0.1 * np.sin(at), 1.0 + 0.1 * np.cos(at))
                               for at in np.linspace(0.0, 0.5 * np.pi, steps + 1)[:-1]]
@@ -562,6 +562,8 @@ class EstimateFields(unittest.TestCase):
                 ("round nose drawn coarser than the tube, 4% of it", tube(96, *nose(3)), below(0.1, np.pi / 6)),
                 ("round nose drawn as finely", tube(96, *nose(24)), below(0.1, np.pi / 48)),
                 ("round front of a flat wing", wing, below(0.01, np.pi / 4)),
+                ("the same of a deeper one, less than 1% of the whole skin",
+                 prism(rounded_fin(0.01, 4, 2.0), 0.0, 1.0), below(0.01, np.pi / 4)),
                 ("a tube that hardly bends from side to side beside it",
                  np.concatenate([tube(720, (0.0, 1.0)), 0.01 * wing + [0.0, 2.0, 0.0]]), below(0.1, np.pi / 360)),
                 ("flat bevels", bevels, np.inf),
@@ -2031,7 +2033,7 @@ class EstimateFile(shared.BuildFiles):
         write_stl(self.dir / "round.stl", round_mesh(
             [(0.0, 0.5), (0.2, 0.499), (0.2, -0.499), (0.0, -0.5)], 16) @ CAD2AXIS)
         self.assertRegex(" ".join(self.estimate(mesh="round.stl", frequencies_ghz=[12.0])["warnings"]),
-                         r"too coarse for 12 GHz.*good to 0\.78 GHz")
+                         r"too coarse for 12 GHz.*good to 0\.31 GHz")
         for changed, text in ((dict(units=""), "units"), (dict(frequencies_ghz=[]), "frequencies"),
                               (dict(frequencies_ghz=[3.0, 2.0]), "low to high"),
                               (dict(azimuths_deg=[]), "Azimuths")):

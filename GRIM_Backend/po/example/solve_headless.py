@@ -19,7 +19,7 @@ MATERIALS = {                                   # every block of the mesh; None 
     "body": None,
     "fins": HERE / "dielectric_100mil.csv",
 }
-FREQUENCIES_GHZ = [10.0]
+FREQUENCIES_GHZ = [6.0]
 AZIMUTHS_DEG = range(0, 360)
 ELEVATIONS_DEG = [0.0]
 OUTPUT = HERE / "output" / "rocket_coated.grim"
