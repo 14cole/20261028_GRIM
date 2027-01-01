@@ -716,6 +716,32 @@ Create a panel only for two different media. A miter is a geometric
 choice. A physically rounded tip should be drawn with its actual
 interfaces if this construction changes the part appreciably.
 
+For the optional `bevel_ratio` first test the two-face extension
+factor ρ = √(2 / (1 + n₁·n₂)). Select convex edges with ρ above
+the requested ratio. At a vertex with two selected edges, split
+the fan between the two edges. At a terminal vertex split across
+the unique opposite edge or face intersected by the bisector plane.
+For either side solve the incident equations n·v = 1 with the extra
+conditions c·v = 1 for each closing plane, where c is the normalized
+sum of the two ridge normals. Use a relative singular value cutoff
+of 0.08. Require normal advances from 0.5 to 1.5 depths. At positive
+depth connect the split vertices with cap panels. Use a center fan
+on quadrilaterals to preserve reflections. The metal has the
+original connectivity. On a panel collapsed at zero depth, the
+oriented area divided by depth is affine. Check both endpoints
+against the closing plane's normal cone. Keep all other area checks.
+
+The bevel path repeats these fits on the remeshed support. Require
+the same number of terminal vertices, total ridge lengths within
+2.5%, and sample vertices and midpoints in both directions within
+the smaller of 3% of the target element length and a quarter of
+the outer depth. Test actual intersections as for the other shells.
+These sampled tests can miss local errors. This is a choice of
+physical boundary. Omit it for a layer that fills the long miter.
+See `fullwave/bevel.py` and `python -m unittest checks.test_bevel`
+for closed-form volume and boundary checks on a coated prism,
+including both types of termination and reflection.
+
 The code paths are in `fullwave/boundary.py`, `regions.py`, `miter.py`, `screens.py`,
 `assembly.py` and `native/fields.c`. Use `python -m unittest
 checks.test_boundary checks.test_regions checks.test_stacks checks.test_miter

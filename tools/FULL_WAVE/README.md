@@ -245,6 +245,19 @@ large extensions along a sharp edge. Increase it only if the physical
 edge really extends to the intersection of the offset planes. For
 example, a setting of 12 allows a 2 mm layer to extend up to 24 mm.
 
+For a uniformly coated part with a flat cap along each sharp convex
+ridge, try `"bevel_ratio": 3` in `options`. Supply a value from 2 to
+32. This selects the **shape** of the coating. An edge is capped
+when its two face planes would meet farther than the ratio times
+the local depth. The cap advances one depth along the outward angle
+bisector on a straight ridge. The metal stays sharp. Remeshing
+repeats the construction and checks the selected ridges. The
+`miter_limit` still applies to the final offsets. Review the modeled
+shape and use finer controls. The option warns even on success.
+Reentrant or branching sharp ridges, ambiguous cuts and partial
+coverage require drawn interfaces. A rounded edge needs its own
+geometry.
+
 An impedance is a model for a local
 field ratio. It cannot generally represent scattering by a resolved
 dielectric shell over a sweep of incidence angles.

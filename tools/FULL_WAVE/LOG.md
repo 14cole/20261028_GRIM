@@ -3174,3 +3174,28 @@ is unchanged. [Windows 3767f49](https://github.com/14cole/20261028_GRIM/actions/
 passed the experimental inverse tests and full Windows workflow.
 Material band sweeps are running. A separate bevel trial has passed
 geometry checks on the rocket and an exact prism.
+
+## Explicitly capped uniform layers
+
+Added `bevel_ratio` for a physically flat cap at a sharp convex ridge.
+It is opt-in, repeats the construction after remeshing and warns in
+the plan. The default still refuses an ambiguous miter. A closed-form
+trapezoidal prism verifies normal offsets, volume, winding, translation,
+reflection and the two ways a ridge can end. All twelve Linux tests in
+`python -m unittest checks.test_bevel checks.test_stacks checks.test_miter -v`
+passed. Brief one-thread checks overlapped the end of the last
+aircraft test and the first material band sweeps.
+
+[The rocket plan](results/bevel_plan.jsonl) meshed 57,852 currents
+at 1.5 GHz with a maximum motion of 2.9307 depths on the solver mesh.
+Use `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m checks.measure rocket 1.5 --plan --options '{"quality":"survey","algorithm":"symmetric","bevel_ratio":3,"threads":1}' --model '{"blocks":{"*":{"minus":"pec","plus":"air","layers":[{"material":"outer","thickness_m":0.002}]}},"materials":{"outer":{"eps":[2.72,-0.08],"mu":[1.15,-0.02]}}}'`.
+The [bicone plans](results/bevel_coneplan.jsonl) use
+`python -m checks.bevel_wave flat automatic --threads 1 --plan`
+and the same for both shapes (flat, point) and both mesh choices
+(automatic, drawn). No field accuracy is inferred from these plans.
+
+`scratch/jobs5b.sh` now includes independent GHOST controls on
+the two coated bicones after the defect runs. It also includes
+two complete rocket sweeps after the first current-order runs.
+Keep the miter and flat-cap shapes distinct when scoring the fields.
+Next quantify their differences and compare both against GHOST.

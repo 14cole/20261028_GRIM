@@ -350,7 +350,7 @@ def _edge_groups(mesh):
         yield order[i:j]
 
 
-def _coating_offsets(base,covered,miter_limit=5.):
+def _coating_offsets(base,covered,miter_limit=5.,*,ordinary=True):
     """One common miter vector per vertex shared by all covered faces."""
     delta = np.zeros_like(base.points)
     if not covered.any():
@@ -370,7 +370,10 @@ def _coating_offsets(base,covered,miter_limit=5.):
     bad = np.unique(f[np.einsum('bti,bi->bt',delta[f],n)<.5])
     if len(bad):
         delta[bad] = (np.linalg.pinv(a[bad],rcond=.125/miter_limit**2)@b[bad,:,None])[...,0]
-    if (norm(delta[used])>miter_limit).any() or np.min(np.einsum('bti,bi->bt',delta[f],n))<.5:
+    # A beveled stack validates every corner after replacing the
+    # single-vector solution at the selected ridge vertices.
+    if ordinary and ((norm(delta[used])>miter_limit).any() or
+                     np.min(np.einsum('bti,bi->bt',delta[f],n))<.5):
         raise ValueError("Coating offset is ambiguous at a fold or tip. Draw explicit layer interfaces")
     return delta
 
@@ -440,6 +443,7 @@ class UniformStack:
     delta: np.ndarray
     depths: np.ndarray
     blocks: np.ndarray
+    bevel: object = None
 
     def simplify(self,selected,indices):
         """Carry the stack through elimination of equal adjacent media."""
@@ -464,6 +468,8 @@ class UniformStack:
             m = fit_surface(m,self.base,sym,h,cancel,clearance)
         orient(m)
         check(cancel)
+        if self.bevel is not None:
+            return self.bevel.remesh(m,self.blocks,self.depths,h,max_faces*sym.order,cancel)
         x,i = project(self.base.triangles,m.points)
         v = self.base.triangles[i]
         # Barycentric interpolation on the supporting input face, using
@@ -519,7 +525,7 @@ class UniformStack:
         return out
 
 
-def coat(t,labels,specs,materials,*,weld=None,cancel=None,miter_limit=5.,layout=False):
+def coat(t,labels,specs,materials,*,weld=None,cancel=None,miter_limit=5.,layout=False,bevel_ratio=None):
     """Explicit PEC-backed layer surfaces, common interfaces and rim walls."""
     from .topology import prepare_pec
     from .miter import _folded
@@ -564,6 +570,21 @@ def coat(t,labels,specs,materials,*,weld=None,cancel=None,miter_limit=5.,layout=
                 out.append(spec)
             tags.append(np.full(len(tri),out.index(spec),int))
             pieces.append(tri)
+    if bevel_ratio is not None:
+        from .bevel import BeveledStack,bevel
+        if len(unique)!=1 or not unique[0]:
+            raise ValueError("Bevels require a uniform coating. Draw explicit partial layers")
+        shape = bevel(base,heights[0],bevel_ratio,miter_limit,cancel)
+        for j,depth in enumerate(heights[0]):
+            check(cancel)
+            append(shape.skin(base,depth),'pec' if j==0 else media[0][j-1],media[0][j])
+        result = np.concatenate(pieces),np.concatenate(tags),out
+        if not layout:
+            return result
+        base.block = np.zeros_like(base.block)
+        feature = BeveledStack(bevel_ratio,miter_limit,shape)
+        return (*result,UniformStack(base,shape.motion,heights[0],
+                                     np.array([a[0] for a in tags]),feature))
     delta = _coating_offsets(base,np.array(list(map(bool,unique)))[groups],miter_limit)
     for i,stack in enumerate(unique):
         check(cancel)

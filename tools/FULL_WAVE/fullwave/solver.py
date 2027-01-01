@@ -74,6 +74,7 @@ class Options:
     air_reference: bool | None = None
     compress_joins: bool = False
     mirror_rings: bool = False
+    bevel_ratio: float | None = None
 
     def settings(self):
         # Strings such as "false" are truthy in Python. Catch type mistakes
@@ -96,7 +97,7 @@ class Options:
             if type(value) is not int:
                 raise ValueError(f"{name} must be an integer")
         for name in ('memory_gb','miter_limit','share','rank_tolerance','scratch_gb',
-                     'spacing','grading','frequency_tolerance','near_tolerance','weld_m'):
+                     'spacing','grading','frequency_tolerance','near_tolerance','weld_m','bevel_ratio'):
             value = getattr(self,name)
             if value is None and name not in ('memory_gb','miter_limit','share','rank_tolerance'):
                 continue
@@ -160,6 +161,8 @@ class Options:
             raise ValueError("Use 0 to 32 CHIEF points")
         if self.chief_points and (not self.interior_points or self.algorithm!='symmetric'):
             raise ValueError("CHIEF needs algorithm=symmetric and separate interior check points")
+        if self.bevel_ratio is not None and not 2.<=self.bevel_ratio<=32.:
+            raise ValueError("Choose a coating bevel ratio between 2 and 32")
         if not 1.<=self.miter_limit<=32.:
             raise ValueError("Use a coating miter limit from 1 to 32 layer thicknesses")
         if not 0<=self.share<=.5:
@@ -255,7 +258,10 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
     coating = None
     if any('layers' in spec for spec in specs):
         t, b, specs, coating = regions.coat(t, b, specs, materials, weld=options.weld_m, cancel=cancel,
-                                             miter_limit=options.miter_limit,layout=True)
+                                             miter_limit=options.miter_limit,layout=True,
+                                             bevel_ratio=options.bevel_ratio)
+    elif options.bevel_ratio is not None:
+        raise ValueError("bevel_ratio requires layers on a PEC support")
     if materials or any(spec.get('plus', 'air')!='air' or spec.get('minus','pec')!='pec'
                         for spec in specs if 'sheet' not in spec):
         # A bare sheet specification has the same meaning with or
@@ -597,6 +603,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             alerts.append("The surface wave estimate grew after remeshing. Check a finer solution")
         if laws.hard:
             alerts.append("Reactive surface law. Check for surface waves at sharp edges")
+    if scene.coating is not None and scene.coating.bevel is not None:
+        alerts.append("Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh")
     if scene.coating is not None and norm(scene.coating.delta).max()>5.:
         alerts.append("Long coating miter at a sharp edge. Check the modeled tip against the physical part")
     if dev*k>.08:
@@ -1102,6 +1110,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         if policy is not None and not policy.active and progress:
             progress(f"{policy.reason}. Solving all frequencies directly.")
     if volume:
+        if opts.bevel_ratio is not None:
+            raise ValueError("Automatic bevels require homogeneous surface layers. Draw explicit volume interfaces")
         if opts.air_reference:
             raise ValueError("air_reference applies only to homogeneous transmission surfaces")
         if opts.smooth_rings or opts.mirror_rings:
