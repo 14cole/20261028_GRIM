@@ -57,6 +57,13 @@ def check(model,expect,reference):
     cell_error = float(np.max(abs(evaluate(tri,shape,0)-truth)))
     if not cell_error<2.e-12:
         raise ValueError('Cell integration on an inclined tetrahedron failed')
+    from fullwave.mean_field import surface
+    from .depolarization_probe import input_case
+    t,n = input_case('brick',0)
+    measured = surface(t,2,1,None)
+    charge_error = float(np.max(abs(measured-n)))
+    if not charge_error<2.e-6:
+        raise ValueError('Native static integral on a rotated brick failed')
     from fullwave.volume import Convolution
     from .fft_control import Convolution as Control
     size = (5,6,7)
@@ -115,7 +122,7 @@ def check(model,expect,reference):
     report('portable',start,model=model,lanes=lanes,python='.'.join(map(str,sys.version_info[:3])),
            dof=out.diagnostics[0]['dof'],native_threads=1,relative_frobenius=cases,
            relative_residual=residual,field_change=change,entries=entries,checks=checks,
-           cell_error=cell_error,fft_error=fft_error,curl_error=curl_error)
+           cell_error=cell_error,fft_error=fft_error,curl_error=curl_error,charge_error=charge_error)
 
 
 if __name__=='__main__':

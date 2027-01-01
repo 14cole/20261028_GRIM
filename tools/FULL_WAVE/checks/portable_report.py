@@ -39,16 +39,19 @@ def main():
         "convolution in the relative Euclidean norm. For two close material panels, divide "
         "the static-free curl by squared frequency. Give the relative change from "
         "linear extrapolation at multipliers 1e−6 and 2e−6 to a direct calculation "
-        "at 1e−12. This also runs the second native integrator on each processor.",'',
-        '| CPU profile | Selected lanes | Wall s | MiB | Matrix difference | Residual | Field change / peak | Cell error | FFT error | Curl error |',
-        '|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+        "at 1e−12. For the rotated brick in [the static study](STATIC_CHARGE.md), "
+        "compare every entry of the unnormalized level 2 charge integral with "
+        "independent face integrals and give the maximum absolute difference.",'',
+        '| CPU profile | Selected lanes | Wall s | MiB | Matrix difference | Residual | Field change / peak | Cell error | FFT error | Curl error | Charge error |',
+        '|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     for r in rows:
         assert r['cpu']==host['cpu'] and r['threads']==r['native_threads']==1
         assert r['dof']==host['dof'] and r['curl_error']<2.e-9
+        assert r['charge_error']<2.e-6
         text.append(f"| {r['model']} | {r['lanes']} | {r['seconds']:.2f} | "
                     f"{r['peak_MiB']:.1f} | {max(r['relative_frobenius']):.4g} | "
                     f"{r['relative_residual']:.4g} | {r['field_change']:.4g} | {r['cell_error']:.4g} | "
-                    f"{r['fft_error']:.4g} | {r['curl_error']:.4g} |")
+                    f"{r['fft_error']:.4g} | {r['curl_error']:.4g} | {r['charge_error']:.4g} |")
     text += ['','## Reproduce on x64 Linux in tools/FULL_WAVE','',
         'Install QEMU user-mode separately for the test. The measurement used the '
         'Debian trixie qemu-user build of QEMU 10.0.13. No emulator is included or '

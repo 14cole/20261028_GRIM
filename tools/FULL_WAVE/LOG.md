@@ -6917,3 +6917,13 @@ passed 619 quick, 11 long and 125 older-wheel tests, plus
 native reproducibility (run 53166643182).
 Next test the new library paths on older processors and
 profile repeated work in direct volume frequency sweeps.
+
+## Test the charge kernel on earlier x64 profiles
+
+Extended the [instruction-set checks](results/PORTABLE.md)
+to the static face integral of a rotated rectangular solid.
+Native Linux and all three QEMU paths had a maximum absolute
+error of 1.739e−8 against the independent tensor. The full
+sphere fields agreed with native to 3.14e−16 of peak or
+better. Nehalem lacks AVX. Sandy Bridge lacks AVX2.
+Next finish the direct volume frequency profile.
