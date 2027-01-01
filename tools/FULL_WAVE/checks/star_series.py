@@ -107,7 +107,7 @@ def radiate(k,center,degree,r,pol,a,tx):
     return (phase[:,None,None]*f)[:,[0,1,0,1],[0,1,1,0]]
 
 
-def solve(shape,load,ghz,az,el,degree,*,tx=None,extra=3):
+def solve(shape,load,ghz,az,el,degree,*,tx=None,extra=3,probe=None):
     """Overdetermine the boundary. Return all complex amplitudes and held-out trace errors."""
     k = 2.e9*np.pi*ghz/C0
     r,v,h = looks_of(np.asarray(az),np.asarray(el))
@@ -135,4 +135,6 @@ def solve(shape,load,ghz,az,el,degree,*,tx=None,extra=3):
     res = z@coef-y
     obs = dict(max_trace=float(abs(res).max()),
                rms_trace=float(np.linalg.norm(res)/np.linalg.norm(y)),rows=rows,cols=cols)
+    if probe is not None:
+        probe(k,send,source,coef)
     return f,obs

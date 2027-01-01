@@ -644,6 +644,17 @@ Knowing the analytic surface reduced it further to 0.482567 dB.
 This family has smooth boundaries and no junctions. A normal
 displacement on a sharp edge cannot use the same argument.
 
+Independent [rotation and scale tests](results/STAR_STRESS.md)
+exercise these identities on [nonspherical expansions](results/STAR_REFERENCE.md).
+Rotating a body about the radar line mixes its polarization
+responses by a known matrix. Integrating the full exterior
+torque gives this change even for the asymmetric loaded surfaces.
+Omitting the trace-free curvature of the surface from the
+impedance formula caused up to 5.24% relative error in the
+derivative. The full formula was within 1e−7 of peak on the
+three smooth impedance problems at degree 16. This comparison
+uses the continuous fields and the analytic surface normals.
+
 The later [single-grid tests at 1.5 GHz](results/INTERMEDIATE.md)
 closed the remaining six-metric gaps on these assembly comparisons.
 On both metal controls splitRim met all criteria for both later

@@ -7653,3 +7653,15 @@ for the rest of the system. This applies only to the external
 comparison. Start with the most demanding one and run the entire
 sequence backward. Added checks of both guards and lossless
 complex transport. The original trial still runs with `--first`.
+
+## Test rotation and scale before discretization
+
+[STAR_STRESS](results/STAR_STRESS.md) compares the polarization
+change and a finite size difference with the measured exterior
+torque and normal stress jump. Omitting curvature on impedance
+bodies caused derivative errors as large as 5.24%. At degree 16
+all impedance derivatives with the correct curvature term were
+within 1e−7 of the independent peak. Across all eight cases the
+largest discrepancy was 3.0379e−6 of peak on the high-contrast
+dilation. The six local expansion and stress tests pass. Continue
+the tests on actual flat meshes, including the standard settings.
