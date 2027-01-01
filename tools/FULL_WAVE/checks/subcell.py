@@ -46,6 +46,8 @@ def model(name,source='axis',folder=None):
 
 
 def trial(name,method,cells,verify,source):
+    if method in ('center','mean','laminate') and hasattr(volume,'subcell'):
+        raise ValueError("Use revision b4f9ec2 to reproduce the center and known-fill pilots")
     z = HALF if method=='surface' else .05
     t = box([-.05,-.05,-z],[.05,.05,z])
     options = dict(threads=1)

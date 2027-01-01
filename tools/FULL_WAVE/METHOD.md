@@ -1079,6 +1079,44 @@ means for a scalar laminate. Several interfaces in one cell violate
 the planar assumption. Material samples at the cell center may require
 property tables extending slightly beyond the interface.
 
+A tabulated volume law can change *inside* a homogeneous geometry
+cell. Test every supplied knot for passivity, reciprocity, positive
+real principal values and contrast before averaging. For a profile
+along a Cartesian axis, including a grid constant in the other two
+directions, intersect the cell interval with the region bounds and
+table. Retain the midpoint on affine intervals. Split at changes of
+slope. For a tensor B the normal n is the profile axis. Over the
+resulting interval integrate
+
+~~~text
+b = nᵀ B n,  u = B n
+B_eff = ⟨B − u uᵀ/b⟩ + ⟨u/b⟩ ⟨u/b⟩ᵀ / ⟨1/b⟩ .
+~~~
+
+For each linear segment use moments of 1, t and t² over
+b₀ + t(b₁−b₀). Evaluate the log divided difference and polynomial
+remainders, switching to the power series at small slope.
+[Tests](checks/test_subcell.py) independently integrate by fixing
+the tangential fields and normal flux and reconstructing both
+vector fields. This local planar model neglects phase through a
+sublayer. It precedes the geometry fraction calculation. The two
+operations need not commute at corners, inclined cuts or junctions.
+
+For a multidimensional grid, a layer normal need not exist. On
+each coordinate crossing an interior knot, integrate the piecewise
+linear basis on the clipped interval. Use the center value along
+unbroken coordinates. Their tensor product gives the exact box
+mean for an interior trilinear cell, an approximation to the
+constitutive response. Stream the products in chunks. Report
+changes relative to the center tensor and flag a change over
+one percent. Small changes cannot certify that fine structure is
+resolved. Python callables currently use center samples. Warn if
+one equals air at every point. The [thin band](results/SUBCELL.md)
+was missed by two center grids. In the combined electric and magnetic
+case the arithmetic mean missed by 10.9808 dB and the one-dimensional
+profile by 0.6369 dB on the same pair of grids. The comparator is an
+independent surface solution of a sharp layer.
+
 Use restarted GMRES with a cellwise inverse of I−χ Aself. Recompute
 the full relative residual and refuse nonconvergence. See
 `fullwave/volume.py` for the contrast, passivity and grid guards. The

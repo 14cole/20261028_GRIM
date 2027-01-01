@@ -16,6 +16,7 @@ from scipy.sparse.linalg import LinearOperator, gmres
 
 from .files import frame, Result
 from .materials import C0, bulk
+from . import subcell
 from .spatial import sampler,medium_key
 from .native import project
 from .regions import incidence_sign, prepare_regions, sides
@@ -32,13 +33,7 @@ def variable(materials):
 
 def properties(spec, points, ghz, root, key):
     a = sampler(spec,ghz,root,key)(points)
-    if np.max(np.linalg.eigvalsh(a.imag))>1e-12:
-        raise ValueError("Active tensor. Imaginary part must be negative semidefinite")
-    if np.min(np.linalg.eigvalsh(a.real))<=0:
-        raise ValueError("The volume method requires positive real principal values")
-    if np.max(np.linalg.norm(a-np.eye(3),ord=2,axis=(1,2)))>8.:
-        raise ValueError("Volume contrast is too high for the polarization iteration")
-    return np.asarray(a)
+    return subcell.validate(a,key)
 
 
 def fraction(t, shape, lower, cell, samples, cancel=None):
@@ -205,7 +200,7 @@ def _cut_contrast(chi,v,normal):
     return chi
 
 
-def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel):
+def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel,info=None):
     fills = {}
     combined = np.zeros(shape)
     t = mesh.triangles
@@ -223,7 +218,8 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel):
             raise ValueError(f"Grid does not resolve volume of {name}. Increase volume_cells")
         combined += f
         mask = f.ravel()>1.e-10
-        fills[name] = np.flatnonzero(mask), f.ravel()[mask]
+        bounds = skin.min(axis=(0,1)),skin.max(axis=(0,1))
+        fills[name] = np.flatnonzero(mask),f.ravel()[mask],bounds
     if combined.max()>1.000001:
         raise ValueError("Volume regions overlap. Split the interfaces")
     flat = np.flatnonzero(combined>1.e-10)
@@ -252,7 +248,7 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel):
         # resulting polarization by its fraction of the entire cell.
         # Treating the conductor part as air biases normal polarization.
         inv[:] = external.ravel()[flat,None]
-    for name,(cells,part) in fills.items():
+    for name,(cells,part,bounds) in fills.items():
         check(cancel)
         ix = np.searchsorted(flat,cells)
         spec = media[name]
@@ -263,7 +259,16 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel):
         if not spec or set(spec)-{'eps','mu'}:
             raise ValueError("Volume properties must use eps, mu, or a bulk table")
         for i,key in enumerate(('eps','mu')):
-            tensor = properties(spec.get(key,1.),points[ix],ghz,root,key)
+            law = spec.get(key,1.)
+            tensor = subcell.table(law,points[ix],d,bounds,info,name,key,cancel,root)
+            if tensor is None:
+                tensor = properties(law,points[ix],ghz,root,key)
+                if info is not None and callable(law):
+                    info['notes'].append(f"Callable {key} of {name} is sampled at cell centers. "
+                                         "Features between samples may be invisible")
+                    if np.all(tensor==np.eye(3)):
+                        info['alerts'].append(f"Callable {key} of {name} equals air at all sampled points. "
+                                              "Check for variation between cell centers")
             contrast = tensor-np.eye(3)
             n = normal[ix]
             a = np.einsum('nij,nj->ni',contrast,n)
@@ -282,6 +287,9 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel):
             walls = t[np.array(['pec' in p for p in pairs])[mesh.block]]
             normal[partial] = normals(walls)[project(walls,points[partial])[1]]
             chi = _cut_contrast(chi,v,normal)
+    if info is not None and not np.any(chi) and variable(media):
+        info['alerts'].append("The spatial material has zero contrast at every resolved cell. "
+                              "Check the input or whether a narrow feature lies between samples")
     if not np.any(chi[:,1]):
         chi = chi[:,:1]
     return active,points,chi
@@ -633,7 +641,7 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             if hybrid and wall is None:
                 wall = make_wall(choice,d)
             lower = center-.5*d*np.array(shape)
-            active,points,chi = _grid(mesh,pairs,distinct,ghz,root,shape,d,lower,4, cancel)
+            active,points,chi = _grid(mesh,pairs,distinct,ghz,root,shape,d,lower,4,cancel,info)
             principal = np.max(np.linalg.norm(chi+np.eye(3),ord=2,axis=(2,3)),axis=0)
             index = np.sqrt(np.prod(principal))
             ppw = 2*np.pi/(k*d*index)

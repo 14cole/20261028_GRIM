@@ -15,7 +15,7 @@ __init__ __main__ agreement alignment angular assembly axial band_laws bevel blo
 checkpoint classic coordinates correction cuts cyclic dihedral direct disk displacement exodus files forecast frequency grid_data h5mesh hierarchy
 hybrid interior interpolation lowrank materials miter native neighbors power prisms projection proximity
 reciprocal refinement regions remesh review screens selftest sheet_cells shield solver
-spatial symmetry topology trace_law transparent volume
+spatial subcell symmetry topology trace_law transparent volume
 """.split()
 EXAMPLES = """
 band.json box.facet box.json coated.json fabric.json graded.json plate.facet

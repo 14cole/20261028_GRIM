@@ -131,6 +131,8 @@ class GridInput:
             from .spatial import _interpolator
             x,y,z,values = self._read(True)
             self.interpolate = _interpolator((x,y,z),values,[0,1,2],self.key)
+            self.axes = x,y,z
+            self.values = values
         return self.interpolate
 
 

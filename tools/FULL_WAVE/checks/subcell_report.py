@@ -86,7 +86,7 @@ def report(public=False):
             lines += [score(r,refs[name],w) for r in rows if r['name']==name]
     lines += ['']+[f"* {r['name']} {r['source']} — {r['reason']}" for r in rows if 'reason' in r]
     lines += ['','## Repeat in tools/FULL_WAVE','',
-        'Run the pilot on the revision that first added `checks/subcell.py`. '
+        'Run the pilot on the revision `b4f9ec2`. '
         'Use the current revision for the public comparison and offline scoring.','',
         '~~~bash','export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1','(',
         *[command(r) for r in pilot],') >results/slab_pilot.jsonl']

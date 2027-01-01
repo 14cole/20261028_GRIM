@@ -5152,3 +5152,19 @@ was faster still at 42.250 ms. The kernel consumes only a
 part of a CSR map. Validate that contract separately, then
 check the effect on complete sweeps. Windows runs 53109654542
 and 53109880997 passed for 4b33ddf and 76c3735.
+
+## Integrate tabulated volume profiles across the grid
+
+Full tensor linear splines use an exact quasistatic laminate
+integral at slope changes. Trilinear NPZ tables detect stratified
+material, otherwise integrate a box mean. Validate every knot.
+Report center changes, large changes and zero callable contrast.
+`python -m checks.subcell_report --public` compares against a
+separately meshed sharp slab. Linux EPYC 9V74, one low-priority
+worker on shared four-core quota. For both contrasts on the
+6 and 10 grid pair, worst 0.6369 dB, all 32 within 1 dB.
+Axis 3.332 s at 72.2 MiB, NPZ 3.271 s at 72.4 MiB. The function
+still missed the entire layer, 0.129 s at 71.4 MiB, three alerts.
+32 tests passed with `python -m unittest checks.test_subcell checks.test_volume checks.test_hybrid checks.test_grid_data checks.test_sheet_cells`.
+Next probe the interior of callable cells and challenge the
+reliability of the local response with shifted features.

@@ -497,6 +497,15 @@ of shape `(3,3)`. Cover the occupied cell centers. In Python a callable
 per point. A high-contrast or unresolved model can be refused. Inspect
 the field changes before using the extrapolated amplitude.
 
+For a thin band, include every change of slope in the material table.
+The volume solver integrates those changes within a cell. A profile
+along one axis uses separate normal and tangential responses. More
+general grids use a volume average. See `volume_sampling` for the method,
+changed cells and maximum change from the center value. These local
+models do not resolve propagation through a layer. Prefer actual
+interfaces for uniform layers. A function can miss a feature between
+samples even with `verify`. See the [thin-band test](results/SUBCELL.md).
+
 A plan checks each NPZ header for array shape, type and uncompressed
 length. It includes the decoded values, coordinates and a temporary
 read buffer in `sweep_bytes`. The separate `material_grid_bytes` entry
