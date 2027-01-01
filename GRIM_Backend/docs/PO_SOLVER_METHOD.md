@@ -360,10 +360,7 @@ one. Where a sheet is drawn with both of its sides, each returns, and its rim is
 edge of a half plane. A strip narrower than 1e-4 of the body size takes the normal of
 the skin along its long side: CAD programs write triangles with next to no height, whose
 own normal is rounding noise, and a rounding that small is a sharp edge. In a row of strips
-the two triangles of each are taken together or not at all. The mesh is
-called too coarse where the turn goes on from facet to facet by up to 50 degrees and
-their distance from the circle through them reaches 1/16 wavelength on 5% of the skin;
-facets that the body really has cannot be told apart from that.
+the two triangles of each are taken together or not at all.
 
 Triangles with the whole body behind their plane are never hidden. The others are cut to at
 most 1/80 of the body size, or larger where that would be more than 120,000 pieces, and each piece
@@ -441,6 +438,64 @@ coated area with its share of the skin, or of the coating file of each block, th
 the azimuth of CAD +y (`nose_azimuth_deg`: 90, as the azimuth counts from CAD +x toward
 +y), and a hash of the response. While that hash fits, Assembly takes the axes of the file
 from there.
+
+### How fine a mesh is
+
+A mesh is fine enough up to the frequency at which its flats lie 1/250 wavelength below the round skin, on all but
+1% of that skin. Round skin is where the turn goes on from facet to facet by up to 50 degrees, and the distance is
+that from the circle through them. Creases between flat faces, such as the bevel of a fin, don't count. An
+octagon may be a round body drawn with few sides. But the corners of a mesh lie on the skin, so where one lies
+inside a flat face with all its triangles in one plane, that face is flat, and creases between two such
+faces don't count either.
+
+Where 1/250 comes from: each flat triangle lies a little below the round skin. In even rows, as in a mapped mesh, it is
+the same little everywhere, and the small false returns of neighbors cancel. Most meshers lay irregular triangles,
+which act like a slightly rough skin. Full wave on a round body 8 in wide and 60 in long, in bare metal, at 3 GHz
+against GHOST's exact solution, looks above -40 dBsm:
+
+| Triangles | Edges around the rear rim | Within 3 dB | Within 1 dB |
+| --- | --- | --- | --- |
+| Even rows | 26 | 99.9% | 96.7% |
+| Irregular | 26 | 98.6% | 88.9% |
+| Irregular | 32 | 99.7% | 94.4% |
+| Irregular | 40, by the table in the [guide](PO_SOLVER.md#how-fine-the-mesh-has-to-be) | 100% | 98.6% |
+
+And on a finned rocket, 96 in long and 8 in wide, in bare metal against a much finer solution:
+
+| Triangles | Frequency | Edges around the rear rim | Distance, wavelengths | Within 3 dB | Within 1 dB |
+| --- | --- | --- | --- | --- | --- |
+| Even rows | 3 GHz | 20 | 1/108 | 98.7% | 88.6% |
+| Irregular | 3 GHz | 26 | 1/185 | 97.1% | 80.2% |
+| Irregular | 3 GHz | 30 | 1/230 | 98.5% | 88.7% |
+| Irregular | 3 GHz | 36 | 1/330 | 99.4% | 92.6% |
+| Irregular | 3 GHz | 40, by the table | 1/394 | 99.5% | 94.5% |
+| Irregular | 2 GHz | 20 | 1/153 | 98.3% | 87.5% |
+| Irregular | 2 GHz | 30 | 1/345 | 99.9% | 97.6% |
+| Irregular | 1.5 GHz | 15 | 1/117 | 97.4% | 83.5% |
+| Irregular | 1 GHz | 15 | 1/175 | 99.9% | 97.8% |
+| Irregular | 1 GHz | 20 | 1/305 | 100% | 99.2% |
+
+By the table, a vehicle with four canards, one with straight wings and a tail, and one with mid wings and tail fins
+have 99.7, 99.7 and 99.4% within 3 dB at 3 GHz, and 96.8, 96.9 and 94.7% within 1 dB.
+
+The same limit serves the other ways of solving. **Solve the round body with GHOST** has 94.5% within 3 dB on a plain
+round body at 10 GHz from a mesh that reads 10 GHz, 95.6% by the table, and 99.5% by its next row, all from irregular
+triangles.
+
+Where 1% comes from: the round nose of a tube 8 in wide and 96 in long is 4% of its round skin. GHOST solved it with
+the nose in few steps from its tip to the tube, and as it is. Looks above -40 dBsm within 30 degrees of the nose:
+
+| Steps | Good to | 3 GHz, within 3 dB | Within 1 dB | 10 GHz, within 3 dB | Within 1 dB |
+| --- | --- | --- | --- | --- | --- |
+| 3 | 0.34 GHz | 70.5% | 34.4% | 72.1% | 28.7% |
+| 4 | 0.61 GHz | 99.2% | 91.0% | 77.0% | 32.8% |
+| 6 | 1.3 GHz | 100% | 99.2% | 83.6% | 44.3% |
+
+Two cases in a CAD export read too low: twisted faces that it draws with two triangles each, and a body that
+really has several flat sides in a row. From a mesher, with corners inside the faces, both read right. A mesh in
+even rows and a CAD export in regular panels read lower than they need to as well, because GRIM can't tell how the
+triangles lie. A part below 1% of the round skin is overlooked, and so are bends of more than 50 degrees, such as
+a half-round edge in three steps.
 
 ## Round body
 

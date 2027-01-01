@@ -61,6 +61,9 @@ SHARP_EDGE_DEG = 30.0
 CREASE_DEG = 10.0
 # Up to this turn from facet to facet a round body may be meant, drawn with few sides.
 _ROUND_DEG = 50.0
+# A mesh is fine enough up to the frequency at which its flats lie this many wavelengths below the round
+# skin, on all but this share of it. What lies nearer than the last number, per body size, is no round skin.
+_BELOW_ROUND, _COARSE_SHARE, _HARDLY_ROUND = 0.004, 0.01, 1e-7
 # A strip of the skin narrower than this share of the body size takes the direction of
 # the skin beside it. CAD exports write triangles with next to no height, whose own
 # direction is rounding noise, and a rounding this small is a sharp edge to the radar.
@@ -210,15 +213,40 @@ def _single_bends(turn, along, corners, face, other, least_deg, most_deg, drawn=
     return found
 
 
-def _sag(area, turn, length, sides):
+def _between_faces(turn, corners, face, other):
+    """Sides between two flat faces that the body really has.
+
+    The corners of a mesh lie on the skin, so none lies inside a flat that stands for a round one. Where all
+    triangles around a corner lie in one plane, that face is flat.
+    """
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    flat = turn < math.radians(0.1)
+    if flat.all():
+        return np.zeros(len(turn), bool)
+    count = int(max(face.max(), other.max())) + 1
+    links = coo_matrix((np.ones(flat.sum()), (face[flat], other[flat])), shape=(count, count))
+    patches = connected_components(links, directed=False)[1][np.stack([face, other])]
+    least, most = np.full(corners.max() + 1, count), np.full(corners.max() + 1, -1)
+    for end in corners.T:
+        for patch in patches:
+            np.minimum.at(least, end, patch)
+            np.maximum.at(most, end, patch)
+    real = np.zeros(count, bool)
+    real[least[least == most]] = True
+    return real[patches].all(axis=0)
+
+
+def _sag(area, turn, length, sides, creases):
     """How far flat facets stray from the curved skin that they may stand for.
 
-    ``sides`` are the arguments of ``_single_bends``. A facet much wider than the next one is
-    a wall beside a rounding.
+    ``sides`` are the arguments of ``_single_bends``, and ``creases`` those that the body really has.
+    A facet much wider than the next one is a wall beside a rounding.
     """
     face, other = sides[-2:]
     sag = np.zeros(len(area))
-    curved = ~_above(turn, _ROUND_DEG) & ~_single_bends(*sides, 1.0, _ROUND_DEG)
+    curved = ~_above(turn, _ROUND_DEG) & ~creases
     width = 2.0 * area[np.stack([face, other])] / length
     narrow = width.min(axis=0)
     for side, wide in zip((face, other), width):
@@ -370,10 +398,10 @@ class _CoatedArea:
         length = np.maximum(np.linalg.norm(along, axis=1), 1e-300)
         turn = np.arccos(np.clip(np.einsum(
             "ij,ij->i", self.normals[face], self.normals[other]), -1.0, 1.0))
-        self.sag = _sag(self.size, turn, length, (
-            turn, along / length[:, None],
-            np.stack([corner[face, first % 3], corner[face, (first % 3 + 1) % 3]], axis=1),
-            face, other))
+        sides = (turn, along / length[:, None],
+                 np.stack([corner[face, first % 3], corner[face, (first % 3 + 1) % 3]], axis=1),
+                 face, other)
+        self.sag = _sag(self.size, turn, length, sides, _single_bends(*sides, 1.0, _ROUND_DEG))
         smooth = ~_above(turn, SHARP_EDGE_DEG)
         self.patch = connected_components(coo_matrix(
             (np.ones(smooth.sum()), (face[smooth], other[smooth])), shape=(len(kept),) * 2),
@@ -512,7 +540,11 @@ class MeshShape:
         single = _single_bends(*sides, CREASE_DEG, SHARP_EDGE_DEG) & ~sharp
         sharp |= single
         smooth = ~sharp
-        self.sag = _sag(self.area, turn, length, sides)
+        creases = _single_bends(*sides, 1.0, _ROUND_DEG)
+        self.sag = _sag(self.area, turn, length, sides, creases)
+        # Joints and shadows go by that one. How fine the mesh is takes more of the creases out.
+        creases |= _single_bends(*sides, 1.0, _ROUND_DEG, (triangles, head)) | _between_faces(turn, *sides[2:])
+        self._below_round = _sag(self.area, turn, length, sides, creases)
         bends = first, second, np.where(inner, -turn, turn), sharp, single, alike
         if coated_area is not None:
             self._coat(_CoatedArea(np.asarray(coated_area, float), self.extent), cancel_check)
@@ -665,12 +697,16 @@ class MeshShape:
             self.strayed[strip], half[strip] = reached[taken], ~half[theirs[taken]]
             open_[strip] = False
 
-    def coarse_above_ghz(self, share=0.05):
-        """Frequency above which the facets of ``share`` of the skin are too flat."""
-        order = np.argsort(self.sag)[::-1]
-        reached = np.searchsorted(np.cumsum(self.area[order]), share * self.area.sum())
-        sag = float(self.sag[order[min(reached, len(order) - 1)]])
-        return math.inf if sag <= 0.0 else C0 / (16.0 * sag) / 1e9
+    def coarse_above_ghz(self):
+        """Frequency above which the flats of too much round skin lie too far below it, or infinite without
+        round skin."""
+        curved = self._below_round > _HARDLY_ROUND * self.extent
+        if not curved.any():
+            return math.inf
+        below, area = self._below_round[curved], self.area[curved]
+        order = np.argsort(below)[::-1]
+        reached = np.searchsorted(np.cumsum(area[order]), _COARSE_SHARE * area.sum())
+        return _BELOW_ROUND * C0 / float(below[order[min(reached, len(order) - 1)]]) / 1e9
 
 
 def _split(triangles, owner, longest):
@@ -1343,6 +1379,15 @@ class MeshBody:
         return field, most, left
 
 
+def two_digits(ghz):
+    """A frequency up to which a mesh is fine enough, as it is shown: rounded down, so that what is shown
+    holds."""
+    if not 0.0 < ghz < math.inf:
+        return ghz
+    digit = 10.0 ** (math.floor(math.log10(ghz)) - 1)
+    return float(f"{math.floor(ghz / digit * (1.0 + 1e-9)) * digit:.3g}")
+
+
 def _shape_warnings(shape, frequencies_ghz, full_wave=False):
     """What makes this mesh or band a poor match for the estimate."""
     low, high = float(np.min(frequencies_ghz)), float(np.max(frequencies_ghz))
@@ -1352,11 +1397,11 @@ def _shape_warnings(shape, frequencies_ghz, full_wave=False):
         found.append(
             f"The body is only {across:.2g} wavelengths long at {low:g} GHz. The estimate suits "
             "bodies of many wavelengths, and can be far off here.")
-    limit = shape.coarse_above_ghz()
+    limit = two_digits(shape.coarse_above_ghz())
     if high > limit:
         found.append(
             f"Where the flat triangles stand for a round shape, the mesh is too coarse for "
-            f"{high:g} GHz: it is good to about {limit:.2g} GHz, and needs a finer tolerance. "
+            f"{high:g} GHz: it is good to {limit:g} GHz, and needs a finer tolerance. "
             "Facets that the body really has need none.")
     if shape.inward_open_parts:
         found.append(
