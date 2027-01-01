@@ -808,6 +808,16 @@ python -m unittest discover -s checks -t . -p "test*.py" -v
 python -m unittest checks.long -v
 ```
 
+The Windows workflow also checks the shipped libraries and volume
+iteration with NumPy 1.26.4 and SciPy 1.11.4. To repeat this
+compatibility check, use a fresh Python 3.11 or 3.12 environment.
+
+~~~text
+python -m pip install numpy==1.26.4 scipy==1.11.4
+python -m fullwave.selftest
+python -m unittest checks.test_blocked checks.test_volume checks.test_grid_data checks.test_subcell checks.test_hybrid checks.test_sheet_cells -v
+~~~
+
 To check the main comparison tables without a numerical solve, run
 `python -m checks.audit`. This replays the saved complex amplitudes
 with NumPy and verifies the [summary](results/ACCEPTANCE.md).

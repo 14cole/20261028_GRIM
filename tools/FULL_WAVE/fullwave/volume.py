@@ -6,6 +6,7 @@ source integration and zero-padded FFT convolution. Distances are meters.
 from __future__ import annotations
 
 from dataclasses import replace
+from inspect import signature
 from itertools import product
 import math
 from time import perf_counter
@@ -21,6 +22,11 @@ from .spatial import sampler,medium_key
 from .native import project
 from .regions import incidence_sign, prepare_regions, sides
 from .topology import check, normals, norm, signed_volume
+
+
+# The relative threshold was called tol through SciPy 1.11. Determine
+# the keyword without catching TypeError from the user's operator.
+_GMRES_RELATIVE = 'rtol' if 'rtol' in signature(gmres).parameters else 'tol'
 
 
 def variable(materials):
@@ -370,8 +376,9 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
                 field += conductor.feedback(illumination[:,j])
             rhs = _apply(chi,field).ravel()
             steps = []
-            u, status = gmres(a, rhs, M=m, rtol=tolerance, atol=0., restart=30,
-                              maxiter=10, callback=steps.append, callback_type='pr_norm')
+            u, status = gmres(a, rhs, M=m, atol=0., restart=30, maxiter=10,
+                              callback=steps.append, callback_type='pr_norm',
+                              **{_GMRES_RELATIVE:tolerance})
             residual = float(np.linalg.norm(matvec(u)-rhs)/max(np.linalg.norm(rhs),1.e-100))
             if status or not np.isfinite(residual) or residual>tolerance*1.05:
                 raise ValueError(f"Polarization iteration failed to converge. Relative residual {residual:.3g}")

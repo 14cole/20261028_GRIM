@@ -5254,3 +5254,16 @@ sample comparisons, no new simulation results. Follow with
 `python -m checks.audit --write` after the real measurements. The
 current `checks.audit` verified 161 comparisons and `checks.catalog
 --check` passed including the new parity and current reuse reports.
+
+## Test both SciPy GMRES interfaces
+
+On Linux x64, Python 3.12, NumPy 1.26.4 and SciPy 1.11.4,
+the standalone selftest passed but `checks.test_volume.Volume.test_spatial`
+and `checks.test_subcell.Subcell.test_disappearing_slab` failed on
+the newer keyword rtol. Inspect the public signature and pass tol
+where needed. Keep absolute tolerance zero and check the actual
+residual separately. All 34 tests across volume, grid, subcell,
+hybrid and sheet cells plus the ten blocked and tiling tests passed
+with the older wheels. The 17 volume and subcell tests also passed
+on NumPy 2.3.5 and SciPy 1.17.0. See README for commands. Added a
+compatibility step at the end of the existing Windows workflow.
