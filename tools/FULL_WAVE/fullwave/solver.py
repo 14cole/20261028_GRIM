@@ -1136,13 +1136,14 @@ def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progr
 
 def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=None,
           materials=None, transmitter=None, options=None, progress=_tell, cancel=None,
-          plan=False, root='.'):
+          plan=False, root='.', resume_dir=None):
     """Compute a Cartesian radar grid. Frequencies in GHz and angles in degrees.
 
     Input is a path, a (N,3,3) triangle array, or (triangles, labels, names).
     For bistatic runs give the fixed (azimuth, elevation) transmitter in degrees.
     A true cancellation callback raises InterruptedError. plan=True returns
-    diagnostics without allocating a dense system.
+    diagnostics without allocating a dense system. Set resume_dir to an
+    explicit local checkpoint folder for a direct frequency sweep.
     """
     if options is not None and not isinstance(options,(dict,Options)):
         raise ValueError("Use an Options object or a dictionary for options")
@@ -1191,6 +1192,14 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         raise ValueError(f"The output grid and sweep workspace need about {sweep/1e9:.3g} GB, "
                          "over a third of the memory budget. Split frequencies or directions")
     t, labels, names = _input(mesh, units)
+    checkpoints = None
+    if resume_dir is not None:
+        if opts.frequency_tolerance is not None:
+            raise ValueError("Resume stores independent frequencies. Omit frequency_tolerance or resume_dir")
+        if not plan:
+            from .checkpoint import Checkpoints
+            checkpoints = Checkpoints(resume_dir,(t,labels,names),blocks,materials,opts,
+                                      (az,el,freq),transmitter,root,cancel,progress)
     policy = None
     if opts.frequency_tolerance is not None or opts.band_mesh:
         from .band_laws import inspect
@@ -1215,7 +1224,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         if opts.chief_points:
             raise ValueError("CHIEF requires a closed PEC or opaque impedance skin")
         return solve_volume(t, labels, names, blocks, materials or {}, root, opts, freq, az, el, transmitter,
-                            plan, progress, cancel, min(initial_limit,_memory_budget(opts)), _compare, sweep=sweep)
+                            plan, progress, cancel, min(initial_limit,_memory_budget(opts)), _compare,
+                            sweep=sweep, checkpoints=checkpoints)
     from .alignment import align
     if isinstance(blocks,dict) and spatial(blocks.values()):
         opts = replace(opts,align=False)
@@ -1254,6 +1264,17 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     for i in order:
         ghz = freq[i]
         check(cancel)
+        if checkpoints is not None:
+            restored = checkpoints.read(i)
+            if restored is not None:
+                diagnostics[i] = restored[0]
+                for grid,part in zip((data,changes,difference),restored[1:]):
+                    if (grid is None)!=(part is None):
+                        raise ValueError("Checkpoint and sweep verification settings differ")
+                    if grid is not None:
+                        grid[:,:,i:i+1] = part
+                del part,restored
+                continue
         if scene is None or dispersive or tables:
             specs,props = policy.at(ghz,blocks,materials) if tables else (blocks,materials or {})
             scene = _model(t, labels, names, specs, props, root, opts, cancel, ghz)
@@ -1268,6 +1289,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             else:
                 diagnostics[i] = empty
                 data[:, :, i] = 0.
+                if checkpoints is not None:
+                    checkpoints.save(i,empty,data,changes,difference)
             continue
         looks = len(r) if transmitter is not None or opts.chief_points else len(
             fold_looks(scene.symmetry, 0., r, pol)[0])
@@ -1321,6 +1344,10 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                 progress(f"Warning at {ghz:g} GHz. {message}")
         diagnostics[i] = info
         data[:, :, i] = fields[-1].reshape(len(az), len(el), 4)
+        if checkpoints is not None:
+            checkpoints.save(i,info,data,changes,difference)
+    if checkpoints is not None:
+        checkpoints.check()
     if policy is not None:
         for row in diagnostics:
             row['frequency_policy'] = policy.describe()

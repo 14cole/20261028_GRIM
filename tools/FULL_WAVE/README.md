@@ -82,6 +82,37 @@ Exit codes are 0 for success, 2 for refusal, 130 for cancellation.
 The writer uses a same-directory temporary archive and a final atomic
 replacement. A previous result remains in place on error or cancellation.
 
+### Resume long direct sweeps
+
+Use a private local directory when a sweep can take hours.
+
+~~~text
+python -m fullwave examples/box.json --resume completed
+~~~
+
+Run the same command after stopping. From Python pass
+`resume_dir="completed"` to `solve`. Both paths are relative to the
+working directory. Each completed frequency has its own atomic
+`.grim` in that directory. The requested output is replaced only
+on success. A stop within a frequency loses that frequency's work,
+including any scratch factors. Delete the completed copies manually
+when finished. Allow additional disk space for them and the final
+archive. `--plan` budgets all frequencies without accessing the
+resume directory. Its scratch estimate covers factors and work files.
+
+Keep inputs and code fixed during a sweep. Reuse requires a matching
+geometry, whole frequency grid, looks, polarization frame, material
+descriptions and file contents, options, solver sources, native library
+and Python, NumPy and SciPy versions. Changes normally start a new
+set of files. The diagnostics for reused frequencies include
+`resumed=true` and the timing of the original solve. A damaged
+checkpoint stops the run. Move that file aside to repeat its frequency.
+Use only trusted checkpoints. The digest detects accidental changes
+and provides no authentication. Arbitrary Python material functions
+and `frequency_tolerance` cannot be used with resume. Direct
+frequencies with angular interpolation, verification, volume media
+or a shared band mesh are supported.
+
 ### Portable copy
 
 To send the solver to a machine without GRIM, run `python bundle.py`

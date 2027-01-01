@@ -4436,3 +4436,24 @@ thin-direction spatial check before reaching the memory guard. Used a
 cube to test the intended failure. The older changing-budget report
 still scores. Next finish the FEM comparison and assess robustness of
 the larger scratch jobs before starting them.
+
+## Continue a stopped direct sweep at the next unfinished frequency
+
+Added optional `--resume DIR` and `solve(..., resume_dir=...)`.
+Store a full, atomic single-frequency GRIM file only after numerical
+checks. Verify the complete input grid, geometry, options, material
+files, implementation, axes, output digest and diagnostics before
+reuse. Preserve warnings, verified complex and dB changes, and
+extrapolation metadata. Keep the user's previous combined output
+until the job finishes. Trust only a private directory. No reuse
+with callable materials or checked frequency interpolation.
+The plan never reads or creates checkpoints.
+
+Linux passed `python -m unittest checks.test_checkpoint -q`. The
+interrupted verified CLI run retained the old file and completed
+with exactly the uninterrupted complex arrays. Other tests covered
+corruption, changed material tables, geometry, frequency order, grid
+contents, air and bistatic volume verification. Bundle and catalog
+passed. Next inspect the completed tetrahedral runs together with
+the Cartesian comparisons. Include the restart smoke in the final
+Windows check.

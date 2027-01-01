@@ -391,7 +391,7 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
 
 
 def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, transmitter,
-                 plan, progress, cancel, budget, compare, *, sweep=0):
+                 plan, progress, cancel, budget, compare, *, sweep=0, checkpoints=None):
     if not isinstance(blocks,dict) or set(blocks)-set(names)-{'*'}:
         raise ValueError("Map every volume block to two explicitly named media")
     specs = [blocks.get(name,blocks.get('*')) for name in names]
@@ -462,7 +462,7 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 setting = replace(opts,volume_cells=None,volume_extrapolate=None)
                 result = solve(surface,freq,az,el,blocks=dict(zip(tags,active_specs)),root=root,
                                options=setting,transmitter=transmitter,plan=plan,progress=progress,
-                               cancel=cancel)
+                               cancel=cancel,resume_dir=checkpoints.folder if checkpoints else None)
                 for info in (result if plan else result.diagnostics):
                     info['notes'].append(mesh.notes[-1])
                     info['notes'].append("Every volume region is shielded. Used the exterior surface solver")
@@ -490,6 +490,19 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
         raise ValueError(f"No enclosed positive volume for material {thin!r}")
     for i,ghz in enumerate(freq):
         check(cancel)
+        if checkpoints is not None:
+            restored = checkpoints.read(i)
+            if restored is not None:
+                diagnostics.append(restored[0])
+                result[:,:,i:i+1] = restored[1]
+                if restored[2] is not None:
+                    if changes is None:
+                        changes = np.zeros(result.shape,np.float32)
+                        difference = np.zeros_like(result)
+                    changes[:,:,i:i+1] = restored[2]
+                    difference[:,:,i:i+1] = restored[3]
+                del restored
+                continue
         records, fields = [], []
         k = 2*np.pi*ghz*1e9/C0
         wall = None
@@ -682,5 +695,9 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 progress(f"Warning at {ghz:g} GHz. {warning}")
         result[:,:,i] = fields[-1].reshape(len(az),len(el),4)
         diagnostics.append(info)
+        if checkpoints is not None:
+            checkpoints.save(i,info,result,changes,difference)
+    if checkpoints is not None:
+        checkpoints.check()
     check(cancel)
     return diagnostics if plan else Result(az,el,freq,result,diagnostics,transmitter,changes,difference)
