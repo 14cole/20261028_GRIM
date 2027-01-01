@@ -2,7 +2,7 @@
 
 The owner said yes to both on 2027-01-01. The first commit, `966524be`, was returned once: its code was right, but the mesh table and the limit that goes with it were too coarse. Both came from me. The table was measured with a mesher that lays its triangles in even rows, and Cubit's lie irregularly. The measurements are in [mesh_fineness.md](../accuracy_goal/mesh_fineness.md).
 
-**Result: right. The last repeated tests are running, then it goes into `main`.**
+**Result: in `main` since 2027-01-01 (merge [`7ddeb487`](https://github.com/14cole/20261028_GRIM/commit/7ddeb487e8779178d87efbc969203eee0d201e4a)).**
 
 ## What it does
 
@@ -33,7 +33,7 @@ The distance of the flats below the round skin that 1% of that skin exceeds may 
 - **The window**, here and on Windows: "good to 7.3 GHz", silent at that frequency and speaking right above it, in two sizes and four units.
 - **All ten deliberate faults are noticed** by its tests now, also the 1% taken of the whole skin.
 - **Against `main`:** files and words of twelve whole runs are the same, among them three in **Full wave** ([`same_files.py`](../UPD-274/same_files.py)).
-- **Tests:** on Windows 115 of 115 test files, 14 of 14 checks of the running window, 4,966 random actions without an error. On Linux 126 of 129 files in the complete run. The other three were slowed down by runs of mine beside them, and are being repeated. Two of the PO Solver's test files pass on Python 3.13 too.
+- **Tests:** on Windows 115 of 115 test files, 14 of 14 checks of the running window, 4,966 random actions without an error. On Linux all 129 files: 126 in the complete run, and the three that runs of mine beside them had slowed down when repeated by themselves. The tests of the mesh and of the tab pass on Python 3.13 too. Random use of the windows on Linux: 2,499 actions without an error.
 
 One sentence of the guide was wrong, and it came from me too: that up to 6 GHz a finer mesh changes nothing with **Solve the round body with GHOST**. I had measured only 3 and 6 GHz. At 1 GHz it does: 98 to 99% of the looks within 3 dB instead of 94%. Commit `7fbfe738` corrects it, in the guide only. The cause is a fault of its own, [false creases](../false_creases/README.md) on the round skin. Its fix comes as the next update.
 

@@ -6,7 +6,7 @@
 
 ## How fine, by frequency
 
-**Corrected on 2027-01-01, about 18 UTC.** The first table of that morning was made with a mesher that lays its triangles in even rows. Cubit's own pictures show irregular ones, and those need about 1.6 times as many edges. The first table stands further down.
+**Corrected on 2027-01-01, about 18 UTC**, and since that evening also in GRIM's guide ([UPD-280](../UPD-280/README.md)). The first table of that morning was made with a mesher that lays its triangles in even rows. Cubit's own pictures show irregular ones, and those need about 1.6 times as many edges. The first table stands further down.
 
 Three settings of the scheme TriMesh in Coreform Cubit: the size, the geometry approximation angle (the angle between a triangle and the skin it stands for), and the minimum size. Go by the highest frequency of the run. Blocks change nothing here.
 

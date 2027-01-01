@@ -4,7 +4,7 @@
 
 ## What is asked
 
-Version: `4b2e81a60cf80b59177b2243c3d99b9fc0110740`, 279 updates. The complete tests, the probes and random use of every update have run on GitHub's Windows machines, so none of that is needed. Only what a real PC adds:
+Version: `7ddeb487e8779178d87efbc969203eee0d201e4a`, 280 updates. The complete tests, the probes and random use of every update have run on GitHub's Windows machines, so none of that is needed. Only what a real PC adds:
 
 1. **The update over the old test folder.** Copy the new version over the test folder of the last check, with its `.venv`, and delete nothing. Then start `Launch_GRIM.bat`, `tools\FREDDY\Launch_FREDDY_GUI.bat` and `tools\GHOST\Launch_GHOST_GUI.bat` as with a double-click. Expected: each window opens, all seven tabs of GRIM open, no error in the console.
 2. **The real PowerPoint.** Decks from the PPT tab with and without a template:
@@ -26,7 +26,7 @@ Version: `4b2e81a60cf80b59177b2243c3d99b9fc0110740`, 279 updates. The complete t
 4. **The real mouse**, a few minutes:
    - Assembly, with the example vehicle: drag a part into a folder and out again, click the eyes, rest the mouse on a cell. Expected: the part goes where it is dropped, and no cell turns bright blue. The same for the tables of FREDDY's Material Explorer;
    - Plotting: Mask Cut on an ISAR image, drawn corner by corner. Expected: the cut appears as a new dataset, in a few seconds;
-   - PO Solver, with the example rocket: change a material, solve, zoom into the plot during the run and double-click to zoom out. Expected: a dot for each look, the zoom stays while new looks come in;
+   - PO Solver, with the example rocket, in inches: behind its size stands "good to 7.3 GHz". Change a material, solve, zoom into the plot during the run and double-click to zoom out. Expected: a dot for each look, the zoom stays while new looks come in;
    - Plotting, Time Gate on the Dark theme: the preview is dark from the start;
    - Plotting, **Azimuth (Polar)** with the example rocket: note the level of a peak, turn the mouse wheel over the plot, and type another smallest level. Expected: the peak stays at its level on the rings.
 5. **Excel, if it is installed:** open the CSV files in `results\tables` that the script leaves. Expected: every value in its own column, numbers as numbers, and °, ε, ± and the minus sign shown right. FREDDY's tolerance report was wrong in the check before the last one.
