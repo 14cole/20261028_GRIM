@@ -18,7 +18,7 @@ TESTS = ROOT/'strip_replay.jsonl'
 
 
 def key(r):
-    return Path(r['save']).stem.split('-rocket-')[0]
+    return Path(r['save'] or r['archive']).stem.split('-rocket-')[0]
 
 
 def repeat(r):
@@ -35,8 +35,9 @@ def profiles(jobs, store):
     assert len(records) == len(jobs)
     assert all((r['system'], r['cpu'], r['threads'], r['ghz']) ==
                ('linux', first['cpu'], 4, 4.) for r in jobs)
-    if store:
-        collect(records, CSV)
+    retained = {k:r for k,r in records.items() if r['save']}
+    if store and retained:
+        collect(retained, CSV)
     text = ['# Cost of compressing individual strips', '',
             f'Linux on {first["cpu"]} with four active cores, four BLAS and native workers. '
             'The 100 inch finned target at 4 GHz and 360 equatorial azimuths. '
@@ -48,7 +49,13 @@ def profiles(jobs, store):
             'These differences do not measure physical error. '
             'Score VV and HH separately at every angle using their joint peak and '
             'a −40 dB floor, with ΔF divided by peak. '
-            'Check [all channels](strip_fields.csv), including symmetry zeros.', '',
+            'The first two profiling runs retained the input matrices and the '
+            'measured co-polarized error summaries. Their option parser consumed '
+            'the field filename as a directory for the panels. They have no saved '
+            'cross-polarized values. The repeat commands give that directory '
+            'explicitly and the parser now requires whole option names.'+
+            (' Check [all channels in the separate replays](strip_fields.csv), '
+             'including symmetry zeros.' if retained else ''), '',
             'Fresh process per sweep. End-to-end wall time includes the extra copies '
             'to archive the matrix inputs in the first run of each type. '
             'Peak RSS covers the whole process. Use the wall time of rank selection '
@@ -57,21 +64,24 @@ def profiles(jobs, store):
             '|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     profiles = []
     for name, r in records.items():
-        values = load(name, CSV)
-        if r['model']:
-            control = load('disk-4', 'inverse_fields.csv')
-        else:
-            control = load('coarse-4', 'current_fields.csv')
-        score = detail(values[:, :2], control[:, :2])
-        for k in ('worst_dB', 'weak_worst_dB', 'relative_complex_peak'):
-            np.testing.assert_allclose(score[k], r[k], atol=1.e-12)
+        cross = '–'
+        if name in retained:
+            values = load(name, CSV)
+            if r['model']:
+                control = load('disk-4', 'inverse_fields.csv')
+            else:
+                control = load('coarse-4', 'current_fields.csv')
+            score = detail(values[:, :2], control[:, :2])
+            for k in ('worst_dB', 'weak_worst_dB', 'relative_complex_peak'):
+                np.testing.assert_allclose(score[k], r[k], atol=1.e-12)
+            cross = f"{abs(values[:, 2:]).max():.3g}"
         panels = r['panels']
         time = sum(p['wall_s'] for p in panels)
         d = r['details']
         text.append(f"| {name} | {r['compressor']} | {d['dof']:,} | {r['seconds']:.2f} | "
                     f"{r['peak_MiB']:.1f} | {time:.2f} | {d['times']['factor']:.2f} | "
                     f"{r['worst_dB']:.5g} | {r['weak_worst_dB']:.5g} | "
-                    f"{r['relative_complex_peak']:.4g} | {abs(values[:, 2:]).max():.3g} |")
+                    f"{r['relative_complex_peak']:.4g} | {cross} |")
         for stage in ('exact', 'folded'):
             for decision, pred in [('kept', lambda k: k > 0), ('failed', lambda k: k == 0),
                                    ('skipped', lambda k: k < 0)]:
@@ -157,9 +167,11 @@ def main():
     p = ArgumentParser(description=__doc__)
     p.add_argument('--collect', action='store_true')
     p.add_argument('--profile-only', action='store_true')
+    p.add_argument('--whole', type=Path)
     args = p.parse_args()
     jobs = read(BATCH)
-    lines = profiles(jobs, args.collect)
+    extra = read(args.whole) if args.whole else []
+    lines = profiles(jobs+extra, args.collect)
     if not args.profile_only:
         lines += replay(jobs, read(TESTS))
     lines += ['## Repeat in tools/FULL_WAVE', '',
@@ -170,7 +182,8 @@ def main():
               "np.save('scratch/inverse-disk-rocket-4.npy',load('disk-4','inverse_fields.csv'))\"",
               '(', *['  '+repeat(r)+' || exit' for r in jobs], ') >'+str(BATCH),
               f'python -m checks.strip_replay {BATCH} --count 4 --cycles 2 >{TESTS}',
-              'python -m checks.strip_report --collect', '~~~', '']
+              *(['(', *['  '+repeat(r)+' || exit' for r in extra], ') >'+str(args.whole)] if extra else []),
+              'python -m checks.strip_report --collect'+(' --whole '+str(args.whole) if extra else ''), '~~~', '']
     (ROOT/'STRIPS.md').write_text('\n'.join(lines), encoding='utf8')
 
 

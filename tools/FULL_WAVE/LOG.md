@@ -6021,3 +6021,21 @@ passed, including a false-symmetry injection. Repacked the standalone
 build and added volume symmetry and FFT tests to the Windows older
 wheel check. Next inspect all 224 strip compression trials and test
 pulse Galerkin integration in the volume solver.
+
+## Inspect individual strip compression and loss of orthogonality
+
+`python -m checks.strip_report` verifies all 224 rectangular
+replays at 4 GHz. Gram factors saved storage but exceeded the
+ordinary CPU time on the selected direct strips of both the metal
+and loaded body. A signed sketch had smaller apparent time and
+little storage change. Even a rejected method with the same
+fallback appeared faster, so retain the existing method pending
+full trials. Check projection orthogonality separately.
+
+The two initial profile commands archived panel inputs in the paths
+intended for the fields because argparse allowed an abbreviation
+of --save-panels. Both kept the original comparison scores. There
+are no stored cross terms for those rows. Disabled abbreviation
+and queued independent full-field repeats for ordinary, Gram and
+sketch methods. Next finish the volume integration comparison and
+the ordered material, shape and tip controls.

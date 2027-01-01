@@ -14,7 +14,8 @@ from .mesh_trace import order
 
 
 def main():
-    p = ArgumentParser(description=__doc__)
+    # Leave --save to checks.measure, even when --save-panels is absent.
+    p = ArgumentParser(description=__doc__,allow_abbrev=False)
     p.add_argument('--old', action='store_true')
     p.add_argument('--save-panels', type=Path)
     p.add_argument('--compressor', default='current')

@@ -3180,6 +3180,30 @@ on baseline x64. The vector path changes summation order for the
 diagnostic norm. Decoded values and packed bytes matched the
 earlier library on the comparison inputs.
 
+### Compression of individual physical strips
+
+In the [profile and paired searches](results/STRIPS.md) store the
+rectangles before any rank reduction. Compare the approximation to
+every entry in double precision. On the selected direct PEC strips,
+using the eigenvectors of the full Gram matrix reduced storage from
+50.91 to 36.56 MB but took 56.7764 CPU seconds against 26.1878.
+On the impedance strips the change was 85.45 to 78.12 MB and
+24.5592 to 99.2029 CPU seconds. Estimating the range on a signed
+sketch and checking it on the full rectangle took 14.9309 and
+19.6719 CPU seconds, with little storage gain. The row interpolation
+trial declined every one of these direct rectangles yet appeared
+faster than the method it called on fallback. The run-to-run spread
+makes a complete field replay important.
+
+A basis returned by successive projections need not be orthogonal
+between batches, particularly in single precision. The largest
+normalized Gram discrepancy in the direct PEC tests was 0.4157.
+The solver measures the remainder on the full rectangle as it works.
+The tail energy of a right factor is a cost heuristic for an
+approximate inverse only. Check the resulting defect against the
+original operator. Do not treat the energy heuristic as a residual
+bound for the solution.
+
 ### Row interpolation in the recompression step
 
 Separate two approximations. Axial assembly can skip physical pair
