@@ -15,6 +15,7 @@ ROOT = Path('results')
 FIELDS = ROOT/'prime_fields.csv'
 MISSES = ROOT/'prime_misses.csv'
 LAB = ROOT/'prime_controls.jsonl'
+SCALES = ROOT/'prime_scales.jsonl'
 
 
 def label(r):
@@ -31,6 +32,16 @@ def collect(solved):
             assert data.shape==(361,4)
             for i,row in enumerate(data):
                 w.writerow([label(r),i*.5,*np.ascontiguousarray(row).view(float)])
+    # Include the equivalent s1 tables for the larger physical models
+    # in a separate rescore. Keep the original timed records unchanged.
+    from .austin import tables
+    with SCALES.open('w',encoding='ascii') as fp:
+        for r in solved:
+            az,refs = tables(r['name'],r['band'])[r['ghz']]
+            for key in sorted(set(refs)-{'ref','meas.m1'}):
+                score = compare(reload(label(r))[:,:2],az,refs[key])
+                print(json.dumps(dict(run=label(r),source=key,score=score),
+                                 allow_nan=False,separators=(',',':')),file=fp)
     with LAB.open('w',encoding='ascii') as fp:
         for name,band in sorted({(r['name'],r['band']) for r in solved}):
             for (freq,kind),d in controls(name,band).items():
@@ -54,6 +65,10 @@ def write(files,store,check):
     assert len(runs)==len({label(r) for r in runs})
     if store:
         collect(runs)
+    for scale in read(SCALES):
+        for r in runs:
+            if label(r)==scale['run']:
+                r['scores'][scale['source']] = scale['score']
     title = ('[Austin PRIME aircraft](https://github.com/UTAustinCEMGroup/AustinCEMBenchmarks/tree/'
              +REV+'/Austin-RCS-Benchmarks/Problem%20IV-PRIME%20Aircrafts)')
     out = ['# Aircraft holdouts','',
@@ -72,6 +87,8 @@ def write(files,store,check):
         'The first fine run overlapped lower-priority one-thread numerical tests and '
         'a one-thread mesh plan. '
         'The band preflights used one BLAS thread, with no dense operator, on the same host. '
+        'The higher frequency sweeps shared brief intervals with low-priority one-thread '
+        'geometry checks, including a bevel plan during the last IVB run. '
         'Raw and standard calculations used the historical NumPy priority order. The fine and band '
         'calculations use stable edge priorities. This can add a mesh change beyond the '
         'change in spacing. The band trials extend to higher frequencies on AA only with '
@@ -111,8 +128,11 @@ def write(files,store,check):
                    f"{res} | {notes or '–'} |")
     if runs:
         out += ['','## Errors against each independent source','',
-            'The UT Austin reference calculation (ref) and measurements on the small model (meas.m1) '
-            'supply magnitudes of VV and HH. Count each half-degree sample from 0° through 180° at '
+            'The UT Austin reference calculation (ref) and measurements (meas.m1 through meas.m3) '
+            'supply magnitudes of VV and HH. Use the equivalent s1 values as tabulated by the authors. '
+            'The additional measurements on larger physical models are rescored from the saved '
+            'complex fields in [a separate record](prime_scales.jsonl). The IVC high band uses '
+            '10.24 GHz and meas.m3. Count each half-degree sample from 0° through 180° at '
             'zero elevation. The floor is 40 dB below the joint peak of the named source. UT ref '
             'rows compare the published calculation directly with measurement. Weak samples have '
             'separate counts and maxima. Keep [all exceptions above 3 dB](prime_misses.csv) and '
@@ -133,6 +153,7 @@ def write(files,store,check):
                 if store or check:
                     from .austin import tables
                     az,db = tables(r['name'],r['band'])[r['ghz']]
+                    assert set(db)==set(r['scores'])
                 for kind,s in sorted(r['scores'].items(),reverse=True):
                     if store or check:
                         z = compare(y[:,:2],az,db[kind])

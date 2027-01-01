@@ -1800,3 +1800,24 @@ error rose from 0.454 to 0.510 dB. The largest change on the
 development fin was 0.709 dB above the floor, 2.476 dB below it.
 The automatic rotational mesh missed two weak samples by over 3 dB.
 The continuous and faceted shapes are slightly different.
+
+## Independent aircraft holdouts
+
+The [UT Austin PRIME trials](results/PRIME.md) use metal with open
+or closed ducts and a resin body. The raw and corrected orientation
+results are separate. In the supplied INP meshes the nose points
+along negative x. Rotate by 180° about z to use the published look
+axis. Use the frequencies and dimensions of the small models and
+the tabulated equivalent RCS for the additional scaled measurements.
+The three bodies at 5.12 GHz, 7 GHz and the high band all missed
+the 3 dB target somewhere above the floor on a single default grid.
+Six of these nine runs had no solver alert. For IVC at 7 GHz the
+error against the published computation reached 8.471 dB in HH at
+56.5°. The largest discrepancy below the floor was 32.186 dB for
+the resin body at 7 GHz. Results against the measurements can be
+worse. The UT computation itself differed by 21.795 dB at one
+sample against a second physical model of IVC at 5.12 GHz. The
+laboratory comparisons include possible physical and calibration
+differences as well as numerical error. Raw unthresholded controls,
+each look over 3 dB and exact repeat commands are linked in the
+report. None of these aircraft was used to fit a discretization rule.

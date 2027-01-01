@@ -36,7 +36,10 @@ def tables(name, band, source='both'):
             kind = Path(p).name.split('_')[0]
             # Exclude the larger measurement target, whose effective size
             # and file frequency differ from the named small almond.
-            if kind in ('meas.m2','meas.m3') or source!='both' and not kind.startswith(source):
+            # For the PRIME data the authors have already tabulated
+            # measurements on scaled PEC models at size s1 frequencies.
+            if ((not name.startswith('IV') and kind in ('meas.m2','meas.m3')) or
+                    (source!='both' and not kind.startswith(source))):
                 continue
             v, h = [np.loadtxt(archive.open(p[:-5]+ch+'.txt')) for ch in 'VH']
             if not np.array_equal(v[:,:3],h[:,:3]) or not np.isfinite([v,h]).all():

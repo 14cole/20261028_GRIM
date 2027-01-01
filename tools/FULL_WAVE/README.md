@@ -14,6 +14,11 @@ data. There is no universal per-look accuracy guarantee. See the
 material, [METHOD.md](METHOD.md) for the equations and the
 [evidence index](results/README.md) for benchmarks and experiments.
 
+The [UT Austin aircraft holdouts](results/PRIME.md) show a practical
+limit. Six of nine higher-frequency runs had no alert despite errors
+above 3 dB against a published computation. Use `--verify` on a new
+geometry and review the errors even if the residual is small.
+
 ## First run
 
 Use 64-bit CPython 3.11 or newer on Windows x64 or x86-64 Linux with

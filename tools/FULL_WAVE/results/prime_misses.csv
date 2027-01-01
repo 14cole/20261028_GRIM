@@ -4419,11 +4419,1117 @@ IVB-AB-fine-2.58,meas.m1,135.0,VV,4.42281,1
 IVB-AB-fine-2.58,meas.m1,136.0,VV,-3.83605,1
 IVB-AB-fine-2.58,meas.m1,136.5,VV,-3.96245,1
 IVB-AB-fine-2.58,meas.m1,137.0,VV,-3.32568,1
+IVA-AA-band-5.12,ref,71.5,HH,-3.05421,0
+IVA-AA-band-5.12,ref,127.5,HH,4.14074,0
+IVA-AA-band-5.12,ref,168.0,VV,3.43877,0
+IVA-AA-band-5.12,ref,168.5,VV,10.0332,1
+IVA-AA-band-5.12,ref,169.0,VV,4.37828,1
+IVA-AA-band-5.12,meas.m2,2.0,VV,3.07788,0
+IVA-AA-band-5.12,meas.m2,2.5,VV,3.17734,0
+IVA-AA-band-5.12,meas.m2,3.0,VV,3.29311,0
+IVA-AA-band-5.12,meas.m2,3.5,VV,3.43545,0
+IVA-AA-band-5.12,meas.m2,4.0,VV,3.59748,0
+IVA-AA-band-5.12,meas.m2,4.5,VV,3.75944,0
+IVA-AA-band-5.12,meas.m2,5.0,VV,3.86239,0
+IVA-AA-band-5.12,meas.m2,5.5,VV,3.8469,0
+IVA-AA-band-5.12,meas.m2,6.0,VV,3.67688,0
+IVA-AA-band-5.12,meas.m2,6.5,VV,3.34312,0
+IVA-AA-band-5.12,meas.m2,61.5,HH,-3.8034,0
+IVA-AA-band-5.12,meas.m2,62.0,HH,-4.37195,0
+IVA-AA-band-5.12,meas.m2,71.0,HH,-5.88433,0
+IVA-AA-band-5.12,meas.m2,71.5,HH,-4.85501,0
+IVA-AA-band-5.12,meas.m2,115.5,HH,3.0849,0
+IVA-AA-band-5.12,meas.m2,116.0,HH,6.47754,0
+IVA-AA-band-5.12,meas.m2,116.5,HH,3.7041,0
+IVA-AA-band-5.12,meas.m2,117.0,HH,-7.13555,0
+IVA-AA-band-5.12,meas.m2,117.5,HH,-3.44918,0
+IVA-AA-band-5.12,meas.m2,127.0,HH,3.08932,0
+IVA-AA-band-5.12,meas.m2,128.0,HH,-4.95802,0
+IVA-AA-band-5.12,meas.m2,128.5,HH,-4.79251,0
+IVA-AA-band-5.12,meas.m2,129.0,HH,-3.80648,0
+IVA-AA-band-5.12,meas.m2,129.5,HH,-3.24712,0
+IVA-AA-band-5.12,meas.m2,138.5,HH,-4.67097,0
+IVA-AA-band-5.12,meas.m2,139.0,HH,-15.26799,0
+IVA-AA-band-5.12,meas.m2,139.5,HH,-13.49615,0
+IVA-AA-band-5.12,meas.m2,140.0,HH,-9.57897,0
+IVA-AA-band-5.12,meas.m2,140.5,HH,-7.56512,0
+IVA-AA-band-5.12,meas.m2,141.0,HH,-6.3135,0
+IVA-AA-band-5.12,meas.m2,141.5,HH,-5.47623,0
+IVA-AA-band-5.12,meas.m2,142.0,HH,-4.8776,0
+IVA-AA-band-5.12,meas.m2,142.5,HH,-4.43047,0
+IVA-AA-band-5.12,meas.m2,143.0,HH,-4.07991,0
+IVA-AA-band-5.12,meas.m2,143.5,HH,-3.81031,0
+IVA-AA-band-5.12,meas.m2,144.0,HH,-3.61119,0
+IVA-AA-band-5.12,meas.m2,144.5,HH,-3.47538,0
+IVA-AA-band-5.12,meas.m2,145.0,HH,-3.40005,0
+IVA-AA-band-5.12,meas.m2,145.5,HH,-3.39236,0
+IVA-AA-band-5.12,meas.m2,146.0,HH,-3.44434,0
+IVA-AA-band-5.12,meas.m2,146.5,HH,-3.52046,0
+IVA-AA-band-5.12,meas.m2,147.0,HH,-3.49576,0
+IVA-AA-band-5.12,meas.m2,147.5,HH,-3.24498,0
+IVA-AA-band-5.12,meas.m2,169.0,VV,10.72511,1
+IVA-AA-band-5.12,meas.m2,169.5,VV,5.46786,1
+IVA-AA-band-5.12,meas.m1,34.5,VV,3.97916,0
+IVA-AA-band-5.12,meas.m1,35.0,VV,3.68731,0
+IVA-AA-band-5.12,meas.m1,61.5,HH,-4.04012,0
+IVA-AA-band-5.12,meas.m1,62.0,HH,-6.62253,0
+IVA-AA-band-5.12,meas.m1,64.0,VV,3.36613,0
+IVA-AA-band-5.12,meas.m1,64.5,VV,3.73782,0
+IVA-AA-band-5.12,meas.m1,65.0,VV,3.71633,0
+IVA-AA-band-5.12,meas.m1,71.0,HH,4.33111,0
+IVA-AA-band-5.12,meas.m1,71.5,HH,-5.52452,0
+IVA-AA-band-5.12,meas.m1,115.0,HH,-3.06711,0
+IVA-AA-band-5.12,meas.m1,115.5,VV,3.17056,0
+IVA-AA-band-5.12,meas.m1,115.5,HH,-3.91021,0
+IVA-AA-band-5.12,meas.m1,116.0,VV,3.62604,0
+IVA-AA-band-5.12,meas.m1,116.0,HH,-6.09211,0
+IVA-AA-band-5.12,meas.m1,116.5,VV,3.84735,0
+IVA-AA-band-5.12,meas.m1,116.5,HH,-13.17928,0
+IVA-AA-band-5.12,meas.m1,117.0,VV,3.6483,0
+IVA-AA-band-5.12,meas.m1,117.0,HH,-9.81063,0
+IVA-AA-band-5.12,meas.m1,117.5,VV,3.0834,0
+IVA-AA-band-5.12,meas.m1,126.5,HH,3.65358,0
+IVA-AA-band-5.12,meas.m1,127.0,HH,5.00629,0
+IVA-AA-band-5.12,meas.m1,127.5,HH,6.4316,0
+IVA-AA-band-5.12,meas.m1,128.5,HH,-3.11671,0
+IVA-AA-band-5.12,meas.m1,138.0,HH,-4.49434,0
+IVA-AA-band-5.12,meas.m1,138.5,HH,-7.03626,0
+IVA-AA-band-5.12,meas.m1,139.0,HH,-12.65128,0
+IVA-AA-band-5.12,meas.m1,139.5,HH,-9.02555,0
+IVA-AA-band-5.12,meas.m1,140.0,HH,-4.30731,0
+IVA-AA-band-5.12,meas.m1,149.0,VV,3.98226,0
+IVA-AA-band-5.12,meas.m1,149.5,VV,4.02238,0
+IVA-AA-band-5.12,meas.m1,150.0,VV,3.4717,0
+IVC-AA-band-5.12,ref,10.5,VV,4.21668,0
+IVC-AA-band-5.12,ref,11.0,VV,21.55112,1
+IVC-AA-band-5.12,meas.m2,11.5,VV,12.73198,1
+IVC-AA-band-5.12,meas.m2,12.0,VV,3.2815,0
+IVC-AA-band-5.12,meas.m2,112.0,HH,-3.37552,0
+IVC-AA-band-5.12,meas.m2,112.5,HH,-3.29719,0
+IVC-AA-band-5.12,meas.m2,116.5,HH,-3.1834,0
+IVC-AA-band-5.12,meas.m2,117.0,HH,-3.48168,0
+IVC-AA-band-5.12,meas.m2,128.5,HH,-3.42842,0
+IVC-AA-band-5.12,meas.m2,138.0,HH,-3.38084,0
+IVC-AA-band-5.12,meas.m2,138.5,HH,-5.63269,0
+IVC-AA-band-5.12,meas.m2,139.0,HH,-7.82867,0
+IVC-AA-band-5.12,meas.m2,139.5,HH,-6.21389,0
+IVC-AA-band-5.12,meas.m2,140.0,HH,-4.22108,0
+IVC-AA-band-5.12,meas.m2,143.0,VV,3.17535,0
+IVC-AA-band-5.12,meas.m2,143.5,VV,3.5877,0
+IVC-AA-band-5.12,meas.m2,144.0,VV,4.42024,0
+IVC-AA-band-5.12,meas.m2,144.5,VV,4.51925,0
+IVC-AA-band-5.12,meas.m2,145.0,VV,5.58877,0
+IVC-AA-band-5.12,meas.m2,145.5,VV,7.64936,1
+IVC-AA-band-5.12,meas.m2,146.0,VV,11.80143,1
+IVC-AA-band-5.12,meas.m2,146.5,VV,9.83024,1
+IVC-AA-band-5.12,meas.m2,147.0,VV,5.92434,0
+IVC-AA-band-5.12,meas.m2,147.5,VV,3.45899,0
+IVC-AA-band-5.12,meas.m2,157.5,HH,-3.59236,0
+IVC-AA-band-5.12,meas.m2,158.0,HH,-3.89435,0
+IVC-AA-band-5.12,meas.m2,178.5,VV,3.12508,0
+IVC-AA-band-5.12,meas.m2,179.0,VV,3.03463,0
+IVC-AA-band-5.12,meas.m2,179.5,VV,3.35447,0
+IVC-AA-band-5.12,meas.m2,180.0,VV,3.17747,0
+IVC-AA-band-5.12,meas.m1,11.5,VV,4.48509,1
+IVC-AA-band-5.12,meas.m1,12.0,VV,4.60013,0
+IVC-AA-band-5.12,meas.m1,62.0,HH,-3.96994,0
+IVC-AA-band-5.12,meas.m1,71.0,HH,5.49236,0
+IVC-AA-band-5.12,meas.m1,71.5,HH,-3.29995,0
+IVC-AA-band-5.12,meas.m1,112.5,HH,-6.17008,0
+IVC-AA-band-5.12,meas.m1,113.0,HH,-4.68598,0
+IVC-AA-band-5.12,meas.m1,128.0,HH,-5.11548,0
+IVC-AA-band-5.12,meas.m1,128.5,HH,-7.52206,0
+IVC-AA-band-5.12,meas.m1,129.0,HH,-4.44823,0
+IVC-AA-band-5.12,meas.m1,139.0,HH,-5.81447,0
+IVC-AA-band-5.12,meas.m1,139.5,HH,-5.09852,0
+IVC-AA-band-5.12,meas.m1,140.0,HH,-3.68882,0
+IVC-AA-band-5.12,meas.m1,141.0,VV,3.03422,0
+IVC-AA-band-5.12,meas.m1,141.5,VV,3.59836,0
+IVC-AA-band-5.12,meas.m1,142.0,VV,4.474,0
+IVC-AA-band-5.12,meas.m1,142.5,VV,5.45399,0
+IVC-AA-band-5.12,meas.m1,143.0,VV,6.51781,0
+IVC-AA-band-5.12,meas.m1,143.5,VV,8.14566,0
+IVC-AA-band-5.12,meas.m1,144.0,VV,10.34309,0
+IVC-AA-band-5.12,meas.m1,144.5,VV,10.46603,1
+IVC-AA-band-5.12,meas.m1,145.0,VV,11.32667,1
+IVC-AA-band-5.12,meas.m1,145.5,VV,9.16227,1
+IVC-AA-band-5.12,meas.m1,146.0,VV,8.56492,1
+IVC-AA-band-5.12,meas.m1,146.5,VV,9.89861,1
+IVC-AA-band-5.12,meas.m1,147.0,VV,13.17986,1
+IVC-AA-band-5.12,meas.m1,147.0,HH,-3.23946,0
+IVC-AA-band-5.12,meas.m1,147.5,VV,6.46968,0
+IVC-AA-band-5.12,meas.m1,147.5,HH,-4.15857,0
+IVC-AA-band-5.12,meas.m1,148.0,VV,4.68637,0
+IVC-AA-band-5.12,meas.m1,148.0,HH,-4.58767,0
+IVC-AA-band-5.12,meas.m1,148.5,VV,3.592,0
+IVC-AA-band-5.12,meas.m1,148.5,HH,-3.0144,0
+IVC-AA-band-5.12,meas.m1,157.5,HH,-3.26658,0
+IVC-AA-band-5.12,meas.m1,158.0,HH,-3.19851,0
+IVB-AA-band-5.12,ref,6.5,VV,3.52628,1
+IVB-AA-band-5.12,ref,7.0,VV,3.89979,1
+IVB-AA-band-5.12,ref,7.5,VV,3.89014,1
+IVB-AA-band-5.12,ref,43.5,VV,3.27122,1
+IVB-AA-band-5.12,ref,44.0,VV,6.92853,1
+IVB-AA-band-5.12,ref,161.0,HH,-5.2175,0
+IVB-AA-band-5.12,ref,161.5,HH,3.73977,1
+IVB-AA-band-5.12,ref,162.0,HH,3.15973,0
+IVB-AA-band-5.12,meas.m1,0.5,VV,3.04832,0
+IVB-AA-band-5.12,meas.m1,1.0,VV,3.34562,0
+IVB-AA-band-5.12,meas.m1,1.5,VV,3.27198,0
+IVB-AA-band-5.12,meas.m1,2.0,VV,3.1169,0
+IVB-AA-band-5.12,meas.m1,2.5,VV,3.59109,0
+IVB-AA-band-5.12,meas.m1,3.0,VV,5.20725,0
+IVB-AA-band-5.12,meas.m1,3.5,VV,8.14603,1
+IVB-AA-band-5.12,meas.m1,4.0,VV,12.14343,1
+IVB-AA-band-5.12,meas.m1,4.5,VV,16.66262,1
+IVB-AA-band-5.12,meas.m1,5.0,VV,19.18056,1
+IVB-AA-band-5.12,meas.m1,5.5,VV,12.1756,1
+IVB-AA-band-5.12,meas.m1,6.0,VV,5.24575,1
+IVB-AA-band-5.12,meas.m1,6.5,HH,-3.16419,0
+IVB-AA-band-5.12,meas.m1,7.0,HH,-3.64601,0
+IVB-AA-band-5.12,meas.m1,7.5,VV,-4.21523,0
+IVB-AA-band-5.12,meas.m1,7.5,HH,-3.80316,0
+IVB-AA-band-5.12,meas.m1,8.0,VV,-6.86339,0
+IVB-AA-band-5.12,meas.m1,8.0,HH,-3.73468,0
+IVB-AA-band-5.12,meas.m1,8.5,VV,-9.14201,0
+IVB-AA-band-5.12,meas.m1,8.5,HH,-3.49174,0
+IVB-AA-band-5.12,meas.m1,9.0,VV,-9.65095,0
+IVB-AA-band-5.12,meas.m1,9.0,HH,-3.0939,0
+IVB-AA-band-5.12,meas.m1,9.5,VV,-8.43443,0
+IVB-AA-band-5.12,meas.m1,10.0,VV,-7.03035,0
+IVB-AA-band-5.12,meas.m1,10.5,VV,-5.86309,0
+IVB-AA-band-5.12,meas.m1,11.0,VV,-4.73927,0
+IVB-AA-band-5.12,meas.m1,11.5,VV,-3.7484,0
+IVB-AA-band-5.12,meas.m1,12.0,VV,-3.13684,0
+IVB-AA-band-5.12,meas.m1,44.0,VV,3.96493,1
+IVB-AA-band-5.12,meas.m1,137.5,VV,-3.35438,0
+IVB-AA-band-5.12,meas.m1,138.0,VV,-3.24335,0
+IVB-AA-band-5.12,meas.m1,161.5,HH,-7.78955,0
+IVB-AA-band-5.12,meas.m1,162.0,HH,-3.39754,0
+IVA-AA-band-7,ref,55.0,VV,-3.11633,0
+IVA-AA-band-7,ref,55.5,VV,-3.26584,0
+IVA-AA-band-7,ref,56.0,VV,12.62015,1
+IVA-AA-band-7,ref,56.5,VV,4.73095,0
+IVA-AA-band-7,ref,57.0,HH,-3.07149,0
+IVA-AA-band-7,ref,57.5,HH,4.15201,0
+IVA-AA-band-7,ref,89.5,HH,-5.67056,0
+IVA-AA-band-7,ref,137.0,HH,3.68097,0
+IVA-AA-band-7,ref,173.0,VV,4.08626,1
+IVA-AA-band-7,ref,173.5,VV,9.59039,1
+IVA-AA-band-7,ref,174.0,VV,-5.65672,0
+IVA-AA-band-7,meas.m2,9.0,VV,4.66335,0
+IVA-AA-band-7,meas.m2,9.5,VV,5.65524,0
+IVA-AA-band-7,meas.m2,10.0,VV,4.91874,0
+IVA-AA-band-7,meas.m2,10.5,VV,3.9924,0
+IVA-AA-band-7,meas.m2,11.0,VV,3.2913,0
+IVA-AA-band-7,meas.m2,16.0,VV,3.05145,0
+IVA-AA-band-7,meas.m2,16.0,HH,-4.25078,0
+IVA-AA-band-7,meas.m2,16.5,VV,3.35673,0
+IVA-AA-band-7,meas.m2,16.5,HH,-6.39017,0
+IVA-AA-band-7,meas.m2,17.0,VV,3.65005,0
+IVA-AA-band-7,meas.m2,17.0,HH,-8.02555,0
+IVA-AA-band-7,meas.m2,17.5,VV,3.91622,0
+IVA-AA-band-7,meas.m2,17.5,HH,-8.435,0
+IVA-AA-band-7,meas.m2,18.0,VV,3.96514,0
+IVA-AA-band-7,meas.m2,18.0,HH,-8.05814,0
+IVA-AA-band-7,meas.m2,18.5,VV,3.43224,0
+IVA-AA-band-7,meas.m2,18.5,HH,-7.35725,0
+IVA-AA-band-7,meas.m2,19.0,HH,-6.28294,0
+IVA-AA-band-7,meas.m2,19.5,HH,-4.72599,0
+IVA-AA-band-7,meas.m2,20.0,HH,-3.02514,0
+IVA-AA-band-7,meas.m2,20.5,VV,-3.19599,0
+IVA-AA-band-7,meas.m2,21.0,VV,-3.31345,0
+IVA-AA-band-7,meas.m2,21.5,VV,-3.0393,0
+IVA-AA-band-7,meas.m2,33.0,VV,-3.3711,0
+IVA-AA-band-7,meas.m2,36.5,HH,4.55117,0
+IVA-AA-band-7,meas.m2,37.0,HH,3.38129,0
+IVA-AA-band-7,meas.m2,42.0,HH,6.9679,0
+IVA-AA-band-7,meas.m2,42.5,HH,5.17764,0
+IVA-AA-band-7,meas.m2,55.0,VV,-3.00016,0
+IVA-AA-band-7,meas.m2,56.0,VV,4.73194,0
+IVA-AA-band-7,meas.m2,56.5,HH,-4.03604,0
+IVA-AA-band-7,meas.m2,57.0,HH,-7.96918,0
+IVA-AA-band-7,meas.m2,57.5,HH,4.42696,0
+IVA-AA-band-7,meas.m2,58.0,HH,6.2785,0
+IVA-AA-band-7,meas.m2,64.5,HH,-3.64621,0
+IVA-AA-band-7,meas.m2,65.0,HH,-4.7274,0
+IVA-AA-band-7,meas.m2,65.5,HH,-3.10024,0
+IVA-AA-band-7,meas.m2,66.0,HH,7.09065,0
+IVA-AA-band-7,meas.m2,66.5,HH,3.75004,0
+IVA-AA-band-7,meas.m2,74.0,VV,-3.89659,0
+IVA-AA-band-7,meas.m2,89.5,HH,-6.516,0
+IVA-AA-band-7,meas.m2,114.0,HH,8.00498,0
+IVA-AA-band-7,meas.m2,114.5,HH,4.22698,0
+IVA-AA-band-7,meas.m2,115.5,HH,-3.77271,0
+IVA-AA-band-7,meas.m2,116.0,HH,-3.93731,0
+IVA-AA-band-7,meas.m2,116.5,HH,-3.58702,0
+IVA-AA-band-7,meas.m2,117.0,HH,-3.19328,0
+IVA-AA-band-7,meas.m2,129.0,VV,3.26214,0
+IVA-AA-band-7,meas.m2,129.5,VV,4.92403,0
+IVA-AA-band-7,meas.m2,130.0,VV,5.02124,0
+IVA-AA-band-7,meas.m2,130.5,VV,4.33585,0
+IVA-AA-band-7,meas.m2,131.0,VV,3.53366,0
+IVA-AA-band-7,meas.m2,136.5,HH,6.53992,0
+IVA-AA-band-7,meas.m2,137.5,HH,-5.13254,0
+IVA-AA-band-7,meas.m2,138.0,HH,-4.07363,0
+IVA-AA-band-7,meas.m2,138.5,HH,-3.37514,0
+IVA-AA-band-7,meas.m2,142.0,HH,-3.49616,0
+IVA-AA-band-7,meas.m2,142.5,HH,-4.39467,0
+IVA-AA-band-7,meas.m2,143.0,HH,3.95345,0
+IVA-AA-band-7,meas.m2,152.0,VV,5.76596,0
+IVA-AA-band-7,meas.m2,152.5,VV,10.73352,1
+IVA-AA-band-7,meas.m2,152.5,HH,-3.22589,0
+IVA-AA-band-7,meas.m2,153.0,VV,4.30459,0
+IVA-AA-band-7,meas.m2,172.5,VV,5.95665,0
+IVA-AA-band-7,meas.m2,173.0,VV,7.05863,1
+IVA-AA-band-7,meas.m2,173.5,VV,-6.57712,1
+IVA-AA-band-7,meas.m2,174.0,VV,-11.03686,0
+IVA-AA-band-7,meas.m2,174.5,VV,-5.82822,0
+IVA-AA-band-7,meas.m2,175.0,VV,-3.90809,0
+IVA-AA-band-7,meas.m1,8.0,VV,3.42444,0
+IVA-AA-band-7,meas.m1,8.5,VV,5.21158,0
+IVA-AA-band-7,meas.m1,9.0,VV,4.25351,0
+IVA-AA-band-7,meas.m1,18.0,VV,3.5025,0
+IVA-AA-band-7,meas.m1,18.5,VV,5.61301,0
+IVA-AA-band-7,meas.m1,19.0,VV,9.03144,0
+IVA-AA-band-7,meas.m1,19.5,VV,11.84536,1
+IVA-AA-band-7,meas.m1,20.0,VV,4.6246,0
+IVA-AA-band-7,meas.m1,31.5,VV,3.07831,0
+IVA-AA-band-7,meas.m1,32.0,VV,4.9242,0
+IVA-AA-band-7,meas.m1,33.0,VV,-6.0873,0
+IVA-AA-band-7,meas.m1,33.5,VV,-6.03907,0
+IVA-AA-band-7,meas.m1,34.0,VV,-4.28833,0
+IVA-AA-band-7,meas.m1,34.5,VV,-3.27847,0
+IVA-AA-band-7,meas.m1,42.5,HH,3.27235,0
+IVA-AA-band-7,meas.m1,56.0,VV,-3.19748,0
+IVA-AA-band-7,meas.m1,66.0,HH,-3.84181,0
+IVA-AA-band-7,meas.m1,74.5,VV,-4.29033,0
+IVA-AA-band-7,meas.m1,88.5,HH,-3.25695,0
+IVA-AA-band-7,meas.m1,89.0,HH,-10.96826,0
+IVA-AA-band-7,meas.m1,89.5,HH,-13.71394,0
+IVA-AA-band-7,meas.m1,90.0,HH,-7.30872,0
+IVA-AA-band-7,meas.m1,90.5,HH,-3.6936,0
+IVA-AA-band-7,meas.m1,114.0,HH,-4.45365,0
+IVA-AA-band-7,meas.m1,114.5,HH,-6.48803,0
+IVA-AA-band-7,meas.m1,115.0,HH,-7.86288,0
+IVA-AA-band-7,meas.m1,115.5,HH,-6.98587,0
+IVA-AA-band-7,meas.m1,116.0,HH,-4.61349,0
+IVA-AA-band-7,meas.m1,129.5,VV,4.96625,0
+IVA-AA-band-7,meas.m1,130.0,VV,3.70869,0
+IVA-AA-band-7,meas.m1,130.5,VV,3.54876,0
+IVA-AA-band-7,meas.m1,131.0,VV,3.64172,0
+IVA-AA-band-7,meas.m1,131.5,VV,3.54797,0
+IVA-AA-band-7,meas.m1,132.0,VV,3.32781,0
+IVA-AA-band-7,meas.m1,137.0,HH,-5.8272,0
+IVA-AA-band-7,meas.m1,137.5,HH,-4.29616,0
+IVA-AA-band-7,meas.m1,143.0,HH,-3.1798,0
+IVA-AA-band-7,meas.m1,151.5,HH,-3.22944,0
+IVA-AA-band-7,meas.m1,152.0,HH,-3.14872,0
+IVA-AA-band-7,meas.m1,164.5,VV,3.02921,0
+IVA-AA-band-7,meas.m1,165.0,VV,3.10907,0
+IVA-AA-band-7,meas.m1,165.5,VV,3.16976,0
+IVA-AA-band-7,meas.m1,166.0,VV,3.31421,0
+IVA-AA-band-7,meas.m1,166.5,VV,3.32047,0
+IVA-AA-band-7,meas.m1,167.0,VV,3.01753,0
+IVA-AA-band-7,meas.m1,171.0,HH,-3.65358,0
+IVA-AA-band-7,meas.m1,171.5,HH,-3.23043,0
+IVA-AA-band-7,meas.m1,174.0,VV,-6.46086,0
+IVA-AA-band-7,meas.m1,178.0,HH,4.01402,0
+IVC-AA-band-7,ref,2.0,HH,3.68321,0
+IVC-AA-band-7,ref,2.5,HH,4.65849,0
+IVC-AA-band-7,ref,19.0,VV,3.4243,0
+IVC-AA-band-7,ref,19.5,VV,4.93165,0
+IVC-AA-band-7,ref,20.0,VV,6.84098,1
+IVC-AA-band-7,ref,56.5,HH,-8.47098,0
+IVC-AA-band-7,ref,128.0,VV,3.87999,0
+IVC-AA-band-7,ref,128.5,VV,-4.2165,0
+IVC-AA-band-7,ref,151.5,HH,12.27581,1
+IVC-AA-band-7,meas.m2,1.0,HH,3.11365,0
+IVC-AA-band-7,meas.m2,1.5,HH,3.4026,0
+IVC-AA-band-7,meas.m2,2.0,HH,4.21075,0
+IVC-AA-band-7,meas.m2,2.5,HH,4.39188,0
+IVC-AA-band-7,meas.m2,17.0,VV,3.02133,0
+IVC-AA-band-7,meas.m2,17.5,VV,3.71692,0
+IVC-AA-band-7,meas.m2,18.0,VV,4.5456,0
+IVC-AA-band-7,meas.m2,18.5,VV,6.03669,0
+IVC-AA-band-7,meas.m2,19.0,VV,9.57515,0
+IVC-AA-band-7,meas.m2,19.5,VV,12.74511,1
+IVC-AA-band-7,meas.m2,20.0,VV,4.50168,0
+IVC-AA-band-7,meas.m2,20.5,VV,-4.03581,0
+IVC-AA-band-7,meas.m2,21.0,VV,-5.86921,0
+IVC-AA-band-7,meas.m2,21.5,VV,-4.76134,0
+IVC-AA-band-7,meas.m2,22.0,VV,-3.54716,0
+IVC-AA-band-7,meas.m2,32.0,VV,-4.16083,0
+IVC-AA-band-7,meas.m2,41.0,VV,-4.5938,0
+IVC-AA-band-7,meas.m2,41.5,VV,-3.6924,0
+IVC-AA-band-7,meas.m2,54.5,VV,-3.19179,0
+IVC-AA-band-7,meas.m2,55.0,VV,-3.12376,0
+IVC-AA-band-7,meas.m2,56.5,HH,-14.29741,0
+IVC-AA-band-7,meas.m2,87.5,HH,7.26504,0
+IVC-AA-band-7,meas.m2,88.0,HH,3.38987,0
+IVC-AA-band-7,meas.m2,114.0,HH,-3.42729,0
+IVC-AA-band-7,meas.m2,114.5,HH,-3.60515,0
+IVC-AA-band-7,meas.m2,115.0,HH,-3.02389,0
+IVC-AA-band-7,meas.m2,127.0,VV,3.74348,0
+IVC-AA-band-7,meas.m2,127.5,VV,5.05237,0
+IVC-AA-band-7,meas.m2,128.0,VV,7.88689,1
+IVC-AA-band-7,meas.m2,128.5,VV,-5.62782,0
+IVC-AA-band-7,meas.m2,129.0,VV,-3.24656,0
+IVC-AA-band-7,meas.m2,138.0,HH,-3.62991,0
+IVC-AA-band-7,meas.m2,150.0,HH,3.61792,0
+IVC-AA-band-7,meas.m2,150.5,HH,5.45691,0
+IVC-AA-band-7,meas.m2,151.0,HH,9.61493,0
+IVC-AA-band-7,meas.m2,151.5,HH,-5.438,0
+IVC-AA-band-7,meas.m2,152.0,HH,-6.61116,0
+IVC-AA-band-7,meas.m2,152.5,HH,-3.31973,0
+IVC-AA-band-7,meas.m2,170.0,HH,3.13311,0
+IVC-AA-band-7,meas.m1,0.0,HH,3.63625,0
+IVC-AA-band-7,meas.m1,0.5,HH,3.8479,0
+IVC-AA-band-7,meas.m1,1.0,HH,4.23521,0
+IVC-AA-band-7,meas.m1,1.5,HH,3.99241,0
+IVC-AA-band-7,meas.m1,2.0,HH,4.34786,0
+IVC-AA-band-7,meas.m1,2.5,HH,5.38073,0
+IVC-AA-band-7,meas.m1,16.0,VV,3.2355,0
+IVC-AA-band-7,meas.m1,16.5,VV,3.93589,0
+IVC-AA-band-7,meas.m1,17.0,VV,4.11637,0
+IVC-AA-band-7,meas.m1,17.5,VV,4.70114,0
+IVC-AA-band-7,meas.m1,18.0,VV,5.5663,0
+IVC-AA-band-7,meas.m1,18.5,VV,6.82495,0
+IVC-AA-band-7,meas.m1,19.0,VV,13.13972,1
+IVC-AA-band-7,meas.m1,19.5,VV,10.85633,1
+IVC-AA-band-7,meas.m1,20.0,VV,9.45978,1
+IVC-AA-band-7,meas.m1,20.5,VV,-3.30212,0
+IVC-AA-band-7,meas.m1,21.0,VV,-5.44592,0
+IVC-AA-band-7,meas.m1,21.5,VV,-3.90797,0
+IVC-AA-band-7,meas.m1,32.0,VV,-4.29771,0
+IVC-AA-band-7,meas.m1,32.5,VV,-4.33724,0
+IVC-AA-band-7,meas.m1,35.0,HH,3.33806,0
+IVC-AA-band-7,meas.m1,35.5,HH,6.03648,0
+IVC-AA-band-7,meas.m1,36.0,HH,3.63599,0
+IVC-AA-band-7,meas.m1,40.5,VV,-3.71763,0
+IVC-AA-band-7,meas.m1,41.0,VV,-5.57122,0
+IVC-AA-band-7,meas.m1,41.5,VV,-4.56821,0
+IVC-AA-band-7,meas.m1,54.0,VV,-3.48773,0
+IVC-AA-band-7,meas.m1,54.5,VV,-3.73695,0
+IVC-AA-band-7,meas.m1,55.0,VV,-3.46422,0
+IVC-AA-band-7,meas.m1,56.5,HH,-5.42183,0
+IVC-AA-band-7,meas.m1,57.0,HH,3.33982,0
+IVC-AA-band-7,meas.m1,71.5,HH,-3.27204,0
+IVC-AA-band-7,meas.m1,72.0,HH,-3.69612,0
+IVC-AA-band-7,meas.m1,74.0,VV,-3.68837,0
+IVC-AA-band-7,meas.m1,75.0,VV,3.3442,0
+IVC-AA-band-7,meas.m1,86.5,HH,4.46388,0
+IVC-AA-band-7,meas.m1,87.0,HH,8.22706,0
+IVC-AA-band-7,meas.m1,87.5,HH,10.08075,0
+IVC-AA-band-7,meas.m1,89.0,HH,-3.65105,0
+IVC-AA-band-7,meas.m1,125.5,VV,3.12949,0
+IVC-AA-band-7,meas.m1,126.0,VV,3.86651,0
+IVC-AA-band-7,meas.m1,126.5,VV,5.14041,0
+IVC-AA-band-7,meas.m1,127.0,VV,7.45234,0
+IVC-AA-band-7,meas.m1,127.5,VV,9.28707,0
+IVC-AA-band-7,meas.m1,128.0,VV,12.24054,1
+IVC-AA-band-7,meas.m1,128.5,VV,-8.52801,0
+IVC-AA-band-7,meas.m1,129.0,VV,-4.95244,0
+IVC-AA-band-7,meas.m1,136.5,HH,3.15924,0
+IVC-AA-band-7,meas.m1,137.0,HH,4.30232,0
+IVC-AA-band-7,meas.m1,137.5,HH,10.94561,1
+IVC-AA-band-7,meas.m1,145.5,HH,3.15253,0
+IVC-AA-band-7,meas.m1,146.0,HH,3.41325,0
+IVC-AA-band-7,meas.m1,146.5,HH,3.08664,0
+IVC-AA-band-7,meas.m1,147.0,HH,3.39367,0
+IVC-AA-band-7,meas.m1,147.5,HH,3.44304,0
+IVC-AA-band-7,meas.m1,148.0,HH,3.55469,0
+IVC-AA-band-7,meas.m1,148.5,HH,3.66655,0
+IVC-AA-band-7,meas.m1,149.0,HH,4.25229,0
+IVC-AA-band-7,meas.m1,149.5,HH,5.08784,0
+IVC-AA-band-7,meas.m1,150.0,HH,6.10996,0
+IVC-AA-band-7,meas.m1,150.5,HH,8.6712,0
+IVC-AA-band-7,meas.m1,151.0,HH,15.5705,1
+IVC-AA-band-7,meas.m1,151.5,HH,-6.3053,0
+IVC-AA-band-7,meas.m1,152.0,HH,-7.49291,0
+IVC-AA-band-7,meas.m1,152.5,HH,-3.63064,0
+IVC-AA-band-7,meas.m1,155.0,VV,3.50047,0
+IVC-AA-band-7,meas.m1,155.5,VV,3.50668,0
+IVC-AA-band-7,meas.m1,156.0,VV,3.29599,0
+IVC-AA-band-7,meas.m1,169.0,HH,3.0766,0
+IVB-AA-band-7,ref,10.0,VV,-4.08358,0
+IVB-AA-band-7,ref,10.0,HH,-3.97507,0
+IVB-AA-band-7,ref,10.5,VV,-3.6902,0
+IVB-AA-band-7,ref,10.5,HH,-3.84974,0
+IVB-AA-band-7,ref,36.0,HH,-3.39845,0
+IVB-AA-band-7,ref,36.5,HH,32.18645,1
+IVB-AA-band-7,ref,133.5,VV,3.56435,0
+IVB-AA-band-7,ref,134.0,VV,3.60969,0
+IVB-AA-band-7,meas.m1,4.5,HH,3.54726,0
+IVB-AA-band-7,meas.m1,5.0,HH,4.90634,0
+IVB-AA-band-7,meas.m1,5.5,HH,5.61485,0
+IVB-AA-band-7,meas.m1,6.0,HH,6.05787,0
+IVB-AA-band-7,meas.m1,6.5,HH,6.05721,0
+IVB-AA-band-7,meas.m1,7.0,HH,6.30795,0
+IVB-AA-band-7,meas.m1,7.5,HH,5.71737,0
+IVB-AA-band-7,meas.m1,8.0,VV,-3.0232,0
+IVB-AA-band-7,meas.m1,8.0,HH,3.20336,0
+IVB-AA-band-7,meas.m1,8.5,VV,-5.10218,0
+IVB-AA-band-7,meas.m1,9.0,VV,-8.1875,0
+IVB-AA-band-7,meas.m1,9.5,VV,-12.14767,0
+IVB-AA-band-7,meas.m1,9.5,HH,-5.48442,0
+IVB-AA-band-7,meas.m1,10.0,VV,-13.80815,0
+IVB-AA-band-7,meas.m1,10.0,HH,-8.33067,0
+IVB-AA-band-7,meas.m1,10.5,VV,-12.36714,0
+IVB-AA-band-7,meas.m1,10.5,HH,-8.27802,0
+IVB-AA-band-7,meas.m1,11.0,VV,-10.39935,0
+IVB-AA-band-7,meas.m1,11.0,HH,-6.68633,0
+IVB-AA-band-7,meas.m1,11.5,VV,-8.68227,0
+IVB-AA-band-7,meas.m1,11.5,HH,-5.31665,0
+IVB-AA-band-7,meas.m1,12.0,VV,-7.37798,0
+IVB-AA-band-7,meas.m1,12.0,HH,-4.50641,0
+IVB-AA-band-7,meas.m1,12.5,VV,-6.39953,0
+IVB-AA-band-7,meas.m1,12.5,HH,-3.88061,0
+IVB-AA-band-7,meas.m1,13.0,VV,-5.59267,0
+IVB-AA-band-7,meas.m1,13.0,HH,-3.2209,0
+IVB-AA-band-7,meas.m1,13.5,VV,-4.93873,0
+IVB-AA-band-7,meas.m1,14.0,VV,-4.44575,0
+IVB-AA-band-7,meas.m1,14.5,VV,-4.0505,0
+IVB-AA-band-7,meas.m1,15.0,VV,-3.67579,0
+IVB-AA-band-7,meas.m1,15.5,VV,-3.30302,0
+IVB-AA-band-7,meas.m1,23.5,HH,4.88576,0
+IVB-AA-band-7,meas.m1,24.0,HH,6.48349,1
+IVB-AA-band-7,meas.m1,24.5,HH,-4.03474,0
+IVB-AA-band-7,meas.m1,25.0,HH,-4.27618,0
+IVB-AA-band-7,meas.m1,25.5,HH,-3.32044,0
+IVB-AA-band-7,meas.m1,35.0,HH,3.69483,0
+IVB-AA-band-7,meas.m1,35.5,HH,5.92073,0
+IVB-AA-band-7,meas.m1,36.0,HH,14.11889,1
+IVB-AA-band-7,meas.m1,36.5,HH,-9.03947,0
+IVB-AA-band-7,meas.m1,37.0,HH,-3.38652,0
+IVB-AA-band-7,meas.m1,53.0,VV,-3.89317,0
+IVB-AA-band-7,meas.m1,53.5,VV,-4.24215,0
+IVB-AA-band-7,meas.m1,54.0,VV,-3.56243,0
+IVB-AA-band-7,meas.m1,161.0,VV,3.38196,0
+IVB-AA-band-7,meas.m1,161.5,VV,3.41795,0
+IVB-AA-band-7,meas.m1,162.0,VV,3.42001,0
+IVB-AA-band-7,meas.m1,162.5,VV,3.06563,0
+IVB-AA-band-7,meas.m1,171.0,VV,3.58778,0
+IVB-AA-band-7,meas.m1,171.5,VV,7.66675,1
+IVA-AA-band-10.25,ref,29.0,VV,3.05904,0
+IVA-AA-band-10.25,ref,30.0,VV,-5.38962,0
+IVA-AA-band-10.25,ref,30.5,VV,-3.31764,0
+IVA-AA-band-10.25,ref,34.5,VV,-3.95771,0
+IVA-AA-band-10.25,ref,35.0,VV,13.64583,1
+IVA-AA-band-10.25,ref,35.5,VV,3.3406,0
+IVA-AA-band-10.25,ref,40.0,VV,4.65901,1
+IVA-AA-band-10.25,ref,63.0,VV,8.21479,1
+IVA-AA-band-10.25,ref,65.5,HH,3.34629,0
+IVA-AA-band-10.25,ref,66.0,HH,4.52381,0
+IVA-AA-band-10.25,ref,86.0,HH,-4.15718,0
+IVA-AA-band-10.25,ref,176.5,HH,-6.42059,1
+IVA-AA-band-10.25,meas.m2,12.5,HH,-3.38565,0
+IVA-AA-band-10.25,meas.m2,13.0,VV,3.36865,0
+IVA-AA-band-10.25,meas.m2,13.0,HH,-3.74107,0
+IVA-AA-band-10.25,meas.m2,13.5,VV,3.84945,0
+IVA-AA-band-10.25,meas.m2,13.5,HH,-3.93817,0
+IVA-AA-band-10.25,meas.m2,14.0,VV,4.28509,0
+IVA-AA-band-10.25,meas.m2,14.0,HH,-3.22533,0
+IVA-AA-band-10.25,meas.m2,14.5,VV,4.67995,0
+IVA-AA-band-10.25,meas.m2,15.0,VV,5.08718,0
+IVA-AA-band-10.25,meas.m2,15.5,VV,5.49242,0
+IVA-AA-band-10.25,meas.m2,16.0,VV,5.80681,0
+IVA-AA-band-10.25,meas.m2,16.5,VV,5.77424,0
+IVA-AA-band-10.25,meas.m2,17.0,VV,5.11592,0
+IVA-AA-band-10.25,meas.m2,17.5,VV,3.89649,0
+IVA-AA-band-10.25,meas.m2,29.0,VV,-3.21069,0
+IVA-AA-band-10.25,meas.m2,29.5,VV,-5.69948,0
+IVA-AA-band-10.25,meas.m2,34.0,VV,-3.02443,0
+IVA-AA-band-10.25,meas.m2,34.5,VV,-4.91075,0
+IVA-AA-band-10.25,meas.m2,35.0,VV,3.34059,1
+IVA-AA-band-10.25,meas.m2,37.5,HH,3.76876,0
+IVA-AA-band-10.25,meas.m2,38.0,HH,3.46501,0
+IVA-AA-band-10.25,meas.m2,38.5,VV,-3.73815,0
+IVA-AA-band-10.25,meas.m2,39.0,VV,-5.22813,0
+IVA-AA-band-10.25,meas.m2,39.5,VV,-8.57893,0
+IVA-AA-band-10.25,meas.m2,40.0,VV,-17.10366,0
+IVA-AA-band-10.25,meas.m2,40.5,VV,8.36265,1
+IVA-AA-band-10.25,meas.m2,41.0,VV,8.50959,0
+IVA-AA-band-10.25,meas.m2,41.5,VV,4.03153,0
+IVA-AA-band-10.25,meas.m2,47.0,VV,-3.0134,0
+IVA-AA-band-10.25,meas.m2,47.5,VV,-5.45509,0
+IVA-AA-band-10.25,meas.m2,48.0,VV,-11.30939,0
+IVA-AA-band-10.25,meas.m2,48.5,VV,11.20021,0
+IVA-AA-band-10.25,meas.m2,49.0,VV,4.11526,0
+IVA-AA-band-10.25,meas.m2,63.0,VV,6.9815,1
+IVA-AA-band-10.25,meas.m2,65.5,HH,4.54649,0
+IVA-AA-band-10.25,meas.m2,66.0,HH,5.99111,0
+IVA-AA-band-10.25,meas.m2,72.0,HH,-3.70098,0
+IVA-AA-band-10.25,meas.m2,72.5,HH,8.86709,0
+IVA-AA-band-10.25,meas.m2,86.0,HH,-5.06521,0
+IVA-AA-band-10.25,meas.m2,92.0,HH,-3.41392,0
+IVA-AA-band-10.25,meas.m2,109.0,HH,-7.62068,0
+IVA-AA-band-10.25,meas.m2,109.5,HH,-6.57793,0
+IVA-AA-band-10.25,meas.m2,110.0,HH,-5.11326,0
+IVA-AA-band-10.25,meas.m2,110.5,HH,-4.28569,0
+IVA-AA-band-10.25,meas.m2,111.0,HH,-3.56128,0
+IVA-AA-band-10.25,meas.m2,115.5,VV,5.93461,0
+IVA-AA-band-10.25,meas.m2,133.5,HH,-3.68558,0
+IVA-AA-band-10.25,meas.m2,134.0,VV,-3.34989,0
+IVA-AA-band-10.25,meas.m2,134.5,VV,-3.97414,0
+IVA-AA-band-10.25,meas.m2,135.0,VV,-4.93199,0
+IVA-AA-band-10.25,meas.m2,135.5,VV,-7.43782,0
+IVA-AA-band-10.25,meas.m2,137.0,HH,5.78526,0
+IVA-AA-band-10.25,meas.m2,137.5,HH,5.21812,0
+IVA-AA-band-10.25,meas.m2,143.5,HH,-6.46193,0
+IVA-AA-band-10.25,meas.m2,144.0,HH,-7.57166,0
+IVA-AA-band-10.25,meas.m2,144.5,HH,-4.0058,0
+IVA-AA-band-10.25,meas.m2,148.5,HH,4.30279,0
+IVA-AA-band-10.25,meas.m2,149.0,HH,4.1899,1
+IVA-AA-band-10.25,meas.m2,150.5,VV,-3.52398,0
+IVA-AA-band-10.25,meas.m2,151.0,VV,-4.49805,0
+IVA-AA-band-10.25,meas.m2,151.5,VV,-5.65407,0
+IVA-AA-band-10.25,meas.m2,152.0,VV,-6.65357,0
+IVA-AA-band-10.25,meas.m2,152.5,VV,-4.8022,0
+IVA-AA-band-10.25,meas.m2,153.5,VV,4.92206,0
+IVA-AA-band-10.25,meas.m2,154.0,VV,5.5874,0
+IVA-AA-band-10.25,meas.m2,154.5,VV,3.40857,0
+IVA-AA-band-10.25,meas.m2,175.5,HH,-3.11562,0
+IVA-AA-band-10.25,meas.m2,176.0,HH,-6.18092,0
+IVA-AA-band-10.25,meas.m2,176.5,HH,-11.56303,0
+IVA-AA-band-10.25,meas.m2,177.0,HH,11.86596,1
+IVA-AA-band-10.25,meas.m2,177.5,HH,5.65159,0
+IVA-AA-band-10.25,meas.m1,14.0,VV,3.02833,0
+IVA-AA-band-10.25,meas.m1,14.5,VV,3.28207,0
+IVA-AA-band-10.25,meas.m1,15.0,VV,3.46204,0
+IVA-AA-band-10.25,meas.m1,15.5,VV,3.30161,0
+IVA-AA-band-10.25,meas.m1,29.5,VV,-6.14753,0
+IVA-AA-band-10.25,meas.m1,30.0,VV,-7.96006,0
+IVA-AA-band-10.25,meas.m1,30.5,VV,-5.08436,0
+IVA-AA-band-10.25,meas.m1,31.0,VV,-3.75639,0
+IVA-AA-band-10.25,meas.m1,31.5,VV,-3.0006,0
+IVA-AA-band-10.25,meas.m1,34.5,VV,-4.80147,0
+IVA-AA-band-10.25,meas.m1,35.0,VV,-3.70658,0
+IVA-AA-band-10.25,meas.m1,40.0,VV,-6.6092,1
+IVA-AA-band-10.25,meas.m1,47.5,VV,-3.17272,0
+IVA-AA-band-10.25,meas.m1,48.0,VV,-4.9415,0
+IVA-AA-band-10.25,meas.m1,48.5,VV,5.23795,0
+IVA-AA-band-10.25,meas.m1,55.0,VV,3.45886,0
+IVA-AA-band-10.25,meas.m1,55.5,VV,3.38451,0
+IVA-AA-band-10.25,meas.m1,62.0,HH,-3.15055,0
+IVA-AA-band-10.25,meas.m1,62.5,HH,-4.03804,0
+IVA-AA-band-10.25,meas.m1,63.0,VV,-9.78362,0
+IVA-AA-band-10.25,meas.m1,64.0,HH,4.64092,0
+IVA-AA-band-10.25,meas.m1,64.5,HH,11.03193,0
+IVA-AA-band-10.25,meas.m1,65.0,HH,5.8787,0
+IVA-AA-band-10.25,meas.m1,65.5,HH,5.2516,0
+IVA-AA-band-10.25,meas.m1,66.0,HH,5.31261,0
+IVA-AA-band-10.25,meas.m1,66.5,HH,3.55152,0
+IVA-AA-band-10.25,meas.m1,86.0,HH,-11.52672,0
+IVA-AA-band-10.25,meas.m1,86.5,HH,-5.43042,0
+IVA-AA-band-10.25,meas.m1,87.0,HH,-3.7252,0
+IVA-AA-band-10.25,meas.m1,90.5,VV,3.44142,0
+IVA-AA-band-10.25,meas.m1,91.0,VV,5.40369,0
+IVA-AA-band-10.25,meas.m1,91.5,VV,7.06444,0
+IVA-AA-band-10.25,meas.m1,91.5,HH,-3.25882,0
+IVA-AA-band-10.25,meas.m1,92.0,HH,-3.5688,0
+IVA-AA-band-10.25,meas.m1,108.0,HH,3.07417,0
+IVA-AA-band-10.25,meas.m1,109.0,HH,-9.75045,0
+IVA-AA-band-10.25,meas.m1,109.5,HH,-7.44378,0
+IVA-AA-band-10.25,meas.m1,110.0,HH,-5.33528,0
+IVA-AA-band-10.25,meas.m1,110.5,HH,-4.03038,0
+IVA-AA-band-10.25,meas.m1,123.5,HH,4.93708,0
+IVA-AA-band-10.25,meas.m1,124.0,HH,15.45599,1
+IVA-AA-band-10.25,meas.m1,124.5,HH,14.62952,0
+IVA-AA-band-10.25,meas.m1,125.0,HH,12.05924,0
+IVA-AA-band-10.25,meas.m1,125.5,HH,11.06719,0
+IVA-AA-band-10.25,meas.m1,126.0,HH,7.52809,0
+IVA-AA-band-10.25,meas.m1,126.5,HH,4.07203,0
+IVA-AA-band-10.25,meas.m1,128.0,HH,-3.12048,0
+IVA-AA-band-10.25,meas.m1,133.0,HH,-3.3119,0
+IVA-AA-band-10.25,meas.m1,135.5,VV,-4.54232,0
+IVA-AA-band-10.25,meas.m1,136.0,VV,-6.26838,0
+IVA-AA-band-10.25,meas.m1,149.0,VV,-3.04303,0
+IVA-AA-band-10.25,meas.m1,149.0,HH,-9.30873,0
+IVA-AA-band-10.25,meas.m1,149.5,VV,-3.64108,0
+IVA-AA-band-10.25,meas.m1,149.5,HH,-4.13706,0
+IVA-AA-band-10.25,meas.m1,150.0,VV,-4.4713,0
+IVA-AA-band-10.25,meas.m1,150.5,VV,-5.56666,0
+IVA-AA-band-10.25,meas.m1,151.0,VV,-6.96034,0
+IVA-AA-band-10.25,meas.m1,151.5,VV,-8.89543,0
+IVA-AA-band-10.25,meas.m1,152.0,VV,-11.51609,0
+IVA-AA-band-10.25,meas.m1,152.5,VV,-12.59065,0
+IVA-AA-band-10.25,meas.m1,153.0,VV,-9.72335,0
+IVA-AA-band-10.25,meas.m1,153.5,VV,-6.59461,0
+IVA-AA-band-10.25,meas.m1,154.0,VV,-4.61113,0
+IVA-AA-band-10.25,meas.m1,154.5,VV,-3.46961,0
+IVA-AA-band-10.25,meas.m1,171.0,VV,-3.15353,0
+IVA-AA-band-10.25,meas.m1,171.5,VV,-3.34192,0
+IVA-AA-band-10.25,meas.m1,172.0,VV,-3.44875,0
+IVA-AA-band-10.25,meas.m1,172.5,VV,-3.53944,0
+IVA-AA-band-10.25,meas.m1,173.0,VV,-3.61653,0
+IVA-AA-band-10.25,meas.m1,173.5,VV,-3.67489,0
+IVA-AA-band-10.25,meas.m1,174.0,VV,-3.72089,0
+IVA-AA-band-10.25,meas.m1,174.5,VV,-3.73369,0
+IVA-AA-band-10.25,meas.m1,175.0,VV,-3.64432,0
+IVA-AA-band-10.25,meas.m1,175.0,HH,3.13709,0
+IVA-AA-band-10.25,meas.m1,175.5,VV,-3.42154,0
+IVA-AA-band-10.25,meas.m1,175.5,HH,7.60023,0
+IVA-AA-band-10.25,meas.m1,176.0,VV,-3.09262,0
+IVA-AA-band-10.25,meas.m1,176.0,HH,-4.43117,0
+IVA-AA-band-10.25,meas.m1,176.5,HH,-19.12536,0
+IVA-AA-band-10.25,meas.m1,177.0,HH,-11.91151,0
+IVA-AA-band-10.25,meas.m1,177.5,HH,-5.49572,0
+IVC-AA-band-10.24,ref,4.0,VV,4.15779,0
+IVC-AA-band-10.24,ref,5.0,VV,-3.20301,0
+IVC-AA-band-10.24,ref,17.0,VV,3.48154,1
+IVC-AA-band-10.24,ref,17.5,VV,4.3664,0
+IVC-AA-band-10.24,ref,19.0,HH,4.94578,0
+IVC-AA-band-10.24,ref,41.5,HH,-5.54372,0
+IVC-AA-band-10.24,ref,42.0,HH,-6.40511,0
+IVC-AA-band-10.24,ref,42.5,HH,-6.02541,0
+IVC-AA-band-10.24,ref,43.0,HH,-5.21688,0
+IVC-AA-band-10.24,ref,43.5,HH,-3.86161,0
+IVC-AA-band-10.24,ref,46.5,HH,-3.79698,0
+IVC-AA-band-10.24,ref,62.5,VV,-4.52823,0
+IVC-AA-band-10.24,ref,63.0,VV,4.99888,0
+IVC-AA-band-10.24,ref,85.5,HH,16.06573,1
+IVC-AA-band-10.24,ref,140.5,VV,-3.89816,0
+IVC-AA-band-10.24,ref,141.0,VV,-6.77749,0
+IVC-AA-band-10.24,ref,141.5,VV,-3.60342,0
+IVC-AA-band-10.24,ref,146.5,HH,-4.33758,0
+IVC-AA-band-10.24,ref,153.5,HH,4.82866,0
+IVC-AA-band-10.24,ref,157.5,HH,13.71064,1
+IVC-AA-band-10.24,ref,158.0,HH,3.73002,0
+IVC-AA-band-10.24,meas.m3,5.0,VV,6.6417,0
+IVC-AA-band-10.24,meas.m3,5.5,VV,3.02507,0
+IVC-AA-band-10.24,meas.m3,15.5,VV,3.11172,0
+IVC-AA-band-10.24,meas.m3,17.0,VV,-8.2138,0
+IVC-AA-band-10.24,meas.m3,17.5,VV,-3.48806,0
+IVC-AA-band-10.24,meas.m3,19.5,HH,3.49107,0
+IVC-AA-band-10.24,meas.m3,24.5,VV,3.05908,0
+IVC-AA-band-10.24,meas.m3,33.0,VV,3.03367,0
+IVC-AA-band-10.24,meas.m3,33.0,HH,5.06409,0
+IVC-AA-band-10.24,meas.m3,33.5,VV,3.37071,0
+IVC-AA-band-10.24,meas.m3,33.5,HH,6.76756,0
+IVC-AA-band-10.24,meas.m3,34.0,HH,4.53619,0
+IVC-AA-band-10.24,meas.m3,34.5,HH,3.04106,0
+IVC-AA-band-10.24,meas.m3,38.0,VV,-5.25765,0
+IVC-AA-band-10.24,meas.m3,38.5,VV,3.40915,0
+IVC-AA-band-10.24,meas.m3,41.5,HH,-4.41161,0
+IVC-AA-band-10.24,meas.m3,42.0,HH,-5.1158,0
+IVC-AA-band-10.24,meas.m3,42.5,HH,-4.34726,0
+IVC-AA-band-10.24,meas.m3,43.0,HH,-3.35609,0
+IVC-AA-band-10.24,meas.m3,46.0,HH,-3.33896,0
+IVC-AA-band-10.24,meas.m3,46.5,HH,4.15744,1
+IVC-AA-band-10.24,meas.m3,62.5,VV,-4.15636,0
+IVC-AA-band-10.24,meas.m3,63.0,VV,11.86309,1
+IVC-AA-band-10.24,meas.m3,85.0,HH,4.14622,0
+IVC-AA-band-10.24,meas.m3,85.5,HH,-5.66346,0
+IVC-AA-band-10.24,meas.m3,86.0,HH,-5.47669,0
+IVC-AA-band-10.24,meas.m3,86.5,HH,-4.80159,0
+IVC-AA-band-10.24,meas.m3,87.0,HH,-4.80921,0
+IVC-AA-band-10.24,meas.m3,87.5,HH,-4.85267,0
+IVC-AA-band-10.24,meas.m3,88.0,HH,-4.69521,0
+IVC-AA-band-10.24,meas.m3,88.5,HH,-4.22415,0
+IVC-AA-band-10.24,meas.m3,89.0,HH,-3.53753,0
+IVC-AA-band-10.24,meas.m3,115.0,VV,3.21756,0
+IVC-AA-band-10.24,meas.m3,116.5,HH,3.63064,0
+IVC-AA-band-10.24,meas.m3,140.5,VV,-4.63642,0
+IVC-AA-band-10.24,meas.m3,141.0,VV,-9.48269,0
+IVC-AA-band-10.24,meas.m3,141.5,VV,-6.30367,0
+IVC-AA-band-10.24,meas.m3,142.0,VV,-4.10612,0
+IVC-AA-band-10.24,meas.m3,146.5,HH,-4.5924,0
+IVC-AA-band-10.24,meas.m3,147.0,HH,-4.15328,0
+IVC-AA-band-10.24,meas.m3,153.5,HH,7.51655,0
+IVC-AA-band-10.24,meas.m3,157.0,HH,4.2614,0
+IVC-AA-band-10.24,meas.m3,157.5,HH,6.23916,0
+IVB-AA-band-10.25,ref,6.5,VV,4.45527,0
+IVB-AA-band-10.25,ref,7.0,VV,9.57677,1
+IVB-AA-band-10.25,ref,8.0,VV,-6.04298,0
+IVB-AA-band-10.25,ref,70.5,HH,-4.25034,0
+IVB-AA-band-10.25,ref,71.0,HH,4.12221,0
+IVB-AA-band-10.25,ref,76.0,HH,4.15316,0
+IVB-AA-band-10.25,ref,133.0,VV,-3.04215,0
+IVB-AA-band-10.25,ref,133.5,VV,4.08773,1
+IVB-AA-band-10.25,ref,136.5,HH,4.56505,0
+IVB-AA-band-10.25,ref,162.5,HH,-5.9759,0
+IVB-AA-band-10.25,ref,168.5,VV,-4.37049,0
+IVB-AA-band-10.25,ref,169.5,VV,3.59943,0
+IVB-AA-band-10.25,meas.m1,0.0,VV,4.68908,0
+IVB-AA-band-10.25,meas.m1,0.5,VV,4.64972,0
+IVB-AA-band-10.25,meas.m1,1.0,VV,4.64147,0
+IVB-AA-band-10.25,meas.m1,1.5,VV,4.75963,0
+IVB-AA-band-10.25,meas.m1,2.0,VV,4.92565,0
+IVB-AA-band-10.25,meas.m1,2.5,VV,4.95149,0
+IVB-AA-band-10.25,meas.m1,3.0,VV,4.85863,0
+IVB-AA-band-10.25,meas.m1,3.5,VV,4.95555,0
+IVB-AA-band-10.25,meas.m1,4.0,VV,5.4326,0
+IVB-AA-band-10.25,meas.m1,4.5,VV,6.35376,0
+IVB-AA-band-10.25,meas.m1,5.0,VV,7.85703,0
+IVB-AA-band-10.25,meas.m1,5.5,VV,10.70694,0
+IVB-AA-band-10.25,meas.m1,6.0,VV,19.28788,1
+IVB-AA-band-10.25,meas.m1,6.0,HH,3.31361,0
+IVB-AA-band-10.25,meas.m1,6.5,VV,11.14659,0
+IVB-AA-band-10.25,meas.m1,6.5,HH,3.57027,0
+IVB-AA-band-10.25,meas.m1,7.5,VV,-16.30543,0
+IVB-AA-band-10.25,meas.m1,8.0,VV,-13.62521,0
+IVB-AA-band-10.25,meas.m1,8.0,HH,-5.6,0
+IVB-AA-band-10.25,meas.m1,8.5,VV,-7.34556,0
+IVB-AA-band-10.25,meas.m1,8.5,HH,-6.24292,0
+IVB-AA-band-10.25,meas.m1,9.0,VV,-4.36762,0
+IVB-AA-band-10.25,meas.m1,9.0,HH,-5.06012,0
+IVB-AA-band-10.25,meas.m1,9.5,HH,-3.6873,0
+IVB-AA-band-10.25,meas.m1,13.0,VV,3.28525,0
+IVB-AA-band-10.25,meas.m1,13.5,VV,3.72054,0
+IVB-AA-band-10.25,meas.m1,14.0,VV,4.44382,0
+IVB-AA-band-10.25,meas.m1,14.5,VV,5.53616,0
+IVB-AA-band-10.25,meas.m1,15.0,VV,6.75427,0
+IVB-AA-band-10.25,meas.m1,15.5,VV,7.44459,0
+IVB-AA-band-10.25,meas.m1,16.0,VV,7.08864,0
+IVB-AA-band-10.25,meas.m1,16.5,VV,6.27199,0
+IVB-AA-band-10.25,meas.m1,17.0,VV,5.77145,0
+IVB-AA-band-10.25,meas.m1,17.5,VV,5.40382,0
+IVB-AA-band-10.25,meas.m1,18.0,VV,4.6583,0
+IVB-AA-band-10.25,meas.m1,18.5,VV,3.80749,0
+IVB-AA-band-10.25,meas.m1,19.0,VV,3.35254,0
+IVB-AA-band-10.25,meas.m1,19.5,VV,3.22759,0
+IVB-AA-band-10.25,meas.m1,20.0,VV,3.05193,0
+IVB-AA-band-10.25,meas.m1,26.5,HH,3.13909,0
+IVB-AA-band-10.25,meas.m1,27.0,HH,3.5331,0
+IVB-AA-band-10.25,meas.m1,27.5,HH,4.25597,0
+IVB-AA-band-10.25,meas.m1,28.0,HH,5.19207,0
+IVB-AA-band-10.25,meas.m1,28.5,HH,6.16749,0
+IVB-AA-band-10.25,meas.m1,29.0,HH,7.3492,0
+IVB-AA-band-10.25,meas.m1,29.5,HH,9.2247,0
+IVB-AA-band-10.25,meas.m1,30.0,HH,9.56906,0
+IVB-AA-band-10.25,meas.m1,30.5,HH,7.08795,0
+IVB-AA-band-10.25,meas.m1,31.0,HH,5.08676,0
+IVB-AA-band-10.25,meas.m1,31.5,HH,3.8637,0
+IVB-AA-band-10.25,meas.m1,32.0,HH,3.01901,0
+IVB-AA-band-10.25,meas.m1,45.0,VV,-3.12932,0
+IVB-AA-band-10.25,meas.m1,45.5,VV,-3.28001,0
+IVB-AA-band-10.25,meas.m1,46.0,VV,-3.29018,0
+IVB-AA-band-10.25,meas.m1,46.5,VV,-3.18837,0
+IVB-AA-band-10.25,meas.m1,70.5,HH,3.07374,0
+IVB-AA-band-10.25,meas.m1,71.0,HH,-3.54002,0
+IVB-AA-band-10.25,meas.m1,75.0,HH,-3.62425,0
+IVB-AA-band-10.25,meas.m1,75.5,HH,-6.88913,0
+IVB-AA-band-10.25,meas.m1,131.5,VV,-3.25259,0
+IVB-AA-band-10.25,meas.m1,132.0,VV,-4.24665,0
+IVB-AA-band-10.25,meas.m1,132.5,VV,-5.99589,0
+IVB-AA-band-10.25,meas.m1,133.0,VV,-9.76151,0
+IVB-AA-band-10.25,meas.m1,133.5,VV,-14.21339,0
+IVB-AA-band-10.25,meas.m1,134.0,VV,5.33208,0
+IVB-AA-band-10.25,meas.m1,134.5,VV,4.07278,0
+IVB-AA-band-10.25,meas.m1,136.5,HH,-3.29473,0
+IVB-AA-band-10.25,meas.m1,137.5,HH,5.91216,0
+IVB-AA-band-10.25,meas.m1,138.0,HH,6.64834,0
+IVB-AA-band-10.25,meas.m1,138.5,HH,4.96383,0
+IVB-AA-band-10.25,meas.m1,139.0,HH,3.53814,0
+IVB-AA-band-10.25,meas.m1,168.5,VV,11.43405,1
+IVB-AA-band-10.25,meas.m1,171.0,HH,4.1076,0
+IVB-AA-band-10.25,meas.m1,171.5,HH,3.50799,0
 UT ref IVA 2.58,meas.m1,72.0,VV,3.20441,0
 UT ref IVA 2.58,meas.m1,72.5,VV,3.00702,0
 UT ref IVA 2.58,meas.m1,105.5,VV,5.39464,0
 UT ref IVA 2.58,meas.m1,106.0,VV,10.78449,0
 UT ref IVA 2.58,meas.m1,106.5,VV,6.38459,0
+UT ref IVA 5.12,meas.m1,32.5,VV,-3.04911,0
+UT ref IVA 5.12,meas.m1,61.5,HH,-4.15312,0
+UT ref IVA 5.12,meas.m1,62.0,HH,-6.00721,0
+UT ref IVA 5.12,meas.m1,64.0,VV,3.37265,0
+UT ref IVA 5.12,meas.m1,64.5,VV,3.69088,0
+UT ref IVA 5.12,meas.m1,65.0,VV,3.48892,0
+UT ref IVA 5.12,meas.m1,71.0,HH,5.55875,0
+UT ref IVA 5.12,meas.m1,115.0,HH,-3.04514,0
+UT ref IVA 5.12,meas.m1,115.5,HH,-3.78921,0
+UT ref IVA 5.12,meas.m1,116.0,HH,-5.74396,0
+UT ref IVA 5.12,meas.m1,116.5,VV,3.04135,0
+UT ref IVA 5.12,meas.m1,116.5,HH,-12.02981,0
+UT ref IVA 5.12,meas.m1,117.0,HH,-12.79232,0
+UT ref IVA 5.12,meas.m1,138.0,HH,-4.146,0
+UT ref IVA 5.12,meas.m1,138.5,HH,-7.28646,0
+UT ref IVA 5.12,meas.m1,139.0,HH,-13.74842,0
+UT ref IVA 5.12,meas.m1,139.5,HH,-7.09109,0
+UT ref IVA 5.12,meas.m1,148.5,VV,3.075,0
+UT ref IVA 5.12,meas.m1,149.0,VV,4.28356,0
+UT ref IVA 5.12,meas.m1,149.5,VV,4.11335,0
+UT ref IVA 5.12,meas.m1,150.0,VV,3.40608,0
+UT ref IVA 5.12,meas.m1,168.5,VV,-11.79429,0
+UT ref IVA 5.12,meas.m1,169.0,VV,-7.02568,0
+UT ref IVA 5.12,meas.m1,169.5,VV,-3.39621,0
+UT ref IVA 5.12,meas.m2,61.5,HH,-3.9164,0
+UT ref IVA 5.12,meas.m2,62.0,HH,-3.75664,0
+UT ref IVA 5.12,meas.m2,71.0,HH,-4.65669,0
+UT ref IVA 5.12,meas.m2,115.5,HH,3.2059,0
+UT ref IVA 5.12,meas.m2,116.0,HH,6.82569,0
+UT ref IVA 5.12,meas.m2,116.5,HH,4.85358,0
+UT ref IVA 5.12,meas.m2,117.0,HH,-10.11723,0
+UT ref IVA 5.12,meas.m2,117.5,HH,-4.56291,0
+UT ref IVA 5.12,meas.m2,118.0,HH,-3.18878,0
+UT ref IVA 5.12,meas.m2,128.0,HH,-4.73969,0
+UT ref IVA 5.12,meas.m2,128.5,HH,-3.40807,0
+UT ref IVA 5.12,meas.m2,138.5,HH,-4.92117,0
+UT ref IVA 5.12,meas.m2,139.0,HH,-16.36513,0
+UT ref IVA 5.12,meas.m2,139.5,HH,-11.56168,0
+UT ref IVA 5.12,meas.m2,140.0,HH,-8.01391,0
+UT ref IVA 5.12,meas.m2,140.5,HH,-6.2439,0
+UT ref IVA 5.12,meas.m2,141.0,HH,-5.13687,0
+UT ref IVA 5.12,meas.m2,141.5,HH,-4.40768,0
+UT ref IVA 5.12,meas.m2,142.0,HH,-3.89293,0
+UT ref IVA 5.12,meas.m2,142.5,HH,-3.51288,0
+UT ref IVA 5.12,meas.m2,143.0,HH,-3.21626,0
+UT ref IVA 5.12,meas.m2,168.0,VV,-4.3855,0
+UT ref IVA 5.12,meas.m2,168.5,VV,-7.82512,1
+UT ref IVA 5.12,meas.m2,169.0,VV,6.34683,1
+UT ref IVA 5.12,meas.m2,169.5,VV,4.10073,1
+UT ref IVA 7,meas.m1,19.0,VV,6.20154,0
+UT ref IVA 7,meas.m1,19.5,VV,9.47933,1
+UT ref IVA 7,meas.m1,20.0,VV,3.38406,0
+UT ref IVA 7,meas.m1,32.0,VV,3.6058,0
+UT ref IVA 7,meas.m1,33.0,VV,-5.30389,0
+UT ref IVA 7,meas.m1,33.5,VV,-3.60668,0
+UT ref IVA 7,meas.m1,35.5,HH,3.11523,0
+UT ref IVA 7,meas.m1,36.0,HH,4.42231,0
+UT ref IVA 7,meas.m1,55.5,VV,3.215,0
+UT ref IVA 7,meas.m1,56.0,VV,-15.81763,0
+UT ref IVA 7,meas.m1,56.5,VV,-5.71172,0
+UT ref IVA 7,meas.m1,57.0,VV,-3.26214,0
+UT ref IVA 7,meas.m1,57.5,HH,-6.3231,0
+UT ref IVA 7,meas.m1,58.0,HH,-4.26435,0
+UT ref IVA 7,meas.m1,58.5,HH,-3.35944,0
+UT ref IVA 7,meas.m1,66.0,HH,-5.30294,0
+UT ref IVA 7,meas.m1,66.5,HH,-3.65977,0
+UT ref IVA 7,meas.m1,67.0,HH,-3.35074,0
+UT ref IVA 7,meas.m1,67.5,HH,-3.28132,0
+UT ref IVA 7,meas.m1,74.5,VV,-4.65455,0
+UT ref IVA 7,meas.m1,88.5,HH,-3.11346,0
+UT ref IVA 7,meas.m1,89.0,HH,-9.38222,0
+UT ref IVA 7,meas.m1,89.5,HH,-8.04338,0
+UT ref IVA 7,meas.m1,90.0,HH,-4.42968,0
+UT ref IVA 7,meas.m1,112.5,HH,3.66223,0
+UT ref IVA 7,meas.m1,113.0,HH,3.16176,0
+UT ref IVA 7,meas.m1,114.5,HH,-3.66421,0
+UT ref IVA 7,meas.m1,115.0,HH,-5.60278,0
+UT ref IVA 7,meas.m1,115.5,HH,-6.1082,0
+UT ref IVA 7,meas.m1,116.0,HH,-4.70027,0
+UT ref IVA 7,meas.m1,125.5,VV,-3.01703,0
+UT ref IVA 7,meas.m1,126.0,VV,-3.19651,0
+UT ref IVA 7,meas.m1,126.5,VV,-3.26737,0
+UT ref IVA 7,meas.m1,127.0,VV,-3.22425,0
+UT ref IVA 7,meas.m1,129.5,VV,6.53424,0
+UT ref IVA 7,meas.m1,130.0,VV,4.89209,0
+UT ref IVA 7,meas.m1,130.5,VV,4.36387,0
+UT ref IVA 7,meas.m1,131.0,VV,4.20094,0
+UT ref IVA 7,meas.m1,131.5,VV,3.96049,0
+UT ref IVA 7,meas.m1,132.0,VV,3.67359,0
+UT ref IVA 7,meas.m1,132.5,VV,3.31275,0
+UT ref IVA 7,meas.m1,136.5,HH,-3.88458,0
+UT ref IVA 7,meas.m1,137.0,HH,-9.50817,0
+UT ref IVA 7,meas.m1,137.5,HH,-3.43416,0
+UT ref IVA 7,meas.m1,142.5,HH,-5.02053,0
+UT ref IVA 7,meas.m1,151.5,HH,-3.13937,0
+UT ref IVA 7,meas.m1,152.5,VV,-3.18775,0
+UT ref IVA 7,meas.m1,164.5,VV,3.09341,0
+UT ref IVA 7,meas.m1,165.0,VV,3.09376,0
+UT ref IVA 7,meas.m1,165.5,VV,3.07984,0
+UT ref IVA 7,meas.m1,166.0,VV,3.16042,0
+UT ref IVA 7,meas.m1,166.5,VV,3.11438,0
+UT ref IVA 7,meas.m1,171.0,HH,-3.73616,0
+UT ref IVA 7,meas.m1,171.5,HH,-3.72508,0
+UT ref IVA 7,meas.m1,173.5,VV,-12.49017,1
+UT ref IVA 7,meas.m1,178.0,HH,3.47988,0
+UT ref IVA 7,meas.m2,7.0,VV,-3.27782,0
+UT ref IVA 7,meas.m2,7.5,VV,-3.48806,0
+UT ref IVA 7,meas.m2,8.0,VV,-3.05651,0
+UT ref IVA 7,meas.m2,9.5,VV,3.42352,0
+UT ref IVA 7,meas.m2,10.0,VV,3.09734,0
+UT ref IVA 7,meas.m2,16.0,HH,-3.87683,0
+UT ref IVA 7,meas.m2,16.5,HH,-5.47255,0
+UT ref IVA 7,meas.m2,17.0,HH,-6.63175,0
+UT ref IVA 7,meas.m2,17.5,HH,-7.10797,0
+UT ref IVA 7,meas.m2,18.0,HH,-7.19818,0
+UT ref IVA 7,meas.m2,18.5,HH,-7.0173,0
+UT ref IVA 7,meas.m2,19.0,HH,-6.26715,0
+UT ref IVA 7,meas.m2,19.5,HH,-4.69083,0
+UT ref IVA 7,meas.m2,20.0,VV,-3.45847,0
+UT ref IVA 7,meas.m2,20.5,VV,-3.38506,0
+UT ref IVA 7,meas.m2,32.5,VV,-4.33075,0
+UT ref IVA 7,meas.m2,36.5,HH,4.34272,0
+UT ref IVA 7,meas.m2,41.5,HH,3.79066,0
+UT ref IVA 7,meas.m2,42.0,HH,7.75016,0
+UT ref IVA 7,meas.m2,42.5,HH,4.8273,0
+UT ref IVA 7,meas.m2,56.0,VV,-7.88822,0
+UT ref IVA 7,meas.m2,56.5,HH,-3.05596,0
+UT ref IVA 7,meas.m2,57.0,HH,-4.89769,0
+UT ref IVA 7,meas.m2,58.0,HH,4.11853,0
+UT ref IVA 7,meas.m2,65.0,HH,-3.22848,0
+UT ref IVA 7,meas.m2,66.0,HH,5.62952,0
+UT ref IVA 7,meas.m2,74.0,VV,-3.17715,0
+UT ref IVA 7,meas.m2,113.5,HH,5.07238,0
+UT ref IVA 7,meas.m2,114.0,HH,10.68847,0
+UT ref IVA 7,meas.m2,114.5,HH,7.05079,0
+UT ref IVA 7,meas.m2,116.0,HH,-4.02409,0
+UT ref IVA 7,meas.m2,116.5,HH,-3.96839,0
+UT ref IVA 7,meas.m2,117.0,HH,-3.58513,0
+UT ref IVA 7,meas.m2,117.5,HH,-3.21617,0
+UT ref IVA 7,meas.m2,129.0,VV,4.91023,0
+UT ref IVA 7,meas.m2,129.5,VV,6.49202,0
+UT ref IVA 7,meas.m2,130.0,VV,6.20463,0
+UT ref IVA 7,meas.m2,130.5,VV,5.15095,0
+UT ref IVA 7,meas.m2,131.0,VV,4.09287,0
+UT ref IVA 7,meas.m2,131.5,VV,3.17838,0
+UT ref IVA 7,meas.m2,136.5,HH,5.01018,0
+UT ref IVA 7,meas.m2,137.5,HH,-4.27054,0
+UT ref IVA 7,meas.m2,138.0,HH,-3.18922,0
+UT ref IVA 7,meas.m2,141.5,HH,-3.39717,0
+UT ref IVA 7,meas.m2,142.0,HH,-4.64993,0
+UT ref IVA 7,meas.m2,142.5,HH,-6.98091,0
+UT ref IVA 7,meas.m2,143.0,HH,5.35292,0
+UT ref IVA 7,meas.m2,143.5,HH,3.00191,0
+UT ref IVA 7,meas.m2,152.0,VV,4.27649,0
+UT ref IVA 7,meas.m2,152.5,VV,9.08584,1
+UT ref IVA 7,meas.m2,153.0,VV,3.14944,0
+UT ref IVA 7,meas.m2,172.5,VV,3.8084,0
+UT ref IVA 7,meas.m2,173.5,VV,-16.16751,1
+UT ref IVA 7,meas.m2,174.0,VV,-5.38014,0
+UT ref IVA 7,meas.m2,174.5,VV,-3.3609,0
+UT ref IVA 7,meas.m2,178.0,HH,-3.08943,0
+UT ref IVA 10.25,meas.m1,29.0,VV,-3.82979,0
+UT ref IVA 10.25,meas.m1,29.5,VV,-4.59445,0
+UT ref IVA 10.25,meas.m1,29.5,HH,-3.40823,0
+UT ref IVA 10.25,meas.m1,30.0,HH,-3.48265,0
+UT ref IVA 10.25,meas.m1,35.0,VV,-17.35241,0
+UT ref IVA 10.25,meas.m1,35.5,VV,-4.94643,0
+UT ref IVA 10.25,meas.m1,37.5,HH,-3.05344,0
+UT ref IVA 10.25,meas.m1,40.0,VV,-11.26821,1
+UT ref IVA 10.25,meas.m1,48.0,VV,-5.3411,0
+UT ref IVA 10.25,meas.m1,52.5,HH,3.99648,0
+UT ref IVA 10.25,meas.m1,53.5,HH,-3.99572,0
+UT ref IVA 10.25,meas.m1,54.0,HH,-3.4194,0
+UT ref IVA 10.25,meas.m1,55.0,VV,3.5299,0
+UT ref IVA 10.25,meas.m1,62.5,HH,-3.91026,0
+UT ref IVA 10.25,meas.m1,63.0,VV,-17.99841,0
+UT ref IVA 10.25,meas.m1,63.0,HH,-3.59999,0
+UT ref IVA 10.25,meas.m1,64.5,HH,8.82282,0
+UT ref IVA 10.25,meas.m1,65.0,HH,3.36984,0
+UT ref IVA 10.25,meas.m1,86.0,HH,-7.36954,0
+UT ref IVA 10.25,meas.m1,86.5,HH,-3.63958,0
+UT ref IVA 10.25,meas.m1,90.5,VV,3.3385,0
+UT ref IVA 10.25,meas.m1,91.0,VV,5.30726,0
+UT ref IVA 10.25,meas.m1,91.5,VV,6.99892,0
+UT ref IVA 10.25,meas.m1,92.0,HH,-3.1211,0
+UT ref IVA 10.25,meas.m1,92.5,HH,-3.53964,0
+UT ref IVA 10.25,meas.m1,108.0,HH,3.41182,0
+UT ref IVA 10.25,meas.m1,109.0,HH,-7.71373,0
+UT ref IVA 10.25,meas.m1,109.5,HH,-7.72535,0
+UT ref IVA 10.25,meas.m1,110.0,HH,-6.15928,0
+UT ref IVA 10.25,meas.m1,110.5,HH,-5.16302,0
+UT ref IVA 10.25,meas.m1,111.0,HH,-3.9904,0
+UT ref IVA 10.25,meas.m1,117.5,HH,3.17324,0
+UT ref IVA 10.25,meas.m1,123.5,HH,5.01066,0
+UT ref IVA 10.25,meas.m1,124.0,HH,14.97735,1
+UT ref IVA 10.25,meas.m1,124.5,HH,13.64401,0
+UT ref IVA 10.25,meas.m1,125.0,HH,10.96459,0
+UT ref IVA 10.25,meas.m1,125.5,HH,10.10428,0
+UT ref IVA 10.25,meas.m1,126.0,HH,6.80632,0
+UT ref IVA 10.25,meas.m1,126.5,HH,3.66439,0
+UT ref IVA 10.25,meas.m1,128.0,HH,-3.2645,0
+UT ref IVA 10.25,meas.m1,133.5,HH,-3.56171,0
+UT ref IVA 10.25,meas.m1,135.5,VV,-3.45697,0
+UT ref IVA 10.25,meas.m1,136.0,VV,-4.5758,0
+UT ref IVA 10.25,meas.m1,149.0,VV,-3.15314,0
+UT ref IVA 10.25,meas.m1,149.0,HH,-8.26924,0
+UT ref IVA 10.25,meas.m1,149.5,VV,-3.71886,0
+UT ref IVA 10.25,meas.m1,149.5,HH,-4.65736,0
+UT ref IVA 10.25,meas.m1,150.0,VV,-4.48166,0
+UT ref IVA 10.25,meas.m1,150.0,HH,-3.04861,0
+UT ref IVA 10.25,meas.m1,150.5,VV,-5.46272,0
+UT ref IVA 10.25,meas.m1,151.0,VV,-6.67559,0
+UT ref IVA 10.25,meas.m1,151.0,HH,-3.16082,0
+UT ref IVA 10.25,meas.m1,151.5,VV,-8.28596,0
+UT ref IVA 10.25,meas.m1,151.5,HH,-3.2153,0
+UT ref IVA 10.25,meas.m1,152.0,VV,-10.33347,0
+UT ref IVA 10.25,meas.m1,152.0,HH,-3.04359,0
+UT ref IVA 10.25,meas.m1,152.5,VV,-11.24916,0
+UT ref IVA 10.25,meas.m1,153.0,VV,-9.18734,0
+UT ref IVA 10.25,meas.m1,153.5,VV,-6.44905,0
+UT ref IVA 10.25,meas.m1,154.0,VV,-4.56467,0
+UT ref IVA 10.25,meas.m1,154.5,VV,-3.42277,0
+UT ref IVA 10.25,meas.m1,175.5,HH,6.32855,0
+UT ref IVA 10.25,meas.m1,176.0,HH,-7.18104,0
+UT ref IVA 10.25,meas.m1,176.5,HH,-12.70478,0
+UT ref IVA 10.25,meas.m1,177.0,HH,-10.21241,0
+UT ref IVA 10.25,meas.m1,177.5,HH,-5.70013,0
+UT ref IVA 10.25,meas.m2,11.5,HH,-3.29995,0
+UT ref IVA 10.25,meas.m2,12.0,HH,-3.70654,0
+UT ref IVA 10.25,meas.m2,12.5,HH,-4.03374,0
+UT ref IVA 10.25,meas.m2,13.0,HH,-4.31404,0
+UT ref IVA 10.25,meas.m2,13.5,HH,-4.31357,0
+UT ref IVA 10.25,meas.m2,14.0,HH,-3.08518,0
+UT ref IVA 10.25,meas.m2,14.5,VV,3.25794,0
+UT ref IVA 10.25,meas.m2,15.0,VV,3.87635,0
+UT ref IVA 10.25,meas.m2,15.5,VV,4.57914,0
+UT ref IVA 10.25,meas.m2,16.0,VV,5.27189,0
+UT ref IVA 10.25,meas.m2,16.5,VV,5.67088,0
+UT ref IVA 10.25,meas.m2,17.0,VV,5.44597,0
+UT ref IVA 10.25,meas.m2,17.5,VV,4.59404,0
+UT ref IVA 10.25,meas.m2,18.0,VV,3.47824,0
+UT ref IVA 10.25,meas.m2,28.5,VV,-4.15407,0
+UT ref IVA 10.25,meas.m2,29.0,VV,-6.26973,0
+UT ref IVA 10.25,meas.m2,29.5,VV,-4.1464,0
+UT ref IVA 10.25,meas.m2,30.0,VV,3.47632,0
+UT ref IVA 10.25,meas.m2,30.5,VV,3.01282,0
+UT ref IVA 10.25,meas.m2,35.0,VV,-10.30524,1
+UT ref IVA 10.25,meas.m2,37.5,HH,3.29111,0
+UT ref IVA 10.25,meas.m2,38.0,VV,-3.12525,0
+UT ref IVA 10.25,meas.m2,38.0,HH,3.06127,0
+UT ref IVA 10.25,meas.m2,38.5,VV,-3.8736,0
+UT ref IVA 10.25,meas.m2,39.0,VV,-5.22937,0
+UT ref IVA 10.25,meas.m2,39.5,VV,-8.36508,0
+UT ref IVA 10.25,meas.m2,40.0,VV,-21.76266,0
+UT ref IVA 10.25,meas.m2,40.5,VV,7.76498,1
+UT ref IVA 10.25,meas.m2,41.0,VV,8.22248,0
+UT ref IVA 10.25,meas.m2,41.5,VV,3.85309,0
+UT ref IVA 10.25,meas.m2,47.5,VV,-4.18219,0
+UT ref IVA 10.25,meas.m2,48.0,VV,-11.70899,0
+UT ref IVA 10.25,meas.m2,48.5,VV,8.87645,0
+UT ref IVA 10.25,meas.m2,72.5,HH,6.28402,0
+UT ref IVA 10.25,meas.m2,109.0,HH,-5.58396,0
+UT ref IVA 10.25,meas.m2,109.5,HH,-6.8595,0
+UT ref IVA 10.25,meas.m2,110.0,HH,-5.93726,0
+UT ref IVA 10.25,meas.m2,110.5,HH,-5.41833,0
+UT ref IVA 10.25,meas.m2,111.0,HH,-4.94624,0
+UT ref IVA 10.25,meas.m2,111.5,HH,-4.3754,0
+UT ref IVA 10.25,meas.m2,112.0,HH,-3.72857,0
+UT ref IVA 10.25,meas.m2,112.5,HH,-3.05393,0
+UT ref IVA 10.25,meas.m2,115.5,VV,5.78297,0
+UT ref IVA 10.25,meas.m2,118.0,HH,-3.73646,0
+UT ref IVA 10.25,meas.m2,128.0,HH,-3.01016,0
+UT ref IVA 10.25,meas.m2,133.5,HH,-6.29547,0
+UT ref IVA 10.25,meas.m2,134.0,VV,-3.07267,0
+UT ref IVA 10.25,meas.m2,134.5,VV,-3.67333,0
+UT ref IVA 10.25,meas.m2,135.0,VV,-4.53498,0
+UT ref IVA 10.25,meas.m2,135.5,VV,-6.35247,0
+UT ref IVA 10.25,meas.m2,136.0,VV,3.04405,1
+UT ref IVA 10.25,meas.m2,136.5,HH,3.5166,0
+UT ref IVA 10.25,meas.m2,137.0,HH,6.86475,0
+UT ref IVA 10.25,meas.m2,137.5,HH,6.39012,0
+UT ref IVA 10.25,meas.m2,143.5,HH,-6.58602,0
+UT ref IVA 10.25,meas.m2,144.0,HH,-6.4012,0
+UT ref IVA 10.25,meas.m2,144.5,HH,-3.11249,0
+UT ref IVA 10.25,meas.m2,148.0,HH,3.30508,0
+UT ref IVA 10.25,meas.m2,148.5,HH,5.21396,0
+UT ref IVA 10.25,meas.m2,149.0,HH,5.22939,1
+UT ref IVA 10.25,meas.m2,150.5,VV,-3.42003,0
+UT ref IVA 10.25,meas.m2,151.0,VV,-4.21331,0
+UT ref IVA 10.25,meas.m2,151.5,VV,-5.0446,0
+UT ref IVA 10.25,meas.m2,152.0,VV,-5.47095,0
+UT ref IVA 10.25,meas.m2,152.5,VV,-3.46071,0
+UT ref IVA 10.25,meas.m2,153.5,VV,5.06762,0
+UT ref IVA 10.25,meas.m2,154.0,VV,5.63386,0
+UT ref IVA 10.25,meas.m2,154.5,VV,3.45542,0
+UT ref IVA 10.25,meas.m2,175.5,HH,-4.3873,0
+UT ref IVA 10.25,meas.m2,176.0,HH,-8.93079,0
+UT ref IVA 10.25,meas.m2,176.5,HH,-5.14244,0
+UT ref IVA 10.25,meas.m2,177.0,HH,13.56506,1
+UT ref IVA 10.25,meas.m2,177.5,HH,5.44718,0
 UT ref IVB 2.58,meas.m1,33.5,VV,3.20625,0
 UT ref IVB 2.58,meas.m1,34.0,VV,3.39608,0
 UT ref IVB 2.58,meas.m1,34.5,VV,3.9139,0
@@ -4433,6 +5539,169 @@ UT ref IVB 2.58,meas.m1,46.5,VV,3.48629,0
 UT ref IVB 2.58,meas.m1,47.0,VV,3.26184,0
 UT ref IVB 2.58,meas.m1,135.0,VV,3.82469,1
 UT ref IVB 2.58,meas.m1,136.5,VV,-3.04518,1
+UT ref IVB 5.12,meas.m1,1.0,VV,3.26465,0
+UT ref IVB 5.12,meas.m1,1.5,VV,3.15003,0
+UT ref IVB 5.12,meas.m1,2.5,VV,3.31068,0
+UT ref IVB 5.12,meas.m1,3.0,VV,4.78971,0
+UT ref IVB 5.12,meas.m1,3.5,VV,7.53252,1
+UT ref IVB 5.12,meas.m1,4.0,VV,11.25419,1
+UT ref IVB 5.12,meas.m1,4.5,VV,15.39638,1
+UT ref IVB 5.12,meas.m1,5.0,VV,17.42241,1
+UT ref IVB 5.12,meas.m1,5.5,VV,9.82696,1
+UT ref IVB 5.12,meas.m1,6.0,HH,-3.35467,0
+UT ref IVB 5.12,meas.m1,6.5,HH,-3.78161,0
+UT ref IVB 5.12,meas.m1,7.0,VV,-5.71306,1
+UT ref IVB 5.12,meas.m1,7.0,HH,-3.78975,0
+UT ref IVB 5.12,meas.m1,7.5,VV,-8.10537,0
+UT ref IVB 5.12,meas.m1,7.5,HH,-3.48621,0
+UT ref IVB 5.12,meas.m1,8.0,VV,-9.70972,0
+UT ref IVB 5.12,meas.m1,8.0,HH,-3.07388,0
+UT ref IVB 5.12,meas.m1,8.5,VV,-9.63788,0
+UT ref IVB 5.12,meas.m1,9.0,VV,-8.11057,0
+UT ref IVB 5.12,meas.m1,9.5,VV,-6.42482,0
+UT ref IVB 5.12,meas.m1,10.0,VV,-5.25235,0
+UT ref IVB 5.12,meas.m1,10.5,VV,-4.40344,0
+UT ref IVB 5.12,meas.m1,11.0,VV,-3.54485,0
+UT ref IVB 5.12,meas.m1,137.0,VV,-3.68333,0
+UT ref IVB 5.12,meas.m1,137.5,VV,-4.10593,0
+UT ref IVB 5.12,meas.m1,138.0,VV,-3.75974,0
+UT ref IVB 5.12,meas.m1,160.5,HH,3.22052,0
+UT ref IVB 5.12,meas.m1,161.0,HH,4.69996,1
+UT ref IVB 5.12,meas.m1,161.5,HH,-11.52932,0
+UT ref IVB 5.12,meas.m1,162.0,HH,-6.55727,0
+UT ref IVB 5.12,meas.m1,162.5,HH,-4.31865,0
+UT ref IVB 5.12,meas.m1,163.0,HH,-3.34606,0
+UT ref IVB 7,meas.m1,5.0,HH,3.90134,0
+UT ref IVB 7,meas.m1,5.5,HH,4.3541,0
+UT ref IVB 7,meas.m1,6.0,HH,4.56388,0
+UT ref IVB 7,meas.m1,6.5,HH,4.38381,0
+UT ref IVB 7,meas.m1,7.0,HH,4.51119,0
+UT ref IVB 7,meas.m1,7.5,VV,-3.14214,0
+UT ref IVB 7,meas.m1,7.5,HH,3.88895,0
+UT ref IVB 7,meas.m1,8.0,VV,-5.20893,0
+UT ref IVB 7,meas.m1,8.5,VV,-7.53598,0
+UT ref IVB 7,meas.m1,9.0,VV,-9.80834,0
+UT ref IVB 7,meas.m1,9.5,VV,-10.49091,0
+UT ref IVB 7,meas.m1,9.5,HH,-3.40678,0
+UT ref IVB 7,meas.m1,10.0,VV,-9.72457,0
+UT ref IVB 7,meas.m1,10.0,HH,-4.3556,0
+UT ref IVB 7,meas.m1,10.5,VV,-8.67694,0
+UT ref IVB 7,meas.m1,10.5,HH,-4.42828,0
+UT ref IVB 7,meas.m1,11.0,VV,-7.52102,0
+UT ref IVB 7,meas.m1,11.0,HH,-3.86545,0
+UT ref IVB 7,meas.m1,11.5,VV,-6.40497,0
+UT ref IVB 7,meas.m1,11.5,HH,-3.38556,0
+UT ref IVB 7,meas.m1,12.0,VV,-5.51587,0
+UT ref IVB 7,meas.m1,12.0,HH,-3.21018,0
+UT ref IVB 7,meas.m1,12.5,VV,-4.82903,0
+UT ref IVB 7,meas.m1,12.5,HH,-3.02799,0
+UT ref IVB 7,meas.m1,13.0,VV,-4.23418,0
+UT ref IVB 7,meas.m1,13.5,VV,-3.74383,0
+UT ref IVB 7,meas.m1,14.0,VV,-3.37484,0
+UT ref IVB 7,meas.m1,14.5,VV,-3.08206,0
+UT ref IVB 7,meas.m1,23.5,HH,4.91567,0
+UT ref IVB 7,meas.m1,24.0,HH,6.03917,1
+UT ref IVB 7,meas.m1,24.5,HH,-4.70609,0
+UT ref IVB 7,meas.m1,25.0,HH,-4.26659,0
+UT ref IVB 7,meas.m1,25.5,HH,-3.14454,0
+UT ref IVB 7,meas.m1,34.5,HH,3.20313,0
+UT ref IVB 7,meas.m1,35.0,HH,4.45183,0
+UT ref IVB 7,meas.m1,35.5,HH,7.25662,0
+UT ref IVB 7,meas.m1,36.0,HH,17.51734,1
+UT ref IVB 7,meas.m1,36.5,HH,-41.22592,0
+UT ref IVB 7,meas.m1,37.0,HH,-6.3372,0
+UT ref IVB 7,meas.m1,37.5,HH,-3.90585,0
+UT ref IVB 7,meas.m1,53.5,VV,-3.37048,0
+UT ref IVB 7,meas.m1,133.5,VV,-3.32546,0
+UT ref IVB 7,meas.m1,134.0,VV,-4.86864,0
+UT ref IVB 7,meas.m1,134.5,VV,-5.1634,0
+UT ref IVB 7,meas.m1,134.5,HH,-3.05542,0
+UT ref IVB 7,meas.m1,135.0,VV,-4.28594,0
+UT ref IVB 7,meas.m1,135.0,HH,-3.18672,0
+UT ref IVB 7,meas.m1,135.5,VV,-3.60367,0
+UT ref IVB 7,meas.m1,135.5,HH,-3.32864,0
+UT ref IVB 7,meas.m1,136.0,VV,-3.15553,0
+UT ref IVB 7,meas.m1,136.0,HH,-3.53567,0
+UT ref IVB 7,meas.m1,136.5,HH,-3.69934,0
+UT ref IVB 7,meas.m1,137.0,HH,-3.58218,0
+UT ref IVB 7,meas.m1,137.5,HH,-3.11513,0
+UT ref IVB 7,meas.m1,161.5,HH,-3.12079,0
+UT ref IVB 7,meas.m1,171.5,VV,5.48819,1
+UT ref IVB 10.25,meas.m1,0.0,VV,3.6346,0
+UT ref IVB 10.25,meas.m1,0.5,VV,3.60263,0
+UT ref IVB 10.25,meas.m1,1.0,VV,3.61404,0
+UT ref IVB 10.25,meas.m1,1.5,VV,3.75555,0
+UT ref IVB 10.25,meas.m1,2.0,VV,3.93888,0
+UT ref IVB 10.25,meas.m1,2.5,VV,3.96446,0
+UT ref IVB 10.25,meas.m1,3.0,VV,3.84238,0
+UT ref IVB 10.25,meas.m1,3.5,VV,3.87062,0
+UT ref IVB 10.25,meas.m1,4.0,VV,4.2253,0
+UT ref IVB 10.25,meas.m1,4.5,VV,4.9531,0
+UT ref IVB 10.25,meas.m1,5.0,VV,6.16049,0
+UT ref IVB 10.25,meas.m1,5.5,VV,8.55109,0
+UT ref IVB 10.25,meas.m1,6.0,VV,16.36282,1
+UT ref IVB 10.25,meas.m1,6.5,VV,6.69133,0
+UT ref IVB 10.25,meas.m1,7.0,VV,-10.87042,0
+UT ref IVB 10.25,meas.m1,7.5,VV,-14.29423,0
+UT ref IVB 10.25,meas.m1,8.0,VV,-7.58223,0
+UT ref IVB 10.25,meas.m1,8.0,HH,-3.31832,0
+UT ref IVB 10.25,meas.m1,8.5,VV,-4.97395,0
+UT ref IVB 10.25,meas.m1,8.5,HH,-3.6203,0
+UT ref IVB 10.25,meas.m1,9.0,VV,-3.38692,0
+UT ref IVB 10.25,meas.m1,9.0,HH,-3.62812,0
+UT ref IVB 10.25,meas.m1,9.5,HH,-3.45075,0
+UT ref IVB 10.25,meas.m1,14.5,VV,4.05472,0
+UT ref IVB 10.25,meas.m1,15.0,VV,5.25203,0
+UT ref IVB 10.25,meas.m1,15.5,VV,5.94168,0
+UT ref IVB 10.25,meas.m1,16.0,VV,5.62217,0
+UT ref IVB 10.25,meas.m1,16.5,VV,4.88651,0
+UT ref IVB 10.25,meas.m1,17.0,VV,4.49191,0
+UT ref IVB 10.25,meas.m1,17.5,VV,4.22646,0
+UT ref IVB 10.25,meas.m1,18.0,VV,3.55221,0
+UT ref IVB 10.25,meas.m1,18.0,HH,-3.18932,0
+UT ref IVB 10.25,meas.m1,18.5,HH,-3.46661,0
+UT ref IVB 10.25,meas.m1,19.0,HH,-3.41515,0
+UT ref IVB 10.25,meas.m1,19.5,HH,-3.0978,0
+UT ref IVB 10.25,meas.m1,28.0,HH,3.94991,0
+UT ref IVB 10.25,meas.m1,28.5,HH,5.00646,0
+UT ref IVB 10.25,meas.m1,29.0,HH,6.24201,0
+UT ref IVB 10.25,meas.m1,29.5,HH,8.02042,0
+UT ref IVB 10.25,meas.m1,30.0,HH,7.948,0
+UT ref IVB 10.25,meas.m1,30.5,HH,4.74735,0
+UT ref IVB 10.25,meas.m1,46.0,VV,-3.02136,0
+UT ref IVB 10.25,meas.m1,46.5,VV,-3.26964,0
+UT ref IVB 10.25,meas.m1,47.0,VV,-3.21205,0
+UT ref IVB 10.25,meas.m1,70.5,HH,7.32407,0
+UT ref IVB 10.25,meas.m1,71.0,HH,-7.66223,0
+UT ref IVB 10.25,meas.m1,71.5,HH,-3.33489,0
+UT ref IVB 10.25,meas.m1,75.0,HH,-3.50941,0
+UT ref IVB 10.25,meas.m1,75.5,HH,-6.2766,0
+UT ref IVB 10.25,meas.m1,76.0,HH,-3.70553,0
+UT ref IVB 10.25,meas.m1,103.0,VV,-3.06896,0
+UT ref IVB 10.25,meas.m1,132.5,VV,-4.15891,0
+UT ref IVB 10.25,meas.m1,133.0,VV,-6.71936,0
+UT ref IVB 10.25,meas.m1,133.5,VV,-18.30112,0
+UT ref IVB 10.25,meas.m1,134.0,VV,3.71498,0
+UT ref IVB 10.25,meas.m1,134.5,VV,3.30656,0
+UT ref IVB 10.25,meas.m1,135.0,HH,-3.09409,0
+UT ref IVB 10.25,meas.m1,135.5,HH,-4.15759,0
+UT ref IVB 10.25,meas.m1,136.0,HH,-5.78968,0
+UT ref IVB 10.25,meas.m1,136.5,HH,-7.85978,0
+UT ref IVB 10.25,meas.m1,137.5,HH,5.81996,0
+UT ref IVB 10.25,meas.m1,138.0,HH,6.65539,0
+UT ref IVB 10.25,meas.m1,138.5,HH,4.73557,0
+UT ref IVB 10.25,meas.m1,139.0,HH,3.05352,0
+UT ref IVB 10.25,meas.m1,149.5,VV,-3.20402,0
+UT ref IVB 10.25,meas.m1,150.0,VV,-3.5835,0
+UT ref IVB 10.25,meas.m1,150.5,VV,-3.58824,0
+UT ref IVB 10.25,meas.m1,151.0,VV,-3.33858,0
+UT ref IVB 10.25,meas.m1,162.5,HH,3.57614,0
+UT ref IVB 10.25,meas.m1,168.0,VV,4.70479,0
+UT ref IVB 10.25,meas.m1,168.5,VV,15.80454,1
+UT ref IVB 10.25,meas.m1,169.5,VV,-4.75593,0
+UT ref IVB 10.25,meas.m1,170.0,VV,-3.75596,0
+UT ref IVB 10.25,meas.m1,170.5,VV,-3.27774,0
+UT ref IVB 10.25,meas.m1,171.5,HH,3.62778,0
 UT ref IVC 2.58,meas.m1,71.5,VV,-3.54331,0
 UT ref IVC 2.58,meas.m1,72.0,VV,-5.19982,0
 UT ref IVC 2.58,meas.m1,72.5,VV,-3.78492,0
@@ -4445,3 +5714,151 @@ UT ref IVC 2.58,meas.m1,136.5,VV,-3.25992,0
 UT ref IVC 2.58,meas.m1,137.0,VV,-3.19762,0
 UT ref IVC 2.58,meas.m1,137.5,VV,-3.23139,0
 UT ref IVC 2.58,meas.m1,138.0,VV,-3.20076,0
+UT ref IVC 5.12,meas.m1,10.5,VV,-4.72685,0
+UT ref IVC 5.12,meas.m1,11.0,VV,-18.89509,1
+UT ref IVC 5.12,meas.m1,12.0,VV,4.9314,0
+UT ref IVC 5.12,meas.m1,54.0,HH,-3.17817,0
+UT ref IVC 5.12,meas.m1,54.5,HH,-3.55148,0
+UT ref IVC 5.12,meas.m1,62.0,HH,-5.51492,0
+UT ref IVC 5.12,meas.m1,71.0,HH,4.85836,0
+UT ref IVC 5.12,meas.m1,105.5,VV,3.07717,0
+UT ref IVC 5.12,meas.m1,112.5,HH,-5.24585,0
+UT ref IVC 5.12,meas.m1,113.0,HH,-5.51028,0
+UT ref IVC 5.12,meas.m1,113.5,HH,-3.3077,0
+UT ref IVC 5.12,meas.m1,128.0,HH,-5.71011,0
+UT ref IVC 5.12,meas.m1,128.5,HH,-9.44375,0
+UT ref IVC 5.12,meas.m1,129.0,HH,-5.37273,0
+UT ref IVC 5.12,meas.m1,129.5,HH,-3.40683,0
+UT ref IVC 5.12,meas.m1,139.0,HH,-4.71676,0
+UT ref IVC 5.12,meas.m1,139.5,HH,-4.60514,0
+UT ref IVC 5.12,meas.m1,140.0,HH,-3.36047,0
+UT ref IVC 5.12,meas.m1,141.5,VV,3.50886,0
+UT ref IVC 5.12,meas.m1,142.0,VV,4.34412,0
+UT ref IVC 5.12,meas.m1,142.5,VV,5.26408,0
+UT ref IVC 5.12,meas.m1,143.0,VV,6.24869,0
+UT ref IVC 5.12,meas.m1,143.5,VV,7.78666,0
+UT ref IVC 5.12,meas.m1,144.0,VV,9.90169,0
+UT ref IVC 5.12,meas.m1,144.5,VV,9.9771,1
+UT ref IVC 5.12,meas.m1,145.0,VV,10.86337,1
+UT ref IVC 5.12,meas.m1,145.5,VV,8.84708,1
+UT ref IVC 5.12,meas.m1,146.0,VV,8.53278,1
+UT ref IVC 5.12,meas.m1,146.5,VV,10.15431,1
+UT ref IVC 5.12,meas.m1,147.0,VV,13.56057,1
+UT ref IVC 5.12,meas.m1,147.0,HH,-3.10249,0
+UT ref IVC 5.12,meas.m1,147.5,VV,6.8299,0
+UT ref IVC 5.12,meas.m1,147.5,HH,-3.82287,0
+UT ref IVC 5.12,meas.m1,148.0,VV,4.97394,0
+UT ref IVC 5.12,meas.m1,148.0,HH,-3.81204,0
+UT ref IVC 5.12,meas.m1,148.5,VV,3.80519,0
+UT ref IVC 5.12,meas.m1,149.0,VV,3.03049,0
+UT ref IVC 5.12,meas.m1,157.5,HH,-3.34595,0
+UT ref IVC 5.12,meas.m1,158.0,HH,-4.65638,0
+UT ref IVC 5.12,meas.m1,158.5,HH,-3.36029,0
+UT ref IVC 5.12,meas.m2,9.5,VV,-3.05269,0
+UT ref IVC 5.12,meas.m2,10.0,VV,-3.86804,0
+UT ref IVC 5.12,meas.m2,10.5,VV,-6.10759,0
+UT ref IVC 5.12,meas.m2,11.0,VV,-21.79501,0
+UT ref IVC 5.12,meas.m2,11.5,VV,10.98129,1
+UT ref IVC 5.12,meas.m2,12.0,VV,3.61277,0
+UT ref IVC 5.12,meas.m2,117.0,HH,-3.56064,0
+UT ref IVC 5.12,meas.m2,117.5,HH,-3.10364,0
+UT ref IVC 5.12,meas.m2,118.0,HH,-3.05229,0
+UT ref IVC 5.12,meas.m2,128.0,HH,-3.10546,0
+UT ref IVC 5.12,meas.m2,128.5,HH,-5.3501,0
+UT ref IVC 5.12,meas.m2,138.5,HH,-4.39836,0
+UT ref IVC 5.12,meas.m2,139.0,HH,-6.73096,0
+UT ref IVC 5.12,meas.m2,139.5,HH,-5.72051,0
+UT ref IVC 5.12,meas.m2,140.0,HH,-3.89273,0
+UT ref IVC 5.12,meas.m2,143.5,VV,3.22869,0
+UT ref IVC 5.12,meas.m2,144.0,VV,3.97885,0
+UT ref IVC 5.12,meas.m2,144.5,VV,4.03032,0
+UT ref IVC 5.12,meas.m2,145.0,VV,5.12547,0
+UT ref IVC 5.12,meas.m2,145.5,VV,7.33417,1
+UT ref IVC 5.12,meas.m2,146.0,VV,11.76928,1
+UT ref IVC 5.12,meas.m2,146.5,VV,10.08594,1
+UT ref IVC 5.12,meas.m2,147.0,VV,6.30506,0
+UT ref IVC 5.12,meas.m2,147.5,VV,3.81921,0
+UT ref IVC 5.12,meas.m2,157.5,HH,-3.67173,0
+UT ref IVC 5.12,meas.m2,158.0,HH,-5.35222,0
+UT ref IVC 5.12,meas.m2,158.5,HH,-4.252,0
+UT ref IVC 7,meas.m1,18.0,VV,3.44904,0
+UT ref IVC 7,meas.m1,18.5,VV,4.21587,0
+UT ref IVC 7,meas.m1,19.0,VV,9.71542,1
+UT ref IVC 7,meas.m1,19.5,VV,5.92467,1
+UT ref IVC 7,meas.m1,20.5,VV,-4.46476,0
+UT ref IVC 7,meas.m1,21.0,VV,-3.30916,0
+UT ref IVC 7,meas.m1,32.0,VV,-3.56473,0
+UT ref IVC 7,meas.m1,35.0,HH,4.70935,0
+UT ref IVC 7,meas.m1,35.5,HH,6.34737,0
+UT ref IVC 7,meas.m1,36.0,HH,3.38147,0
+UT ref IVC 7,meas.m1,41.0,VV,-3.37698,0
+UT ref IVC 7,meas.m1,41.5,VV,-3.2647,0
+UT ref IVC 7,meas.m1,54.5,VV,-3.25122,0
+UT ref IVC 7,meas.m1,55.0,VV,-3.78543,0
+UT ref IVC 7,meas.m1,55.5,VV,-3.88349,0
+UT ref IVC 7,meas.m1,56.5,HH,3.04915,0
+UT ref IVC 7,meas.m1,74.5,VV,3.23639,0
+UT ref IVC 7,meas.m1,75.0,VV,3.53757,0
+UT ref IVC 7,meas.m1,86.5,HH,4.20286,0
+UT ref IVC 7,meas.m1,87.0,HH,8.07853,0
+UT ref IVC 7,meas.m1,87.5,HH,10.2304,0
+UT ref IVC 7,meas.m1,126.5,VV,3.52412,0
+UT ref IVC 7,meas.m1,127.0,VV,5.45242,0
+UT ref IVC 7,meas.m1,127.5,VV,6.55933,0
+UT ref IVC 7,meas.m1,128.0,VV,8.36055,1
+UT ref IVC 7,meas.m1,128.5,VV,-4.31151,0
+UT ref IVC 7,meas.m1,136.5,HH,3.27459,0
+UT ref IVC 7,meas.m1,137.0,HH,4.31377,0
+UT ref IVC 7,meas.m1,137.5,HH,10.61086,1
+UT ref IVC 7,meas.m1,146.0,HH,3.13193,0
+UT ref IVC 7,meas.m1,149.0,HH,3.46348,0
+UT ref IVC 7,meas.m1,149.5,HH,4.16458,0
+UT ref IVC 7,meas.m1,150.0,HH,4.98728,0
+UT ref IVC 7,meas.m1,150.5,HH,7.18771,0
+UT ref IVC 7,meas.m1,151.0,HH,13.13233,1
+UT ref IVC 7,meas.m1,151.5,HH,-18.58111,0
+UT ref IVC 7,meas.m1,152.0,HH,-5.80668,0
+UT ref IVC 7,meas.m1,152.5,HH,-3.01223,0
+UT ref IVC 7,meas.m1,168.5,HH,3.10424,0
+UT ref IVC 7,meas.m1,169.0,HH,3.70919,0
+UT ref IVC 7,meas.m1,169.5,HH,3.20481,0
+UT ref IVC 7,meas.m1,170.0,HH,3.60675,0
+UT ref IVC 7,meas.m2,18.5,VV,3.42761,0
+UT ref IVC 7,meas.m2,19.0,VV,6.15084,0
+UT ref IVC 7,meas.m2,19.5,VV,7.81346,1
+UT ref IVC 7,meas.m2,20.5,VV,-5.19845,0
+UT ref IVC 7,meas.m2,21.0,VV,-3.73245,0
+UT ref IVC 7,meas.m2,32.0,VV,-3.42784,0
+UT ref IVC 7,meas.m2,55.0,VV,-3.44498,0
+UT ref IVC 7,meas.m2,55.5,VV,-3.58233,0
+UT ref IVC 7,meas.m2,56.5,HH,-5.82642,0
+UT ref IVC 7,meas.m2,74.5,VV,3.45196,0
+UT ref IVC 7,meas.m2,87.5,HH,7.41469,0
+UT ref IVC 7,meas.m2,88.0,HH,4.1156,0
+UT ref IVC 7,meas.m2,128.0,VV,4.0069,1
+UT ref IVC 7,meas.m2,138.0,HH,-5.42463,0
+UT ref IVC 7,meas.m2,150.5,HH,3.97342,0
+UT ref IVC 7,meas.m2,151.0,HH,7.17675,0
+UT ref IVC 7,meas.m2,151.5,HH,-17.71381,0
+UT ref IVC 7,meas.m2,152.0,HH,-4.92493,0
+UT ref IVC 7,meas.m2,170.0,HH,3.80709,0
+UT ref IVC 10.24,meas.m3,2.5,VV,-3.22096,0
+UT ref IVC 10.24,meas.m3,3.0,VV,-3.69271,0
+UT ref IVC 10.24,meas.m3,3.5,VV,-4.79678,0
+UT ref IVC 10.24,meas.m3,4.0,VV,-6.33945,0
+UT ref IVC 10.24,meas.m3,5.0,VV,9.84471,0
+UT ref IVC 10.24,meas.m3,5.5,VV,5.42847,0
+UT ref IVC 10.24,meas.m3,6.0,VV,3.5371,0
+UT ref IVC 10.24,meas.m3,17.0,VV,-11.69534,0
+UT ref IVC 10.24,meas.m3,17.5,VV,-7.85446,0
+UT ref IVC 10.24,meas.m3,18.0,VV,-3.492,0
+UT ref IVC 10.24,meas.m3,33.5,HH,3.91054,0
+UT ref IVC 10.24,meas.m3,38.0,VV,-6.91993,0
+UT ref IVC 10.24,meas.m3,46.5,HH,7.95443,1
+UT ref IVC 10.24,meas.m3,63.0,VV,6.86421,1
+UT ref IVC 10.24,meas.m3,85.0,HH,4.16341,0
+UT ref IVC 10.24,meas.m3,85.5,HH,-21.72919,0
+UT ref IVC 10.24,meas.m3,86.0,HH,-3.80692,0
+UT ref IVC 10.24,meas.m3,116.5,HH,5.92362,0
+UT ref IVC 10.24,meas.m3,147.0,HH,-6.03234,0
+UT ref IVC 10.24,meas.m3,157.5,HH,-7.47148,0

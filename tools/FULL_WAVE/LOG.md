@@ -3155,3 +3155,22 @@ the seven 3/4 GHz sweeps, including the 3.5 GB stress case. This stage
 is first in `scratch/jobs5b.sh`, after the aircraft and material bands.
 Keep it experimental until the measurements and preflight support
 a release decision.
+
+## High-frequency PRIME holdouts
+
+All nine band runs finished. [PRIME](results/PRIME.md) includes both
+the solver-to-reference and reference-to-lab comparisons. Check with
+`python -m checks.prime_report results/prime_plan.jsonl results/prime_standard.jsonl results/prime_oriented.jsonl results/prime_fineplan.jsonl results/prime_fine.jsonl results/prime_sweepplan.jsonl results/prime_bands.jsonl --check`.
+The first score omitted the equivalent s1 measurements supplied for
+the larger physical PEC models. Added a separate rescore from the
+frozen fields. All sources passed the archive check. The original
+timed records are unchanged.
+
+Every higher band case missed 3 dB against computation somewhere
+through the floor. Six ran without an alert. Keep these as holdouts.
+Next audit the existing verification rule against the missed individual
+samples and independently triangulated CAD. The default algorithm
+is unchanged. [Windows 3767f49](https://github.com/14cole/20261028_GRIM/actions/runs/53068082544)
+passed the experimental inverse tests and full Windows workflow.
+Material band sweeps are running. A separate bevel trial has passed
+geometry checks on the rocket and an exact prism.
