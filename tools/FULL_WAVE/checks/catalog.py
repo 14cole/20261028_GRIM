@@ -78,6 +78,7 @@ GROUPS = [
         'MOVED':'Shifting the same narrow band relative to two volume grids',
         'HIGH_CONTRAST':'The volume grid against both sphere theory and surface transmission',
         'LONG_WAVE':'Charge cancellation and conditioning at small electrical sizes',
+        'RADIAL_PRECISION':'Extended-precision radial and Cartesian angular checks at polarization zeros',
         'COUPLED_LIMIT':'Separating charge and curl leakage on an electrically small material sphere',
         'SHEET_LIMIT':'Comparing loaded cycle bases on sheets and a three-way conductor edge',
         'SHEET_CHARGES':'Power and angular nulls on dissipative spherical sheets',

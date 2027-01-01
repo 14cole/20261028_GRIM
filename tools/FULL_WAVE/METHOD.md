@@ -1190,6 +1190,15 @@ subtraction and controlled close pairs, and `checks.test_transmission_loops`
 for a matrix congruence check, a partially covered PEC box, a
 buried interface, a weak junction, a sphere and refusal cases.
 
+At very low contrast the reference can lose digits too. The
+[extended-precision comparison](results/RADIAL_PRECISION.md)
+recomputes both radial coefficients with 60 and 90 decimal digits
+and projects the leading dipoles directly. For εᵣ = 1.0001−1e−5i,
+μᵣ = 1 and k₀a = 2e−8 the original double series put 36 samples
+above a 1e−12 relative null threshold that the more accurate
+control puts below it. Retain their absolute leakage. At k₀a =
+0.02 there are no such changes.
+
 ### Graded and directional surface laws
 
 Let U have two rows, a unit tangent and its cross product with n

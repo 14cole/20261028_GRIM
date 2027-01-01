@@ -6644,3 +6644,15 @@ differed from its extrapolated limit by 2.481e−13, as on the host
 and Haswell. Whole-sphere changes stayed below 3.2e−16 relative
 to peak. Next review the two ordinary build variants and finish
 the independent coefficient check.
+
+## Check the reference itself at small contrast
+
+Recomputed [all radial coefficients](results/RADIAL_PRECISION.md)
+for 13 material and size combinations. Kept both orders and
+checked two angular representations. At k₀a = 2e−8 the ordinary
+series overstated the nearly transparent sphere's return at
+36 directions or channels. Their largest reference is 6.27e−17
+of peak with the second projection. Count them as numerical
+zeros and retain leakage. At 0.02 weak misses survive this check.
+Next finish the two native field sequences and compare exact
+rotations of the input to the ordinary generated skin.
