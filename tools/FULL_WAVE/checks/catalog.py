@@ -15,6 +15,7 @@ GROUPS = [
         'AUSTIN':'Published computations and measured RCS, separated by source',
         'PRIME_AUDIT':'How often the two-grid check catches aircraft errors point by point',
         'PRIME':'UT Austin metal, resin and open-duct aircraft holdouts',
+        'CHECKED':'Per-look verification on the finned body against both control meshes',
         'CURRENT':'Delivered edge ordering, comparison solver and multiple finned-body controls',
         'REVISED':'Updated comparison solver with independent edge settings on both controls',
         'MATCHED':'Fresh processes, same host and common finer-mesh controls',

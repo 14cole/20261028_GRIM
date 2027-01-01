@@ -35,6 +35,8 @@ def launch(ghz,tag,options,plan):
                '--save',path,'--options',json.dumps(cfg),'--compare',control]
     if plan:
         command.append('--plan')
+    elif cfg.get('verify') or cfg.get('strict'):
+        command += ['--grid',str(Path(path).with_suffix('.grim'))]
     print(f"{tag} {ghz:g} GHz",file=sys.stderr,flush=True)
     env = dict(os.environ,OPENBLAS_NUM_THREADS='4',MKL_NUM_THREADS='4',OMP_NUM_THREADS='4')
     result = subprocess.run(command,env=env,text=True,stdout=subprocess.PIPE,check=True)

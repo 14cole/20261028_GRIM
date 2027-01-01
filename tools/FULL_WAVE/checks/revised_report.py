@@ -94,9 +94,10 @@ def tables(core,original,settings,fields,archive):
     return summary,paired,cross
 
 
-def write(files,store):
+def write(files,store,checked=False):
     history = [r for r in read(ROOT/'matched.jsonl') if r['case']=='baseline']
-    core = [r for k in ('current_runs','current_tight') for r in read(ROOT/(k+'.jsonl'))
+    sources = ['current_runs','current_tight']+(['checked_runs'] if checked else [])
+    core = [r for k in sources for r in read(ROOT/(k+'.jsonl'))
             if r['case']=='production']
     archive = restore()
     rows = [r for f in files for r in read(f)]
@@ -165,7 +166,8 @@ def write(files,store):
     lines += ['','## Repeat in tools/FULL_WAVE','',
         'Use a trusted Git checkout with the base dependencies in [METHOD](../METHOD.md). '
         'The following runs code from the second pin. To rescore only, run the last '
-        'command without `--collect`. The earlier controls are reloaded from the '
+        'command without `--collect`. First regenerate CURRENT with the corresponding '
+        'set of runs. The earlier controls are reloaded from the '
         'committed fields or restored to scratch if needed.','',
         '~~~bash',f'git fetch --depth=1 --filter=blob:none --no-tags origin {REVISED}',
         'mkdir -p scratch','export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4']
@@ -175,7 +177,7 @@ def write(files,store):
             lines.append(f"  python -m checks.equal {r['ghz']:g} {r['factor']:g} "
                          f"--limit {r['limit_GiB']:g} --revised || exit")
         lines.append(') >'+str(f))
-    lines += ['python -m checks.revised_report --collect '+' '.join(map(str,files)),'~~~','']
+    lines += ['python -m checks.revised_report --collect '+('--checked ' if checked else '')+' '.join(map(str,files)),'~~~','']
     (ROOT/'REVISED.md').write_text('\n'.join(lines),encoding='utf8')
 
 
@@ -183,5 +185,6 @@ if __name__=='__main__':
     p = ArgumentParser()
     p.add_argument('--collect',action='store_true')
     p.add_argument('files',type=Path,nargs='*',default=[DEFAULT])
+    p.add_argument('--checked',action='store_true',help='Include checked sweeps archived in CURRENT')
     a = p.parse_args()
-    write(a.files,a.collect)
+    write(a.files,a.collect,a.checked)

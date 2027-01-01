@@ -211,6 +211,32 @@ git diff --raw --abbrev=12 9f3ea0a0147df0587cea2e44eb8eae80a0510d09 e84b8b463892
 python -m checks.equal 4 1 --plan --revised --limit 13.25
 ~~~
 
+[Repeating with the revised default](results/REVISED.md) changes the
+accuracy comparison. The following runs use four native workers and
+BLAS threads on the same Linux EPYC 9V74. The slower external times
+here include some low-priority development checks. Peak MiB is
+process RSS. For both controls take the smaller percentage within
+1 dB and the larger absolute difference in each band. The last
+column includes all weaker co-polar samples.
+
+| GHz | Run | Wall s | MiB | Within 1 dB | Worst dB | Weak worst dB |
+|---:|:---|---:|---:|---:|---:|---:|
+| 1.5 | Revised external | 61.50 | 1771.1 | 99.58% | 1.1213 | 0.9180 |
+| 1.5 | Default | 10.31 | 678.9 | 99.16% | 1.4037 | 1.3083 |
+| 3 | Revised external | 392.99 | 6429.1 | 97.22% | 2.1706 | 7.3763 |
+| 3 | Default | 56.66 | 1713.3 | 99.38% | 1.4818 | 5.7462 |
+| 4 | Revised external | 1028.03 | 12644.3 | 99.61% | 1.4852 | 8.2892 |
+| 4 | Default | 113.65 | 3245.5 | 100.00% | 0.8440 | 3.4091 |
+
+At 1.5 GHz both meet the thresholds but the external result has
+lower maximum errors. At 3 and 4 GHz the default here is faster
+and matches or improves all six metrics on both controls. That
+does not mean every individual angle is closer. At 301° HH on
+the tight 3 GHz control the signed discrepancies are +5.7462 dB
+for the default and +0.4494 dB for the revised external code.
+See [the per-angle comparison](results/REVISED.md#when-is-the-external-default-closer)
+for the largest differences favoring the other solver.
+
 ## Decisions from the prototypes
 
 See [the complete experiment tables](results/INVESTIGATION.md) and raw

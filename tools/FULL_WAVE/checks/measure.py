@@ -19,6 +19,7 @@ def parse():
     p.add_argument('--model', type=json.loads, default={}, help='JSON with blocks and materials')
     p.add_argument('--save', help='Save fields in flattened fixture order as .npy')
     p.add_argument('--compare', type=Path, help='Other flattened fixture fields')
+    p.add_argument('--grid',type=Path,help='Also archive the full public result for review')
     p.add_argument('--plan',action='store_true')
     return p.parse_args()
 
@@ -57,9 +58,13 @@ def main():
             row, channel = divmod(scores['index'],2)
             scores.update(worst_az=float(az[row]), worst_el=float(el[row]),
                           channel=['VV','HH'][channel])
+    if args.grid:
+        data['grid'] = str(args.grid)
     report('production',tic,**data,details=detail,**scores)
     if args.save:
         np.save(args.save,field)
+    if args.grid:
+        result.save(args.grid)
 
 
 if __name__=='__main__':

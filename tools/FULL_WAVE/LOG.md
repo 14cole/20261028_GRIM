@@ -4006,3 +4006,25 @@ checks.test_review -q` passed all eight Linux checks, including
 unsorted axes, mathematical zeros, phase reversal and volume
 extrapolation. Check the same paths on Windows. Next finish the
 revised comparison once the 4 GHz run completes.
+
+## Updated comparison solver at its own default sizing
+
+[REVISED](results/REVISED.md). EPYC 9V74, four workers. The new
+external results took 61.50, 392.99 and 1028.03 s at 1771.1,
+6429.1 and 12644.3 MiB for 1.5, 3 and 4 GHz. Largest in-band
+errors across two controls 1.1213, 2.1706 and 1.4852 dB. Weak
+maxima 0.9180, 7.3763 and 8.2892 dB. On both controls we meet the
+common goal through the floor at all three frequencies. At 1.5
+GHz the new external results have smaller maximum errors. At
+3 and 4 GHz we match or improve all six metrics. Check the
+individual looks too. Each program does better on some. The
+different edge targets for this pin are still queued.
+
+The script collected and reloaded all saved external fields.
+`checks.current checked` now retains each .grim in scratch for
+`checks.checked_report`. Test that report on both grids of each
+run once available. The CSV and scoring path has been checked
+using the existing grids in a temporary folder. Catalog passed.
+The four-worker runs on grouped wave panels are now in progress.
+Next analyze their residuals and the storage cost of deferring
+merges.
