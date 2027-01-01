@@ -223,6 +223,8 @@ scratch paths.
   and the cost of decoding an Exodus database. Cancellation is
   cooperative. Individual file operations, array operations and
   third-party decoders may finish before the next stop check.
+  [Reader tests](results/INPUT.md) compare memory and time on
+  four encodings of one tessellated surface.
 * `*` provides a fallback. The default is a closed PEC in air. Explicitly
   declare open panels as sheets. The side toward the outward normal
   of a simple closed body is `plus`. Its interior is `minus`. Use one

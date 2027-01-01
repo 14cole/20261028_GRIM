@@ -67,7 +67,7 @@ def run(kind,tag,trial):
     path = BASE/PATHS[kind]
     count = 0
     kw = {}
-    if tag=='poll':
+    if tag!='before':
         def asked():
             nonlocal count
             count += 1
@@ -86,7 +86,7 @@ def run(kind,tag,trial):
 if __name__=='__main__':
     p = ArgumentParser(description=__doc__)
     p.add_argument('kind',choices=['prepare',*PATHS])
-    p.add_argument('tag',nargs='?',choices=['before','poll'])
+    p.add_argument('tag',nargs='?',choices=['before','poll','bulk'])
     p.add_argument('--trial',type=int,default=1)
     a = p.parse_args()
     if a.kind=='prepare':

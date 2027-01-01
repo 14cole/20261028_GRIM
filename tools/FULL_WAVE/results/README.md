@@ -87,6 +87,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 
 ## Assembly kernels and processor paths
 
+* [Loading finely tessellated CAD surfaces](INPUT.md) — Time, storage, stop checks and exact block recovery for CAD inputs.
 * [x64 instruction set checks](PORTABLE.md) — Baseline CPU execution in emulation and comparison with vector paths.
 * [Source-panel SIMD](WIDE.md) — Vectorization across source triangles.
 * [Passive materials with a nonpositive real coefficient](NEGATIVE.md) — Lossy sign-changing scalar solids, layers and interface waves.

@@ -97,6 +97,7 @@ GROUPS = [
         'CANCEL':'Measured stop latency during a range approximation',
     }),
     ('Assembly kernels and processor paths', {
+        'INPUT':'Time, storage, stop checks and exact block recovery for CAD inputs',
         'PORTABLE':'Baseline CPU execution in emulation and comparison with vector paths',
         'WIDE':'Vectorization across source triangles',
         'NEGATIVE':'Lossy sign-changing scalar solids, layers and interface waves',

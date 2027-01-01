@@ -5060,3 +5060,20 @@ three full operator products. Skipping individual small columns kept
 all 256. The minimum-residual variant required four products. See
 results/RESIDUAL_BASIS.md for both passes and tighter trials. Next
 finish the input measurements and paired inverse comparisons.
+
+## Reuse FACET point bytes and reduce per coordinate
+
+Profiling the indexed reader showed repeated array.extend conversion
+of vertex triples. The binary path spent most time reducing over
+short three-element vectors. Store each point as a packed triple,
+copy bytes for each connection and run the extent reductions on
+one component at a time. All 36 geometry digests matched the source
+in `python -m checks.input_report`. Linux EPYC 9V74, one low-priority
+worker on a shared four-core quota, median seconds and peak MiB.
+Binary STL 0.0454 s at 74.1 MiB, text STL 0.9953 s at 74.0 MiB,
+indexed FACET 0.6170 s at 83.0 MiB and multipart FACET 0.4774 s
+at 86.0 MiB. No field computation. See results/INPUT.md.
+`python -m unittest checks.test_files checks.test_preflight checks.test_review checks.test_standalone`
+passed 27 tests. Windows run 53108938197 includes the portable smoke
+test and passed. Paired inverse batches are underway. Next check
+the effect of paired order and begin the sector dispatch review.

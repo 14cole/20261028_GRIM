@@ -16,6 +16,8 @@ from .topology import check
 
 
 _SLAB = 32768
+_XYZ = struct.Struct('=ddd')
+_FACE_BYTES = 3*_XYZ.size
 
 
 def _space(count,limit_bytes):
@@ -76,17 +78,21 @@ def _stl(path,cancel,limit):
 def _append(out,points,ids):
     if len(ids) not in (3,4):
         raise ValueError("Expected a triangle or a quadrilateral")
-    a,b,c = (points[i] for i in ids[:3])
+    a,b,c = points[ids[0]],points[ids[1]],points[ids[2]]
     out.extend(a+b+c)
     if len(ids)==4:
         out.extend(a+c+points[ids[3]])
 
 
 def _point(tokens):
-    point = tuple(map(float,tokens))
-    if len(point)!=3 or not all(map(isfinite,point)):
+    if len(tokens)!=3:
+        raise ValueError("Expected three coordinates per FACET vertex")
+    x,y,z = map(float,tokens)
+    if not (isfinite(x) and isfinite(y) and isfinite(z)):
         raise ValueError("Expected three finite coordinates per FACET vertex")
-    return point
+    # One immutable byte string per vertex. Connectivity appends its
+    # bytes without a conversion or a Python float object per corner.
+    return _XYZ.pack(x,y,z)
 
 
 def _facet(path,cancel,limit):
@@ -113,7 +119,7 @@ def _facet(path,cancel,limit):
             if i in points:
                 raise ValueError("Duplicate point id")
             points[i] = _point(xyz)
-        coords,seen = array('d'),set()
+        coords,seen = bytearray(),set()
         for j in range(m):
             i,*ids = map(int,next(rows))
             if i in seen:
@@ -121,10 +127,10 @@ def _facet(path,cancel,limit):
             seen.add(i)
             _append(coords,points,ids)
             if not j%4096:
-                _space(len(coords)//9,limit)
+                _space(len(coords)//_FACE_BYTES,limit)
         if next(rows,None) is not None:
             raise ValueError("Unexpected data after indexed facets")
-        _space(len(coords)//9,limit)
+        _space(len(coords)//_FACE_BYTES,limit)
         t = _triangles(coords)
         return t,np.zeros(len(t),int),("",)
 
@@ -136,7 +142,7 @@ def _parts(stream,cancel,limit):
         if value<0:
             raise ValueError("Negative FACET count")
         return value
-    coords,numbers,pieces = array('d'),array('q'),array('q')
+    coords,numbers,pieces = bytearray(),array('q'),array('q')
     names = {}
     for j in range(count()):
         name = next(stream).strip() or f"Part {j+1}"
@@ -206,8 +212,11 @@ def read_surface_blocks(path,*,cancel=None,limit_bytes=None):
         a = t[first:first+_SLAB]
         if not np.isfinite(a).all():
             raise ValueError("Expected a nonempty surface with finite coordinates")
-        upper = np.maximum(upper,a.max(axis=(0,1)))
-        lower = np.minimum(lower,a.min(axis=(0,1)))
+        # Avoid a reduction into three lanes for each of the vertices.
+        for j in range(3):
+            component = a[:,:,j]
+            upper[j] = max(upper[j],component.max())
+            lower[j] = min(lower[j],component.min())
         cross = np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0])
         peak = max(peak,float(np.max(np.linalg.norm(cross,axis=1))))
     if not peak>1.e-14*(upper-lower).max()**2:
