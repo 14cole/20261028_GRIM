@@ -11,7 +11,7 @@ from zipfile import ZipFile,ZipInfo
 ROOT = Path(__file__).resolve().parent
 ONLINE = 'https://github.com/14cole/20261028_GRIM/blob/codex/full-wave-solver/tools/FULL_WAVE/'
 MODULES = """
-__init__ __main__ agreement alignment angular assembly axial band_laws bevel blocked boundary
+__init__ __main__ agreement alignment angular assembly axial band_laws bevel blocked bonds boundary
 checkpoint classic coordinates correction cuts cyclic dihedral direct disk displacement exodus files forecast frequency grid_data h5mesh hierarchy
 hybrid interior interpolation lowrank materials miter native neighbors power prisms projection proximity
 reciprocal refinement regions remesh review screens selftest sheet_cells shield solver

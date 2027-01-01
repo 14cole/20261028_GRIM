@@ -402,7 +402,7 @@ def _union(mesh, part, hits, cancel):
     if len(contacts(out, cancel)):
         raise ValueError("Solid union left a nonconforming intersection. Supply a clean union")
     out.notes = mesh.notes + [f"Joined {int(part.max())+1} solids by cutting at contact faces"]+out.notes
-    return out
+    return _remove_hidden(out,remaining,cancel)
 
 
 def _sequential_groups(t,cancel):
@@ -481,7 +481,11 @@ def prepare_pec(t, block=None, *, weld=None, cancel=None, join=True):
         try:
             m,part,hits = separate_solids(t,block,weld,cancel)
         except ValueError:
-            raise cause from None
+            from .bonds import conforming
+            try:
+                return conforming(t,block,weld,cancel)
+            except ValueError:
+                raise cause from None
         if not len(hits):
             raise
         try:
@@ -508,14 +512,20 @@ def _prepare_connected(t, block=None, *, weld=None, cancel=None, join=True):
             return _union(m, part, hits, cancel)
         except ValueError as exc:
             raise ValueError(f"Unable to join solids. {exc}") from exc
-    if len(closed)>1:
+    return _remove_hidden(m,part,cancel)
+
+
+def _remove_hidden(m,part,cancel):
+    """A metal union can seal an entire cavity. Exclude its separate skin."""
+    count = int(part.max())+1
+    if count>1:
         t = m.triangles
         keep = np.ones(len(t), bool)
-        for i in range(len(closed)):
+        for i in range(count):
             check(cancel)
             own = t[part==i]
             lo, hi = own.min((0, 1)), own.max((0, 1))
-            for j in range(len(closed)):
+            for j in range(count):
                 if i==j:
                     continue
                 other = t[part==j]

@@ -48,7 +48,7 @@ def parts(tag):
     return pieces
 
 
-def shape(tag,mode,seed):
+def shape(tag,mode,seed,same_rotation=False):
     rng = np.random.default_rng(seed)
     pieces = parts(tag)
     t = np.concatenate(pieces)
@@ -58,7 +58,10 @@ def shape(tag,mode,seed):
         t[reverse] = t[reverse,::-1]
         idx = rng.permutation(len(t))
         t,labels = t[idx],labels[idx]
-    transform = Rotation.random(random_state=rng).as_matrix() if seed%2 else np.eye(3)
+    # The discovery sweep draws random transforms after shuffling. For
+    # paired comparisons, keep the transform independent of ordering.
+    rotation = np.random.default_rng(seed) if same_rotation else rng
+    transform = Rotation.random(random_state=rotation).as_matrix() if seed%2 else np.eye(3)
     def move(q):
         return (q*SCALE)@transform.T+SHIFT
     ref = None if tag in INVALID else move(box(np.zeros(3),COUNTS[tag]))
@@ -71,9 +74,11 @@ def field(t,labels):
                  progress=None)
 
 
-def run(tag,mode,seed,fields):
-    t,labels,ref = shape(tag,mode,seed)
+def run(tag,mode,seed,fields,same_rotation=False):
+    t,labels,ref = shape(tag,mode,seed,same_rotation)
     info = dict(name=tag,mode=mode,seed=seed,triangles=len(t),fields=fields,valid=ref is not None)
+    if same_rotation:
+        info.update(same_rotation=True)
     start = perf_counter()
     try:
         m = prepare_pec(t,labels)
@@ -110,8 +115,9 @@ if __name__=='__main__':
     p.add_argument('mode',choices=('blocked','shuffled','labeled'))
     p.add_argument('names',nargs='*')
     p.add_argument('--fields',action='store_true')
+    p.add_argument('--same-rotation',action='store_true')
     p.add_argument('--seeds',nargs='+',type=int,default=[816,817,818,819])
     args = p.parse_args()
     for case in args.names or list(COUNTS)+list(INVALID):
         for seed in args.seeds:
-            run(case,args.mode,seed,args.fields)
+            run(case,args.mode,seed,args.fields,args.same_rotation)

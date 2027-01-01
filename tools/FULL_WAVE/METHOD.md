@@ -80,6 +80,20 @@ edges at all coincident vertices. Recheck the manifold and intersections.
 Refuse unresolved topology. A buried PEC shell is electromagnetically
 invisible from outside an unbroken PEC enclosure.
 
+If neither connected topology, block labels nor consecutive STL
+runs identify the solids, try one additional construction for PEC.
+Mark repeated triangle pairs using exact coordinates. Split remaining
+faces at multiway edges. Two planar patches can match if their
+boundary edges agree exactly, the patches have the same area
+and plane and neither self-intersects. Remove candidates on a trial
+copy. Require a closed manifold without intersections and no cuts
+between candidate faces and that skin. Test both sides of every
+discarded triangle by winding. They must lie inside. A real gap
+does not supply a pair. This test cannot resolve arbitrary
+nonmatching contact edges. Perform the enclosed-shell test after
+ordinary Boolean unions too, since joining pieces can seal a cavity.
+See [shuffled STL contacts](results/ORDERING.md).
+
 The remesher marks rims, sharp dihedrals and block seams before refinement.
 It splits long edges, collapses independent short edges subject to a link
 and orientation test, improves triangle quality by diagonal swaps, then

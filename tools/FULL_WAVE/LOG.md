@@ -5282,3 +5282,20 @@ EPYC 9V74, one low-priority worker on shared four-core quota, solve
 1.6482 s, control 0.3661 s, process peak 76.2 MiB. The control has
 its own discretization error. Next recover coincident internal patches
 only when the remaining surface and both sides of each patch check out.
+
+## Recover anonymous metal bonds and remove concealed cavity skins
+
+`python -m checks.ordering_report` from stored fields, all geometries
+and field commands in results/ORDERING.md. Check identical triangles
+and same-rim planar covers by closure, intersections and winding
+on both sides. Retest for wholly concealed metal after a Boolean union.
+All 84 valid cases had the correct exterior and all 60 invalid
+cases were refused. Linux EPYC 9V74 with one low-priority worker
+on a shared four-core quota. The rotated blocked cavity at seed 817
+moved 0.1827 dB versus the separate box, 2.3084 s at 76.6 MiB,
+control 0.6985 s. The discovery sweep used different rotations
+for shuffled and blocked odd seeds. The new paired driver holds
+the transforms fixed. A weak shell sample at seed 819 moved
+5.5536 dB on shuffling. 17 Linux bond, topology and region tests
+passed. Next put the exact same joined exterior in canonical
+order before remeshing and check the effect of equal PEC tags.
