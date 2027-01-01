@@ -55,6 +55,13 @@ def pass_band(row):
     return row['pct_1dB']>=99 and not row['over_3dB']
 
 
+def common_tests(quick):
+    return [('Band',pass_band),
+            ('All',lambda r:pass_band(r) and not r['weak_over_3dB']),
+            ('3 dB only',lambda r:not r['over_3dB'] and not r['weak_over_3dB']),
+            ('Fast external',lambda r:comparable(r,quick))]
+
+
 def fastest(rows,criterion):
     passed = [r for r in rows if criterion(r)]
     return min(passed,key=lambda r:r['seconds']) if passed else None
@@ -87,7 +94,8 @@ def write(files,collect):
             assert r['rev']==first['rev']
     lines = ['# Letting the external solver choose shorter or longer edges','',
            f"Linux x64, {first['cpu']}, four-core quota, four native and BLAS threads. "
-           'One process at a time. Repeat the [isolated comparison](MATCHED.md) on '
+           'One solver process at a time. Short, low-priority one-thread checks '
+           'and report generation shared the host. Repeat the [isolated comparison](MATCHED.md) on '
            'the same 100 inch finned body, 360 monostatic azimuths, in-plane. Multiply '
            f"the external edge target at `{first['rev']}` by each listed scale. "
            'Scale 1 uses the defaults from the original comparison. The code of the '
@@ -120,7 +128,8 @@ def write(files,collect):
                          f"{r['relative_complex_peak']:.4g} | {r['cross_m']:.3g} |")
     lines.extend(['','## Fastest observed at common thresholds','',
            'Band requires at least 99% within 1 dB and every in-band sample within '
-           '3 dB. All additionally requires every weaker sample within 3 dB. For '
+           '3 dB. All additionally requires every weaker sample within 3 dB. '
+           'The 3 dB only row requires this limit at every look, with no 1 dB threshold. For '
            'a separate test, take the fastest external setting in the table, then '
            'search for a FULL_WAVE setting that matches or improves on its score on '
            'all six measures in [MATCHED.md](MATCHED.md). This last test compares '
@@ -133,8 +142,7 @@ def write(files,collect):
         base = [r for r in sample if r['ghz']==g and r['case']=='baseline']
         new = [r for r in sample if r['ghz']==g and r['case']=='production']
         quickest = min(base,key=lambda r:r['seconds'])
-        for name,predicate in [('Band',pass_band),('All',lambda r:pass_band(r) and not r['weak_over_3dB']),
-                              ('Fast external score',lambda r:comparable(r,quickest))]:
+        for name,predicate in common_tests(quickest):
             a,b = fastest(base,predicate),fastest(new,predicate)
             ratios = '– | –' if not (a and b) else f"{a['seconds']/b['seconds']:.2f}× | {a['peak_MiB']/b['peak_MiB']:.2f}×"
             lines.append(f"| {g:g} | {name} | {identify(a)} | {identify(b)} | {ratios} |")

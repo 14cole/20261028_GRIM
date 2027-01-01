@@ -3467,3 +3467,16 @@ dense control has 360 rows with four channels.
 [Windows 30f74a4](https://github.com/14cole/20261028_GRIM/actions/runs/53074575602)
 passed. Keep the timed scaled comparison isolated from additional
 solves. Next prepare the nonmatching seam and edge FEM tables.
+
+## Compare every external resolution, including the 3 dB limit alone
+
+Extend [CURRENT](results/CURRENT.md) with a row for every external
+setting where the FULL_WAVE run has equal or lower error on all
+six measures. Keep no-match cases. Separate meeting every 3 dB
+limit from also reaching the requested proportion within 1 dB.
+`python -m checks.current_report results/current_runs.jsonl` and
+the link check passed. Also tested both updated scripts against
+the first completed resolution points in a temporary directory.
+Do not commit the incomplete external records. The seam rescore
+recovered all the local single-thread controls. Next finish the
+3-D FEM comparison and profile the remaining large-run costs.

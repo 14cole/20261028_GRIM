@@ -10,7 +10,7 @@ from .rocket_report import read
 from .rocket_suite import detail
 from .large_pec import collect as archive,load
 from .matched_report import restore,comparable
-from .equal_report import audit,pass_band,fastest
+from .equal_report import audit,common_tests,fastest
 
 ROOT = Path('results')
 CSV = 'current_fields.csv'
@@ -32,17 +32,21 @@ def short(r):
     return '–' if r is None else f"{r['tag']} ({r['seconds']:.2f} s, {r['peak_MiB']:.1f} MiB)"
 
 
-def compare_crossings(lines,scores,g,name):
+def compare_crossings(lines,dominate,scores,g,name):
     external = [a for a in scores if a['case']=='baseline']
     current = [a for a in scores if a['case']=='production' and a['tag']!='tight']
     if not external or not current:
         return
     quick = min(external,key=lambda a:a['seconds'])
-    for test,criterion in [('Band',pass_band),('All',lambda a:pass_band(a) and not a['weak_over_3dB']),
-                        ('Fast external',lambda a:comparable(a,quick))]:
+    for test,criterion in common_tests(quick):
         a,b = fastest(external,criterion),fastest(current,criterion)
         ratios = '– | –' if not a or not b else f"{a['seconds']/b['seconds']:.2f}× | {a['peak_MiB']/b['peak_MiB']:.2f}×"
         lines.append(f"| {g:g} | {name} | {test} | {short(a)} | {short(b)} | {ratios} |")
+    for r in sorted(external,key=lambda a:a['seconds']):
+        m = fastest(current,lambda s:comparable(s,r))
+        ratios = '– | –' if not m else f"{r['seconds']/m['seconds']:.2f}× | {r['peak_MiB']/m['peak_MiB']:.2f}×"
+        dominate.append(f"| {g:g} | {name} | {short(r)} | {r['pct_1dB']:.2f}% | {r['worst_dB']:.4f} | "
+                        f"{r['weak_worst_dB']:.4f} | {short(m)} | {ratios} |")
 
 
 def write(files,collect,external):
@@ -82,7 +86,7 @@ def write(files,collect,external):
         'Show the external-default time ratio only when the indicated solver is at least '
         'as accurate on all six criteria in MATCHED, including phase-sensitive error. '
         'The last table separately uses the scaled comparison runs where available.','']
-    speed = []
+    speed,dominate = [],[]
     with (ROOT/'current_misses.csv').open('w',encoding='ascii',newline='') as f:
         w = csv.writer(f,lineterminator='\n')
         w.writerow(['GHz','control','run','azimuth_deg','channel','change_dB','weak','complex_change_m'])
@@ -128,7 +132,7 @@ def write(files,collect,external):
                                       float(row[1])==cand['factor']],float).view(complex)
                         assert a.shape==(360,3)
                         pair += compare_to([(dict(cand,tag=f"×{cand['factor']:g}"),a)],target)
-                compare_crossings(speed,pair,g,ref_name)
+                compare_crossings(speed,dominate,pair,g,ref_name)
             lines += ['']
     lines += ['## Resource estimates and diagnostics','',
         'Compare memory estimates in decimal GB with process RSS above. Disk is peak scratch '
@@ -149,7 +153,8 @@ def write(files,collect,external):
                          f"{' / '.join(d['alerts']) or '–'} |")
     lines += ['','## Common accuracy criteria','',
         'Band requires all samples through the floor within 3 dB and at least 99% within 1 dB. '
-        'All adds a 3 dB limit below the floor. Fast external requires matching or beating the '
+        'All adds a 3 dB limit below the floor. The 3 dB only row requires this limit '
+        'at every look with no 1 dB threshold. Fast external requires matching or beating the '
         'six errors for the fastest comparison code run even when its errors are large. Exclude '
         'the tight control from the speed search. Ratios divide external by FULL_WAVE. '
         'A dash means there was no qualifying run.']
@@ -158,6 +163,14 @@ def write(files,collect,external):
                   'when searching for the fastest case on this CPU.']
     lines += ['','| GHz | Control | Test | External | FULL_WAVE | Time ratio | RAM ratio |',
               '|---:|:---|:---|:---|:---|---:|---:|',*speed,
+              '','## Match every measured baseline setting','',
+              'External without a multiplier uses the original edge target. Scale factors '
+              'multiply its target length. Show the co-polar percentage within 1 dB through '
+              'the floor and both worst changes in dB for each external setting. For each '
+              'one search for the fastest FULL_WAVE run at least as accurate on **all six** '
+              'metrics. Even this stronger comparison depends on the chosen control.','',
+              '| GHz | Control | External | Within 1 dB | Worst dB | Weak dB | FULL_WAVE | Time ratio | RAM ratio |',
+              '|---:|:---|:---|---:|---:|---:|:---|---:|---:|',*dominate,
               '','## Reproduce in tools/FULL_WAVE','',
               'Use the controls from MATCHED and the external trials where applicable. '
               'The plan file includes additional verification estimates. Rebuild from the '

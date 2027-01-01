@@ -41,19 +41,32 @@ Compare memory estimates in decimal GB with process RSS above. Disk is peak scra
 
 ## Common accuracy criteria
 
-Band requires all samples through the floor within 3 dB and at least 99% within 1 dB. All adds a 3 dB limit below the floor. Fast external requires matching or beating the six errors for the fastest comparison code run even when its errors are large. Exclude the tight control from the speed search. Ratios divide external by FULL_WAVE. A dash means there was no qualifying run.
+Band requires all samples through the floor within 3 dB and at least 99% within 1 dB. All adds a 3 dB limit below the floor. The 3 dB only row requires this limit at every look with no 1 dB threshold. Fast external requires matching or beating the six errors for the fastest comparison code run even when its errors are large. Exclude the tight control from the speed search. Ratios divide external by FULL_WAVE. A dash means there was no qualifying run.
 
 | GHz | Control | Test | External | FULL_WAVE | Time ratio | RAM ratio |
 |---:|:---|:---|:---|:---|---:|---:|
 | 1.5 | original | Band | – | default (10.31 s, 678.9 MiB) | – | – |
 | 1.5 | original | All | – | default (10.31 s, 678.9 MiB) | – | – |
+| 1.5 | original | 3 dB only | – | default (10.31 s, 678.9 MiB) | – | – |
 | 1.5 | original | Fast external | External (42.25 s, 1333.8 MiB) | default (10.31 s, 678.9 MiB) | 4.10× | 1.96× |
 | 3 | original | Band | – | lean (36.19 s, 1304.6 MiB) | – | – |
 | 3 | original | All | – | – | – | – |
+| 3 | original | 3 dB only | – | – | – | – |
 | 3 | original | Fast external | External (265.92 s, 5162.1 MiB) | lean (36.19 s, 1304.6 MiB) | 7.35× | 3.96× |
 | 4 | original | Band | – | lean (66.02 s, 2477.4 MiB) | – | – |
 | 4 | original | All | – | – | – | – |
+| 4 | original | 3 dB only | – | – | – | – |
 | 4 | original | Fast external | External (761.04 s, 10476.9 MiB) | coarse (32.51 s, 1432.3 MiB) | 23.41× | 7.31× |
+
+## Match every measured baseline setting
+
+External without a multiplier uses the original edge target. Scale factors multiply its target length. Show the co-polar percentage within 1 dB through the floor and both worst changes in dB for each external setting. For each one search for the fastest FULL_WAVE run at least as accurate on **all six** metrics. Even this stronger comparison depends on the chosen control.
+
+| GHz | Control | External | Within 1 dB | Worst dB | Weak dB | FULL_WAVE | Time ratio | RAM ratio |
+|---:|:---|:---|---:|---:|---:|:---|---:|---:|
+| 1.5 | original | External (42.25 s, 1333.8 MiB) | 92.18% | 12.2510 | 2.9503 | default (10.31 s, 678.9 MiB) | 4.10× | 1.96× |
+| 3 | original | External (265.92 s, 5162.1 MiB) | 79.48% | 4.0364 | 13.3121 | lean (36.19 s, 1304.6 MiB) | 7.35× | 3.96× |
+| 4 | original | External (761.04 s, 10476.9 MiB) | 89.84% | 4.1043 | 13.2320 | coarse (32.51 s, 1432.3 MiB) | 23.41× | 7.31× |
 
 ## Reproduce in tools/FULL_WAVE
 
