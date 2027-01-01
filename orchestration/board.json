@@ -4188,10 +4188,10 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "title": "Main guide: names the tabs and buttons that the window has",
       "branch": "claude/great-wozniak-0th2pz",
-      "sha": "721cef9b99f619384ef1a1913da37e1ede0cea98",
-      "state": "Changes requested",
-      "next": "Plotting session: one more commit, files with opposite range-phase signs are refused",
-      "comment": 8293293700,
+      "sha": "e30a0a3403f4acd90806e2b41f65195808185ec4",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8293696644,
       "base": "7ddeb487e8779178d87efbc969203eee0d201e4a"
     }
   ],
@@ -4908,7 +4908,8 @@
     8289191152,
     8290496939,
     8291995817,
-    8293293700
+    8293293700,
+    8293696644
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
