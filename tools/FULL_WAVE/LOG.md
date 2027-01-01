@@ -4486,3 +4486,16 @@ through the retry. The 15 tests in those two modules now pass.
 The aircraft verification plans show a default RAM refusal at the
 largest size. Keep the default audit and test paging separately.
 Next exercise sparse restarts through the GRIM reader.
+
+## Interrupt a verified multifrequency run and restore sparse checkpoints
+
+`python -m unittest checks.long.Long.test_cli_restart` passed on
+Linux with the 17-frequency test. The previous CLI comparison grid,
+complex and dB changes were reproduced exactly after a stop and
+after removing six separate checkpoint files. A valid checkpoint
+at the wrong frequency refused without touching the output.
+The test uses the GRIM reader and runs on Windows through the long
+suite. The larger 33-frequency benchmark in `checks.restart` also
+uses shared mesh sizing. The 17-frequency cut is too short for
+that policy. Windows run 53094255983 passed at `a9e0d3a`. Next
+prepare a separate paged aircraft verification trial.

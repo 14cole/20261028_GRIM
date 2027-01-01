@@ -30,6 +30,21 @@ class Long(unittest.TestCase):
             print('FULL_WAVE trace '+json.dumps(stable),flush=True)
 
     @unittest.skipUnless((ROOT/'GRIM_Backend').is_dir(), 'Needs the GRIM checkout')
+    def test_cli_restart(self):
+        """Interrupt verification, repair missing steps and reload the files through GRIM."""
+        import json
+        import os
+        import subprocess
+        import sys
+        folder = ROOT/'tools'/'FULL_WAVE'
+        command = [sys.executable,'-m','checks.restart','--small']
+        env = dict(os.environ,OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1')
+        lines = subprocess.check_output(command,cwd=folder,env=env,text=True).splitlines()
+        self.assertEqual([json.loads(row)['code'] for row in lines],[0,130,0,0,0,2])
+        for row in lines:
+            print('FULL_WAVE restart '+row,flush=True)
+
+    @unittest.skipUnless((ROOT/'GRIM_Backend').is_dir(), 'Needs the GRIM checkout')
     def test_release_grids(self):
         """Run a full 360-look sweep in its own process on each platform."""
         import json

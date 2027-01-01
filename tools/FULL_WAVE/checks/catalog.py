@@ -75,6 +75,7 @@ GROUPS = [
         'BUTTERFLY':'Transfer costs, ranks and physical matrix tests',
         'ANGLES':'Held-out illumination checks and comparison with direct fields',
         'EXAMPLE':'Command line sweep through GRIM with same-mesh and finer controls',
+        'RESTART':'Interrupted and partially cached sweeps through the CLI and GRIM reader',
         'OPERATOR':'Interpolated dense operators and reuse of nearby LU factors',
         'SPECTRUM':'Complex angular and frequency sweeps with and without a common mesh',
         'MATERIAL_SWEEPS':'Direct and interpolated fields for lossy media and table breakpoints',

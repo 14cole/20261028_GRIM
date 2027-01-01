@@ -866,7 +866,10 @@ spatial surface function, tensor or volume problem.
 By default this option uses the shortest wavelength in the band to
 choose all mesh sizes, even after a fallback. The plan records the
 sizing frequency as `mesh_ghz`. The physical frequency is always
-`ghz`. To isolate the effect of interpolation, use the **same full
+`ghz`. The shared sizing policy needs at least 28 well-distributed
+frequencies per eligible band, even when requested explicitly for
+direct solves. Shorter bands use ordinary per-frequency sizing and
+may still reuse a mesh if the requested sizes coincide. To isolate the effect of interpolation, use the **same full
 frequency list**, omit `frequency_tolerance`, set `band_mesh` true
 and disable `angular_interpolation`. Compare the two archives with
 `fullwave.review`. Repeat with a finer mesh before trusting weak
