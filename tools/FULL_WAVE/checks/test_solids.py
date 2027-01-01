@@ -34,7 +34,7 @@ def cut(mesh,blocks,order=None):
 def volumes(output):
     t,b,names,rules,info = output
     assert not len(contacts(index(t,b)))
-    pairs = info['interfaces']
+    pairs = info.get('exposed_interfaces',info['interfaces'])
     result = {}
     for name in {k for pair in pairs for k in pair}-{'air'}:
         sign = np.array([incidence_sign(p,name) for p in pairs])[b]
@@ -142,6 +142,37 @@ class Solids(unittest.TestCase):
         self.assertEqual(b.diagnostics[0]['solid_partition'],a.diagnostics[0]['solid_partition'])
         np.testing.assert_array_equal(a.field,b.field)
         self.assertGreater(abs(a.field-c.field).max(),1.e-5)
+
+    def test_shield(self):
+        args = dict(frequencies=[.43],azimuths=[-13.,22.],elevations=[18.],progress=None)
+        options = dict(minimum=150,threads=1)
+        ref = solve(LEFT,options=options,**args)
+        for pieces,interiors in [
+                ((LEFT,.4*HOLE),('pec','left')),
+                ((LEFT,.45*HOLE,.2*HOLE),('pec','air','left')),
+                # A dielectric intersects the sealed air cavity from inside
+                # the metal. Its exposed portion is still behind a shield.
+                ((LEFT,.45*HOLE,.2*RIGHT),('pec','air','left'))]:
+            mesh,rules = assembly(pieces,interiors)
+            out = cut(mesh,rules)
+            self.assertEqual(len(out[0]),12)
+            self.assertGreaterEqual(out[-1]['shielded_patches'],1)
+            self.assertGreater(out[-1]['volume_m3']['left'],0.)
+            materials = dict(left=dict(eps={'diagonal':[2.,2.1,2.3]}))
+            a = solve(mesh,blocks=rules,materials=materials,
+                      options=dict(options,solid_order=mesh[-1],volume_cells=8),**args)
+            self.assertEqual(a.diagnostics[0]['solid_partition']['unused_materials'],['left'])
+            np.testing.assert_allclose(a.field,ref.field,atol=1.e-12)
+
+    def test_open_bore(self):
+        out = cut(*assembly((LEFT,HOLE),('pec','air')))
+        self.assertNotIn('shielded_faces',out[-1])
+        self.assertEqual(out[-1]['exposed_interfaces'],[['pec','air']])
+        np.testing.assert_allclose(volumes(out)['pec'],.00124)
+        # A separate material component can live in an open channel.
+        out = cut(*assembly((LEFT,HOLE,.2*HOLE),('pec','air','left')))
+        self.assertNotIn('shielded_faces',out[-1])
+        self.assertIn(['left','air'],out[-1]['exposed_interfaces'])
 
     def test_volume(self):
         mesh,blocks = assembly()

@@ -146,7 +146,7 @@ def acute_wedges(mesh,pairs,cancel=None):
                 edges_by_material=total,regions=used,length_by_material_m=length)
 
 
-def orient_regions(mesh, pairs, cancel=None, *, validate=True):
+def orient_regions(mesh, pairs, cancel=None, *, validate=True, directed=False):
     """Orient each material's induced skin; require one closed fan per region."""
     f, labels = mesh.faces, mesh.block
     free = np.asarray([a==b for a,b in pairs])[labels]
@@ -154,7 +154,7 @@ def orient_regions(mesh, pairs, cancel=None, *, validate=True):
         if np.all(free):
             raise ValueError("A sheet in a named medium needs an enclosing material boundary")
         skin = Mesh(mesh.points,f[~free],labels[~free])
-        joined = orient_regions(skin,pairs,cancel,validate=validate)
+        joined = orient_regions(skin,pairs,cancel,validate=validate,directed=directed)
         mesh.faces = f.copy()
         mesh.faces[~free] = skin.faces
         if validate:
@@ -202,6 +202,13 @@ def orient_regions(mesh, pairs, cancel=None, *, validate=True):
                     raise ValueError("Conflicting material labels around a junction")
         ids = np.array(ids)
         patches.append(ids)
+        if directed:
+            # A geometric cutter already classified each side in the
+            # original space. In a sealed cavity the air itself can be
+            # bounded even where several different materials meet.
+            if np.any(flip[ids]):
+                raise ValueError("The cut interface reverses direction within a connected patch")
+            continue
         tri = mesh.points[f[ids]]
         tri[flip[ids]] = tri[flip[ids], ::-1]
         # An exterior air boundary fixes global sign; on a simple closed

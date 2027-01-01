@@ -105,6 +105,17 @@ comparison with explicit volume interfaces and checks on rotated,
 nested and overlapping solids. The method can refuse cuts that leave
 slivers, inconsistent junctions or gaps too small for the side tests.
 
+For ordered solids retain the directed classification through the
+winding check. An enclosed air pocket need not be the unbounded
+medium. Find the connected PEC boundaries after cutting, with the
+normal pointing away from PEC. Compare one representative of each
+disjoint interface component with every outward closed PEC skin.
+Remove components with positive interior winding. This also removes
+a sealed material pocket abutting the inside of the shell. A post in
+a through-hole lies outside the closed conductor and stays active.
+Orient exposed PEC walls alike so the entire perforated bare body
+uses the combined field equation. See `checks.test_solids`.
+
 When connected topology, block labels and consecutive STL runs
 fail, try separating bare PEC solids by crossing only edges with
 exactly two incident triangles. Use exact coordinates for that

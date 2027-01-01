@@ -275,6 +275,13 @@ and `volume_m3` for every non-air occupant, including hidden ones at
 zero volume. The volumes refer to the input geometry before solver
 remeshing and any simplification of electrically identical regions.
 
+If the order leaves a sealed pocket inside a perfect conductor,
+the solver reports `shielded_faces` and removes those interfaces from
+the field calculation. A through-hole remains open. The volume record
+still describes the physical materials inside the shield. Look for
+`exposed_interfaces` if the active media differ from the input
+partition or an exposed hole changes the PEC side convention.
+
 The option requires all the block names exactly once. It works with
 scalar and spatial bulk properties and PEC. Use explicit interfaces
 for sheets, impedance laws and automatic coating stacks. Leave

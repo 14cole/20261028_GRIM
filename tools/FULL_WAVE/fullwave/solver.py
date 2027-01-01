@@ -1389,8 +1389,17 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             progress("Cutting closed solids in the requested block order.")
         t,labels,names,blocks,partition = resolve(t,labels,names,blocks,materials or {},
                                                  opts.solid_order,opts.weld_m,cancel)
+        exposed = {m for s in blocks.values() for m in s.values()}
+        if materials and set(materials)-exposed:
+            partition['unused_materials'] = sorted(set(materials)-exposed)
+            materials = {k:v for k,v in materials.items() if k in exposed}
+            volume = variable(materials) or (opts.volume_cells is not None and bool(materials))
+            if not materials:
+                opts = replace(opts,volume_cells=None,volume_extrapolate=None)
         if progress:
             progress(f"Found {len(names)} material pairs on {len(t)} triangles after cutting.")
+            if partition.get('shielded_faces'):
+                progress(f"Excluded {partition['shielded_faces']} faces sealed inside PEC.")
     from .grid_data import prepare_grids
     blocks,materials,grid_bytes = prepare_grids(blocks,materials,root,cancel)
     if grid_bytes:

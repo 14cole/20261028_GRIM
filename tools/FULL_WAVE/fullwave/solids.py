@@ -145,7 +145,7 @@ def _interfaces(m,owner,hits,media,cancel):
     _check_vertices(out,cancel)
     if len(contacts(out,cancel)):
         raise ValueError("Ordered solids left a nonconforming seam. Supply explicit shared interfaces")
-    junctions = orient_regions(out,pairs,cancel)
+    junctions = orient_regions(out,pairs,cancel,directed=True)
     volume = {}
     triangles = out.triangles
     for name in sorted(set(media)-{'air'}):
@@ -165,6 +165,69 @@ def _interfaces(m,owner,hits,media,cancel):
     return _joined(out),pairs,info
 
 
+def _groups(f):
+    """Connect all faces of each fan, accounting for multiway edges."""
+    _,order,off = edge_index(f)
+    idx = np.arange(len(order)-1)
+    idx = idx[~np.isin(idx,off[1:-1]-1)]
+    return _connected(len(f),order[idx]//3,order[idx+1]//3)
+
+
+def _visible(mesh,pairs,info,cancel):
+    """Eliminate sealed pockets before exposing the cut model to the field solver.
+
+    A closed PEC that surrounds an opening includes the walls of the
+    passage. Any other complete connected interface can only lie
+    inside or outside this skin. One point per component suffices.
+    """
+    sign = np.array([incidence_sign(pair,'pec') for pair in pairs])[mesh.block]
+    if not np.any(sign):
+        return mesh,pairs
+    count,patch = _groups(mesh.faces)
+    t,b = mesh.triangles,mesh.block
+    hidden = np.zeros(count,bool)
+    if count>1:
+        # Keep the two orientations distinct. A closed air pocket
+        # has a negative signed volume on the PEC side.
+        _,first = np.unique(patch,return_index=True)
+        samples = t[first].mean(1)
+        metal = np.flatnonzero(sign)
+        n,group = _groups(mesh.faces[metal])
+        for j in range(n):
+            check(cancel)
+            ids = metal[group==j]
+            host = patch[ids[0]]
+            if hidden[host]:
+                continue
+            shell = t[ids]
+            flip = sign[ids]>0
+            shell[flip] = shell[flip,::-1]
+            if signed_volume(shell)<=0.:
+                continue
+            low,high = shell.min((0,1)),shell.max((0,1))
+            test = np.flatnonzero(~hidden&(np.arange(count)!=host)&
+                                  np.all((samples>=low)&(samples<=high),1))
+            hidden[test] = _contains(shell,samples[test],cancel)
+    keep = ~hidden[patch]
+    if not np.any(keep):
+        raise ValueError("No exposed exterior around the ordered conductor")
+    if hidden.any():
+        info.update(shielded_patches=int(hidden.sum()),shielded_faces=int((~keep).sum()))
+    if not hidden.any() and not np.any(sign>0):
+        return mesh,pairs
+    # An exposed hole through one metal must use the same bare-metal
+    # solver as its support. All walls face out of the PEC region.
+    t[sign>0] = t[sign>0,::-1]
+    keys = [(a,b) if b!='pec' else (b,a) for a,b in pairs]
+    new = sorted({keys[j] for j in np.unique(b[keep])})
+    remap = {pair:j for j,pair in enumerate(new)}
+    labels = np.array([remap.get(key,-1) for key in keys])[b[keep]]
+    out = index(t[keep],labels,0.)
+    orient_regions(out,new,cancel,directed=True)
+    info.update(exposed_interfaces=[list(p) for p in new],exposed_triangles=len(out.faces))
+    return _joined(out),new
+
+
 def resolve(t,labels,names,blocks,materials,order,weld,cancel):
     """Return a standard job with one boundary per surviving change of material."""
     check(cancel)
@@ -172,6 +235,8 @@ def resolve(t,labels,names,blocks,materials,order,weld,cancel):
         raise ValueError(f"solid_order needs each nonempty mesh block exactly once. Found {names}")
     if not isinstance(blocks,dict) or set(blocks)!=set(order):
         raise ValueError("solid_order needs an explicit boundary for each block, without a wildcard")
+    if set(materials)&{'pec','air'}:
+        raise ValueError("The material names pec and air are reserved")
     media = []
     for name in order:
         spec = blocks[name]
@@ -185,6 +250,7 @@ def resolve(t,labels,names,blocks,materials,order,weld,cancel):
     try:
         m,owner,hits = separate_solids(t,labels,weld,cancel,strict_blocks=True)
         out,pairs,info = _interfaces(m,owner,hits,media,cancel)
+        out,pairs = _visible(out,pairs,info,cancel)
     except ValueError as exc:
         raise ValueError(f"Cannot partition solid_order. {exc}") from exc
     info.update(order=list(order),media=media,input_triangles=len(t))

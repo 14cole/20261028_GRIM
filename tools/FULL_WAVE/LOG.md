@@ -5914,3 +5914,16 @@ checks.test_contacts checks.test_regions` passed on Linux. Repeated the
 new solid and nested inverse tests with the older dependency set.
 Next remove shielded cavities before assigning currents and finish
 the separate lattice and layered sphere controls.
+
+## Sealed pockets in an ordered model
+
+`python -m unittest checks.test_solids -v` passes. Preserve known
+directions even where air is a bounded region. Retain the physical
+volume ledger, exclude entire components behind closed outward PEC
+shells, then orient exposed PEC uniformly. The shell with an insert
+crossing a sealed cavity gives the same complex fields as the bare
+exterior. An open bore still exposes the isolated dielectric inside
+it. Next investigate the rejected directional post. The sampled
+column rule reached the volume tolerance at different transverse
+orders for neighboring materials. Replace that sampling with direct
+integration and retain the original comparison.
