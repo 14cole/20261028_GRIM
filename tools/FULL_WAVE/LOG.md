@@ -7230,3 +7230,21 @@ rule. The 3-D checks on 5868548 passed Windows quick, long,
 integrity, rebuild and older wheels (647, 11 and 158 tests,
 run 53179909092). Continue the finned verification sweeps,
 independent annulus control and projection trials.
+
+## Compare three auxiliary loads using complementary impedance walls
+
+[Exchange](results/EXCHANGE.md) reports both solutions, including
+the inverted wall. The average combines the two local equations
+before solving. On the tensor box bistatic test it reduced the
+maximum duality discrepancy from 8.09e−5 m to 2.851e−17 m.
+With one low-priority worker on the shared Linux EPYC 9V74, the
+standard-resolution pair at normalized impedance 0.992 and its
+reciprocal took 24.785 s and 205.8 MiB originally or 30.824 s
+and 206.7 MiB with averaging. The larger of the two maximum errors
+fell from 1.4853 to 0.99286 dB. On the reduced mesh averaging
+increased a single wall's worst difference from 5.0266 to
+7.4556 dB. A purely resistive auxiliary made every co-polar
+sample of the reduced reactive sphere miss by over 3 dB.
+Keep the existing default, add the averaged law as a controlled
+option, repeat the fine sphere and compare the native path with
+the integrated tensor implementation.

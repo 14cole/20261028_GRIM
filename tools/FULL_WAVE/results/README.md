@@ -47,6 +47,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Finding wide facing patches across narrow air gaps](SLOT_SURVEY.md) — Opposed air patch detection in grooves, assemblies and thin solids.
 * [General triangular mesh near thin rims](RIMS.md) — Rim sizing against meridian and rectangular plate controls.
 * [Independent thin-wall comparisons with the external solver](COMPETE.md) — Independent PEC and impedance controls at matching accuracy targets.
+* [Exchange of the electric and magnetic fields on impedance walls](EXCHANGE.md) — Impedance wall duality tests and physical errors near low scattering.
 * [Finned body with uniform impedance on both solvers](LOADED.md) — Two-current surface comparison with the external impedance solver.
 
 ## Largest models and sensitivity to the mesh
