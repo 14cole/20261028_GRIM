@@ -6927,3 +6927,16 @@ error of 1.739e−8 against the independent tensor. The full
 sphere fields agreed with native to 3.14e−16 of peak or
 better. Nehalem lacks AVX. Sandy Bridge lacks AVX2.
 Next finish the direct volume frequency profile.
+
+## Complete the short-coordinate sweep experiment
+
+Finished [all 13 jobs](results/COORDINATES.md) at 4 and 6 GHz.
+Changing both partition and range representation could save work
+on an isolated distant rectangle. On the loaded 6 GHz body all
+four full runs landed between 1651.10 and 2041.79 s. The fastest
+of those four used the original full expansion. The 6 GHz
+metal sweep gained less than a second with the shorter search
+on row partitions. Keep the production path. Windows on a577fd0
+passed 623 quick tests, 11 long tests and 134 compatibility tests
+in run 53168037047. Next score the frequency starts and rerun
+the third external comparator on Linux.

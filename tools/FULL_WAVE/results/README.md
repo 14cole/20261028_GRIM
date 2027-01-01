@@ -171,6 +171,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 
 ## Compression, joins and storage
 
+* [Reducing the cost of long interactions over a complete sweep](COORDINATES.md) — Full sweeps with shortened far columns and different native work partitions.
 * [Dividing the physical rectangle](PANELS.md) — Worker assignments and compressing exact and interpolated columns together.
 * [Can parity sectors share a compression?](PARITY.md) — Reusing paired sectors and transforming the repeated two-current block.
 * [Partly separated source intervals](SPLIT.md) — Separate the far part of an interval before integration.

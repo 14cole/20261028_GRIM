@@ -3422,6 +3422,19 @@ to expansion if a check fails, the workspace is too small or
 the compression would keep too many columns. See
 [the tests](checks/test_coordinates.py).
 
+The [complete sweeps](results/COORDINATES.md) did not reproduce
+the single-panel speed advantage reliably. At 4 GHz on the loaded
+skin the ordinary run and repeat bracketed both shorter searches.
+On the 6 GHz metal target shortening with ordinary row partitions
+took 815.24 s against 815.98 s. Changing the partition as well
+took 860.65 s. The corresponding tests on the 6 GHz loaded skin
+took 1673.20 and 2024.88 s. Even the unchanged search took
+2041.79 or 1651.10 s depending on the run and partition.
+The table gives the machine, four-worker load, RSS and every
+error measure. The largest same-mesh weak change at 6 GHz was
+0.005046 dB. Keep the current partitions and expansion rule.
+These comparisons do not test physical accuracy.
+
 ### Processor dispatch
 
 For standard and survey orders, a well-separated triangle pair uses the
