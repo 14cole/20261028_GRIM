@@ -3846,3 +3846,16 @@ recomputed the per-column scores. The catalog checks pass.
 passed. Next measure the panel ordering trials and investigate
 a fixed-geometry current enrichment as a separate check on the
 effect of the element space.
+
+## An independent change in current space at fixed shape
+
+Add `checks.enrichment` and `checks.enrich_cases`. Exact embedding
+by barycentric flux, independent face and edge functions, local
+approximations and a full Schur correction. The tests passed on
+closed and open surfaces and a three-way junction. Smoke checks
+ran on `pec 1.7 2 red` and `ball 1.3091 130 star` with one thread.
+The small disk still missed the 3 dB criterion even after the
+full correction. Include this mesh in the scheduled comparison.
+The two local formulas, coupled first correction and full reaction
+are research probes only. Next audit the alerts against controls
+and measure the full set after the open disk references are ready.

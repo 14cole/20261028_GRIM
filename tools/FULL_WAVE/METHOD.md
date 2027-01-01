@@ -412,6 +412,47 @@ direction and polarization, including the minus sign on hᵢ. Apply
 There is no complex conjugation. In the combined-field case the
 receive reaction still uses the original electric test.
 
+### Nested currents on fixed triangles
+
+A second check on the basis keeps every point on the original flat
+surface. In `checks.enrichment` split a face into three triangles
+from its center or four from its edge midpoints. Write the endpoints
+of a directed child edge as parent barycentric coordinates a and b.
+The flux of parent half i through it is det(eᵢ,a,b). Use these
+coefficients on the child halves to retain the original current
+exactly. Add three interior edge functions per face. On a bisected
+edge give its two halves opposite signs, using the lower vertex ID
+to define the positive end. Apply this operation to each parent
+junction flux. This adds one edge difference for each parent
+current. It contributes no net flux on an original edge.
+
+Integrate both the restricted and enriched spaces with the same
+child rules. Separately evaluate the original parent rule to check
+quadrature sensitivity. Partition the child system as
+
+~~~text
+[ A E ] [ x ]   [ b ]
+[ C D ] [ u ] = [ g ] .
+~~~
+
+Write w and v for the receiving tests of the original and additional
+currents. With x₀ = A⁻¹ b and y₀ = A⁻ᵀ w, the correction to the
+bilinear reaction wᵀ x₀ is
+
+~~~text
+(v − Eᵀ y₀)ᵀ (D − C A⁻¹ E)⁻¹ (g − C x₀) .
+~~~
+
+This transpose has no complex conjugation. Check the full correction
+against both equations and direct evaluation of the corrected field.
+For less work try D, the block diagonal of D or the block diagonal
+of the Schur complement. Local blocks couple the three new interior
+fluxes on a face and treat each edge difference separately. Even an
+exact solve in the enriched space leaves a polygonal approximation
+to a curved boundary. Run `python -m unittest checks.test_enrichment`
+to check the span, pointwise current, flux balance and full reaction
+against ordinary RWGs on the same refined geometry.
+
 ### Nonmatching sheet trial
 
 [The disk experiment](checks/discontinuous.py) cuts an open conducting
