@@ -185,7 +185,7 @@ def write_exodus(path, points, faces, block, title):
                 file.createDimension(name, size)
             connect = file.createVariable(f"connect{k + 1}", "i", sizes)
             connect[:] = some
-            connect.elem_type = "TRI3"
+            connect.elem_type = "TRISHELL3"                            # as Cubit calls them unless told otherwise
 
 
 def main():

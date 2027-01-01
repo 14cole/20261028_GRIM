@@ -1,6 +1,7 @@
 """mutants.py CHECKOUT_TO_CHANGE [WORD]: do the tests of UPD-281 notice when one of its parts is lost?
 
-Changes one place at a time in a checkout that nobody else uses, runs the three new tests, and puts the file back.
+Changes one place at a time in a checkout that nobody else uses, runs the new tests (three in the first commit and in
+the trial, four in the second commit), and puts the file back.
 With WORD only the cases whose name has it.
 """
 import os
@@ -29,13 +30,21 @@ CASES = [
     # the closer limit
     ("which way a triangle faces doesn't matter", ROUND, "    return near & (angle[..., 3] <", "    return near | False & (angle[..., 3] <"),
     ("60 degrees for all, as in the first commit", ROUND, "np.minimum(angle[..., :3].max(axis=-1) + _LEANS, _MOST_LEANT)", "_MOST_LEANT"),
+    # the same in the second commit, which has an own way to write it
+    ("which way a triangle faces doesn't matter", ROUND, "    return near & (_angle(skin[..., 3, :], own) <", "    return near | False & (_angle(skin[..., 3, :], own) <"),
+    ("60 degrees for all, as in the first commit", ROUND, "np.minimum(turns + _LEANS, _MOST_LEANT)", "_MOST_LEANT"),
+    ("no largest angle", ROUND, "np.minimum(turns + _LEANS, _MOST_LEANT)", "turns + _LEANS"),
+    ("the turn of the skin left out", ROUND, "np.minimum(turns + _LEANS, _MOST_LEANT)", "_LEANS"),
+    # both
     ("30 degrees more than the skin turns", ROUND, "math.radians(5.0), math.radians(60.0)", "math.radians(30.0), math.radians(60.0)"),
     ("10 degrees less than the skin turns", ROUND, "math.radians(5.0), math.radians(60.0)", "math.radians(-10.0), math.radians(60.0)"),
     ("25 degrees at most", ROUND, "math.radians(5.0), math.radians(60.0)", "math.radians(5.0), math.radians(25.0)"),
     ("at the corners themselves", ROUND, "triangles + 0.1 * (middle - triangles)", "triangles + 0.0 * (middle - triangles)"),
 ]
 TESTS = ["Edges.test_irregular_triangles_make_none", "Edges.test_those_that_the_body_has_stay",
-         "RoundBodyFile.test_irregular_triangles_change_nothing"]
+         "Edges.test_a_plate_through_a_pointed_tip_is_no_skin", "RoundBodyFile.test_irregular_triangles_change_nothing"]
+have = (tree / "GRIM_Backend/tests/test_assembly_round_body.py").read_text(encoding="utf-8")
+TESTS = [test for test in TESTS if f"def {test.split('.')[1]}(" in have]
 for name, file, old, new in CASES:
     if len(sys.argv) > 2 and sys.argv[2] not in name:
         continue
