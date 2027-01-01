@@ -34,6 +34,10 @@ class OutOfCore(unittest.TestCase):
                 self.assertEqual(spool.reused,b.nbytes)
                 self.assertTrue(new.read().flags.f_contiguous)
                 np.testing.assert_array_equal(new.read(),b)
+                for count in range(b.shape[1]+1):
+                    loaded = spool.loaded
+                    np.testing.assert_array_equal(new.read(count),b[:,:count])
+                    self.assertEqual(spool.loaded-loaded,b[:,:count].nbytes)
                 with self.assertRaisesRegex(ValueError,'planned disk'):
                     spool.put(np.ones((1,1)))
                 for i in range(0,len(refs),2):

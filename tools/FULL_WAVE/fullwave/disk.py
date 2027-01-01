@@ -163,7 +163,9 @@ class Stored:
         self.shape = a.shape
         self.dtype = a.dtype
         self.nbytes = a.nbytes
-        self.transpose = a.flags.f_contiguous
+        # A single encoded group has shape (1, 100) and both contiguous
+        # flags. Treat such buffers as rows to preserve the group length.
+        self.transpose = a.flags.f_contiguous and not a.flags.c_contiguous
         self.spans = spool.allocate(a.nbytes)
         if a.nbytes:
             try:
@@ -177,24 +179,37 @@ class Stored:
     def __len__(self):
         return self.shape[0]
 
-    def read(self):
+    def _stored_shape(self,count):
+        """Leading physical rows, corresponding to columns for F-order input."""
+        shape = self.shape[::-1] if self.transpose else self.shape
+        if count is None:
+            return shape
+        if not isinstance(count,(int,np.integer)) or not 0<=count<=shape[0]:
+            raise ValueError("Invalid scratch prefix size")
+        return (int(count),shape[1])
+
+    def read(self,count=None):
         if self.spans is None:
             raise ValueError("Attempt to read released scratch storage")
-        shape = self.shape[::-1] if self.transpose else self.shape
+        shape = self._stored_shape(count)
         a = np.empty(shape,self.dtype)
-        if self.nbytes:
-            self._transfer(a,_read)
-        self.spool.loaded += self.nbytes
+        if a.nbytes:
+            self._transfer(a,_read,partial=a.nbytes!=self.nbytes)
+        self.spool.loaded += a.nbytes
         return a.T if self.transpose else a
 
-    def _transfer(self,a,action):
+    def _transfer(self,a,action,*,partial=False):
         view = memoryview(a).cast('B')
         cursor = 0
         for offset,length in self.spans:
+            if partial:
+                if cursor==len(view):
+                    break
+                length = min(length,len(view)-cursor)
             self.spool.fp.seek(offset)
             action(self.spool.fp,view[cursor:cursor+length],self.spool.cancel)
             cursor += length
-        if cursor!=self.nbytes:
+        if cursor!=len(view):
             raise ValueError("Incomplete scratch extent list")
 
     def release(self):
@@ -306,7 +321,7 @@ class Packed(_Chunked):
             raise ValueError("Packed temporary data exceeded the planned disk space")
         self.spool = spool
         self.shape,self.dtype,self.nbytes = a.shape,a.dtype,a.nbytes
-        self.transpose = a.flags.f_contiguous
+        self.transpose = a.flags.f_contiguous and not a.flags.c_contiguous
         self.buffers = []
         data = a.ravel(order='K').view(np.float32)
         largest = 0.
@@ -328,20 +343,25 @@ class Packed(_Chunked):
         spool.pack_size += self.size(a)
         spool.pack_error = max(spool.pack_error,largest)
 
-    def read(self):
+    def read(self,count=None):
         from .native import library
         if self.buffers is None:
             raise ValueError("Attempt to read released scratch storage")
-        a = np.empty(self.shape,self.dtype,order='F' if self.transpose else 'C')
+        shape = self._stored_shape(count)
+        a = np.empty(shape,self.dtype)
         data = a.ravel(order='K').view(np.float32)
         for i,buf in enumerate(self.buffers):
             check(self.spool.cancel)
-            block = buf.read()
             part = data[i*self.chunk:(i+1)*self.chunk]
+            if not len(part):
+                break
+            # The last group may also contain values beyond this prefix.
+            # Keep its original scale and decode only the requested entries.
+            block = buf.read((len(part)+31)//32)
             if library().fw_unpack24(len(part),block.ctypes.data,part.ctypes.data):
                 raise ValueError("Invalid packed scratch block")
             del block
-        return a
+        return a.T if self.transpose else a
 
 
 class Spool:

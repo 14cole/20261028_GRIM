@@ -3,7 +3,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 import numpy as np
-from fullwave.disk import Files,Packed,Spool
+from fullwave.disk import Files,Packed,Spool,Stored
 from .quantize import rounded
 
 
@@ -69,6 +69,32 @@ class TestPack(TestCase):
             np.testing.assert_array_equal(a,p.read())
             p.release()
         self.assertEqual(spool.live,0)
+
+    def test_partial_reads(self):
+        # The boundary cuts both encoded groups and 1 Mi-component chunks.
+        for cls in (Stored,Packed):
+            for order in ('C','F'):
+                with self.subTest(cls=cls,order=order):
+                    a = self.data((881,897),order)
+                    spool = Spool(self.files,2*a.nbytes)
+                    p = cls(spool,a)
+                    expected = p.read()
+                    size = a.shape[int(order=='F')]
+                    for n in [0,1,13,256,584,585,596,size-1,size]:
+                        previous = spool.loaded
+                        part = p.read(n)
+                        ref = expected[:n] if order=='C' else expected[:,:n]
+                        np.testing.assert_array_equal(part,ref)
+                        self.assertEqual(spool.loaded-previous,
+                                         Packed.size(part) if cls is Packed else part.nbytes)
+                    for invalid in [-1,size+1,12.5]:
+                        with self.assertRaisesRegex(ValueError,'prefix'):
+                            p.read(invalid)
+                    np.testing.assert_array_equal(expected,p.read())
+                    p.release()
+                    self.assertEqual(spool.live,0)
+                    with self.assertRaisesRegex(ValueError,'released'):
+                        p.read(1)
 
     def test_split_across_extents(self):
         spool = Spool(self.files,300)

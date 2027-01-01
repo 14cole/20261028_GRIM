@@ -3700,3 +3700,16 @@ Ran `python -m checks.equal_report --collect results/equal.jsonl`,
 `python -m checks.current_report results/current_runs.jsonl --external results/equal.jsonl`
 and both catalog commands. Next rescore against the second fine
 control before giving time and memory ratios more weight.
+
+## Read complete physical rows from temporary files
+
+[Windows 65e7f22](https://github.com/14cole/20261028_GRIM/actions/runs/53079275254)
+passed both suites, catalog validation and the independent byte rebuild.
+Allow a bounded prefix in `Stored.read` and `Packed.read`. Count only the
+transferred bytes, rounding up to a complete packed group on disk.
+The first test caught a one-group buffer with both contiguity flags
+set. Treat that shape as one stored row. Now all 19 tests in
+`python -m unittest checks.test_pack checks.test_disk checks.test_pack_solver -q`
+pass on Linux. These include reads crossing work file holes and chunk
+boundaries. No solver path requests a partial read yet. Next benchmark
+the traffic of the corrected inverse on the frozen 4 GHz sector.
