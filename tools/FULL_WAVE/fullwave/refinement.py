@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 import numpy as np
+
+from .topology import check
 
 
 # Shrinking one amplitude by L dB changes its complex value by this
@@ -16,6 +19,57 @@ COARSE_TARGET = ("Custom bulk edge target is coarser than survey. Weak returns c
                  "wrong by tens of dB even with good power balance. Check standard and finer meshes")
 THIN_WALL = ("Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. "
              "Try fin_refine=true and compare a finer mesh")
+
+
+def surface_resolution(mesh,cancel=None):
+    """Actual panel scale and identity of this ordered, labeled surface mesh.
+
+    Weight the square of the longest side by physical area. This avoids
+    counting a profusion of tiny rim triangles as better bulk resolution.
+    The digest recognizes literal repeats, regardless of integration rule.
+    """
+    digest = hashlib.sha256()
+    area = total = 0.
+    for start in range(0,len(mesh.faces),8192):
+        check(cancel)
+        sl = slice(start,start+8192)
+        t = np.ascontiguousarray(mesh.points[mesh.faces[sl]],dtype='<f8')
+        digest.update(t)
+        digest.update(np.ascontiguousarray(mesh.block[sl],dtype='<i8'))
+        u,v = t[:,1]-t[:,0],t[:,2]-t[:,0]
+        twice = np.linalg.norm(np.cross(u,v),axis=1)
+        side2 = np.maximum.reduce([np.einsum('ij,ij->i',s,s) for s in (u,v,u-v)])
+        area += float(twice.sum())
+        total += float(twice@side2)
+    if not area>0. or not np.isfinite(total) or total<=0:
+        raise ValueError("Surface verification needs finite panels with positive area")
+    return dict(panels=len(mesh.faces),area_m2=area*.5,rms_longest_m=float(np.sqrt(total/area)),
+                ordered_sha256=digest.hexdigest())
+
+
+def compare_surfaces(coarse,fine):
+    """Warn about repeated grids before relying on any field comparison."""
+    a,b = coarse['surface_resolution'],fine['surface_resolution']
+    same = a['ordered_sha256']==b['ordered_sha256']
+    count = b['panels']/a['panels']
+    length = b['rms_longest_m']/a['rms_longest_m']
+    target = fine['target_m']/coarse['target_m']
+    fine['mesh_comparison'] = dict(identical=same,panel_ratio=count,edge_ratio=length,
+                                   target_ratio=target)
+    if same:
+        issue = "Verification repeated the same surface mesh"
+    elif target>=1.-1.e-12:
+        issue = "Verification did not shorten the requested bulk edge length"
+    elif count<=1.:
+        issue = "Verification did not increase the number of surface panels"
+    elif fine['dof']<=coarse['dof']:
+        issue = "Verification did not increase the current count"
+    elif length>=1.-1.e-12:
+        issue = "Verification did not reduce the area-weighted edge length"
+    else:
+        return
+    fine['alerts'].append(issue+". Agreement can conceal discretization error. "
+                          "Check the mesh limits and compare a separately resolved surface")
 
 
 @dataclass
@@ -109,6 +163,7 @@ def compare(f,other,info,*,out=None):
         info['alerts'].append(f"{int(extra.sum())} additional samples passed the magnitude check "
                               "but changed in phase enough to exceed the local complex tolerance")
     coarse = info.get('coarser')
-    if coarse is not None and 'target_m' in info and 'dof' in coarse and info['dof']<=coarse['dof']:
+    if ('mesh_comparison' not in info and coarse is not None and 'target_m' in info
+            and 'dof' in coarse and info['dof']<=coarse['dof']):
         info['alerts'].append("Refinement did not increase the current count. Check mesh resolution")
     return change

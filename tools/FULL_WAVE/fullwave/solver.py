@@ -20,7 +20,8 @@ from .files import Result, axis, frame, read_surface_blocks
 from .materials import C0, SCALES
 from .native import project
 from .remesh import fit_surface
-from .refinement import COARSE_TARGET, THIN_WALL, compare as _compare
+from .refinement import (COARSE_TARGET, THIN_WALL, compare as _compare,
+                         compare_surfaces, surface_resolution)
 from .symmetry import Symmetry, detect, fold_looks, sectors, symmetric_mesh
 from .topology import Mesh, check, contacts, norm, orient, prepare_pec, prepare_sheets
 from .trace_law import spatial, SurfaceLaws
@@ -998,7 +999,7 @@ def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,
 
 
 def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progress,cancel,rim_scan=None,
-              mesh_ghz=None,joint=False,mesh_index=None):
+              mesh_ghz=None,joint=False,mesh_index=None,previous=None):
     """Budget each surface attempt before allocating matrix storage."""
     grid = None
     if (choice.angular_interpolation and not (choice.chief_points or choice.verify or choice.strict) and
@@ -1010,6 +1011,10 @@ def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progr
         p = _preflight(scene,ghz,looks,choice,cancel,progress,tx is None,cache,grid,len(r),
                        rim_scan,mesh_ghz,mesh_index,memory_limit=limit)
         info = p.diagnostics
+        if choice.verify or choice.strict:
+            info['surface_resolution'] = surface_resolution(p.mesh,cancel)
+            if previous is not None:
+                compare_surfaces(previous,info)
         limit = info['budget_bytes']
         mem, seconds = info['estimated_bytes'], info['estimated_seconds']
         if progress:
@@ -1212,7 +1217,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             value,info,k = _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx_frame,
                                      _memory_budget(opts),plan,progress,cancel,rim_scan,
                                      sizing[i] if joint else None,joint=joint,
-                                     mesh_index=policy.index if joint and policy is not None else None)
+                                     mesh_index=policy.index if joint and policy is not None else None,
+                                     previous=records[0] if records else None)
             records.append(info)
             if not plan:
                 if local is not None:

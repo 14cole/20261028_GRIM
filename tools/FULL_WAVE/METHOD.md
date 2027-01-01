@@ -1544,9 +1544,18 @@ difference was 0.001416 of the fine peak. Four extra main and six
 extra weak samples exceeded the local limit while passing the
 magnitude check. The largest of those phase differences was
 37.499°. See [the script and replay](results/COHERENCE.md).
-Also flag a surface refinement whose current count fails to
-increase. This helps distinguish a change of the quadrature rule
-alone from a test of the current space.
+On a requested surface verification, check actual resolution before
+the second solve. For triangle t of area Aₜ and longest side ℓₜ,
+report (Σ Aₜ ℓₜ² / Σ Aₜ)¹ᐟ². Tiny triangles at a rim have less
+influence than they would on the unweighted mean. A new quadrature
+rule alone cannot establish spatial convergence. Flag an identical
+ordered triangle and label stream, no increase in panel or current
+count, or no reduction in the requested or area-weighted edge length.
+The ordering check uses a digest. An equivalent mesh with a different
+order can therefore miss this identity check. The other comparisons
+are independent of order. A graded mesh can improve a local feature
+while triggering this conservative global warning. See the [scale,
+spacing floor and phase regressions](checks/test_review.py).
 
 ### Polarization and power
 

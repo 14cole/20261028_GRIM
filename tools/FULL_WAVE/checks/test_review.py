@@ -11,12 +11,47 @@ from unittest.mock import patch
 import numpy as np
 
 from fullwave import Result, solve
-from fullwave.refinement import compare, compare_samples, phase
+from fullwave.refinement import compare, compare_samples, phase, compare_surfaces, surface_resolution
 from fullwave.review import main, review
 from orchestration.checks.full_wave.bodies import box
 
 
 class Coherence(unittest.TestCase):
+    def test_panel_scale(self):
+        from fullwave.topology import index
+        # Two right triangles with hypotenuses sqrt(2) and sqrt(8).
+        t = np.array([[[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]],
+                      [[0.,0.,1.],[2.,0.,1.],[0.,2.,1.]]])
+        a = surface_resolution(index(t))
+        self.assertEqual(a['panels'],2)
+        self.assertAlmostEqual(a['area_m2'],2.5)
+        self.assertAlmostEqual(a['rms_longest_m'],np.sqrt((2.+4.*8.)/5.))
+        self.assertEqual(a,surface_resolution(index(t.copy())))
+        with self.assertRaises(InterruptedError):
+            surface_resolution(index(t),lambda:True)
+        b = surface_resolution(index(np.concatenate((t,t+np.array([0.,0.,2.])))))
+        def alert(data,length=.8,dof=12):
+            first = dict(surface_resolution=a,dof=6,target_m=1.)
+            second = dict(surface_resolution=data,dof=dof,target_m=length,alerts=[])
+            compare_surfaces(first,second)
+            return ' '.join(second['alerts'])
+        self.assertIn('same surface mesh',alert(a))
+        self.assertIn('bulk edge',alert(b,length=1.))
+        self.assertIn('area-weighted',alert(b))
+        self.assertIn('surface panels',alert(dict(b,panels=2)))
+        self.assertIn('current count',alert(b,dof=6))
+        self.assertFalse(alert(dict(b,rms_longest_m=1.)))
+
+    def test_spacing_floor(self):
+        from orchestration.checks.full_wave.bodies import ball_mesh
+        args = dict(mesh=ball_mesh(.016,2),frequencies=[1.],azimuths=[5.],progress=None,
+                    options=dict(quality='fine',minimum=20,spacing=.01,threads=1,verify=True))
+        a,b = solve(**args,plan=True)
+        self.assertIn('surface_resolution',a)
+        self.assertEqual(b['mesh_comparison']['target_ratio'],1.)
+        self.assertTrue(any('Verification did not' in v or 'same surface mesh' in v
+                            for v in b['alerts']))
+
     def test_silent_phase_change(self):
         # A sign reversal near a null passes magnitude and global peak checks.
         a = np.array([[1.,.012,.001,1.e-7]],complex)
@@ -60,6 +95,8 @@ class Coherence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'verify'):
             coarse.comparison()
         for i,d in enumerate(r.diagnostics):
+            self.assertLess(d['mesh_comparison']['target_ratio'],1.)
+            self.assertIn('surface_resolution',d['coarser'])
             self.assertEqual(d['check_main_samples']+d['check_weak_samples'],16)
             np.testing.assert_allclose(r.change_db[:,:,i],compare_samples(fine[:,:,i],earlier[:,:,i]).db,
                                        atol=1.e-5,rtol=2.e-6)

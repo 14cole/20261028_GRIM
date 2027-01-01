@@ -470,6 +470,18 @@ inspect the absolute complex field as well. Monostatic cross-polar
 reciprocity, interior cancellation, linear residuals and mesh comparisons
 diagnose different errors. No single indicator is sufficient.
 
+With `--verify` or `--strict` the surface plans record `surface_resolution`
+on both grids. Look for `mesh_comparison` on the second grid. Its
+`panel_ratio`, `edge_ratio` and `target_ratio` are the panel count,
+area-weighted RMS longest edge and requested spacing on the second
+mesh divided by the corresponding values on the first. If the requested
+spacing reaches its lower limit, the second mesh can gain currents near
+creases with no reduction in bulk spacing. An exact repeat, a failure
+to add panels or currents, or a failure to shorten either length
+generates an alert. In that case compare separate runs with different
+`minimum` and `spacing` settings. A reduction in both lengths cannot
+guarantee that a particular detail improved.
+
 ### Review every sample
 
 Run the following from this folder. The second command prints a JSON

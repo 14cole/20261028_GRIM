@@ -3584,3 +3584,28 @@ reloaded and scored. The index check passed. Wait for both full
 measurements before adding conclusions to METHOD.
 The next review is whether automatic mesh limits can defeat
 two-grid verification even when all linear residuals are small.
+
+## Detect stalled surface refinement before trusting matching fields
+
+The old post-solve current-count alert covers a literal mesh
+repeat. It cannot catch a rise in current count from a change of
+grading alone when the requested bulk target has reached its
+minimum. `checks.test_review.Coherence.test_spacing_floor` exercised
+that case with the fine rules. Add the ordered triangle and label
+digest, panel count, area and the RMS longest side weighted by
+physical area to verification. Check these in the second plan.
+Warn about failed resolution growth without changing the requested
+meshes, equations or field thresholds. The script
+`python -m unittest checks.test_review.Coherence.test_panel_scale
+checks.test_review.Coherence.test_spacing_floor
+checks.test_review.Coherence.test_surface
+checks.test_review.Coherence.test_no_refinement -v` passed on Linux.
+These single-thread checks, prior small plans and the mesh-repeat
+pilot used low priority during the external scale sweep. The
+catalog check passed.
+
+[Windows a182c92](https://github.com/14cole/20261028_GRIM/actions/runs/53077399688)
+passed the quick and long suites, the archive check and the two
+byte comparisons. Next check how RAM and disk use change for the
+relaxed inverse on the largest panel sizes. The external comparison
+and two finer controls still have priority on this host.
