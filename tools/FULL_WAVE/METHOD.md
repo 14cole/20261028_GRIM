@@ -3233,6 +3233,17 @@ approximate inverse only. Check the resulting defect against the
 original operator. Do not treat the energy heuristic as a residual
 bound for the solution.
 
+In a [single-worker replay](results/STRIP_STABILITY.md), factoring
+the final basis again, projecting twice against prior blocks, and
+combining the latter with a local spectral rotation all reduced
+the measured orthogonality defect. On the direct impedance strips
+two passes reduced it from 0.02294 to 3.138e−7. The largest relative
+error of a shortened product stayed at 0.014768, storage stayed at
+85.447 MB and CPU time grew from 5.0688 to 5.6717 s. The leading
+directions responsible for the retained energy were much better
+conditioned than the last few columns. Keep the original projection
+and full operator check.
+
 ### Row interpolation in the recompression step
 
 Separate two approximations. Axial assembly can skip physical pair

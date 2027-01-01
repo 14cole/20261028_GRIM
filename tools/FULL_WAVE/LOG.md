@@ -6064,3 +6064,15 @@ and fine grids. Windows job 164537844968 at `e0abbbe` passed 533
 quick, 11 long and 68 older-wheel tests plus both builds. Next
 measure the memory and CPU cost of reflecting the Fourier tensor
 from a single octant.
+
+## Test stability separately from the measured matrix error
+
+`python -m checks.strip_stability_report` checks 224 more trials
+on the same physical inputs, with one BLAS worker. Two passes of
+orthogonalization reduced the direct impedance Gram defect from
+0.02294 to 3.138e−7. The worst shortened-product error stayed at
+0.014768. A final QR or a spectral rotation did not give a
+consistent storage and CPU improvement either. Keep the existing
+projection. Single-worker CPU looked unusually low compared with
+the previous four-worker experiment, so compare BLAS thread settings
+on complete jobs before the next large sweep.

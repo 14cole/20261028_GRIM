@@ -143,6 +143,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Partly separated source intervals](SPLIT.md) — Separate the far part of an interval before integration.
 * [Compression after symmetry projection](FOLD.md) — Share a spatial basis across sectors.
 * [Projected strips in a complete sweep](COMPACT.md) — Recompress a projected basis after symmetry reduction.
+* [Stability of successive range projections](STRIP_STABILITY.md) — Stability of successive projections and direct tests of shortened right factors.
 * [Cost of compressing individual strips](STRIPS.md) — Compression profiles and basis choices on individual physical rectangles.
 * [Recompressing the off-diagonal strips](STACKS.md) — Physical matrix stacks, alternative range finders and row selection.
 * [Recompressing spatially ordered columns](BANDS.md) — Approximate the distant columns first and handle the near end separately.
