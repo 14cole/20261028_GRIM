@@ -1213,6 +1213,9 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         policy = inspect(freq,blocks,materials,root,cancel)
         if policy is not None and not policy.active and progress:
             progress(f"{policy.reason}. Solving all frequencies directly.")
+    elif len(freq)>1:
+        from .materials import prepare_tables
+        blocks,materials = prepare_tables(freq,blocks,materials,root,cancel)
     if volume:
         if opts.tip_refine or opts.geometry_tolerance is not None:
             name = 'tip_refine' if opts.tip_refine else 'geometry_tolerance'

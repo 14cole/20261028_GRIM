@@ -115,9 +115,68 @@ def _read_table(path):
     return Table(hz, data)
 
 
+@dataclass(frozen=True, eq=False)
+class TableInput:
+    """Private to one sweep. The path remains relative to the model root."""
+    name: str
+    data: Table
+
+
+def prepare_tables(frequencies, blocks, materials, root, cancel):
+    """Check every requested frequency before meshing. Never edit the input maps."""
+    from .topology import check
+    files = {}
+    low,high = frequencies.min(),frequencies.max()
+
+    def load(name, kind):
+        if not isinstance(name,(str,Path)):
+            raise ValueError("Use a file name for a CSV material table")
+        path = str(Path(name))
+        if path not in files:
+            check(cancel)
+            table = read_table(Path(root)/path)
+            table.at(low)
+            table.at(high)
+            files[path] = TableInput(path,table)
+        entry = files[path]
+        if entry.data.kind!=kind:
+            raise ValueError(f"Expected {kind} data in {Path(path).name}")
+        return entry
+
+    props = dict(materials or {})
+    for name,spec in props.items():
+        if not isinstance(spec,dict) or 'table' not in spec:
+            continue
+        if set(spec)!={'table'}:
+            raise ValueError("Supply a bulk CSV alone or specify eps and mu")
+        entry = load(spec['table'],'bulk')
+        data = entry.data
+        for component in data.data:
+            check(cancel)
+            if np.any(np.interp(frequencies*1.e9,data.hz,component.real)<=0.):
+                raise ValueError(f"The table for {name} needs positive real eps and mu at every frequency")
+        props[name] = dict(table=entry)
+
+    specs = blocks
+    if isinstance(blocks,dict):
+        specs = {}
+        for name,original in blocks.items():
+            spec = specs[name] = dict(original)
+            for key in ('sheet','impedance'):
+                if isinstance(spec.get(key),str):
+                    spec[key] = load(spec[key],'impedance')
+    return specs,props
+
+
+def source_laws(specs):
+    """Restore file names for the public entry point after a shielding reduction."""
+    return [{key:(value.name if isinstance(value,TableInput) else value)
+             for key,value in spec.items()} for spec in specs]
+
+
 def impedance(v, ghz, root):
-    if isinstance(v, str):
-        table = read_table(Path(root)/v)
+    if isinstance(v, (str, TableInput)):
+        table = v.data if isinstance(v,TableInput) else read_table(Path(root)/v)
         if table.kind != "impedance":
             raise ValueError("Expected an impedance table in ohms")
         return table.at(ghz)[0]
@@ -128,7 +187,8 @@ def bulk(spec, ghz, root):
     if not isinstance(spec, dict):
         raise ValueError("Specify a material as eps and mu or a bulk CSV table")
     if set(spec) == {"table"}:
-        table = read_table(Path(root)/spec["table"])
+        ref = spec['table']
+        table = ref.data if isinstance(ref,TableInput) else read_table(Path(root)/ref)
         if table.kind != "bulk":
             raise ValueError("Expected a table of relative eps and mu")
         return table.at(ghz)

@@ -457,7 +457,10 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 tags = tuple(str(j) for j in range(len(active_specs)))
                 surface = (mesh.triangles,mesh.block,tags)
                 setting = replace(opts,volume_cells=None,volume_extrapolate=None)
-                result = solve(surface,freq,az,el,blocks=dict(zip(tags,active_specs)),root=root,
+                from .materials import source_laws
+                if checkpoints is not None:
+                    checkpoints.check()
+                result = solve(surface,freq,az,el,blocks=dict(zip(tags,source_laws(active_specs))),root=root,
                                options=setting,transmitter=transmitter,plan=plan,progress=progress,
                                cancel=cancel,resume_dir=checkpoints.folder if checkpoints else None)
                 for info in (result if plan else result.diagnostics):

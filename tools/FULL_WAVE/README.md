@@ -255,7 +255,10 @@ the solid example. Each omitted bulk property defaults to unity. Use
 `{"table":"resin.csv"}` instead of the property object to load a GHOST
 bulk table. Both impedance and sheet values may name a GHOST impedance
 CSV. The reader interpolates real and imaginary parts at frequency and
-refuses extrapolation. Examples include [a resistive plate](examples/sheet.json)
+refuses extrapolation. A direct multi-frequency run loads the CSV
+tables and checks frequency coverage before it begins the first
+matrix. Use fixed input files throughout a sweep.
+Examples include [a resistive plate](examples/sheet.json)
 and [its table](examples/resistance.csv).
 
 If every material is nearly air and the model has only transmission

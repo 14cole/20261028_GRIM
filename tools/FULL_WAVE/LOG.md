@@ -4553,3 +4553,16 @@ tests in `checks.test_volume`, `checks.test_trace_law`,
 bitwise-identical complex fields with and without a subdivision.
 The eight volume tests also passed after simplifying array checks.
 Next check table coverage in advance of multi-frequency runs.
+
+## Validate direct table coverage before factoring
+
+The two new tests in `checks.test_materials` failed before the
+change. A direct sweep could start assembly before discovering a
+missing last frequency, and it re-read the same wall CSV on every
+step. Stage each distinct table path for the sweep and keep the
+original inputs unchanged. Restore file references on a recursive
+shielding solve. The table, material band, restart, volume and
+frequency modules passed 30 tests. The wall run agrees with
+separate one-frequency inputs. Next check the consequences of
+material equivalence on a volume sweep and the memory guard for
+large sampled grids. The 7 GHz resin aircraft is assembling.

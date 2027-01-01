@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from scipy.interpolate import RegularGridInterpolator
 
-from .materials import value
+from .materials import value,TableInput
 
 
 def _sequence(data,n):
@@ -60,7 +60,8 @@ def medium_key(spec):
     if not isinstance(spec,dict) or not spec:
         raise ValueError("Specify volume properties in a dictionary")
     if set(spec)=={'table'}:
-        return ('table',str(Path(spec['table'])))
+        tab = spec['table']
+        return ('table',tab.name if isinstance(tab,TableInput) else str(Path(tab)))
     if set(spec)-{'eps','mu'}:
         raise ValueError("Volume properties must use eps, mu, or a bulk table")
 
