@@ -57,6 +57,19 @@ def library():
     return lib
 
 
+@lru_cache(maxsize=1)
+def remainder_kernel():
+    """Request the static-free curl explicitly. Reject an older library."""
+    lib = library()
+    try:
+        kernel = lib.fw_remainder
+    except AttributeError as error:
+        raise RuntimeError("Restore the matching fullwave/lib for low-frequency material solves") from error
+    kernel.argtypes = lib.fw_assemble.argtypes
+    kernel.restype = I
+    return kernel
+
+
 def multiply_spectrum(operator,data,*,octant=False):
     """In-place product of a padded 3-D Fourier grid and its Green dyad."""
     if (not isinstance(data,np.ndarray) or not isinstance(operator,np.ndarray) or

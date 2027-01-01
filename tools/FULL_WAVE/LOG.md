@@ -6613,3 +6613,24 @@ and transformation the largest weak error grew with a denser grid.
 Keep the warning for sampling. Rebuilt the complete report, opened
 all raw records and checked the catalog. Next verify production
 low-frequency regions and the nearly transparent sphere control.
+
+## Balance electric and magnetic transmission currents
+
+Moved the static-free derivative into its own scalar integration
+unit. Rebuilt both release libraries with Zig, then verified both
+byte for byte. Ordinary Linux `fields.c` has exactly the previous
+107,126 bytes of `.text` (`checks.remainder_build`). A 35-test
+Linux group passed across the two current families, close panels,
+transparent interfaces and the standalone package. The separate
+`test_terminated_and_buried` also passed on the top-only layer and
+two-region box. Added a distribution check and extended the Windows
+older-wheel run. Check both of these on clean imports.
+
+Use the [balanced PMCHWT](METHOD.md#low-frequency-transmission)
+only on eligible closed regional skins. Verify all triangle charge
+constraints after sparse junction elimination. Restore physical
+currents for buried probes, use both moments for radiation and
+subtract the two-current transparent companion for weak contrast.
+Keep the explicit exclusions for open or multiply connected
+material boundaries, films and sign changes. Continue with
+processor emulation, the radial coefficients and weak-null tests.

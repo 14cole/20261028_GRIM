@@ -1011,7 +1011,7 @@ undefined phase blank. Inspect `absolute_error_m` at a true zero.
 relative to the larger magnitude. It catches changes that magnitude
 alone misses. See [these phase examples](results/COHERENCE.md).
 
-### Electrically small conductors
+### Electrically small conductors, sheets and material regions
 
 Let D be the longest side of the input body's bounding box in the
 working frame and k₀ = 2π divided by free-space wavelength. Below
@@ -1021,12 +1021,27 @@ Each [sheet load](results/SHEET_LIMIT.md) can be zero, a constant
 or a table. Require R ≥ 0.1 |Z| at each frequency on this path.
 A free sheet may attach to bare metal. An opaque impedance wall
 needs the ordinary equations.
+
+For closed regions with uniform, scalar, positive-index media,
+`auto` also balances both currents below k₀D = 0.001.
+[The transmission method](METHOD.md#low-frequency-transmission)
+supports touching regions, buried boundaries and physical layers
+on PEC. Every connected regional boundary must have no handles,
+pinched nodes or free edges. A hollow shell can have separate
+inner and outer skins. Use regular material interfaces without
+resistive films, opaque impedance laws or a prism discretization.
+For near-air materials the companion transparent solve uses
+the same stabilized basis. Inspect `loop_tree.electric`,
+`loop_tree.magnetic` and `loop_tree.regional_skins` in the run
+diagnostics. The number of regional skins counts both sides
+of a transmission interface.
+
 For 1e−10 ≤ k₀D ≤ 0.5 you can also select
 `"algorithm": "loop_tree"`. It solves the full mesh in memory,
 in double precision. Check the forecast first. The method uses
 direct frequencies and all requested directions. It skips symmetry
-reduction, angular interpolation, incident compression and magnetic
-testing. Do not combine it with a scratch directory, CHIEF, mixed
+reduction, angular interpolation, incident compression and the closed-metal
+combined-field correction. Do not combine it with a scratch directory, CHIEF, mixed
 precision, ring extrapolation or frequency interpolation. Other
 surface laws still have the original lower limit. DC is outside
 the solver's range.
@@ -1094,7 +1109,7 @@ compatibility check, use a fresh Python 3.11 or 3.12 environment.
 ~~~text
 python -m pip install numpy==1.26.4 scipy==1.11.4
 python -m fullwave.selftest
-python -m unittest checks.test_blocked checks.test_volume checks.test_spectrum checks.test_grid_symmetry checks.test_grid_data checks.test_projected checks.test_bonds checks.test_subcell checks.test_hybrid checks.test_sheet_cells checks.test_recurrence checks.test_homogeneous checks.test_loop_tree checks.test_grid_waves checks.test_resistive_loops checks.test_axis_cycle -v
+python -m unittest checks.test_blocked checks.test_volume checks.test_spectrum checks.test_grid_symmetry checks.test_grid_data checks.test_projected checks.test_bonds checks.test_subcell checks.test_hybrid checks.test_sheet_cells checks.test_recurrence checks.test_homogeneous checks.test_loop_tree checks.test_grid_waves checks.test_resistive_loops checks.test_axis_cycle checks.test_remainder checks.test_transmission_loops -v
 ~~~
 
 To check the main comparison tables without a numerical solve, run

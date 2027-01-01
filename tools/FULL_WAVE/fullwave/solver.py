@@ -576,6 +576,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     electrical = scene.mesh.size*k
     low_support = (not region and laws is None and not np.any(values[~free]) and
                    np.all(values[free].real>=.1*abs(values[free])))
+    if region:
+        low_support = (laws is None and screen is None and signed_media is None and
+                       options.prism_intervals is None)
     stable = loop_tree.select(options,electrical,low_support)
     guess = int(3.45*scene.area/h**2)
     if guess>450000:
@@ -677,7 +680,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     prism = None
     def system(sym):
         nonlocal prism
-        if stable:
+        if stable and not region:
             kind = 'sheet' if np.any(values[m.block]) else 'pec'
             return surface_system(m,sym,k,kind,values,0.,options.quality=='fine')
         if options.prism_intervals is not None:
@@ -716,6 +719,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         for op in getattr(operator,'ops',[operator]):
             op.reciprocal()
     n = operator.size
+    if stable and region:
+        from .transmission_loops import check_skins
+        regional_skins = check_skins(m,operator,cancel)
     modes = None
     if cyclic:
         from .cyclic import flux_orbits,plan as plan_cyclic
@@ -868,9 +874,12 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         # For a fixed transmitter the receive frames are streamed.
         source_looks = frames*looks if mono else frames
         mem = loop_tree.storage(n,looks+source_looks-(looks if mono else 1),options.threads)
-        m.notes.append("Dense low-frequency electric equation in a loop and tree basis. "
+        equation = "transmission" if region else "electric"
+        m.notes.append(f"Dense low-frequency {equation} equation in a loop and tree basis. "
                        "Used double precision and direct incident columns without symmetry reduction")
-        if operator.sheet is not None:
+        if region:
+            m.notes.append("Removed the static curl between charge-free material currents")
+        elif operator.sheet is not None:
             m.notes.append("Sheet loading applied separately with resistance-weighted current loops")
     elif cyclic:
         algorithm = 'dihedral' if lobed else 'cyclic'
@@ -928,7 +937,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                                   algorithm,options.precision,len(scene.materials) if region and not prism else 1)
         if stable:
             seconds = surface_seconds(n,n,[n],source_looks,options.threads,options.quality=='fine',
-                                      'dense','double',2)
+                                      'dense','double',2*len(operator.ops) if region else 2)
             seconds += 8.e-8*n*n+3.e-6*n*looks*frames
         if (not disk and not stable and scene.kind=='pec' and options.share and options.quality=='standard' and
                 options.precision=='auto' and options.rank_tolerance==1.e-5 and mono):
@@ -1044,7 +1053,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 geometry_change=geometry,
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
     if stable:
-        info['loop_tree'] = dict(electrical_size=electrical,resistive_sheet=operator.sheet is not None)
+        info['loop_tree'] = dict(electrical_size=electrical,
+                                 resistive_sheet=not region and operator.sheet is not None)
+        if region:
+            info['loop_tree']['regional_skins'] = regional_skins
         if cycle_center is not None:
             info['axis_cycle'] = dict(frames=frames,working_center_m=cycle_center.tolist())
             info['notes'].append("The new sheet mesh lost a labeled axis symmetry. "
@@ -1141,7 +1153,10 @@ def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,
     if options.power_check and not stable:
         from .power import SurfacePower
         power = observer = SurfacePower(p,probes,options.threads,stats,cancel)
-    if stable:
+    if stable and 'regional_skins' in p.diagnostics['loop_tree']:
+        from .transmission_loops import solve as solve_low
+        z = solve_low(p,r,pol,transmitter,options,stats,probes,cancel,capture=capture,subtract=subtract)
+    elif stable:
         from .loop_tree import solve as solve_low
         z = solve_low(p,r,pol,transmitter,options,stats,probes,cancel)
     elif p.modes is not None:

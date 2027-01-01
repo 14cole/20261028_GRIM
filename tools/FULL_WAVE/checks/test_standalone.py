@@ -67,7 +67,11 @@ class Standalone(unittest.TestCase):
                 'assert fullwave.solve("examples/box.facet",[.9],[0.],plan=True,progress=None)[0]["dof"]>0; '
                 'r=fullwave.solve("examples/plate.facet",[1.e-6],[25.],[45.],blocks={"*":{"sheet":85.}},'
                 'options=dict(minimum=40,threads=1),progress=None); '
-                'assert r.diagnostics[0]["loop_tree"]["resistive_sheet"] and abs(r.field).max()>0.')
+                'assert r.diagnostics[0]["loop_tree"]["resistive_sheet"] and abs(r.field).max()>0.; '
+                'd=fullwave.solve("examples/box.facet",[1.e-6],[25.],[45.],'
+                'blocks={"*":{"minus":"d","plus":"air"}},materials={"d":{"eps":2.}},'
+                'options=dict(minimum=40,threads=1),progress=None); '
+                'assert d.diagnostics[0]["loop_tree"]["regional_skins"]==2 and abs(d.field).max()>0.')
             child(folder,'-c',script)
             install = json.loads(child(folder,'-m','fullwave.selftest'))
             self.assertIn(install['lanes'],[2,4,8])

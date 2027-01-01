@@ -1,0 +1,48 @@
+diff --git a/native/fields.c b/native/fields.c
+index dbe2fd7..ccb3b65 100644
+--- a/native/fields.c
++++ b/native/fields.c
+@@ -110 +110,5 @@ static Potential near_field(const Panel *b,vec delta,const Params *op,int gradie
+-        if(gradient)normal+=fact*hterm;
++        /* For two divergence-free traces the static curl has zero
++           reaction on genus-zero closed skins. In remainder mode
++           omit R^-1 and the constant *before* accumulating. */
++        int grad=gradient && (op->both!=2 || m>=1);
++        if(grad)normal+=fact*hterm;
+@@ -112 +116 @@ static Potential near_field(const Panel *b,vec delta,const Params *op,int gradie
+-            if(gradient)edges[i]-=fact*l[i];
++            if(grad)edges[i]-=fact*l[i];
+@@ -128,0 +133,11 @@ static Potential near_field(const Panel *b,vec delta,const Params *op,int gradie
++/* With x=-ikr, (x-1)exp(x)+1 starts at second order. At |x|<=1/4
++   use terms (m-1)x^m/m! through m=13. The scalar and vector
++   potentials in the same assembly keep the full outgoing wave. */
++static inline z radial_remainder(z x,z g,double wr,double rr){
++    if(creal(x)*creal(x)+cimag(x)*cimag(x)>.0625)
++        return ((x-1.)*g+wr)/rr;
++    z p=12.;
++    for(int m=12;m>=2;m--)p=(m-1.)+x*p/(m+1.);
++    return (.5*x*x*p)*(wr/rr);
++}
++
+@@ -139 +154,5 @@ static inline Potential regular(const Panel *b,vec delta,const Params *op,Rule r
+-        if(gradient)f.g=plus(f.g,cmul(d,(-1.-I*op->k*r)*g/rr));
++        if(gradient){
++            z derivative=op->both==2?radial_remainder(-I*op->k*r,g,w[3]/r,rr):
++                                     (-1.-I*op->k*r)*g/rr;
++            f.g=plus(f.g,cmul(d,derivative));
++        }
+@@ -616,0 +636,14 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int
++/* Same row ABI as fw_assemble. Return only the dynamic curl in
++   the two cross blocks. Use scalar quadrature for all far pairs
++   so the static part is never rounded into a vectorized sum. */
++API int fw_remainder(int nt,const vec *t,int nr,const int *rows,int nc,const int *cols,
++                    const Map *r,const Map *c,int width,z *out,const double *par,
++                    const Rule *rules,const double *sheet,const volatile int *stop,const Panel *cache,
++                    double *control){
++    double p[16];
++    memcpy(p,par,sizeof(p));
++    p[9]=2.;
++    p[11]=0.;
++    return fw_assemble(nt,t,nr,rows,nc,cols,r,c,width,out,p,rules,sheet,stop,cache,control);
++}
++

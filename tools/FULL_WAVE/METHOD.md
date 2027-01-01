@@ -1151,6 +1151,45 @@ block between loops also gave good magnitudes here, but omits a
 physical interaction at finite frequency. These trials motivate
 calculating the dynamic part directly before summation.
 
+The installed solver computes a separate spanning forest for each
+of J and M. Across a junction the two sets may have different
+sizes. In each connected patch retain the independent edge fluxes.
+Use the patch sums of the remaining junction divergences to select
+additional independent charge columns with integer pivots. Solve for
+the balancing tree fluxes, round to integers, then demand exact zero
+triangle divergence for every loop in every physical region. Reject
+an unresolved pivot, unmatched trace, open boundary, handle or pinched
+vertex. Opposite regional orientations do not change this test.
+
+Apply `U = diag([Lⱼ,δPⱼ],[Lₘ,δPₘ])` to both indices and divide
+the equation by δ. For each diagonal form `A₁ = V+S` and
+`A₂ = 2V+S/2`, keeping every propagation constant unchanged.
+Then `V = (2A₂−A₁)/3`. For either curl block K the four parts are
+
+```text
+[ Lᵀ(K−K₀)L′/δ     Lᵀ K P′    ]
+[ Pᵀ K L′           δ Pᵀ K P′  ] .
+```
+
+The first assembly includes the full curl. In the second, remove
+the inverse-distance term before differentiating analytic moments.
+For direct samples multiply the displacement vector by
+`((x−1)exp(x)+1)/(4πR³)` with `x = −ikR` for each material. At
+|x| ≤ 1/4 use terms `(m−1)x^m/m!` from m = 2 through 13.
+This evaluates the loop interaction even when exp(x) rounds to one
+in its real part. The charge and vector potentials retain the full
+Green function in both assemblies. Test both polarization frames
+with the compensated incident and outgoing projections. After
+solving, the response includes the δ removed by dividing both test
+vectors by δ. Transparent references use the same bases, including
+the buried traces. Combine electric and magnetic dipoles with their
+dual contributions before forming the power matrices.
+
+See `checks.test_remainder` for the quadratic limit, ordinary
+subtraction and controlled close pairs, and `checks.test_transmission_loops`
+for a matrix congruence check, a partially covered PEC box, a
+buried interface, a weak junction, a sphere and refusal cases.
+
 ### Graded and directional surface laws
 
 Let U have two rows, a unit tangent and its cross product with n

@@ -28,8 +28,9 @@ def select(options,electrical,supported):
     if not chosen and electrical>=1.e-3:
         return False
     if not supported or options.algorithm not in ('auto','loop_tree'):
-        raise ValueError("Use auto or loop_tree for very small sizes. This stabilization handles PEC "
-                         "bodies and scalar resistive sheets in air with R at least 0.1 times |Z|. "
+        raise ValueError("Use auto or loop_tree for very small sizes. This stabilization handles PEC, "
+                         "scalar resistive sheets in air with R at least 0.1 times |Z|, and closed "
+                         "positive-index homogeneous material regions without wall laws or films. "
                          "The unscaled equations are unsafe at these sizes")
     if not 1.e-10<=electrical<=.5:
         raise ValueError("The stabilized electric solve covers k times the largest box side from 1e-10 "
@@ -270,7 +271,7 @@ def projection(mesh,mapping,k,r,basis,loops,tree,h,cancel):
     return out
 
 
-def dipoles(mesh,mapping,loops,tree,h,k,x,scattered,*,phases=None):
+def dipoles(mesh,mapping,loops,tree,h,k,x,scattered,*,phases=None,dual=None):
     """Two leading radiation moments, independent of exponential quadrature.
 
     Use only tree coefficients for the integrated current. The
@@ -285,6 +286,13 @@ def dipoles(mesh,mapping,loops,tree,h,k,x,scattered,*,phases=None):
     electric = (mapping.T@integral.reshape(-1,3))[tree].T@x[len(x)-len(tree):]
     moment = .5*np.cross(centroid,integral)
     magnetic = (mapping.T@moment.reshape(-1,3)).T@(loops@x[:loops.shape[1]])/h
+    if dual is not None:
+        # The dual transverse field is -r cross (A_m - i r cross B_m).
+        # Combine equal angular functions before integrating the power.
+        m,l,s,y = dual
+        a = (m.T@integral.reshape(-1,3))[s].T@y[l.shape[1]:]
+        b = (m.T@moment.reshape(-1,3)).T@(l@y[:l.shape[1]])/h
+        electric,magnetic = electric-1j*b,a+1j*magnetic
     if phases is not None:
         # Every axis cycle is proper, so polar and axial vectors
         # transform alike. Restore the source translation phase.
@@ -301,6 +309,16 @@ def dipoles(mesh,mapping,loops,tree,h,k,x,scattered,*,phases=None):
     if not np.isfinite(change):
         raise ValueError("Nonfinite small-body radiation moments")
     return dict(electric_m2=_matrix(pe),magnetic_m2=_matrix(pm),relative_change=change)
+
+
+def check_power(info,alerts,moments):
+    if info['loop_tree']['electrical_size']<1.e-3:
+        info['power_check']['extinction_uncertain'] = True
+        alerts.append("At very low frequency optical extinction loses significant digits. "
+                      "Check the radiated field against an independent reference")
+        if moments['relative_change']>.01:
+            alerts.append("Electric and magnetic dipole radiation differs from integrated power "
+                          "by over 1%. Check resolution and higher multipoles")
 
 
 def solve(p,r,pol,transmitter,options,stats,probes,cancel):
@@ -401,12 +419,6 @@ def solve(p,r,pol,transmitter,options,stats,probes,cancel):
             if sheet_power(mass,current,info['power_check'])>.01:
                 p.alerts.append("Current loss and optical absorption disagree by over 1% of total power. "
                                 "Check numerical precision, rim refinement and the sheet model")
-        if info['loop_tree']['electrical_size']<1.e-3:
-            info['power_check']['extinction_uncertain'] = True
-            p.alerts.append("At very low frequency optical extinction loses significant digits. "
-                            "Check the radiated field against an independent reference")
-            if moments['relative_change']>.01:
-                p.alerts.append("Electric and magnetic dipole radiation differs from integrated power "
-                                "by over 1%. Check resolution and higher multipoles")
+        check_power(info,p.alerts,moments)
         stats.record('power_check',start)
     return result

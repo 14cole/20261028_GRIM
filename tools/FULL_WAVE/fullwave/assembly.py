@@ -286,6 +286,7 @@ class Operator:
         self.cm = _Map(self.map)
         self.selection = None
         self.native = library()
+        self.dynamic_curl = False
         self.cache = True
         self._panels = None
 
@@ -345,6 +346,12 @@ class Operator:
         stop = I(0)
         check(cancel)
         records = []
+        assemble = self.native.fw_assemble
+        if self.dynamic_curl:
+            if not self.both or self.sheet is not None or self.share:
+                raise ValueError("The curl remainder requires both uncoated transmission currents")
+            from .native import remainder_kernel
+            assemble = remainder_kernel()
         def block(i, j):
             info = None
             if self.near_tolerance is not None:
@@ -353,7 +360,7 @@ class Operator:
                 records.append(counts)
                 info = counts.ctypes.data
             r, tris = self._select(rows[i:j], False)
-            status = self.native.fw_assemble(self.nt, self.t.ctypes.data, len(tris), tris.ctypes.data,
+            status = assemble(self.nt, self.t.ctypes.data, len(tris), tris.ctypes.data,
                 len(cols), cols.ctypes.data, ct.byref(r), ct.byref(c), width, result[i:j].ctypes.data,
                 self.par.ctypes.data, self.rules, None if self.sheet is None else self.sheet.ctypes.data,
                 ct.byref(stop),panels,info)
