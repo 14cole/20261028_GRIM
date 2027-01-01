@@ -85,9 +85,11 @@ def write(files,collect):
     assert all(r['threads']==4 and r['cpu']==ext['cpu'] and r['ghz']==1.5 for r in results)
     lines = ['# Finned body with uniform impedance on both solvers','',
        f"Linux x64 on {ext['cpu']}, four-core quota. Four native and BLAS threads. "
-       'One fresh process per case, one solver at a time except for the historical '
-       '[fine](COATING.md) control. Short diagnostic work overlapped some runs, including '
-       'mesh-only tests at the start of the external run. The 100 inch assembly at 1.5 GHz has a uniform '
+       'One fresh process per case. The historical [fine](COATING.md) control and '
+       'several later runs shared the host with other work. The later comparators '
+       'overlapped low-priority volume sweeps and development checks. '
+       'Use ratios across runs as observations under different loads. '
+       'The 100 inch assembly at 1.5 GHz has a uniform '
        '100 + 15j Ω exterior impedance. Comparison versions are '
        f"{pins}. Each expects Z divided by {ext['eta']} Ω at label 1. Check the label "
        'on every panel after remeshing. Apply its own size rule and surface wave factor. '
@@ -116,19 +118,22 @@ def write(files,collect):
     for ref in dict.fromkeys((control,'fine')):
         lines.extend(['',f'## Compared with {ref}','',
             'The band reaches −40 dB relative to the joint control peak. Time includes '
-            'remeshing, assembly, factorization, all fields and scoring. Peak memory '
+            'remeshing, assembly, factorization, all fields and scoring. Report '
+            'process CPU time when available. Peak memory '
             'is process RSS. Give the external time divided by FULL_WAVE time only when '
             'all six [matched criteria](MATCHED.md) are at least as accurate. The '
             'control is excluded from the ratio. ΔF / peak includes phase.','',
-            '| Label | Method | Currents | Wall s | MiB | Speed | Band | Within 1 dB | >3 | Worst dB | Weak | Weak >3 | Weak worst dB | ΔF / peak | Cross m |',
-            '|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|'])
+            '| Label | Method | Currents | Wall s | CPU s | MiB | Speed | Band | Within 1 dB | >3 | Worst dB | Weak | Weak >3 | Weak worst dB | ΔF / peak | Cross m |',
+            '|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|'])
         for name,r in data.items():
             d,s = r.get('details',r),result[name,ref]
             speed = '–'
             if name not in (ref,'fine') and name not in comparators:
                 speed = ', '.join(f"{k} {x['seconds']/r['seconds']:.2f}×"
                                   for k,x in comparators.items() if comparable(s,result[k,ref])) or '–'
-            lines.append(f"| {name} | {d.get('algorithm','external')} | {d['dof']:,} | {r['seconds']:.2f} "
+            work = r.get('elapsed_cpu_s',r.get('process_s'))
+            cpu = '–' if work is None else f"{work:.2f}"
+            lines.append(f"| {name} | {d.get('algorithm','external')} | {d['dof']:,} | {r['seconds']:.2f} | {cpu} "
                    f"| {r['peak_MiB']:.1f} | {speed} | {s['above_floor']} | {s['pct_1dB']:.2f}% | "
                    f"{s['over_3dB']} | {s['worst_dB']:.4g} | {s['looks']-s['above_floor']} | "
                    f"{s['weak_over_3dB']} | {s['weak_worst_dB']:.4g} | {s['relative_complex_peak']:.4g} "

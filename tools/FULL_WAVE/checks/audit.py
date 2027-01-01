@@ -258,7 +258,8 @@ def render(rows):
     lines += ['', '## Metal and impedance finned body', '',
         f'Linux x64 on {cpu}, four-core quota with four BLAS and native workers. Wall '
         'seconds include meshing and solving 360 monostatic directions. MiB is peak process '
-        'RSS. Brief development checks shared the host in some runs. The metal controls are '
+        'RSS. Host load varied. Concurrent work included lower-priority volume sweeps '
+        'and development tests during the later comparator runs. The metal controls are '
         'original and tight. The surface impedance controls are fine and highRim. **None '
         'is an independent truth.** Each pair uses the same 100 inch geometry and distinct '
         'mesh settings. Changes in weak returns can be much larger than the target, even '

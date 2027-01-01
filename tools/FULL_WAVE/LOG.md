@@ -7138,3 +7138,28 @@ metrics. The controls have no measured absolute truth.
 The audit verified 167 comparisons, 129 tied to run records.
 Continue the two impedance pins, new verification settings,
 retiming and reserved tests.
+
+## Repeat the independent comparison on the impedance-loaded assembly
+
+Recreate the three sets of resource checks and the full 1.5 GHz
+sweeps with [LOADED](results/LOADED.md). Use
+`python -m checks.loaded_report --collect` on the fresh fields, then
+`python -m checks.audit --write`. Linux EPYC 9V74, four native and BLAS
+workers, four-core quota. Concurrent lower-priority work included
+volume sweeps and compatibility tests. For 100 + 15j Ω the revised
+e84b8b4 and sharp 852b41e versions took 745.70 s at 6160.2 MiB
+and 739.01 s at 6027.7 MiB respectively. Worst differences against
+either numerical control were 1.223 and 1.220 dB in band and 11.73
+and 9.639 dB below. SplitRim took 31.58 s and 818.0 MiB earlier,
+with corresponding differences of 0.8172 and 5.8134 dB. All six
+criteria matched sharp on both controls. Against revised it missed
+on the complex error on highRim, 0.002191 versus 0.002162. Keep
+the two controls separate. The 3 and 4 GHz dense plans exceed
+the local 11 GiB test allowance. The audit now verifies 171 pairs,
+131 tied directly to timing records.
+
+Continue with the reserved references, verification and independent
+volume directions. Test projected operator responses against a fresh
+FFT on every proposed column before adopting a faster test. Check
+complementary impedance walls against both duality and physical
+controls, including matched and almost matched walls.
