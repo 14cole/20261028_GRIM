@@ -6281,3 +6281,27 @@ and transmission. The loaded sphere missed a weak sample by
 for grids, timing and memory. Next integrate the stable dense
 electric solve with budget and residual guards and challenge
 its topology on open or joined metal surfaces.
+
+## Detect homogeneous isotropic tensor inputs exactly
+
+`python -m checks.high_contrast_report` found 12 samples over
+3 dB after extrapolating grids of 44 and 71 cells across the
+high-contrast sphere. The worst returned error was 8.8754 dB.
+The direct finer grid was closer at 4.7862 dB. The linear
+residual was below 2e−7, but refinement flagged every miss.
+Use the transmission surface solver if all tensor properties
+are exactly scalar and constant at every supplied knot. Keep
+actual spatial and directional laws, callables, NPZ arrays and
+explicit volume or prism choices on their requested paths.
+The automatic scalar reduction reproduced all complex fields
+of the explicit scalar control. Its maximum error was 0.70759
+dB. CPU time was 11.30 s with 254.2 MiB, against 551.80 s
+and 1,081.7 MiB for the automatic volume grids on the same
+shared EPYC 9V74 with one worker. `python -m
+checks.iteration_budget --contrast --release` checked the
+later forecast against the expensive problem.
+
+All 36 focused Linux tests passed. Windows run 53142649551
+at `46645c2` passed 556 quick, 11 long, 72 compatibility and
+the native rebuild. Next integrate the loop and tree system
+and compare open, closed and multiply connected currents.

@@ -50,6 +50,45 @@ def _gradient(spec):
     return x,np.array([_constant(v) for v in values])
 
 
+def homogeneous(media):
+    """Return equivalent scalars only if *all* regions are exactly isotropic.
+
+    A repeated gradient value is constant on the full interpolation
+    domain. Do not sample callables or external grids to guess equality.
+    """
+    result = {}
+    converted = []
+    for name,spec in media.items():
+        if not isinstance(spec,dict) or not spec:
+            return media,[]
+        if set(spec)=={'table'}:
+            result[name] = spec
+            continue
+        if set(spec)-{'eps','mu'}:
+            return media,[]
+        region = result[name] = dict(spec)
+        for key,law in spec.items():
+            if callable(law):
+                return media,[]
+            if not isinstance(law,dict):
+                continue
+            if set(law)=={'axis','at_m','values'}:
+                _,data = _gradient(law)
+                tensor = data[0]
+                if not np.all(data==tensor):
+                    return media,[]
+            elif set(law) in ({'diagonal'},{'tensor'}):
+                tensor = _constant(law)
+            else:
+                return media,[]
+            value = tensor[0,0]
+            if not np.array_equal(tensor,np.eye(3)*value):
+                return media,[]
+            region[key] = complex(value)
+            converted.append(f"{name}.{key}")
+    return result,converted
+
+
 def medium_key(spec):
     """An exact channel-by-channel comparison, including implicit vacuum properties.
 

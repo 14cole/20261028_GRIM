@@ -50,7 +50,9 @@ def args(name,ppw,subdivision=4):
     opts = dict(threads=1,volume_cells=n,volume_extrapolate=True,
                 power_check='passive' if complex(eps+mu).imag else 'lossless')
     if ppw=='release':
-        del opts['volume_cells'],opts['volume_extrapolate']
+        # Keep testing the automatic volume grid even when the tensor
+        # input can be represented by the scalar transmission solver.
+        del opts['volume_cells']
     job = dict(mesh=ball_mesh(R,subdivision)+CENTER,frequencies=[f],azimuths=az,elevations=el,
                transmitter=tx,materials={'a':medium},blocks={'*':dict(minus='a',plus='air')},
                progress=None,options=opts)

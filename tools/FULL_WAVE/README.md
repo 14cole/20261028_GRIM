@@ -622,6 +622,19 @@ of shape `(3,3)`. Cover the occupied cell centers. In Python a callable
 per point. A high-contrast or unresolved model can be refused. Inspect
 the field changes before using the extrapolated amplitude.
 
+When every region is homogeneous and isotropic, the solver can
+recognize a constant diagonal or full tensor that is exactly a
+scalar times the identity. This also works on one-axis profiles
+with identical tensors at every knot. It uses the homogeneous
+surface formulation and lists the reduced properties under
+`constant_bulk_properties`. It never infers uniformity from a
+sample of a callable or grid. On tensor inputs set `volume_cells`,
+choose `volume_extrapolate` explicitly, or choose a nondefault
+`volume_iteration` to keep the volume calculation. A request
+for fitted prism layers is also preserved. See the [high-contrast
+comparison](results/HIGH_CONTRAST.md) for a case where even
+extrapolation on a fine volume grid missed by more than 8 dB.
+
 For a thin band, include every change of slope in the material table.
 The volume solver integrates those changes within a cell. A profile
 along one axis uses separate normal and tangential responses. More

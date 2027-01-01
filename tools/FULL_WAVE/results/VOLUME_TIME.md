@@ -24,6 +24,10 @@ Factor is the larger of estimate/measurement and measurement/estimate. Ratios be
 | Automatic, other media | old | wall | 4.54 | 5.16 | 0.194–0.311 | 5/5 |
 | Automatic, other media | new | cpu | 1.46 | 1.73 | 0.578–1.17 | 0/5 |
 | Automatic, other media | new | wall | 3.21 | 4.1 | 0.244–0.44 | 5/5 |
+| High contrast, COCR | old | cpu | 4.54 | 4.54 | 0.22–0.22 | 1/1 |
+| High contrast, COCR | old | wall | 7.81 | 7.81 | 0.128–0.128 | 1/1 |
+| High contrast, COCR | new | cpu | 1.26 | 1.26 | 0.793–0.793 | 0/1 |
+| High contrast, COCR | new | wall | 2.17 | 2.17 | 0.461–0.461 | 1/1 |
 
 ## Individual runs
 
@@ -66,11 +70,12 @@ Grid is the diameter count in the finer grid. Show maxima of inner iterations on
 | magnetic_high | release | 52 | 1.785 | 28/28 | 28 | 46.18 | 58.15 | 88.50 | 238.19 | 671.3 | 0.24931 | 2.2008 |
 | higher | release | 45 | 2.075 | 39/39 | 37 | 18.65 | 27.12 | 46.89 | 61.70 | 289.8 | 0.083718 | 0 |
 | faint | release | 40 | 0.360 | 8/8 | 20 | 22.22 | 22.22 | 19.04 | 71.33 | 291.4 | 0.11832 | 0.17901 |
+| contrast | compact | 71 | 3.425 | 106/101 | 96 | 121.60 | 437.70 | 551.80 | 949.61 | 1081.7 | 8.8754 | 0 |
 
 ## Repeat from tools/FULL_WAVE
 
 Use the archived single-worker timings. New timings vary with host load and library versions. The calibration uses iteration counts, which can also change with the discretization and linear algebra.
 
 ~~~bash
-python -m checks.iteration_budget --release
+python -m checks.iteration_budget --contrast --release
 ~~~

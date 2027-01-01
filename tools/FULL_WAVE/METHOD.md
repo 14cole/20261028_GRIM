@@ -1312,6 +1312,26 @@ small sign, basis, loading, interface and geometry controls.
 
 ## Volume polarization solver
 
+If every supplied bulk tensor or knot tensor is exactly one
+constant times the identity per property, and all other regions
+are homogeneous, use the scalar transmission formulation.
+Equality is exact. An off-diagonal entry of 1e−20, a varying
+profile, a Python function or an NPZ property prevents the
+reduction. Explicit tensor volume or prism settings keep the
+requested discretization.
+
+This matters on the [high-contrast sphere](results/HIGH_CONTRAST.md)
+with εᵣ = 5.9 and μᵣ = 1.05. At k₀a = 2.3 the 44 and 71 cell
+grids gave maximum errors of 8.4981 and 4.7862 dB. Extrapolation
+increased the latter to 8.8754 dB. All 12 misses above 3 dB had
+refinement warnings even though the final residual was 1.72e−7
+and lossless power violation was 0.0002932. The scalar and
+automatically reduced tensor inputs both gave 0.70759 dB
+maximum error with identical complex fields. This is a reason
+to prefer the surface formulation in its domain and to check
+strongly varying media against an independent calculation.
+
+
 For varying or directional ε and μ solve in the original Cartesian
 frame. Put p = (ε − I) E, q = (μ − I) h and χ = diag(ε − I, μ − I).
 In free space define A = (k₀² I + ∇∇) G and c = −j k₀ ∇G. Then

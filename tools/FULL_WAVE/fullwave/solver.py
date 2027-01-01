@@ -1350,6 +1350,15 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     if opts.projection_looks is not None and transmitter is not None:
         raise ValueError("projection_looks requires a monostatic sweep")
     variable_bulk = variable(materials or {})
+    constant_laws = []
+    if (variable_bulk and opts.volume_cells is None and opts.volume_extrapolate is None and
+            opts.prism_intervals is None and opts.volume_iteration=='auto'):
+        from .spatial import homogeneous
+        materials,constant_laws = homogeneous(materials)
+        if constant_laws:
+            variable_bulk = False
+            if progress:
+                progress("All bulk tensors are constant and isotropic. Using the homogeneous surface solver.")
     sampled_layer = variable_bulk and opts.prism_intervals is not None
     volume = (variable_bulk and not sampled_layer) or opts.volume_cells is not None
     if sampled_layer:
@@ -1414,6 +1423,10 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             progress(f"Reserved {grid_bytes/1e6:.3g} MB for sampled material grids.")
 
     def include_grids(result):
+        if constant_laws:
+            for item in (result if plan else result.diagnostics):
+                item['constant_bulk_properties'] = constant_laws.copy()
+                item.setdefault('notes',[]).append("Exactly constant isotropic tensors reduced to scalar properties")
         if partition is not None:
             for item in (result if plan else result.diagnostics):
                 item['solid_partition'] = partition
