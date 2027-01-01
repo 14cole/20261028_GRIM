@@ -83,6 +83,7 @@ GROUPS = [
         'DAMPED':'Absorbing media and evanescent factors',
         'SIX':'Higher-order integration at different SIMD widths',
         'MATERIAL_KERNEL':'Avoiding repeated operations for coupled currents',
+        'ORBITS':'Shared worker dispatch and direct writes to all symmetry sectors',
         'PROJECTIONS':'Symmetry projection, sparse maps and gathers',
         'SHARED':'Dispatch through the SciPy BLAS worker pool',
         'POOL':'Cyclic residual and interior products plus mesh floor sensitivity',

@@ -3943,3 +3943,21 @@ from [INVERSE](results/INVERSE.md). The catalog passed. The
 revised bare 3 GHz run finished. Wait for the 4 GHz sweep before
 committing that group. Next inspect the substitution and disk
 profiles to choose what to test on the largest sweeps.
+
+## Shared dispatch across the signed orbital maps
+
+[Windows at 04d0041](https://github.com/14cole/20261028_GRIM/actions/runs/53082927637)
+passed the 335 quick checks, nine long tests, catalog and Zig
+reproduction. The standalone SHA-256 matched the isolated Linux
+test. For [the projection trial](results/ORBITS.md) dispatch all
+signed maps once per slab, write the final single-precision arrays
+directly and keep the double-precision sketch from the witnesses.
+One worker on EPYC 9V74, 3 GHz. PEC 0.0823 to 0.0467 CPU seconds
+at 203.1 MiB. Loaded 0.2172 to 0.1126 CPU seconds at 494.3 MiB.
+Every matrix entry and PEC sketch matched exactly. These are
+projection times excluding the common rectangular integral.
+These short, low-priority checks shared the host with the dense
+4 GHz comparison. `python -m checks.orbit_report
+results/orbit_mini.jsonl` and catalog passed. Keep experimental
+until the four-worker profiles. Next measure the work above the
+quadrature, including selecting native row and column maps.
