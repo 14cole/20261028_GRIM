@@ -4162,10 +4162,10 @@
       "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
       "title": "PO Solver: the tab shows up to which frequency the mesh is fine enough, and the guide gets the table",
       "branch": "claude/dazzling-clarke-601v96",
-      "sha": "bc50e0177e60ebcc4102780ed4033744d435ffe8",
+      "sha": "7fbfe73876c75293dd8743c1fe6778acb88b988b",
       "state": "In review",
-      "next": "Checks of the corrected table and limit, here and on Windows",
-      "comment": 8287863816,
+      "next": "Last checks on Linux, then `main`",
+      "comment": 8289191152,
       "base": "4b2e81a60cf80b59177b2243c3d99b9fc0110740"
     }
   ],
@@ -4878,7 +4878,8 @@
     8271447239,
     8272055750,
     8284980790,
-    8287863816
+    8287863816,
+    8289191152
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
