@@ -1248,6 +1248,40 @@ of layer count or junctions are included. Tangential sampling
 with the exterior wavelength is an experiment for thin metal-backed
 layers. A short normal path does not eliminate guided waves.
 
+#### Oblique transfer as an independent check of the prism interior
+
+In a homogeneous slab use z measured outward from the backing,
+q = sin θ and the state (E, D) with tangential E and D = A E′/k₀.
+The scalar problem is −(A E′)′ − k₀² B E = 0. For TE use
+A = 1/μᵣ, B = εᵣ − q²/μᵣ. For TM eliminate the normal field,
+giving 1/A = μᵣ − q²/εᵣ and B = εᵣ. In an interval of thickness
+d set u = k₀d/A, v = k₀dB, t² = uv. Exact propagation from
+bottom to top and the corresponding linear-element propagation are
+
+~~~text
+T     = [cos t      u sinc t]    T_h = [1 − t²/3         u      ] / (1 + t²/6)
+        [−v sinc t  cos t   ]          [−v(1 − t²/12)  1 − t²/3]
+~~~
+
+Here sinc t = sin(t)/t. The second matrix follows by imposing
+the two end fluxes on the stiffness minus mass matrix. Start at
+(0,1) on the metal. Scale each state after applying a layer since
+the answer is a ratio. Air has Y = cos θ for TE and 1/cos θ
+for TM. The tangential reflection at the outer surface is
+(i Y E − D)/(i Y E + D).
+
+[Periodic cell tests](results/PLANE.md) identify translated edges
+of two prisms with the Bloch phase exp(−i k₀ q · Δx). Impose
+exact edge integrals of the two incident traces, with one outgoing
+admittance per polarization. All private tangential and transverse
+coefficients are free. A test on a resonant dielectric found
+maximum complex reflection error 1.063 while the largest magnitude
+error was 0.03083 dB. On an air spacer at 85° the tangential
+discretization itself produced large error even with eight intervals
+through the thickness. This test deliberately omits coupling to
+higher exterior diffraction orders. Its role is to check the
+element and to expose risk in the phase.
+
 #### Metal ridge at the base of a bevel
 
 A flat cap adds triangles to the outer surface. On each of these

@@ -4855,3 +4855,18 @@ A face assignment eliminates duplicates, but the smallest private
 storage in this example was 1.048 MB and CPU time barely changed.
 The scattered controls behaved differently. Next check fully
 parallel calls before considering production changes.
+
+## Separate phase error across a layer from surface resolution
+
+`python -m checks.plane_report` tabulates 108 periodic cell
+experiments with full oblique transfer controls. The corrected
+Bloch map includes the minus sign on the return vertical edge
+of the second triangle. The largest disagreement at normal
+incidence with a separate linear interval transfer was 1.593e−13.
+The quarter-wave case with one interval had 1.063 absolute
+complex error at most despite only 0.03083 dB worst magnitude
+change. An air spacer at grazing incidence exposed large lateral
+error. See results/PLANE.md for all timings, memory and errors.
+`python -m unittest checks.test_plane_prism` passed four tests.
+Next use the thickness calculation as a local screen for a
+sparse physical shell, keeping checks of the outer skin separate.
