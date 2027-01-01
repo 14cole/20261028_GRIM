@@ -54,6 +54,7 @@ GROUPS = [
         'TENSORS':'Interior coordinate transformations with known external scattering',
         'CONTRAST':'Nearly transparent bodies against sphere fields and the weak cuboid limit',
         'DIRECTIONAL':'Surface tensors, local axes and circular or faceted geometry',
+        'FRONTS':'Interior elimination on a tree of tetrahedral subdomains',
         'FEM':'Tetrahedral edge elements with surface radiation and a Cartesian volume comparison',
         'RINGS':'Meridian Galerkin method with a different basis from the 3-D code',
         'FLANGE':'Junction between an opaque wall and a conducting or resistive sheet',

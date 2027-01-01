@@ -4382,3 +4382,24 @@ No production change. Linux passed `python -m unittest checks.test_wedge`.
 The finite element checks reached the first 14,856-unknown system.
 Inspect the sparse condensation cost next. Queue the wedge solves
 after the projection and pair kernel trials.
+
+## Condense the finite-element matrix by groups of tetrahedra
+
+On the first fine sphere in `checks.fem_cases constant none`,
+sparse condensation was the largest single stage. Add
+`checks.fronts` as an alternative inside the FEM-BI experiment.
+Partition tetrahedra by centroid. Eliminate an edge only when
+its entire support is available. Use pivoted local dense factors,
+form the Schur corrections with BLAS and keep the private
+couplings for solution recovery. Check the full residual and all
+four sets of fields against the original solver. No change to the
+surface and volume solver in the portable distribution.
+
+Linux passed `python -m unittest checks.test_fronts -v` for two
+partition rules and a single full front, including nonsymmetric
+input rejection. A level-one end-to-end run reproduced the original
+fields and the archived-pair check worked. Added four level-three
+ordering and leaf choices on the constant material and the default
+on all other fine cases to the queue. Use `python -m
+checks.front_report --collect` after `checks.fem_report`. Catalog
+passed. Next inspect the large sweep profiles and preflight estimates.

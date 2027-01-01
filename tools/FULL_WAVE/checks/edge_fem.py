@@ -218,7 +218,7 @@ def radiation(dom,k,eps,mu,e,r,pol,mono,frames=None):
     return (k*k/(4.*np.pi)*out).reshape(-1,4)[:,[0,3,1,2]]
 
 
-def run(dom,k,eps,mu,az,el,tx=None,*,threads=1,panel=64):
+def run(dom,k,eps,mu,az,el,tx=None,*,threads=1,panel=64,condense=None):
     """Solve for physical J and boundary M = -n cross E without symmetry."""
     m = dom.m
     start = perf_counter()
@@ -226,7 +226,12 @@ def run(dom,k,eps,mu,az,el,tx=None,*,threads=1,panel=64):
     local = perf_counter()
     z,j,u = exterior(dom,k,threads)
     boundary = perf_counter()
-    schur,factor = reduce(A,m,panel)
+    if condense is None:
+        schur,factor = reduce(A,m,panel)
+    else:
+        factor = condense(dom,A)
+        schur = factor.schur
+        factor.schur = None
     condensed = perf_counter()
     r,pol = frame(az,el)
     w = waves(dom.boundary,j,k,r,pol,magnetic=u,threads=threads)[0]
