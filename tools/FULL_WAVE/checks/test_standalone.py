@@ -1,6 +1,7 @@
 """Run only the packaged code and examples, with no checkout on PYTHONPATH."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 import hashlib
 import json
 import os
@@ -40,6 +41,11 @@ def unpack(path):
 
 
 class Standalone(unittest.TestCase):
+    def test_missing_lazy_import(self):
+        incomplete = [name for name in bundle.MODULES if name!='axis_cycle']
+        with patch.object(bundle,'MODULES',incomplete),self.assertRaisesRegex(ValueError,'axis_cycle'):
+            bundle.content()
+
     def test_packaged(self):
         with TemporaryDirectory() as temp:
             folder,key = unpack(Path(temp))
@@ -58,7 +64,10 @@ class Standalone(unittest.TestCase):
                 'assert Path(fullwave.__file__).resolve().is_relative_to(Path.cwd().resolve()); '
                 'assert not any(m.split(".")[0] in ("checks","GRIM_Backend","orchestration") '
                 'for m in sys.modules); '
-                'assert fullwave.solve("examples/box.facet",[.9],[0.],plan=True,progress=None)[0]["dof"]>0')
+                'assert fullwave.solve("examples/box.facet",[.9],[0.],plan=True,progress=None)[0]["dof"]>0; '
+                'r=fullwave.solve("examples/plate.facet",[1.e-6],[25.],[45.],blocks={"*":{"sheet":85.}},'
+                'options=dict(minimum=40,threads=1),progress=None); '
+                'assert r.diagnostics[0]["loop_tree"]["resistive_sheet"] and abs(r.field).max()>0.')
             child(folder,'-c',script)
             install = json.loads(child(folder,'-m','fullwave.selftest'))
             self.assertIn(install['lanes'],[2,4,8])

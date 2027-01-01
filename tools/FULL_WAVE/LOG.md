@@ -6517,3 +6517,15 @@ The 6 GHz metal queue is comparing the third full sweep. Its
 second configuration saved compression time but increased overall
 elapsed time. Continue with direct measurement of the matrix products
 used to join tree nodes on the saved physical sector.
+
+## Fix the standalone module manifest
+
+The Windows job on `2f2dd36` passed the long checks and caught
+a missing `axis_cycle.py` in the ZIP in the quick set. I added
+the file to the explicit list, scanned local imports before
+archive publication (including delayed imports), and added a
+failure test with a module missing. Run a real resistive sheet
+in the extracted directory as well as the exact metal and magnetic
+sphere checks. Those packaged calculations passed locally. Repeat
+`python -m unittest checks.test_standalone` on Windows as part of
+the quick set and recheck both reproducible library builds.

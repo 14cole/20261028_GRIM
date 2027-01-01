@@ -1,5 +1,6 @@
 """Make a deterministic standalone working folder from the solver sources."""
 from argparse import ArgumentParser
+import ast
 import hashlib
 import json
 import os
@@ -11,7 +12,7 @@ from zipfile import ZipFile,ZipInfo
 ROOT = Path(__file__).resolve().parent
 ONLINE = 'https://github.com/14cole/20261028_GRIM/blob/codex/full-wave-solver/tools/FULL_WAVE/'
 MODULES = """
-__init__ __main__ agreement alignment angular assembly axial band_laws bevel blocked bonds boundary
+__init__ __main__ agreement alignment angular assembly axial axis_cycle band_laws bevel blocked bonds boundary
 checkpoint classic coordinates correction cuts cyclic dihedral direct disk displacement exodus files forecast frequency grid_data grid_symmetry h5mesh hierarchy
 hybrid interior interpolation loop_tree lowrank materials miter native neighbors octant orbits power prism_laws prisms projection proximity
 reciprocal recurrence refinement regions remesh review screens selftest sheet_cells shield slots solver
@@ -36,6 +37,26 @@ def source(name):
     return data
 
 
+def check_imports(data):
+    """Reject a missing local dependency, including imports inside solver paths."""
+    modules = {Path(p).stem for p in data if p.startswith('fullwave/') and p.endswith('.py')}
+    exports = set()
+    for node in ast.parse(data['fullwave/__init__.py']).body:
+        if isinstance(node,ast.ImportFrom):
+            exports.update(a.asname or a.name for a in node.names)
+    for name in sorted(modules):
+        path = f'fullwave/{name}.py'
+        for node in ast.walk(ast.parse(data[path],filename=path)):
+            if isinstance(node,ast.ImportFrom) and node.level:
+                if node.level!=1:
+                    raise ValueError(f'{path} imports outside the standalone package')
+                needed = ({node.module.split('.')[0]} if node.module else
+                          {a.name for a in node.names}-exports)
+                if needed-modules:
+                    missing = ', '.join(sorted(needed-modules))
+                    raise ValueError(f'{path} needs missing package modules {missing}. Update MODULES')
+
+
 def content():
     # No wildcard over a working copy. Leave out local jobs, scratch,
     # references, generated outputs and developer tests.
@@ -44,6 +65,7 @@ def content():
              ['native/'+f for f in KERNEL+['build.py']]+
              ['examples/'+f for f in EXAMPLES]+list(DOCS)+['bundle.py'])
     data = {p:source(p) for p in paths}
+    check_imports(data)
     files = json.loads(data['fullwave/lib/manifest.json'])['files']
     if set(files)!=set(KERNEL+['wave.so','wave.dll']):
         raise ValueError('Unexpected list in native manifest')
