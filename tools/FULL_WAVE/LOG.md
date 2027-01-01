@@ -5100,3 +5100,19 @@ difference from dense. Paired used 0.984 s, 117.9 MiB, 4.37e−11 dB
 worst weak difference. These are same-mesh comparisons. Sharing the
 LU factors did not always save wall time. See results/LOBES.md. The
 physical row benchmarks and a separate volume alias trial follow.
+
+## A material band that vanishes on both requested volume grids
+
+`python -m checks.subcell_report`. On a 100 mm cube at 0.6 GHz
+a 5 mm layer centered in z missed all 6³ and 10³ centers. The
+solver returned zero with no warning for three profiles. The
+Cartesian arithmetic mean missed eight samples by over 3 dB
+on the combined dielectric and magnetic case, worst 10.9808 dB,
+1.099 s at 72.3 MiB. A known-fill local laminate reached 0.6370 dB
+worst, 1.017 s at 71.8 MiB. The two pure jumps each reached 0.2 dB
+with the laminate. Linux EPYC 9V74, one lower-priority worker on
+the shared four-core quota. The independent explicit slab ignores
+two 10 nm transitions. See results/SUBCELL.md for all comparisons.
+Next treat sampled one-dimensional profiles with a normal and
+tangential effective tensor, check NPZ and callable inputs, and
+expose erased contrast even when two grids agree.
