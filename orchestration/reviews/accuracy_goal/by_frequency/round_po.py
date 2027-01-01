@@ -1,4 +1,4 @@
-"""round_po.py mesh FOLDER EDGES[,…] [size=2] [smallest=.02]   environment GMSH, a folder with gmsh
+"""round_po.py mesh FOLDER EDGES[,…] [size=2] [smallest=.02] [method=frontal|delaunay|adapt]   environment GMSH
 round_po.py exact CHECKOUT FOLDER GHZ
 round_po.py po CHECKOUT FOLDER GHZ EDGES[,…] [box]
 
@@ -40,7 +40,8 @@ def mesh(folder, several):
         g.revolve([(2, g.addPlaneSurface([g.addCurveLoop(around)]))], 0, 0, 0, 0, 0, 1, 2 * math.pi)
         g.synchronize()
         for key, value in {"MeshSizeMin": float(option.get("smallest", 0.02)), "MeshSizeMax": float(option.get("size", 2)),
-                           "MeshSizeExtendFromBoundary": 1, "MeshSizeFromPoints": 0, "Algorithm": 6,
+                           "MeshSizeExtendFromBoundary": 1, "MeshSizeFromPoints": 0,
+                           "Algorithm": {"adapt": 1, "delaunay": 5, "frontal": 6}[option.get("method", "frontal")],
                            "MeshSizeFromCurvature": int(edges)}.items():
             gmsh.option.setNumber("Mesh." + key, value)
         solid = gmsh.model.getEntities(3)

@@ -4,6 +4,7 @@ other_meshers.py says CHECKOUT FOLDER
 Does the number in the tab depend on who made the mesh? The vehicles of PO_full_wave_trial/cad.py, meshed by the rows
 of the mesh table (ROW is the highest frequency in GHz) with every surface method of gmsh that can do it: "adapt",
 "delaunay", "frontal" (the one behind the table), "parallel", and "quads", which GRIM splits in two when it reads them.
+"delaunay*1.04" makes the same with 1.04 times the size and the angle of the row: another draw of the same kind of mesh.
 "says" prints what MeshShape.coarse_above_ghz of CHECKOUT says of each mesh, and how many times its row that is.
 Environment for "make": PRODUCT, CSG and GMSH as in PO_full_wave_trial/places.py.
 """
@@ -36,11 +37,12 @@ def make(folder, names, rows, methods):
         for row in rows:
             size, angle = ROWS[row]
             for method in methods:
-                mesher = {"__name__": "gm", "__file__": str(trial / "gm.py"), "METHOD": METHODS[method],
-                          "EDGES": int(np.ceil(180 / angle - 1e-9))}
+                kind, _, scale = method.partition("*")
+                mesher = {"__name__": "gm", "__file__": str(trial / "gm.py"), "METHOD": METHODS[kind],
+                          "EDGES": int(np.ceil(180 / angle - 1e-9)) / float(scale or 1)}
                 exec(compile(source, "gm.py", "exec"), mesher)
                 try:
-                    t = mesher["make"](name, size)[0]
+                    t = mesher["make"](name, size * float(scale or 1))[0]
                 except Exception as error:
                     print(f"{name} {row} {method}: {str(error)[:90]}", flush=True)
                     import gmsh
