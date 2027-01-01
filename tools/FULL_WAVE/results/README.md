@@ -91,6 +91,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Dissipative free sheets at low frequency](SHEET_CHARGES.md) — Power and angular nulls on dissipative spherical sheets.
 * [Retaining an input symmetry in weak returns](AXIS_CYCLE.md) — Which exact isometries to average before scoring weak returns.
 * [Automatic low-frequency solution with an axis symmetry check](CYCLE_FIELDS.md) — Automatic recheck of weak dipole minima and current heating.
+* [Repeated work in direct volume frequency sweeps](VOLUME_SERIES.md) — Direct volume sweeps with repeated grids, phase shifts and current prediction.
 * [Volume polarization iteration](KRYLOV.md) — Volume iteration, memory use and short recurrences.
 * [Volume time forecast](VOLUME_TIME.md) — Forecasting iteration counts before allocating the volume grid.
 * [Stress tests of volume recurrences](RECURRENCE.md) — High contrast and near cancellation in volume iteration.

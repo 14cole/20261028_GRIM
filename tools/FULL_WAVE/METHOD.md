@@ -2051,6 +2051,37 @@ through `fullwave.review --correction`. Keep the original two-grid
 test for detecting sensitivity. When the correction is applied,
 warnings on either participating grid count for strict refusal.
 
+### Repeated direct volume frequencies
+
+A [sweep profile](results/VOLUME_SERIES.md) on six frequencies
+for each of seven media and observation settings attributed
+10.592 CPU seconds to the grids and 46.877 to field solves out
+of 66.523. Of 1,691 applications of the convolution, including
+residuals, ordinary reuse of just the last solved current saved
+little. Test polynomial prediction with the known incident
+phase removed. For a fixed grid, source polarization and
+incident direction r define
+
+~~~text
+Qᵢ(k) = exp(−j k r·xᵢ) Pᵢ(k).
+Pᵢ,start(k) = exp(j k r·xᵢ) Σₛ ℓₛ(k) Qᵢ(kₛ).
+~~~
+
+Here P is the solved polarization including the cell filling,
+xᵢ the cell center and ℓₛ the Lagrange weights at earlier
+wavenumbers. Keep the ordinary incident wave, matrix and
+final residual at k. This predicts an initial guess and
+interpolates no output samples. A quadratic prediction on
+raw polarizations needed 1,331 products. Removing phase
+reduced this to 1,286. Allowing a quartic with a sum of
+absolute weights limited to 32 needed 1,229. The largest
+field difference from the original runs in the quartic test
+was 9.282e−8 of peak. The worst error against the independent
+controls in that test was 0.96097 dB through the floor and
+1.48 dB below. The profile gives per-process wall time,
+CPU time, processor, memory and fields, including leakage
+at theoretical zeros.
+
 ### Short recurrences for volume polarizations
 
 [Six volume iterations](results/KRYLOV.md) reuse the same field

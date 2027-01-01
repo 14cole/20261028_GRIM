@@ -6940,3 +6940,17 @@ on row partitions. Keep the production path. Windows on a577fd0
 passed 623 quick tests, 11 long tests and 134 compatibility tests
 in run 53168037047. Next score the frequency starts and rerun
 the third external comparator on Linux.
+
+## Profile nearby-frequency volume solutions
+
+Retained all fields for [seven direct sweeps](results/VOLUME_SERIES.md)
+and four alternative guesses, pinned at a577fd0. The tests kept
+every frequency and residual check. The baseline took 1,691
+convolutions and 66.523 CPU seconds in all. Removing incident phase
+and extrapolating from up to five solved frequencies required
+1,229 products and 48.518 CPU seconds. The largest process peak
+rose from 122.9 to 135.0 MiB. Counts are more reliable than
+timings on this shared machine. All main samples stayed within
+1 dB against independent controls, with a weak maximum of 1.48.
+Next validate the separate grid reuse change, then put hard memory
+and extrapolation guards on the better starting guesses.

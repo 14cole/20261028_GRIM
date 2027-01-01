@@ -95,6 +95,7 @@ GROUPS = [
         'SHEET_CHARGES':'Power and angular nulls on dissipative spherical sheets',
         'AXIS_CYCLE':'Which exact isometries to average before scoring weak returns',
         'CYCLE_FIELDS':'Automatic recheck of weak dipole minima and current heating',
+        'VOLUME_SERIES':'Direct volume sweeps with repeated grids, phase shifts and current prediction',
         'KRYLOV':'Volume iteration, memory use and short recurrences',
         'VOLUME_TIME':'Forecasting iteration counts before allocating the volume grid',
         'RECURRENCE':'High contrast and near cancellation in volume iteration',
