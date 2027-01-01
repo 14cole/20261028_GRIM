@@ -4732,3 +4732,19 @@ trial when the bevel footprint changed too much. Next vary layer
 resolution and lift order, compare to the surface formulations on
 the capped body and preflight higher frequencies. The 33,045-current
 baseline run is still in progress.
+
+## Reserve a final set of oblique all-channel tests
+
+Fixed the cases and acceptance procedure in `checks.blind` and
+`checks.blind_report` before seeing any solver fields on them.
+Four tilted and translated bodies have independent meridian
+comparators. Three asymmetric clusters have full multipole controls
+for both transmitter modes. Use the standard verification pair
+unchanged on each. Keep these cases out of algorithm selection.
+The lower and higher control resolutions and the 3-D fields will
+all be retained. `python -m unittest checks.test_multipoles` passed
+eight tests. The new ones include a translated fixed-source
+comparison with the homogeneous sphere series and a direct
+rotation check of the polarization transform. Next complete
+the two-control baseline study and register the evaluation
+of local flags on the earlier aircraft cases.

@@ -112,10 +112,14 @@ def quadrature(num):
     return np.column_stack([xy.real,xy.imag,z]),np.repeat(w*np.pi/num,2*num)
 
 
-def fields(balls,ghz,az,el,degree=10,extra=0):
+def fields(balls,ghz,az,el,degree=10,extra=0,*,tx=None):
     k = 2.e9*np.pi*ghz/C0
     r,v,h = looks_of(np.asarray(az),np.asarray(el))
     pol = np.stack([v,h],axis=1)
+    send,source = r,pol
+    if tx is not None:
+        send,v0,h0 = looks_of(np.array([tx[0]]),np.array([tx[1]]))
+        source = np.stack([v0,h0],axis=1)
     n,w = quadrature(2*degree+4+extra)
     _,x,s = vectors(n,degree)
     trace = np.concatenate([x,s],axis=2)
@@ -123,7 +127,7 @@ def fields(balls,ghz,az,el,degree=10,extra=0):
     project = (trace.conj()*w[:,None,None]).reshape(-1,m).T.copy()
     del x,s,trace
     a = np.eye(m*len(balls),dtype=complex)
-    b = np.empty((len(balls)*m,len(r)*2),complex)
+    b = np.empty((len(balls)*m,len(send)*2),complex)
     sections = [slice(i*m,(i+1)*m) for i in range(len(balls))]
     for i,(target,sl) in enumerate(zip(balls,sections)):
         co = np.asarray(target.center)
@@ -137,9 +141,9 @@ def fields(balls,ghz,az,el,degree=10,extra=0):
             off = radiating(points-src.center,k,src.radius,degree)
             a[sl,sj] = -(proj@off.reshape(-1,m))
             del off
-        phase = np.exp(1j*k*(points@r.T))
+        phase = np.exp(1j*k*(points@send.T))
         tested = np.stack([proj[:,j::3]@phase for j in range(3)],axis=2)
-        b[sl] = np.einsum('mlj,lpj->mlp',tested,pol).reshape(m,-1)
+        b[sl] = np.einsum('mlj,lpj->mlp',tested,source).reshape(m,-1)
         del tested
     coeff = b if len(balls)==1 else linalg.solve(a,b)
     value = np.zeros((len(r),2,2),complex)

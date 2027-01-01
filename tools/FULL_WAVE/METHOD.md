@@ -1509,6 +1509,27 @@ amplification by the inverse. At fixed frequency a fixed bistatic
 transmitter needs just two polarized incident fields. In a disk-backed
 sweep, repeated batches can reuse stored plane-wave integrals.
 
+#### Oblique four-channel holdouts
+
+For an independent monostatic control on a tilted round body, express
+the world V/H directions in the local spherical frame. If Q maps
+polarization coefficients from the world to that frame and c is
+the translation, transform the diagonal GHOST amplitudes with
+
+~~~text
+F = exp(2j k r · c) Qᵀ diag(F_VV, F_HH) Q .
+~~~
+
+The rotation is real. In the [independent multipole solver](checks/multipoles.py)
+one can also illuminate the spheres from a fixed transmitter. Form
+just two columns on the right and contract every receive projection
+with the same two solutions. The [tests](checks/test_multipoles.py)
+compare that extension to the homogeneous spherical series, transpose
+the transmit and receive roles on a dissimilar pair, and check the
+tilted-frame formula against direct rotation and displacement of two
+spheres. See [the held-out targets](checks/blind.py) for the input
+shapes, frequency, directions and two resolutions of each control.
+
 ### Independent surface cuts
 
 For a fixed system, the reaction at one direction is wᵀ Z⁻¹ b.
