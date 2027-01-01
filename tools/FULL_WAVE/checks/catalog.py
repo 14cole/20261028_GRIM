@@ -19,6 +19,7 @@ GROUPS = [
         'FAMILY_CHANGE':'Coherent extrapolation and missed warnings in the noncoplanar returns',
         'FAMILY':'Sphere series, round-body controls and the external dense solver',
         'BEMPP':'Independent 3-D quadrature on folded sheets and nonmagnetic or magnetic bricks',
+        'FOLD_GRID':'Two graded mesh sequences at a folded sheet bistatic minimum',
         'AUSTIN':'Published computations and measured RCS, separated by source',
         'CHORD':'Curvature between straight input vertices compared to analytic surfaces and aircraft',
         'AIRFRAME':'Geometry sensitivity with fixed aircraft connectivity and finer source surfaces',

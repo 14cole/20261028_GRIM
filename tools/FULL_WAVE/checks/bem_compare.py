@@ -17,8 +17,8 @@ from .bem_shapes import (K, GHZ, ETA, EPS, MU, WALL, RESISTANCE, KINDS, AZ, EL,
 from .metrics import report
 
 
-def fixed(kind, level, high, threads):
-    mesh = index(shape(kind, level))
+def fixed(kind, level, high, threads, *, triangles=None):
+    mesh = index(shape(kind, level) if triangles is None else triangles)
     sym = Symmetry(np.zeros(3))
     if kind == 'bulk':
         data = transmission_system(mesh, sym, K, [('solid', 'air')],

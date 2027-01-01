@@ -6357,3 +6357,23 @@ the bundle. The optional external library is MIT-licensed.
 Next compare graded and ungraded rims with separate assemblies.
 The production sweep trials with alternate panel partitions and
 Gram coordinates are running independently.
+
+## Separate free-edge resolution and integration on the folded sheet
+
+Windows run 53145147302 at `c67cba0` passed 569 quick, 11 long and
+94 compatibility checks, the archived score and catalog checks and
+the Zig rebuild of both platforms. No assembly source has changed
+since then.
+
+`python -m checks.fold_grid fw 4/uniform/1 8/uniform/1 8/rim/1`
+repeated the fixed folded-sheet fields to within 1.3e−16 m in
+the uniform cases. Change only the distribution of divisions toward
+the four free edges. Compare the same triangles in Bempp and the
+high integration rule with `python -m checks.fold_grid_report`.
+Keep the external n = 8 uniform rerun as a test of ordering too.
+The orientation and connectivity match, yet fourth-degree Bempp
+fields changed by 5.5632e−7 of peak and 0.000042371 dB in band.
+Do not require identical arrays from different quadrature orderings.
+
+Next finish the single-worker graded references, monitor the full
+coordinate trials and profile a change to range projection.

@@ -13,8 +13,8 @@ from .bem_shapes import (K, GHZ, ETA, EPS, MU, WALL, RESISTANCE, KINDS, STORE,
 from .metrics import report
 
 
-def run(api, kind, level, regular):
-    t = shape(kind, level)
+def run(api, kind, level, regular, *, triangles=None):
+    t = shape(kind, level) if triangles is None else triangles
     points, index = np.unique(t.reshape(-1, 3), axis=0, return_inverse=True)
     grid = api.Grid(points.T, index.reshape(-1, 3).T)
     f = api.function_space(grid, 'RWG', 0)
