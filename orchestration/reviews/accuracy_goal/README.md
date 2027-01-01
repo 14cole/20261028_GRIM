@@ -51,7 +51,7 @@ Decided by the owner on 2026-12-31. The orchestrator had proposed -30 dBsm as th
 
 - **Whole vehicle:** each look within 3 dB down to a floor of -40 dBsm, for vehicles of this size. That is 50 to 54 dB below their strongest return. A weaker look only has to stay below the floor, too: compare both levels after adding the floor to them.
 - **Gaps, seams, fasteners:** by what they add to the vehicle they sit on. A part 30 dB below the body moves the total by at most 0.3 dB, and an error of 3 dB in the part by at most 0.1 dB. Two designs of the same part are compared with each other at any level.
-- **Full wave** nearly meets it: 99.7% of the looks above -40 dBsm. How it came there, and what it would take for the rest, stands on [the second page](full_wave.md).
+- **Full wave** nearly meets it: 99.7% of the looks above -40 dBsm. How it came there, and what it would take for the rest, stands on [the second page](full_wave.md). How fine the mesh has to be for it stands [here](mesh_fineness.md).
 - **PO** can't meet it on finned vehicles at these frequencies: 48% of the looks above -40 dBsm are within 3 dB, 50% with "Solve the round body with GHOST".
 
 Not covered: PO above 3 GHz. For **Full wave** one of these vehicles at 5 GHz stands on the second page.
