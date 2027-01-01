@@ -6,7 +6,7 @@
 
 [Every miss](vehicle_misses.csv) gives the zero-based sample row, nose angle, tab azimuth, elevation, channel, control and computed levels, signed error, reason and complex difference magnitude in meters. [Machine-readable scores](vehicle_scores.csv) and [all run warnings](vehicle_alerts.csv) accompany it. Group prefixes keep repeats separate. No run uses a mixture of samples from competing grids.
 
-The arrays have rows in increasing elevation 0°, 10°, 20°, 30°. Within each cut the azimuth decreases from 90° to −90°, or 0° to 180° from the nose. The input coordinates are rotated from (x,y,z) to (y,z,x) to match the tab. The public GRIM archive uses ascending azimuth. Both vertical signs cancel in VV. Surface impedance is 1.4 + 65j Ω. For body-only cases, faces with a vertex beyond the polygonal barrel by more than 0.1 mm are bare. All reference solutions are finer numerical controls, with their own geometry and discretization uncertainty.
+The arrays have rows in increasing elevation 0°, 10°, 20°, 30°. Within each cut the azimuth decreases from 90° to −90°, or 0° to 180° from the nose. The input coordinates are rotated from (x,y,z) to (y,z,x) to match the tab. The public GRIM archive uses ascending azimuth. Both vertical signs cancel in VV. Surface impedance is 1.4 + 65j Ω. For body-only cases, faces with a vertex beyond the polygonal barrel by more than 0.1 mm are bare. The reference solutions are the review’s high-resolution numerical controls. Some of the new meshes have more currents than these controls. Geometry and discretization uncertainty remain on both sides of the comparison.
 
 Use the four CAD files unchanged in these comparisons. The initial grid requests 0.115 wavelengths at 1.5 GHz and 0.154 at 3 GHz with edge grading 0.50. The second uses fine quadrature, 0.085 and 0.115 wavelengths, grading 0.425. Both refine fins and tips. The bare combined equation has magnetic weight 0.01. The impedance equation uses separate electric and magnetic currents. See `checks/vehicles.py`.
 
@@ -27,6 +27,7 @@ Use four native workers and four BLAS threads, one process per measurement. Linu
 | H3 | win32 | INTEL(R) XEON(R) PLATINUM 8573C | 4 | 3.11.9 | 2.4.6 | 1.17.1 |
 | H4 | win32 | Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz | 4 | 3.11.9 | 2.4.6 | 1.17.1 |
 | H5 | win32 | AMD EPYC 7763 64-Core Processor | 4 | 3.11.9 | 2.4.6 | 1.17.1 |
+| H6 | win32 | AMD EPYC 9V45 96-Core Processor | 4 | 3.11.9 | 2.4.6 | 1.17.1 |
 
 ## Linux repeat of complete cases
 
@@ -91,8 +92,51 @@ Every entry has its own process. Different jobs can have different host CPUs.
 | canards-all-1.5 | 40,896 currents | 1,447 | 98.341 | 1 | 4.7233 | 1 | 1 | 2 | 0.0077703 |
 | cruise-body-1.5 | 38,348 currents | 1,448 | 98.619 | 2 | 4.7045 | 0 | 0 | 2 | 0.010865 |
 | cruise-all-1.5 | 49,512 currents | 1,447 | 98.894 | 0 | 2.7636 | 1 | 0 | 0 | 0.01137 |
-| All PEC | finer control | 11,539 | 98.310 | 12 | 6.891 | 45 | 8 | 20 | 0.0082191 |
-| All Coated | finer control | 5,790 | 98.705 | 3 | 4.7233 | 2 | 1 | 4 | 0.01137 |
+| All PEC | supplied | 11,539 | 98.310 | 12 | 6.891 | 45 | 8 | 20 | 0.0082191 |
+| All Coated | supplied | 5,790 | 98.705 | 3 | 4.7233 | 2 | 1 | 4 | 0.01137 |
+| All cases | supplied | 17,329 | 98.442 | 15 | 6.891 | 47 | 9 | 24 | 0.01137 |
+
+## Windows, original drawings at finer resolution
+
+[Actions run 53197482537](https://github.com/14cole/20261028_GRIM/actions/runs/53197482537) at `97533964922ec9a12d8dd38c6a9c18ac2ccd3e64`.
+Every entry has its own process. Different jobs can have different host CPUs.
+
+[Records](vehicle_fine.jsonl) and [all complex fields](vehicle_fine.npz).
+
+| Test | Host | Currents | Sectors | Wall s | CPU s | Peak MiB | Scratch GB | Residual | Inside | Alerts |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| fine-canards-pec-1.5 | H6 | 25,872 | 1 | 173.14 | 509.20 | 1954.9 | 1.119 | 8.007e-06 | 0.007984 | 1 |
+| fine-canards-pec-3 | H6 | 50,787 | 1 | 450.16 | 1354.47 | 5257.7 | 3.649 | 8.479e-06 | 0.01512 | 1 |
+| fine-codex-pec-1.5 | H5 | 22,986 | 1 | 159.49 | 470.84 | 1401.4 | 0.751 | 9.656e-06 | 0.007614 | 1 |
+| fine-codex-pec-3 | H5 | 44,556 | 1 | 497.85 | 1512.53 | 3706.9 | 2.487 | 9.864e-06 | 0.03332 | 1 |
+| fine-cruciform-pec-1.5 | H3 | 40,050 | 1 | 501.99 | 1483.58 | 3846.1 | 2.597 | 8.663e-06 | 0.007874 | 1 |
+| fine-cruciform-pec-3 | H3 | 78,153 | 1 | 1655.33 | 4904.59 | 9530.7 | 8.745 | 1.011e-05 | 0.01896 | 2 |
+| fine-cruise-pec-1.5 | H5 | 34,176 | 1 | 434.64 | 1379.30 | 2963.6 | 1.982 | 1.109e-05 | 0.00925 | 1 |
+| fine-cruise-pec-3 | H5 | 69,375 | 1 | 1684.51 | 5573.95 | 8689.1 | 8.275 | 1.165e-05 | 0.02462 | 1 |
+| fine-canards-body-1.5 | H3 | 41,656 | 1 | 613.29 | 1939.80 | 2481.5 | 1.174 | 1.21e-05 | 0.05349 | 1 |
+| fine-canards-all-1.5 | H3 | 52,920 | 1 | 736.81 | 2413.16 | 3729.4 | 1.960 | 1.13e-05 | 0.05358 | 1 |
+| fine-cruise-body-1.5 | H2 | 55,953 | 1 | 750.85 | 2506.64 | 3823.4 | 2.050 | 1.353e-05 | 0.07359 | 1 |
+| fine-cruise-all-1.5 | H2 | 69,684 | 1 | 958.59 | 3290.80 | 5547.1 | 3.241 | 1.169e-05 | 0.07692 | 1 |
+
+### Against supplied controls
+
+| Test | Control | ≥−40 | ≤1 dB % | >3 dB | Worst dB | Below −40 | Crossed −40 | Total misses | Complex |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fine-canards-pec-1.5 | 27,366 currents | 1,447 | 99.171 | 0 | 2.7892 | 1 | 0 | 0 | 0.0037297 |
+| fine-canards-pec-3 | 42,720 currents | 1,442 | 98.960 | 0 | 2.3393 | 6 | 2 | 2 | 0.0029332 |
+| fine-codex-pec-1.5 | 22,044 currents | 1,446 | 100.000 | 0 | 0.51916 | 2 | 0 | 0 | 0.0032313 |
+| fine-codex-pec-3 | 34,872 currents | 1,426 | 99.088 | 0 | 2.6309 | 22 | 0 | 0 | 0.0081832 |
+| fine-cruciform-pec-1.5 | 43,932 currents | 1,446 | 98.479 | 0 | 2.6436 | 2 | 1 | 1 | 0.0034285 |
+| fine-cruciform-pec-3 | 64,938 currents | 1,441 | 97.432 | 1 | 3.7631 | 7 | 2 | 3 | 0.0048436 |
+| fine-cruise-pec-1.5 | 34,644 currents | 1,447 | 99.862 | 0 | 1.4553 | 1 | 0 | 0 | 0.0035132 |
+| fine-cruise-pec-3 | 51,180 currents | 1,444 | 99.100 | 1 | 3.7161 | 4 | 0 | 1 | 0.0048402 |
+| fine-canards-body-1.5 | 31,612 currents | 1,448 | 99.033 | 0 | 2.104 | 0 | 0 | 0 | 0.0054682 |
+| fine-canards-all-1.5 | 40,896 currents | 1,447 | 98.825 | 1 | 3.3433 | 1 | 1 | 2 | 0.0066523 |
+| fine-cruise-body-1.5 | 38,348 currents | 1,448 | 99.240 | 0 | 2.2745 | 0 | 0 | 0 | 0.010048 |
+| fine-cruise-all-1.5 | 49,512 currents | 1,447 | 99.378 | 0 | 2.4855 | 1 | 0 | 0 | 0.0085062 |
+| All PEC | supplied | 11,539 | 99.012 | 2 | 3.7631 | 45 | 5 | 7 | 0.0081832 |
+| All Coated | supplied | 5,790 | 99.119 | 1 | 3.3433 | 2 | 1 | 2 | 0.010048 |
+| All cases | supplied | 17,329 | 99.048 | 3 | 3.7631 | 47 | 6 | 9 | 0.010048 |
 
 ## Same input on both platforms
 
@@ -123,4 +167,5 @@ To import CI measurements, save each timing-step log including all `FW_VEH` line
 
 ~~~sh
 python -m checks.vehicle_archive review 164733678927 164733678931 164733678933 164733678992 164733679026 164733679085
+python -m checks.vehicle_archive fine 164736731554 164736731569 164736731743 164736731753 164736731759 164736731808
 ~~~

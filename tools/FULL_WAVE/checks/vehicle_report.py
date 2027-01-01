@@ -68,10 +68,13 @@ def review_lines(group,rows,data,ref,misses,scores):
         out.append(line(name,f"{rows[name]['reference_dof']:,} currents",s))
         limits['PEC' if CONTROLS[key][1]=='pec' else 'Coated'].append(s)
     if group in ('review','fine') and len(out)==len(CONTROLS):
+        all_cases = []
         for label,expected in [('PEC',11539),('Coated',5790)]:
             summary = combine(limits[label])
             require(summary['strong']==expected,'Check the absolute floor and channel order')
-            out.append(line('All '+label,'finer control',summary))
+            all_cases.append(summary)
+            out.append(line('All '+label,'supplied',summary))
+        out.append(line('All cases','supplied',combine(all_cases)))
     return out
 
 
@@ -197,8 +200,9 @@ def report(groups,root):
         'are rotated from (x,y,z) to (y,z,x) to match the tab. The public GRIM archive uses '
         'ascending azimuth. Both vertical signs cancel in VV. Surface impedance is 1.4 + 65j Ω. '
         'For body-only cases, faces with a vertex beyond the polygonal barrel by more than '
-        '0.1 mm are bare. All reference solutions are finer numerical controls, with their own '
-        'geometry and discretization uncertainty.',
+        '0.1 mm are bare. The reference solutions are the review’s high-resolution numerical '
+        'controls. Some of the new meshes have more currents than these controls. Geometry and '
+        'discretization uncertainty remain on both sides of the comparison.',
         '',
         'Use the four CAD files unchanged in these comparisons. The initial grid requests '
         '0.115 wavelengths at 1.5 GHz and 0.154 at 3 GHz with edge grading 0.50. The second '

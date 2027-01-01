@@ -7804,3 +7804,16 @@ comparisons. The new checks run with `python -m checks.vehicle_report`.
 `git diff --exit-code e1b9fb5 -- fullwave native bundle.py` confirms
 the implementation is unchanged. Continue only the requested grids
 and handoff.
+
+## Complete the supplied reference comparisons
+
+`python -m checks.vehicle_runs fine` on the pinned drawings produced
+twelve additional complete Windows sweeps with all four channels.
+[VEHICLES](results/VEHICLES.md) and [the miss list](results/vehicle_misses.csv)
+use both reference channels at every angle. The fixed fine pass
+has 99.048% within 1 dB above or at −40 dBsm. Two PEC and one
+fully coated samples exceed 3 dB. Five bare and one fully coated
+samples cross the floor from below. Total 9 in 17,376 compared
+with 24 initially. Finer discretization does not certify every look.
+All controls, digest checks and RcsGrid reads pass. The asymmetric
+and physical layer grids stay separate from these counts.
