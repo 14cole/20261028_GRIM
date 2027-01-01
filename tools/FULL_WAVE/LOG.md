@@ -6867,3 +6867,20 @@ CPU seconds and the autocorrelations 0.434. The earlier charge
 basis and vector convolutions took 90.427 and 4.742. Next
 challenge both the first-order term and the correction on
 shapes without a uniform static interior field.
+
+## Bound weak prism errors against independent volume integrals
+
+[Three rotated boxes](results/WEAK_BOXES.md) use contrasts
+down to 1e−8 times 1−0.2j in ε or μ. Keep the exact first
+variation. Compute the second with a static face integral
+at kD = 2e−8 or independent displacement quadrature up to
+kD = 0.46, with D the box diagonal. Bound the remaining
+series by a geometric sum. At the smallest electrical size
+the worst weak errors were 54.304 dB ordinarily, 24.521
+with tighter iteration and 54.304 with the mean correction
+alone. With both they fell to 0.0029609 dB, or 0.19326
+including the allowance. Through the finite-size trials the
+combined maximum with allowance was 0.055866 dB. Comparison
+orders and high-water marks are in the table. Next install
+the combined method for weak uniform regions. Limit the
+surface cost and preserve user-selected surface algorithms.
