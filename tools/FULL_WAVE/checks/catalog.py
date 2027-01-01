@@ -24,6 +24,7 @@ GROUPS = [
         'EQUAL':'Baseline mesh sensitivity and the fastest runs at common error targets',
         'ROCKET':'Earlier timings and the three common rocket controls',
         'GEOMETRY':'Distances in both directions and misplaced seams on remeshed surfaces',
+        'LOCAL':'Local geometry refinement versus full original sheet solves',
         'CHALLENGE':'Awkward input meshes, independent exteriors, orientation and refusals',
         'MERIDIANS':'GHOST checks on a duct, thin disk, coatings and material junctions',
         'GAPS':'Independent vector multipole translations between two spheres',

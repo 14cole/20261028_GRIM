@@ -4284,3 +4284,17 @@ The geometry test includes a shallow cap, a failed mesh builder,
 sampling limits and cancellation. Catalog passed. Next compare
 the resulting fields against dense factors on the input triangles.
 Operator and frequency replays are running.
+
+## Separate geometric fit from current resolution on the controlled sheets
+
+Add `checks.geometry_cut` to solve on all input faces of the
+four displaced sheets, without automatic meshing or symmetry
+and with a double factor. For each of three coarser mesh profiles
+compare the delivered local sizing with a trial that pins vertices
+as well. `checks.geometry_report` will also rescore the unmodified
+remeshes against this control and check every recorded discrepancy.
+The reference path worked on a smaller two-material grid with
+all polarizations. It has discretization error of its own.
+Catalog passed. Operator trials are comparing matrix and field
+reuse over the same frequency grid. Next assemble a short review
+command that can verify the key published comparisons offline.
