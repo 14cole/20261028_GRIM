@@ -42,7 +42,10 @@ jobs:
         run: python -m unittest checks.long -v
       - name: Validate archived controls and local links
         if: success() || failure()
-        run: python -m checks.catalog --check
+        run: |
+          python -m checks.catalog --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m checks.audit
       - name: Install pinned compiler for reproducibility check
         run: python -m pip install ziglang==0.13.0
       - name: Compare both libraries byte for byte

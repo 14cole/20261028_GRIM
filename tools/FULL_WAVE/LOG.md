@@ -4337,3 +4337,22 @@ reports with no differences. Added separate sharp and loaded
 repeats to the queue and kept the original measurements. The first
 two layered fin controls are complete. Next make the field and
 error audit independent of the development scratch files.
+
+## Verify the principal field tables from a clean checkout
+
+Stored the original complex fixture, external and automatic fields
+for all nineteen family cases. Added `python -m checks.audit` and
+the [acceptance table](results/ACCEPTANCE.md). No solver imports
+or calls to the scoring routines used for the original reports.
+The first pass matched 93,424 complex samples in 120 original
+comparisons. Another 29 check sensitivity to the controls.
+Of the 27,303 family samples through −40 dB, 27,292 were within
+1 dB, all within 3 dB. Six weaker returns were over 3 dB.
+Matched settings on the finned body must equal or beat all six
+scores on both controls. This is independent arithmetic on
+stored fields and does not establish their physical accuracy.
+
+Linux passed with the installed NumPy and the later build in
+scratch/versions. Catalog passed. Include the offline check in
+Windows CI. Next finish the larger laminate controls and use
+the measured assembly and factor costs to target the longest jobs.

@@ -8,6 +8,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 
 ## External controls and the comparison solver
 
+* [Offline check of the headline comparisons](ACCEPTANCE.md) — Rescore the main comparisons offline from retained complex amplitudes.
 * [Supplied sphere, can, disk and spindle](FAMILY.md) — Sphere series, round-body controls and the external dense solver.
 * [Austin RCS Benchmark Suite](AUSTIN.md) — Published computations and measured RCS, separated by source.
 * [Aircraft holdouts](PRIME.md) — UT Austin metal, resin and open-duct aircraft holdouts.

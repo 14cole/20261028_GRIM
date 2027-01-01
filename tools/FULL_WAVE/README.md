@@ -593,6 +593,12 @@ python -m unittest discover -s checks -t . -p "test*.py" -v
 python -m unittest checks.long -v
 ```
 
+To check the main comparison tables without a numerical solve, run
+`python -m checks.audit`. This replays the saved complex amplitudes
+with NumPy and verifies the [summary](results/ACCEPTANCE.md).
+`python -m checks.catalog --check` also checks the evidence index,
+local links and record formats.
+
 The distributed binaries suffice for these commands. To verify a build,
 put Zig 0.13.0 on PATH or install it in a separate build environment.
 
