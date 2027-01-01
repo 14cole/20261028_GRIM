@@ -9,7 +9,7 @@ import numpy as np
 from fullwave.hierarchy import Budget,Hierarchy,Piece,Settings
 from fullwave.direct import Stats
 from fullwave.disk import Files,Spool
-from . import defect
+from fullwave import correction as defect
 from .defect_trial import active
 
 

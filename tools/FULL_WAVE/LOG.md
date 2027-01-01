@@ -3357,3 +3357,23 @@ and index check passed. The stable-order PEC runs are under way.
 [Windows 084f40f](https://github.com/14cole/20261028_GRIM/actions/runs/53072260297)
 passed including nonmatching element tests. Next expose the corrected
 inverse as an explicitly selected option with full operator checks.
+
+## Opt-in correction against the retained operator
+
+Added `factor_tolerance` for explicit hierarchical algorithms. The
+solver checks every row of the original strip representation per
+solved column, plus the independent projection. Plans account for
+the retained operator workspace and extra vectors. Keep the ordinary
+time forecast with a note about extra products. Refuse double precision,
+out-of-range thresholds or combination with join compression. The
+[measurements](results/DEFECT.md) favor this as an option, especially
+in RAM. There is no change to the default inverse.
+
+All 13 checks in `python -m unittest checks.test_correction
+checks.test_defect checks.test_sector_batch checks.test_factor_store -v`
+passed, as did `checks.test_standalone` and the archive checks.
+Short one-thread tests shared the CPU with the first default runs.
+[Windows 813f1d3](https://github.com/14cole/20261028_GRIM/actions/runs/53072822224)
+passed the new frequency tests. Next continue analyzing the default
+and alternate PEC sweeps. Keep the projected grouping trial private
+until the disk measurements are available.

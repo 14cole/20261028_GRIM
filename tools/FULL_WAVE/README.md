@@ -401,6 +401,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `smooth_rings` | False by default. Interpret complete regular rings as sampled circles. Requires in-memory cyclic symmetry and the same law around every strip. |
 | `memory_gb`, `scratch_dir` | RAM budget in decimal GB. Set a directory on a local drive for temporary factors. Use `algorithm: hierarchical` with scratch for compressed pieces. Always check the plan first. |
 | `precision` | `auto`, `double`, or `mixed`. Dense mixed LU checks and corrects solutions using the original double matrix. Compressed single factors have a separate projected residual test. |
+| `factor_tolerance` | Optional looser factor with iterative current correction against the retained hierarchical matrix. See [the sweeps](results/DEFECT.md). |
 | `rank_tolerance`, `leaf_size` | Local hierarchical approximation and subdivision controls. Tighter rank tolerances increase memory demand. The tolerance does not control RCS error. |
 | `symmetry`, `align`, `fit` | Enable or disable symmetry, a stable geometry frame and CAD chord correction. Set `weld_m` for an explicit absolute vertex tolerance in meters. |
 | `gap_refine` | True by default. Look for close facing portions of the outer skin, refine near curved gaps and limit fitting motion. Inspect the optional `clearance` report. Open sheets and regular ring meshes use separate mesh rules. |
@@ -643,6 +644,20 @@ projections, memory skips and the largest local relative error.
 The [sector replays](results/RESPONSE.md) check the current residual
 on every row. Always compare the far fields with a run on the same
 mesh with the option off before relying on it in a new problem.
+
+Use `factor_tolerance` to try a less expensive inverse and correct the
+currents on the original compressed matrix. For example, add
+`"factor_tolerance": 0.03` to an in-memory `"algorithm": "symmetric"`
+job with a scalar impedance. The range is 0.0002 to 0.03. This also
+works with `axial` and `hierarchical`. Choose auto or mixed precision,
+`rank_tolerance` of at least 0.000005 and `compress_joins=false`.
+The default leaves this off. Leave `rank_tolerance` unchanged for a
+same-mesh comparison. A larger factor tolerance only relaxes the
+inverse. It can make the corrections fail, in which case the solver
+stops. Inspect `hierarchy.current_correction` for errors before and
+after correction. See [the dense controls](results/DEFECT.md).
+Keeping the original strips live costs memory. Additional operator
+products can slow a disk run. The time estimate uses ordinary factors.
 
 The [10 GHz impedance test](results/LARGE_SKIN.md) includes the raw
 complex fields, peak RAM, temporary disk and timings by stage. It

@@ -1253,6 +1253,38 @@ Skip it if this would cause a new transfer to disk. The error is
 measured on B before applying the inverse. A poorly conditioned
 descendant can amplify it. The direct row checks are still needed.
 
+The separate option `factor_tolerance` keeps the original compressed
+operator A until every source in a symmetry sector has been solved.
+Use a private set of factors for B. For each off-diagonal strip Q V,
+drop trailing rows of V with total Frobenius norm at most half the
+factor tolerance times ‖V‖. Always keep at least one row and use the
+matching columns of Q. Apply the factor tolerance to subsequent joins
+of B. Leave dense near interactions intact in A. With x initially
+zero, iterate
+
+~~~text
+x ← x + B⁻¹ (b − A x).
+~~~
+
+Use double precision for x and the subtraction and complex single
+precision for the operator product. Include every row of A. Test the
+two-norm of the defect relative to b separately in every column.
+After the initial substitution allow up to four corrections. Refuse
+if any column fails the larger of 2e−6 and 0.08 times `rank_tolerance`.
+Also require the original independently integrated projection. These
+checks test different errors. The full product uses compressed
+interactions and the projection samples uncompressed interactions.
+Neither tests geometry or current basis error.
+
+The memory estimate adds the largest estimated sector in RAM, or an
+extra strip read for disk, plus a residual workspace. The allocator
+checks actual strip widths, including temporary copies when a shorter
+reader overlaps a disk transfer. The [sector trial](results/STATIONARY.md)
+compares a reaction correction with explicit current corrections.
+The [sweep study](results/DEFECT.md) found speedups in memory at 3
+and 4 GHz. With packed disk storage, repeated operator reads could
+cost more than the saved factorization work.
+
 The sparse row permutations use signed lifts. Dense complex products
 inside the hierarchy use SciPy's BLAS, with strides checked before
 calling its Cython entry points. This avoids switching between the two

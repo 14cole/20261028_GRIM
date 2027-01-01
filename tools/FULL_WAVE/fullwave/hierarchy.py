@@ -104,6 +104,8 @@ class Budget:
         return factor
 
     def finish_factor(self,factor):
+        if hasattr(factor,'release_matrix'):
+            factor.release_matrix()
         if self.store is not None:
             log = self.factor_disk
             log['bytes'] += self.store.size
@@ -156,6 +158,7 @@ class Settings:
     pack_scratch: bool = False
     regional: bool = False
     compress_joins: bool = False
+    factor_tolerance: float | None = None
 
     def store(self,a,*,diagonal=False):
         if a is None:
@@ -664,6 +667,12 @@ class Hierarchy:
     def factor(self,stats,cancel):
         if self.current is not None:
             raise ValueError("Incomplete hierarchy")
+        if self.cfg.factor_tolerance is not None:
+            from .correction import prepare
+            return prepare(self,stats,cancel,self.cfg.factor_tolerance,Hierarchy._factor)
+        return self._factor(stats,cancel)
+
+    def _factor(self,stats,cancel):
         start = perf_counter()
         self.cfg.budget.start_factor(self.cfg.spool)
         profile = self.cfg.budget.profile = FactorProfile(self.root,stats)
@@ -711,7 +720,7 @@ class Hierarchy:
 
 
 def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False,*,axial_rows=0,
-         symmetric=False,pack_scratch=False):
+         symmetric=False,pack_scratch=False,factor_tolerance=None):
     dtype = np.complex128 if precision=='double' or tolerance<2.e-6 else np.complex64
     item = np.dtype(dtype).itemsize
     peak = max(sizes)
@@ -756,7 +765,16 @@ def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False,*,axia
         disk = int(1.02*min(full,1.65*storage))+1048576
         storage = max(sizes_est)
     temp = item*max(2*min(peak,leaf)**2,3*max(leaves)*peak)
-    estimate = int(max(reserved+(0 if spill else storage),fact+storage+temp,solve+storage))
+    # With a checked inverse the factorization cannot consume the accurate
+    # operator in place. Allow an extra matrix in the largest sector, or
+    # one additional strip transfer with spill. Charge the actual readers
+    # and residual workspaces through Budget.need at run time.
+    source = corrections = 0
+    if factor_tolerance is not None:
+        source = int(item*max(leaves)*math.ceil(peak/2) if spill else max(sizes_est))
+        corrections = 64*peak*min(128,4*chunk)
+    estimate = int(max(reserved+(0 if spill else storage),fact+storage+temp+source,
+                       solve+storage+source+corrections))
     result = dict(reserve=reserved,allocate=limit-reserved,estimate=estimate,
                   factor_allocate=limit-fact,solve_allocate=limit-solve,
                   dtype=np.dtype(dtype).name,leaf=leaf,tolerance=tolerance,
@@ -769,12 +787,15 @@ def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False,*,axia
         largest = max(leaves)
         result['minimum_with_disk'] = int(max(
             reserved+item*3*largest*math.ceil(peak/2),
-            fact+temp+item*largest*largest,solve+item*largest*largest))
+            fact+temp+item*largest*largest+source,solve+item*largest*largest+source+corrections))
         result['estimate'] = max(estimate,result['minimum_with_disk'])
     if axial_rows:
         result.update(axial=True,depth=depth,symmetric=symmetric)
     if pack_scratch:
         result['pack_scratch'] = True
+    if factor_tolerance is not None:
+        result.update(factor_tolerance=factor_tolerance,retained_operator_work_bytes=source,
+                      correction_work_bytes=corrections)
     return result
 
 
@@ -806,7 +827,8 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
     pos[raw] = np.arange(len(raw))
     cfg = Settings(np.dtype(config['dtype']),config['tolerance'],config['leaf'],96,
                    Budget(config['allocate']),cancel,Spool(files,config['disk']) if files else None,
-                   pack_scratch=config.get('pack_scratch',False))
+                   pack_scratch=config.get('pack_scratch',False),
+                   factor_tolerance=config.get('factor_tolerance'))
     out,permutations = [],[]
     for i,((row,which,sign),q) in enumerate(zip(plans,blocks)):
         check(cancel)

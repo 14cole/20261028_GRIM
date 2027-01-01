@@ -75,6 +75,7 @@ class Options:
     compress_joins: bool = False
     mirror_rings: bool = False
     bevel_ratio: float | None = None
+    factor_tolerance: float | None = None
 
     def settings(self):
         # Strings such as "false" are truthy in Python. Catch type mistakes
@@ -97,7 +98,7 @@ class Options:
             if type(value) is not int:
                 raise ValueError(f"{name} must be an integer")
         for name in ('memory_gb','miter_limit','share','rank_tolerance','scratch_gb',
-                     'spacing','grading','frequency_tolerance','near_tolerance','weld_m','bevel_ratio'):
+                     'spacing','grading','frequency_tolerance','near_tolerance','weld_m','bevel_ratio','factor_tolerance'):
             value = getattr(self,name)
             if value is None and name not in ('memory_gb','miter_limit','share','rank_tolerance'):
                 continue
@@ -109,6 +110,13 @@ class Options:
             raise ValueError("Algorithm must be auto, dense, hierarchical, axial, symmetric or cyclic")
         if self.algorithm=='cyclic' and (not self.symmetry or self.scratch_dir or self.precision=='mixed'):
             raise ValueError("Cyclic modes require symmetry and in-memory double precision")
+        if self.factor_tolerance is not None:
+            if (self.algorithm not in ('hierarchical','axial','symmetric') or self.precision=='double'
+                    or self.rank_tolerance<5.e-6 or self.compress_joins
+                    or not 2.e-4<=self.factor_tolerance<=.03):
+                raise ValueError("factor_tolerance requires a value from 0.0002 to 0.03, "
+                                 "an explicit compressed algorithm, auto or mixed precision, "
+                                 "rank_tolerance >= 5e-6 and compress_joins=false")
         if self.compress_joins and (self.algorithm!='symmetric' or self.precision=='double'
                                     or self.rank_tolerance<1.e-5):
             raise ValueError("compress_joins requires the symmetric algorithm, "
@@ -682,7 +690,11 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         hierarchy = plan_hierarchy(n,sizes,looks,options.threads,options.precision,options.rank_tolerance,
                                    options.leaf_size,budget,options.scratch_dir is not None,
                                    axial_rows=rows if requested_factor in ('axial','symmetric') else 0,
-                                   symmetric=requested_factor=='symmetric',pack_scratch=options.pack_scratch)
+                                   symmetric=requested_factor=='symmetric',pack_scratch=options.pack_scratch,
+                                   factor_tolerance=options.factor_tolerance)
+        if options.factor_tolerance is not None:
+            m.notes.append("Retaining the assembled operator for current correction. "
+                           "The time estimate assumes full-width factors. Repeated reads may cost more")
         if options.pack_scratch:
             m.notes.append("Packed off-diagonal work arrays use 24-bit components. "
                            "Disk forecast assumes ordinary storage")
@@ -941,6 +953,8 @@ def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,
                        peak_workspace=guard.peak,peak_by_phase=guard.high_water,
                        max_rank=guard.rank,low_rank_blocks=guard.compressed,
                        dense_strips=guard.dense,max_remainder=guard.remainder)
+        if hasattr(guard,'defect'):
+            summary['current_correction'] = guard.defect
         if guard.row_interpolation['attempts']:
             summary['row_interpolation'] = guard.row_interpolation
         if summary.get('compress_joins'):
@@ -1110,6 +1124,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         if policy is not None and not policy.active and progress:
             progress(f"{policy.reason}. Solving all frequencies directly.")
     if volume:
+        if opts.factor_tolerance is not None:
+            raise ValueError("factor_tolerance requires a compressed surface solve")
         if opts.bevel_ratio is not None:
             raise ValueError("Automatic bevels require homogeneous surface layers. Draw explicit volume interfaces")
         if opts.air_reference:

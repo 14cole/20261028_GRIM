@@ -6,14 +6,15 @@ import sys
 from unittest.mock import patch
 
 from fullwave.hierarchy import Budget,Hierarchy
-from . import defect,measure,tree_replay
+from fullwave import correction as defect
+from . import measure,tree_replay
 from .mesh_trace import order
 
 
 @contextmanager
 def active(tolerance,log=None):
     """Apply a trial only inside the requested benchmark."""
-    normal = Hierarchy.factor
+    normal = Hierarchy._factor
     release = Budget.finish_factor
     def prepare(self,stats,cancel):
         return defect.prepare(self,stats,cancel,tolerance,normal)
@@ -21,7 +22,6 @@ def active(tolerance,log=None):
         if isinstance(f,defect.Inverse):
             if log is not None:
                 log.update(f.log)
-            f.release_matrix()
         release(budget,f)
     with patch.object(Hierarchy,'factor',prepare),patch.object(Budget,'finish_factor',finish):
         yield

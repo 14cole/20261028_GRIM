@@ -1,6 +1,6 @@
 """Retain the assembled operator, relax the factors, then correct the currents.
 
-The test operator is the complete strip representation just before factorization.
+The residual operator is the complete strip representation just before factorization.
 No self or near terms are removed in the residual. Its independent check against
 the directly integrated projection lives in Hierarchy.solve.
 """
@@ -11,10 +11,10 @@ from dataclasses import replace
 from time import perf_counter
 import numpy as np
 
-from fullwave.blocked import product
-from fullwave.disk import Stored
-from fullwave.hierarchy import Piece,_array,_memory,_release
-from fullwave.topology import check
+from .blocked import product
+from .disk import Stored
+from .hierarchy import Piece,_array,_memory,_release
+from .topology import check
 
 
 class Borrowed(Stored):
