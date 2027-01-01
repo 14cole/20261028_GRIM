@@ -3551,3 +3551,24 @@ while the external resolution sweep continued. The next queue now
 includes six physical panel comparisons, with row controls before
 and after. No change to the distributed solver. Next add complete
 sweep scoring and check the other large costs.
+
+## Compress a split physical rectangle in right coordinates
+
+`checks.condense_trial` keeps the direct columns N and both
+interpolated factors L and R. The ordinary path expands L R then
+compresses [N, L R]. Test QR of the right factor and a short
+Cholesky metric from R R*. The latter minimizes expansion work.
+If C C* = R R* + δ I, then C⁻¹R is a contraction in exact
+arithmetic. Compress [N, L C] and extend its distant coefficients
+by solving on the right and applying R. Compare both single and
+double lifting with all columns in complex double, including
+the possibility of a failed rank limit. Do not use a small
+internal residual as the acceptance test.
+
+All three groups in `python -m unittest checks.test_condense -v`
+passed including deliberately ill-scaled dependent rows. On the
+live queue `scratch/jobs6a.sh` now has `tile_samples` and
+`condensed` after the CLI band check. The external comparison
+has completed the first seven rows of its mixed plan and run
+table. Next prepare the physical recompression score and review
+the disk and RAM guards with corrected substitutions.
