@@ -105,6 +105,15 @@ agreed to the last stored bit. Independent re-triangulation of the
 same box still moved a weak result by 5.1675 dB at the coarse
 minimum. Consistency under permutation cannot demonstrate accuracy.
 
+[Refinement and the independent dense solver](results/EXTERIOR.md)
+locate the discrepancy at 345° azimuth and 38° elevation, with a
+cross response near 39 μm. Relative to the finer external solve,
+survey missed by 3.1075 dB at that look despite no alert.
+Standard reduced the largest difference across the shared channels
+to 0.071688 dB. Tightening again was not monotonic. The standard
+result can be closer by chance. This matters for acceptance when
+a weak channel is itself the signal of interest.
+
 The remesher marks rims, sharp dihedrals and block seams before refinement.
 It splits long edges, collapses independent short edges subject to a link
 and orientation test, improves triangle quality by diagonal swaps, then

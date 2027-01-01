@@ -5324,3 +5324,19 @@ and 77.5 MiB for the assembly, 0.4357 s for the comparison box.
 and alignment suites. Leave air-to-air and material simplifications
 alone. Next test refinement and compare these weak looks with an
 independent external calculation.
+
+## Cross-check the weak joined-shell channels
+
+`python -m checks.exterior_report` includes all 13 runs on the
+Linux EPYC 9V74 with a low-priority worker under the shared four-core
+quota. Compare the assembly to the finest external box (pin
+`852b41e`, 6,840 unknowns, 72.3226 s and 472.0 MiB, within
+0.010537 dB of the internal tight box). Survey still missed a
+weak return by 3.1075 dB at 345° azimuth, 38° elevation without an
+alert, 3.5986 s and 81.1 MiB. Standard moved at most 0.043509
+in band or 0.071688 dB below the floor over all 144 shared
+samples, 5.5984 s and 111.4 MiB. Fine and tight did not improve
+the worst weak return. Preserve the miss in the public support
+table. Next finish the whole-solve CPU comparison and test the
+cached selections, sector projection and electric/magnetic pairing
+in the same process against the original path.

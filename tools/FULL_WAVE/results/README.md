@@ -23,6 +23,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Common finned-body comparison](ROCKET.md) — Earlier timings and the three common rocket controls.
 * [Geometry changes between input and solution mesh](GEOMETRY.md) — Distances in both directions and misplaced seams on remeshed surfaces.
 * [Metal contacts in a shuffled STL](ORDERING.md) — Shuffled and labeled contacts, sealed cavities and equal exteriors.
+* [Rotated metal shell and solid box](EXTERIOR.md) — Joined PEC shell and solid envelope against the independent dense solver.
 * [Geometry challenge](CHALLENGE.md) — Awkward input meshes, independent exteriors, orientation and refusals.
 * [Independent meridian controls](MERIDIANS.md) — GHOST checks on a duct, thin disk, coatings and material junctions.
 * [Narrow gaps with four polarizations](GAPS.md) — Independent vector multipole translations between two spheres.
