@@ -4824,3 +4824,19 @@ a fresh extraction worked. Earlier Windows runs 53103110613,
 53102550665 and 53102087613 passed. Next record the large restart
 check and extend the comparisons. The fine bevel is still assembling.
 Short tests ran with one lower-priority process.
+
+## Stop and restore a direct two-grid sweep
+
+`python -m checks.restart >results/restart.jsonl` then
+`python -m checks.restart_report` recorded six CLI outcomes.
+Linux AMD EPYC 9V74, four cores. The direct run used 55.765 s
+and 120.6 MiB. The restart after five completed frequencies used
+49.753 s and 120.9 MiB. A full cache hit took 0.142 s and
+98.5 MiB. All 142,560 complex samples and both change arrays
+matched the uninterrupted result exactly after GRIM loading.
+The two meshes differed by up to 0.4312 dB through the floor
+and by 0.06047 dB for weaker nonzero samples. Cancellation
+at fine-grid preflight took 0.00110 s. A misplaced file was
+rejected and the old output survived. See results/RESTART.md
+for the error definitions. Next examine hot loops while the
+fine coating reference is assembling.

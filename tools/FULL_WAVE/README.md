@@ -125,6 +125,12 @@ and `frequency_tolerance` cannot be used with resume. Direct
 frequencies with angular interpolation, verification, volume media
 or a shared band mesh are supported.
 
+The [restart check](results/RESTART.md) cancels a verified sweep,
+loads the first five finished frequencies and fills the remaining
+ones. It checks every complex field and both refinement arrays
+against a direct run. It also replaces one checkpoint with a valid
+file for another frequency to test the refusal path.
+
 ### Portable copy
 
 To send the solver to a machine without GRIM, run `python bundle.py`
