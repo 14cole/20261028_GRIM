@@ -6049,3 +6049,18 @@ the crease moved 7.062 dB. The geometry alarm missed 44 in-band
 errors above 3 dB on the light crease mesh. Even exact agreement of
 the shape samples would not settle current resolution. The next
 check solves on all input triangles and measures local retries.
+
+## Average source and test cubes and check energy against the series
+
+`python -m checks.pulse_report` checks singular cubature at 120
+ordered displacements and all four channels in 40 coarse runs.
+The largest tensor change at order eight from order sixteen was
+1.594e−12. The two-cell Galerkin rule almost eliminated the power
+imbalance on a magnetic sphere but worsened some deep minima.
+The dielectric case with real relative permittivity 3.75 at ka 1.48
+still missed by 22.624 dB with a measured relative power defect
+of 1.7e−8. Keep the shipped collocation rule pending the standard
+and fine grids. Windows job 164537844968 at `e0abbbe` passed 533
+quick, 11 long and 68 older-wheel tests plus both builds. Next
+measure the memory and CPU cost of reflecting the Fourier tensor
+from a single octant.

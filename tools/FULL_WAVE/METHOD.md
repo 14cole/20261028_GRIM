@@ -1275,6 +1275,27 @@ including slower cases. The maximum change in any of the six
 complete packaged sweeps was 3.075e−15 of the original peak. This
 tests the algorithm change independently of the volume resolution.
 
+The [pulse Galerkin trial](results/PULSE.md) also averages the
+receiver over a cube. At separation n measured in cell widths
+this replaces the point Green function G by its convolution A
+with ∏ᵢ max(0,1−|xᵢ|). Evaluate (kd)² A I + ∇∇A and −j kd ∇A by
+moving derivatives onto the weights. The second derivative of
+one factor is δ(x+1) − 2δ(x) + δ(x−1). Use Duffy maps to include
+the singular contribution to the face and volume quadratures.
+The scalar Helmholtz equation gives trace 2(kd)² A − δₙ₀.
+At offsets beyond three cells multiply the point kernel by the
+angular mean of the two pulse form factors through fourth order.
+A second trial changes just the part of the operator associated
+with radiated power, keeping the original reactive interaction.
+
+For the lossless magnetic sphere with ten cells across the diameter
+and k₀a = 1.48, the double integration reduced the power imbalance
+from 0.00523 to 3.42e−8, while the maximum in-band difference from
+the exact field increased from 5.0485 to 5.5603 dB. The version
+changing only the radiation term reached 5.1271 dB. For the denser
+dielectric even a power imbalance of 1.7e−8 accompanied 22.624 dB
+error. Do not choose the kernel by energy agreement alone.
+
 For NPZ laws read the coordinate and property headers before
 allocating any field. Require the payload size to match the product
 of dimensions and item size. Reserve real double coordinates and
