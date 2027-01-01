@@ -4910,3 +4910,15 @@ The nearly matched solid at fine resolution still missed by 1.531 dB,
 30.7% in complex amplitude, in 70.667 s and 822.7 MiB. See the full
 CSV including the exploratory 3.688 dB failure. Next score the large
 beveled coating, the early memory refusal and warning calibration.
+
+## Third resolution for the beveled finned coating
+
+`python -m checks.bevel_report --larger --fine --collect` archived
+all four channels. Rescoring without --collect agreed. Linux AMD
+EPYC 9V74, four threads, shared with lower-priority checks. At
+1.5 GHz the 201,540 current solve took 1946.813 s and 2945.3 MiB.
+Compared with standard, worst main and weak differences were
+0.71239 and 2.9414 dB. Survey versus fine still has two weak
+differences over 3 dB with worst 6.1448 dB. See results/BEVEL.md
+for changed physical terminations and independent bicone checks.
+Next verify savings from the two-pass memory check.

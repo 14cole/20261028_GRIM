@@ -80,13 +80,17 @@ Use the 100 inch rocket and all 360 equatorial azimuths. This model has no indep
 |:---|---:|---:|---:|---:|---:|---:|
 | flat-survey | 58,356 | 118.449 | 1693.2 | 1.28e-05 | 0.004833 | 2.38e-16 |
 | flat-standard | 88,896 | 247.879 | 2752.1 | 1.31e-05 | 0.001484 | 2.7e-16 |
+| flat-fine | 201,540 | 1946.813 | 2945.3 | 2.39e-05 | 0.0005112 | 1.44e-16 |
 
 | Test | Reference | Through | Within 1 dB | >3 | Worst dB | Angle and channel | Weak >3 | Weak dB | ΔF / peak |
 |:---|:---|---:|---:|---:|---:|:---|---:|---:|---:|
 | flat-survey | point-survey | 718 | 54.60% | 78 | 8.2579 | 237° HH | 2 | 12.351 | 0.04425 |
 | flat-standard | point-standard | 718 | 85.52% | 10 | 6.3651 | 46° HH | 2 | 6.7375 | 0.01987 |
+| flat-fine | flat-standard | 714 | 100.00% | 0 | 0.71239 | 178° VV | 0 | 2.9414 | 0.00539 |
 | point-standard | point-survey | 718 | 72.42% | 56 | 10.678 | 232° HH | 2 | 8.827 | 0.02833 |
 | flat-standard | flat-survey | 714 | 99.44% | 0 | 1.1919 | 132° HH | 2 | 3.2034 | 0.004357 |
+| flat-standard | flat-fine | 714 | 100.00% | 0 | 0.71239 | 178° VV | 0 | 2.9414 | 0.005393 |
+| flat-survey | flat-fine | 714 | 98.04% | 0 | 1.7959 | 48° HH | 2 | 6.1448 | 0.008624 |
 
 The sensitivity to remeshing depends on the termination. Moving from survey to standard changes 56 samples by over 3 dB through the floor on the pointed model and 0 on the flat model. The largest weak change on the flat model is 3.203 dB. Agreement between these two grids cannot determine the actual shape of the ridge. Use drawings or measurements to choose it and check another resolution.
 
@@ -94,6 +98,13 @@ The sensitivity to remeshing depends on the termination. Moving from survey to s
 
 * flat-survey. Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh
 * flat-standard. Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh
+* flat-fine. Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh
+
+### Finer layer preflight
+
+Plan alone took 14.532 s at 189.9 MiB. It has no field score.
+The fine run shared the quota intermittently with one or two lower-priority single-thread checks. Compare the layer fields with the same physical termination. A weak standard-to-fine difference close to 3 dB is evidence to keep refining at those angles. The pointed trial cannot substitute for a finer flat cap.
+Predicted 201,540 currents, 7233.0 s, 4.954 GB RAM and 11.184 GB scratch.
 
 ## Repeat
 
@@ -127,6 +138,10 @@ python -c "import numpy as np; from checks.large_pec import load; np.save('scrat
   python -m checks.legacy_measure rocket 1.5 --options '{"quality":"survey","algorithm":"symmetric","threads":4,"bevel_ratio":3}' --model '{"blocks":{"*":{"minus":"pec","plus":"air","layers":[{"material":"outer","thickness_m":0.002}]}},"materials":{"outer":{"eps":[2.72,-0.08],"mu":[1.15,-0.02]}}}' --save scratch/bevel-survey-rocket-1.5.npy --compare scratch/layer-survey-rocket-1.5.npy || exit
   python -m checks.legacy_measure rocket 1.5 --options '{"quality":"standard","algorithm":"symmetric","threads":4,"bevel_ratio":3}' --model '{"blocks":{"*":{"minus":"pec","plus":"air","layers":[{"material":"outer","thickness_m":0.002}]}},"materials":{"outer":{"eps":[2.72,-0.08],"mu":[1.15,-0.02]}}}' --save scratch/bevel-standard-rocket-1.5.npy --compare scratch/layer-standard-rocket-1.5.npy || exit
 ) >results/bevel_rocket.jsonl
-python -m checks.bevel_report --larger --collect
-python -m checks.bevel_report --larger
+(
+  python -m checks.legacy_measure rocket 1.5 --options '{"quality":"fine","algorithm":"symmetric","threads":4,"bevel_ratio":3,"rank_tolerance":1e-05,"scratch_dir":"scratch","scratch_gb":24,"pack_scratch":true,"leaf_size":1536}' --model '{"blocks":{"*":{"minus":"pec","plus":"air","layers":[{"material":"outer","thickness_m":0.002}]}},"materials":{"outer":{"eps":[2.72,-0.08],"mu":[1.15,-0.02]}}}' --save scratch/bevel-fine-rocket-1.5.npy --compare scratch/bevel-standard-rocket-1.5.npy --plan || exit
+  python -m checks.legacy_measure rocket 1.5 --options '{"quality":"fine","algorithm":"symmetric","threads":4,"bevel_ratio":3,"rank_tolerance":1e-05,"scratch_dir":"scratch","scratch_gb":24,"pack_scratch":true,"leaf_size":1536}' --model '{"blocks":{"*":{"minus":"pec","plus":"air","layers":[{"material":"outer","thickness_m":0.002}]}},"materials":{"outer":{"eps":[2.72,-0.08],"mu":[1.15,-0.02]}}}' --save scratch/bevel-fine-rocket-1.5.npy --compare scratch/bevel-standard-rocket-1.5.npy || exit
+) >results/bevel_fine.jsonl
+python -m checks.bevel_report --fine --larger --collect
+python -m checks.bevel_report --fine --larger
 ~~~

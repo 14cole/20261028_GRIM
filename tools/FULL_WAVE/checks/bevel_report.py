@@ -18,6 +18,7 @@ CONES = ROOT/'bevel_cones.jsonl'
 LARGER = ROOT/'bevel_checks.jsonl'
 CONE_DATA = ROOT/'bevel_fields.csv'
 ROCKET = ROOT/'bevel_rocket.jsonl'
+FINE = ROOT/'bevel_fine.jsonl'
 ROCKET_DATA = 'bevel_rocket.csv'
 
 
@@ -194,13 +195,16 @@ def rocket(rows,w,store):
         x = fields[key] = load(key,ROCKET_DATA)
         lines.append(f"| {key} | {d['dof']:,} | {r['seconds']:.3f} | {r['peak_MiB']:.1f} | "
                      f"{d['relative_residual']:.3g} | {d['interior']['max_field']:.4g} | {abs(x[:,2:]).max():.3g} |")
-        ref = 'point-'+r['options']['quality']
+        ref = 'flat-standard' if key=='flat-fine' else 'point-'+r['options']['quality']
         errors.append(compare(w,key,ref,x,fields[ref],r))
         remarks += [f"* {key}. {a}" for a in d['alerts']]
     for shape in ('point','flat'):
         a,b = shape+'-standard',shape+'-survey'
         if a in fields and b in fields:
             errors.append(compare(w,a,b,fields[a],fields[b]))
+    if 'flat-fine' in fields:
+        errors.append(compare(w,'flat-standard','flat-fine',fields['flat-standard'],fields['flat-fine']))
+        errors.append(compare(w,'flat-survey','flat-fine',fields['flat-survey'],fields['flat-fine']))
     lines += ['',*table(),*errors,'']
     if 'flat-standard' in fields and 'flat-survey' in fields:
         flat = detail(fields['flat-standard'],fields['flat-survey'])
@@ -215,7 +219,7 @@ def rocket(rows,w,store):
     return lines+['### Rocket alerts','',*(remarks or ['None.'])]
 
 
-def write(store,cones_only,larger):
+def write(store,cones_only,larger,fine=False):
     first = read(CONES)
     extra = read(LARGER) if larger else []
     rows = first+extra
@@ -231,7 +235,29 @@ def write(store,cones_only,larger):
         if not cones_only:
             other = read(ROCKET)
             assert len(other)==2 and all(r['cpu']==rows[0]['cpu'] for r in other)
-            lines += rocket(other,w,store)
+            extras = read(FINE) if fine else []
+            if extras:
+                assert len(extras)==2 and extras[0]['case'] in ('plan','refused')
+                assert extras[1]['case'] in ('production','refused')
+                assert all(a['options']['quality']=='fine' and a['cpu']==rows[0]['cpu'] for a in extras)
+            lines += rocket(other+extras[1:],w,store)
+            if extras:
+                p = extras[0]
+                lines += ['','### Finer layer preflight','',
+                          f"Plan alone took {p['seconds']:.3f} s at {p['peak_MiB']:.1f} MiB. "
+                          'It has no field score.']
+                lines += ['The fine run shared the quota intermittently with one or two '
+                          'lower-priority single-thread checks. Compare the layer fields '
+                          'with the same physical termination. A weak standard-to-fine '
+                          'difference close to 3 dB is evidence to keep refining at those '
+                          'angles. The pointed trial cannot substitute for a finer flat cap.']
+                if p['case']=='plan':
+                    d, = p['plans']
+                    lines += [f"Predicted {d['dof']:,} currents, {d['estimated_seconds']:.1f} s, "
+                              f"{d['estimated_bytes']/1.e9:.3f} GB RAM and "
+                              f"{d['estimated_disk_bytes']/1.e9:.3f} GB scratch."]
+                else:
+                    lines += [p['reason']]
     lines += ['','## Repeat','',
         'Use the full GRIM checkout. The final command rescores the retained fields.','',
         '~~~bash','mkdir -p scratch','export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4',
@@ -243,7 +269,10 @@ def write(store,cones_only,larger):
                   "np.save('scratch/layer-survey-rocket-1.5.npy',load('layer-survey-rocket-1.5','cut_fields.csv')); "
                   "np.save('scratch/layer-standard-rocket-1.5.npy',load('standard','mesh_layer_fields.csv'))\"",
                   '(',*['  '+command(r)+' || exit' for r in other],') >'+str(ROCKET)]
+        if fine:
+            lines += ['(',*['  '+command(r)+' || exit' for r in extras],') >'+str(FINE)]
     cmd = 'python -m checks.bevel_report'+(' --cones-only' if cones_only else '')
+    cmd += ' --fine' if fine else ''
     cmd += ' --larger' if larger else ''
     lines += [cmd+' --collect',cmd,'~~~','']
     (ROOT/'BEVEL.md').write_text('\n'.join(lines),encoding='utf8')
@@ -254,4 +283,5 @@ if __name__=='__main__':
     p.add_argument('--collect',action='store_true',dest='store')
     p.add_argument('--cones-only',action='store_true')
     p.add_argument('--larger',action='store_true')
+    p.add_argument('--fine',action='store_true')
     write(**vars(p.parse_args()))

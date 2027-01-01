@@ -1000,6 +1000,14 @@ The two finer independent point controls were within 0.272 dB of
 each other below the floor. The weak misses on the pointed 3-D model
 remain a serious limitation.
 
+On the same [finned test body](results/BEVEL.md) at 1.5 GHz, using the
+flat option with `bevel_ratio=3`, standard and fine differ by at most
+0.713 dB through the floor and 2.942 dB below it. Survey differs from
+fine by 6.145 dB below the floor. Even at standard resolution changing
+the ridge to a miter changes one through-floor look by 6.365 dB.
+These comparisons measure sensitivity. Independent truth for this
+non-axisymmetric body is unknown.
+
 The code paths are in `fullwave/boundary.py`, `regions.py`, `miter.py`, `screens.py`,
 `assembly.py` and `native/fields.c`. Use `python -m unittest
 checks.test_boundary checks.test_regions checks.test_stacks checks.test_miter
