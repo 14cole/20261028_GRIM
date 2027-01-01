@@ -151,6 +151,17 @@ Does 0.01 still keep **Full wave** right at false resonances? They were found on
 
 (1) Looks above -40 dBsm. (2) All looks, deep nulls too. So 0.01 keeps it right there, and mostly closer than 0.05 does.
 
+Bodies that are coated only in part have a remedy of their own on the coated skin, a small loss on the inner side of the coating. It stays as it is, and with 0.01 on their bare skin they stay right, too. All looks, deep nulls too:
+
+| Body and coated part | Frequency | No remedy at all | Share 0.05 | 0.01 | Against |
+|---|---|---|---|---|---|
+| Can, front half with 0.02+20j ohm | 1,243.47 MHz | 1.0%, 12.3 dB | none, 2.1 dB | none, 1.3 dB | GHOST |
+| | 1,243.58 MHz | 1.0%, 8.4 dB | none, 1.9 dB | none, 1.2 dB | GHOST |
+| Can, lids with 0.02+20j ohm | 1,175.90 MHz | none, 1.4 dB | none, 1.1 dB | none, 1.4 dB | GHOST |
+| Can, side with 0.0005+100j ohm | 1,016.77 MHz | none, 2.1 dB | none, 1.4 dB | none, 2.0 dB | GHOST |
+| Plate, 2 in thick, one half with 0.01+31j ohm | 1,483.28 MHz | 17.6%, 41.6 dB | none, 1.3 dB | none, 2.0 dB | just beside it |
+| | 1,491.68 MHz | 19.6%, 27.3 dB | none, 1.6 dB | none, 0.6 dB | just beside it |
+
 Exact round bodies through GRIM's own path, the cut along outward edges in both, share 0.05 → 0.01, all looks:
 
 | Body, bare metal | Within 1 dB | Within 3 dB | Largest miss |
