@@ -12,15 +12,11 @@
   "scripts": [
     {
       "version": "main",
-      "script": "UPD-278/ends_on_windows.py"
+      "script": "UPD-278/closed_while_tried.py"
     },
     {
       "version": "UPD-278",
-      "script": "UPD-278/ends_on_windows.py"
-    },
-    {
-      "version": "commit:b11e0766ac3a8841a2661a89564b47d86da105a7",
-      "script": "UPD-278/ends_on_windows.py"
+      "script": "UPD-278/closed_while_tried.py"
     }
   ]
 }
