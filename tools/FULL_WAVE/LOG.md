@@ -5786,3 +5786,15 @@ both independent fields. The projection tests also passed on
 both sets of Linux wheels after freezing the test matrix.
 Next run `checks.ring_cut` on the weak examples and more
 general sharp profiles and compare against GHOST.
+
+## Retest collapsed prisms after the residual refusals
+
+`python -m checks.cap_report --double` adds the four retry runs
+with double precision, tighter compression and direct angular
+sampling. All solved. The fine bicone had a maximum 0.7015 dB
+in band against GHOST. The deepest rocket case differed from
+the fine surface result by 2.6813 dB and the survey result by
+4.4148 dB in band. Both the bicone and deep rocket still raised
+a residual warning. Leave the collapsed basis experimental and
+use the explicit physical surface for beveled user geometry.
+Next check the end-to-end tensor controls and round estimates.

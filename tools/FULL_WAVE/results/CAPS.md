@@ -1,8 +1,8 @@
 # Closing a physical layer over a ridge
 
-Linux x64 on AMD EPYC 9V74 80-Core Processor, four-core quota. One process per run. t1 ran at reduced priority with a separate large baseline job. t4 uses four native and BLAS workers with brief checks sharing the host. Time includes meshing, the Maxwell solve and scoring. MiB is peak process RSS. See [the basis and checks](../METHOD.md#prisms-for-metal-backed-layers).
+Linux x64 on AMD EPYC 9V74 80-Core Processor, four-core quota. One process per run. t1 ran at reduced priority with other numerical jobs. t4 uses four native and BLAS workers with brief checks sharing the host. Time includes meshing, the Maxwell solve and scoring. MiB is peak process RSS. See [the basis and checks](../METHOD.md#prisms-for-metal-backed-layers).
 
-Use the [flat bicone and finned rocket](BEVEL.md) at 1.7 and 1.5 GHz respectively for comparisons. The number after flat counts sides of the input polygon. The smallest polygons also use minimum 144. G64 is the GHOST meridian calculation. At each of 181 polar angles test VV and HH against the smooth bicone. Rocket controls are full interface calculations in the same legacy mesh ordering on the 360-angle equator. They are mesh comparisons with no absolute truth. Larger rocket plans use current ordering. An h specifies tangential spacing in air wavelengths. That can miss waves in the layer. d is the number of intervals through 2 mm and p the exponent in the first tangential lift. The changed cells include neighbors sharing the new traces.
+Use the [flat bicone and finned rocket](BEVEL.md) at 1.7 and 1.5 GHz respectively for comparisons. The number after flat counts sides of the input polygon. The smallest polygons also use minimum 144. G64 is the GHOST meridian calculation. At each of 181 polar angles test VV and HH against the smooth bicone. Rocket controls are full interface calculations in the same legacy mesh ordering on the 360-angle equator. They are mesh comparisons with no absolute truth. Larger rocket plans use current ordering. An h specifies tangential spacing in air wavelengths. That can miss waves in the layer. d is the number of intervals through 2 mm and p the exponent in the first tangential lift. The changed cells include neighbors sharing the new traces. Double retries the four projected residual failures with double precision, a 3e−6 rank tolerance, unpacked factors and no angle interpolant. These runs check the numerical result. Thread count and machine load differ.
 
 ## Complete sweeps
 
@@ -23,6 +23,10 @@ Use the [flat bicone and finned rocket](BEVEL.md) at 1.7 and 1.5 GHz respectivel
 | flat72-standard-d2p3-t4 | 8,188 | 2,976 | 288 | 432 | 6.02 | 217.5 | 4.16e-05 | 0.02912 | 2.606e-18 |
 | flat144-standard-d1p2-t4 | 5,938 | 1,696 | 320 | 480 | 7.53 | 151.2 | 1.312e-05 | 0.01222 | 1.28e-18 |
 | flat72-fine-d1p2-t4 | 11,090 | 3,168 | 576 | 864 | 18.48 | 179.7 | 5.817e-05 | 0.02867 | 1.365e-18 |
+| flat72-fine-d2p2-t1-double | 17,428 | 6,336 | 576 | 864 | 60.41 | 410.8 | 9.785e-05 | 0.0285 | 1.357e-18 |
+| rocket1.5-h0.16-d1p2-t1-double | 24,222 | 6,920 | 400 | 624 | 100.88 | 543.6 | 2.408e-05 | 0.1611 | 4.968e-16 |
+| rocket1.5-survey-d1p2-t1-double | 46,006 | 13,144 | 528 | 816 | 222.27 | 1044.6 | 3.215e-05 | 0.04137 | 3.198e-16 |
+| rocket1.5-survey-d2p2-t1-double | 72,296 | 26,288 | 528 | 816 | 485.34 | 1470.7 | 0.0001501 | 0.04129 | 3.206e-16 |
 
 ## Difference in field
 
@@ -45,6 +49,16 @@ Split the reference at −40 dB. ΔF is the maximum complex discrepancy divided 
 | flat72-standard-d2p3-t4 | G64 | 337 | 100.00% | 0 | 0.7514 | 25 | 0 | 0.4573 | 0.01331 |
 | flat144-standard-d1p2-t4 | G64 | 337 | 98.81% | 0 | 1.1558 | 25 | 0 | 0.8065 | 0.01803 |
 | flat72-fine-d1p2-t4 | G64 | 337 | 98.22% | 0 | 1.1941 | 25 | 0 | 0.7546 | 0.01512 |
+| flat72-fine-d2p2-t1-double | G64 | 337 | 100.00% | 0 | 0.7015 | 25 | 0 | 0.4299 | 0.01069 |
+| rocket1.5-h0.16-d1p2-t1-double | survey | 714 | 85.15% | 18 | 5.1464 | 6 | 2 | 3.7477 | 0.02801 |
+| rocket1.5-h0.16-d1p2-t1-double | standard | 714 | 88.24% | 10 | 4.2019 | 6 | 2 | 3.4438 | 0.02525 |
+| rocket1.5-h0.16-d1p2-t1-double | fine | 714 | 92.72% | 6 | 3.6528 | 6 | 2 | 3.7369 | 0.02026 |
+| rocket1.5-survey-d1p2-t1-double | survey | 714 | 85.15% | 16 | 4.7897 | 6 | 2 | 3.8639 | 0.0279 |
+| rocket1.5-survey-d1p2-t1-double | standard | 714 | 88.80% | 8 | 3.9616 | 6 | 0 | 1.8440 | 0.02536 |
+| rocket1.5-survey-d1p2-t1-double | fine | 714 | 93.56% | 2 | 3.2493 | 6 | 0 | 2.2809 | 0.02009 |
+| rocket1.5-survey-d2p2-t1-double | survey | 714 | 88.24% | 12 | 4.4148 | 6 | 2 | 5.6118 | 0.02538 |
+| rocket1.5-survey-d2p2-t1-double | standard | 714 | 93.28% | 6 | 3.3937 | 6 | 0 | 2.4084 | 0.02281 |
+| rocket1.5-survey-d2p2-t1-double | fine | 714 | 95.24% | 0 | 2.6813 | 6 | 0 | 0.7760 | 0.01754 |
 
 ## Plans only
 
@@ -114,10 +128,22 @@ The elapsed time and peak RSS apply to preflight. Other numbers are estimates.
 * rocket10-h0.215-d1p2-t4. Scratch cap below 44.89 GB forecast. Compressed blocks may exceed available storage
 * rocket10-h0.215-d1p2-t4. Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes
 * rocket10-h0.215-d1p2-t4. Estimated 19.34 GB exceeds available budget 11.72 GB
+* flat72-fine-d2p2-t1-double. Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh
+* flat72-fine-d2p2-t1-double. An acute material edge opens to 11.3 degrees. Refine near the edge and check against a different mesh or independent solution
+* flat72-fine-d2p2-t1-double. Projected current residual exceeds 5e-5. Tighten the rank tolerance
+* rocket1.5-h0.16-d1p2-t1-double. Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh
+* rocket1.5-h0.16-d1p2-t1-double. An acute material edge opens to 11.7 degrees. Refine near the edge and check against a different mesh or independent solution
+* rocket1.5-h0.16-d1p2-t1-double. Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes
+* rocket1.5-h0.16-d1p2-t1-double. Exterior fields fail to cancel inside the body (maximum 0.161 times the incident field). Check mesh resolution, resonances and material interfaces
+* rocket1.5-survey-d1p2-t1-double. Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh
+* rocket1.5-survey-d1p2-t1-double. An acute material edge opens to 11.2 degrees. Refine near the edge and check against a different mesh or independent solution
+* rocket1.5-survey-d2p2-t1-double. Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh
+* rocket1.5-survey-d2p2-t1-double. An acute material edge opens to 11.2 degrees. Refine near the edge and check against a different mesh or independent solution
+* rocket1.5-survey-d2p2-t1-double. Projected current residual exceeds 5e-5. Tighten the rank tolerance
 
 ## Reproduce
 
-First regenerate [the beveled reference fields](BEVEL.md) or use their archived CSV. Raw amplitudes and diagnostics in [cap_smoke](cap_smoke.jsonl), [cap_flat](cap_flat.jsonl), [cap_rocket](cap_rocket.jsonl), [cap_plans](cap_plans.jsonl).
+First regenerate [the beveled reference fields](BEVEL.md) or use their archived CSV. Raw amplitudes and diagnostics in [cap_smoke](cap_smoke.jsonl), [cap_flat](cap_flat.jsonl), [cap_rocket](cap_rocket.jsonl), [cap_plans](cap_plans.jsonl), [cap_double](cap_double.jsonl).
 
 ~~~bash
 mkdir -p scratch
@@ -160,5 +186,12 @@ export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
   python -m checks.cap_trials rocket survey 1 2 --sides 72 --ghz 10 --plan --stable --free 0.24 --options '{"quality":"survey","bevel_ratio":3.0,"threads":4,"algorithm":"symmetric","scratch_dir":"scratch","scratch_gb":27.7,"pack_scratch":true,"rank_tolerance":3e-05,"leaf_size":2048}' || exit
   python -m checks.cap_trials rocket survey 1 2 --sides 72 --ghz 10 --plan --stable --free 0.215 --options '{"quality":"survey","bevel_ratio":3.0,"threads":4,"algorithm":"symmetric","scratch_dir":"scratch","scratch_gb":27.7,"pack_scratch":true,"rank_tolerance":3e-05,"leaf_size":2048}' || exit
 ) >results/cap_plans.jsonl
-python -m checks.cap_report --all
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+(
+  nice -n 19 python -m checks.cap_trials flat fine 2 2 --sides 72 --ghz 1.7 --options '{"quality":"fine","bevel_ratio":3.0,"threads":1,"algorithm":"symmetric","precision":"double","rank_tolerance":3e-06,"pack_scratch":false,"angular_interpolation":false}' || exit
+  nice -n 19 python -m checks.cap_trials rocket survey 1 2 --sides 72 --ghz 1.5 --free 0.16 --options '{"quality":"survey","bevel_ratio":3.0,"threads":1,"algorithm":"symmetric","scratch_dir":"scratch","scratch_gb":27.7,"pack_scratch":false,"rank_tolerance":3e-06,"leaf_size":2048,"precision":"double","angular_interpolation":false}' || exit
+  nice -n 19 python -m checks.cap_trials rocket survey 1 2 --sides 72 --ghz 1.5 --options '{"quality":"survey","bevel_ratio":3.0,"threads":1,"algorithm":"symmetric","scratch_dir":"scratch","scratch_gb":27.7,"pack_scratch":false,"rank_tolerance":3e-06,"leaf_size":2048,"precision":"double","angular_interpolation":false}' || exit
+  nice -n 19 python -m checks.cap_trials rocket survey 2 2 --sides 72 --ghz 1.5 --options '{"quality":"survey","bevel_ratio":3.0,"threads":1,"algorithm":"symmetric","scratch_dir":"scratch","scratch_gb":27.7,"pack_scratch":false,"rank_tolerance":3e-06,"leaf_size":2048,"precision":"double","angular_interpolation":false}' || exit
+) >results/cap_double.jsonl
+python -m checks.cap_report --double
 ~~~

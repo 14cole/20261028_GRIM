@@ -1775,8 +1775,14 @@ small projected residual. Increasing p to three and using two
 depth intervals cut the worst main error on the 72-sided survey
 mesh to 0.6532 dB. The effect did not transfer directly to a
 finned body. Two trial spacings lost the ridge and three graded
-solutions failed the projected residual test. This basis is
-experimental and remains outside the user solver.
+solutions failed the projected residual test. Retrying the four
+failed calculations in double precision at a tighter rank tolerance
+allowed all four solves. On the rocket the 72,296 unknown case
+still triggered a residual warning. It differed by up to 2.6813 dB
+in band and 0.7760 dB below against the fine surface control.
+Against the survey control the differences reached 4.4148 and
+5.6118 dB. Neither is an exact answer. This basis is experimental
+and remains outside the user solver.
 
 ### Coupled conductor and variable volume
 

@@ -15,7 +15,8 @@ ROOT = Path('results')
 def label(r):
     shape = ('flat'+str(r['sides']) if r['name']=='flat' else f"rocket{r['ghz']:g}")
     mode = f"h{r['free']:g}" if r['free'] else r['quality']
-    return f"{shape}-{mode}-d{r['depth']}p{r['power']}-t{r['threads']}"
+    suffix = '-double' if r['options'].get('precision')=='double' else ''
+    return f"{shape}-{mode}-d{r['depth']}p{r['power']}-t{r['threads']}"+suffix
 
 
 def cmd(r):
@@ -43,10 +44,12 @@ def rescore(rows,w):
                             int(abs(y[i,j])<.01*peak),db[i,j],abs(x[i,j]-y[i,j])])
 
 
-def write(all_cases):
+def write(all_cases,double=False):
     counts = dict(cap_smoke=3)
-    if all_cases:
+    if all_cases or double:
         counts.update(cap_flat=15,cap_rocket=5,cap_plans=4)
+    if double:
+        counts['cap_double'] = 4
     groups = {k:read(ROOT/(k+'.jsonl')) for k in counts}
     assert {k:len(a) for k,a in groups.items()}==counts
     rows = sum(groups.values(),[])
@@ -55,7 +58,7 @@ def write(all_cases):
     assert all(r['threads']==r['options']['threads'] and r['system']=='linux' for r in rows)
     lines = ['# Closing a physical layer over a ridge','',
         f'Linux x64 on {cpu}, four-core quota. One process per run. '
-        't1 ran at reduced priority with a separate large baseline job. '
+        't1 ran at reduced priority with other numerical jobs. '
         't4 uses four native and BLAS workers with brief checks sharing the host. '
         'Time includes meshing, the Maxwell solve and scoring. MiB is peak process RSS. '
         'See [the basis and checks](../METHOD.md#prisms-for-metal-backed-layers).','',
@@ -68,7 +71,10 @@ def write(all_cases):
         'Larger rocket plans use current ordering. An h specifies tangential spacing in '
         'air wavelengths. That can miss waves in the layer. '
         'd is the number of intervals through 2 mm and p the exponent in the first '
-        'tangential lift. The changed cells include neighbors sharing the new traces.','',
+        'tangential lift. The changed cells include neighbors sharing the new traces. '+
+        ('Double retries the four projected residual failures with double precision, a '
+         '3e−6 rank tolerance, unpacked factors and no angle interpolant. '
+         'These runs check the numerical result. Thread count and machine load differ.' if double else ''),'',
         '## Complete sweeps','',
         '| Test | Unknowns | Cells | Collapsed | Changed | s | MiB | Residual | Interior max | Cross m |',
         '|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
@@ -113,11 +119,13 @@ def write(all_cases):
         lines += [f'export OPENBLAS_NUM_THREADS={t} OMP_NUM_THREADS={t} MKL_NUM_THREADS={t}','(']
         lines += ['  '+('nice -n 19 ' if t==1 else '')+cmd(r)+' || exit' for r in group]
         lines += [') >results/'+key+'.jsonl']
-    lines += ['python -m checks.cap_report'+(' --all' if all_cases else ''),'~~~','']
+    lines += ['python -m checks.cap_report'+(' --double' if double else ' --all' if all_cases else ''),'~~~','']
     (ROOT/'CAPS.md').write_text('\n'.join(lines),encoding='utf8')
 
 
 if __name__=='__main__':
     p = ArgumentParser()
     p.add_argument('--all',action='store_true')
-    write(p.parse_args().all)
+    p.add_argument('--double',action='store_true')
+    opt = p.parse_args()
+    write(opt.all,opt.double)
