@@ -143,6 +143,7 @@ GROUPS = [
     }),
     ('Model decisions and numerical checks', {
         'ENRICHMENT':'Larger current spaces on fixed faces and warnings against independent fields',
+        'STAR_REFERENCE':'Analytic triaxial and asymmetric targets fitted by Maxwell fields',
         'RADIUS':'Changing a gap using separate derivatives of the electric and magnetic traces',
         'TRACTION':'Independent exterior Maxwell stress and penetrable boundary identities',
         'TRANSLATION':'Testing a translation identity on each PEC co-polar response',

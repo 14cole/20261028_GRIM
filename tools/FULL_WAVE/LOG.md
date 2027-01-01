@@ -7617,3 +7617,15 @@ eight shapes, frequencies and materials in `checks.star_cases`
 fixed through the trials. Run the order checks before considering
 a correction. The previous Windows test suite passed at 3c8bd82.
 The longer same-runner timing comparison continues.
+
+## Converge the eight smooth controls
+
+[STAR_REFERENCE](results/STAR_REFERENCE.md) compares three orders
+on each interface. Increasing degree 16 to 20 changed the complex
+fields by at most 5.218e−8 of peak. Maximum main and weak changes
+were 3.7092e−6 and 6.1702e−5 dB. The largest remaining independent
+tangential trace error was 3.4177e−5 of incident field. The
+fresh runs repeat degree 16 with separate processes and retain
+all complex fields for offline scoring. Next compare the original
+mesh, normal motion toward the input facets and a local quadratic
+fit constrained to each connected surface.
