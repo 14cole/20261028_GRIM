@@ -1635,6 +1635,25 @@ def _round_body_of(shape, units, cancel_check):
     return body
 
 
+# An edge of a round body runs around its axis: the cosine to that direction is this or more.
+_AROUND_THE_AXIS = 0.95
+
+
+def _real_edges(edges, body, triangles):
+    """The edges without those that only irregular triangles make on the skin of the round body.
+
+    ``triangles`` are those that the edges are of. Some sides between irregular ones take the whole turn of
+    the round skin, and the sides beside them next to none, which looks like a crease.
+    """
+    from GRIM_Backend.po.calculation.round_body import pieces_of
+
+    away = np.cross(body.axis, edges.middle - body.foot)
+    around = np.abs(np.einsum("ij,ij->i", edges.along, away)) >= _AROUND_THE_AXIS * np.linalg.norm(away, axis=1)
+    border = edges.skins[:, 0] != edges.skins[:, 1]
+    real = around | border | ~pieces_of(body, triangles[edges.face]).all(axis=1)
+    return _Edges(*(each[real] for each in edges[:-2]), *edges[-2:])
+
+
 def _round_body_change(body, whole, low, looks, frequencies, impedance, bounces, clock, cancel_check):
     """GHOST's field of the round body in the whole one, less what the estimate says for the same body.
 
@@ -1654,7 +1673,7 @@ def _round_body_change(body, whole, low, looks, frequencies, impedance, bounces,
         # look for what hides the skin here where it does so in the whole mesh.
         alone.free &= whole.shape.free[body.drawn]
     estimate = MeshBody(alone, bounces=bounces, part_of=whole if several else None, cancel_check=cancel_check)
-    edges = estimate.edges_at(frequencies, cancel_check)._replace(low=low)
+    edges = _real_edges(estimate.edges_at(frequencies, cancel_check), body, alone.triangles)._replace(low=low)
     estimate = estimate.fields(looks, frequencies, impedance=impedance, edges=edges,
                                cancel_check=cancel_check, report=clock.tell)
     if impedance is not None:
@@ -1768,6 +1787,8 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         body = MeshBody(shape, bounces=bounces, cancel_check=cancel_check)
         clock.begin()
         edges = body.edges_at(frequencies, cancel_check)
+        if round_body:
+            edges = _real_edges(edges, round_, shape.triangles)
         field = body.fields(directions, frequencies, impedance=impedance, edges=edges,
                             cancel_check=cancel_check, report=clock.tell)
         warnings += _count_bounces(counted, body, bounces)
