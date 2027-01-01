@@ -32,6 +32,8 @@ class Survey:
     One of each kind at a time, by the lock ``_turn`` of its class: a large mesh takes a while.
     """
 
+    outdated = False                        # whether a file was saved anew while it was read
+
     def __init__(self, *files):
         self.files, self.saved = files, last_saved(files)
         self.problem = ""
@@ -51,6 +53,7 @@ class Survey:
             pass
         except Exception as exc:        # shown, and raised again by the estimate itself
             self.problem = str(exc)
+        self.outdated = not self.is_of(*self.files)     # here, as a drive can take long to answer
 
     def is_of(self, *files):
         """Whether it read these files as they are now, not as they were before a new export."""

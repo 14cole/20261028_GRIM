@@ -3,10 +3,12 @@
 Skipped where Qt is not installed.
 """
 import contextlib
+import gc
 import io
 import json
 import os
 from pathlib import Path
+import re
 import runpy
 import shutil
 import sys
@@ -15,6 +17,7 @@ import time
 from types import SimpleNamespace
 import unittest
 from unittest import mock
+import weakref
 
 import numpy as np
 
@@ -152,7 +155,7 @@ class PoSolver(BuildFiles):
         self.choose(page.mesh, self.dir / "box.stl")
         self.assertFalse(page.error.isVisible())
         # A mesh is in inches unless something else is chosen.
-        self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.2 in")
+        self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.2 in, good past 100 GHz")
         self.assertIn("12 triangles", page.mesh_size.toolTip())
         self.assertFalse(page.mesh_hint.isVisible())
         # A mesh may be drawn any way around: the tab does not say where its nose is.
@@ -160,7 +163,7 @@ class PoSolver(BuildFiles):
                          ["0\u00b0 (+X)", "90\u00b0 (+Y)", "180\u00b0", "270\u00b0"])
         self.assertEqual(page.settings()["units"], "inches")
         page.units.setCurrentIndex(page.units.findData("meters"))
-        self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.2 m")
+        self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.2 m, good past 100 GHz")
         for text, wanted in (("", "Enter the values of the frequencies"),
                              ("3, x", "The frequencies cannot be read"), ("0", "above 0 GHz")):
             enter_samples(page.axes["frequencies_ghz"], text)
@@ -523,7 +526,7 @@ class PoSolver(BuildFiles):
         page.units.setCurrentIndex(page.units.findData("meters"))
         self.assertTrue(self.drop(self.dir / "box.stl"))
         self.assertEqual((page.mesh.path(), page.mesh_size.text()),
-                         (str(self.dir / "box.stl"), "0.4 \u00d7 1 \u00d7 0.2 m"))
+                         (str(self.dir / "box.stl"), "0.4 \u00d7 1 \u00d7 0.2 m, good past 100 GHz"))
         self.enter()
         self.solve()
         solved = page.result
@@ -863,7 +866,7 @@ class PoSolver(BuildFiles):
         page.solve_button.click()
         self.until(lambda: not page.job_is_running())
         self.assertFalse(page.error.isVisible())
-        self.assertEqual(page.mesh_size.text(), "0.8 \u00d7 2 \u00d7 0.4 m")
+        self.assertEqual(page.mesh_size.text(), "0.8 \u00d7 2 \u00d7 0.4 m, good past 100 GHz")
         self.assertTrue(Path(page.result).exists())
         # The wait is a part of the run: its entries stay, and it can be canceled.
         page.output.set_path(str(self.dir / "later.grim"))
@@ -1076,7 +1079,8 @@ class PoSolver(BuildFiles):
         coating.unlink()
         for text, wanted in ((None, "The coating file ram.csv was not found"),
                              ("frequency_hz,eps_real\n3e9,4\n", "resistance_ohm"),
-                             (RAM, "covers 2 to 4 GHz. The estimate needs 3 to 5 GHz")):
+                             ("\n".join(RAM.splitlines()[:2]), "covers 2 GHz. The run needs 3 to 5 GHz"),
+                             (RAM, "covers 2 to 4 GHz. The run needs 3 to 5 GHz")):
             if text:
                 coating.write_text(text)
             self.refused(wanted)
@@ -1432,7 +1436,7 @@ class PoSolver(BuildFiles):
         self.look()
         self.assertEqual((page.materials.colors(), shown()), (wanted, wanted))
         self.assertEqual(set(page.entries()), {
-            "mesh", "units", "flip_normals", "bounces", "round_body", "area", "materials", "looks"})
+            "mesh", "units", "flip_normals", "bounces", "round_body", "full_wave", "area", "materials", "looks"})
         page.close()
 
     def test_the_example_has_a_material_for_each_block(self):
@@ -1441,7 +1445,7 @@ class PoSolver(BuildFiles):
         for path in (*source.glob("*.exo"), *source.glob("*.csv")):
             shutil.copy(path, self.dir / path.name)
         script = runpy.run_path(str(source / "solve_headless.py"))
-        self.enter("rocket.exo", frequencies="10", azimuths="0,60,90,270")
+        self.enter("rocket.exo", frequencies="6", azimuths="0,60,90,270")
         page.units.setCurrentIndex(page.units.findData(script["UNITS"]))
         for block, material in script["MATERIALS"].items():
             if material:
@@ -1558,7 +1562,7 @@ class PoSolver(BuildFiles):
         page.mesh.editing_finished.emit()
         while page._survey.blocks is None:
             time.sleep(0.005)
-        page._with_ghost()
+        page._method_changed()
         self.assertEqual(list(page.materials.lines()), ["", "rest"])
 
     def test_entries_and_names_fit_in_the_smallest_window(self):
@@ -1702,11 +1706,40 @@ class PoSolver(BuildFiles):
         tube = np.concatenate([np.stack(part, axis=1) for part in (
             (a, a + far, b), (b, a + far, b + far), (b, 0.0 * a, a), (a + far, 0.0 * a + far, b + far))])
         write_stl(self.dir / "tube.stl", tube)
-        self.enter("tube.stl", frequencies="1, 3")
-        self.assertNotIn("round shape", self.page.mesh_hint.text())
-        enter_samples(self.page.axes["frequencies_ghz"], "3, 30")
-        # The flat sides lie up to 0.2 * (1 - cos(7.5 degrees)) = 1.7 mm below the round.
-        self.assertRegex(self.page.mesh_hint.text(), r"stand for a round shape up to about 1\d GHz\.")
+        read, going_on, far_enough = threading.Event(), threading.Event(), mesh_estimate.MeshShape.coarse_above_ghz
+
+        def wait(shape):
+            read.set()
+            going_on.wait(30)
+            return far_enough(shape)
+
+        page = self.page
+        page.units.setCurrentIndex(page.units.findData("meters"))
+        narrowest = page._entries.minimumSizeHint().width()
+        with mock.patch.object(mesh_estimate.MeshShape, "coarse_above_ghz", wait):
+            page.mesh.set_path(str(self.dir / "tube.stl"))
+            page.mesh.editing_finished.emit()
+            self.until(lambda: read.is_set() and "0.4" in page.mesh_size.text())
+            # The size is there before the shape is known.
+            self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.4 m")
+            going_on.set()
+            self.look()
+        # The flat sides lie 0.2 * (1 - cos(7.5 degrees)) = 1.71 mm below the round: 1/250 wavelength at 0.701 GHz.
+        self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.4 m, good to 0.7 GHz")
+        for frequencies, said in (("0.5, 0.7", ""), ("0.5, 0.71", "The mesh is too coarse above 0.7 GHz.")):
+            enter_samples(page.axes["frequencies_ghz"], frequencies)
+            self.assertEqual(page.mesh_hint.text(), said)
+        # The run names the same one.
+        enter_samples(page.axes["azimuths_deg"], "0, 90")
+        self.solve()
+        self.assertIn("good to 0.7 GHz", " ".join(page.runs.runs[0].checks()))
+        # The same numbers in smaller units are a smaller body, and a finer mesh.
+        for units, size in (("inches", "in, good to 27 GHz"), ("millimeters", "mm, good past 100 GHz")):
+            page.units.setCurrentIndex(page.units.findData(units))
+            self.assertEqual(page.mesh_size.text(), f"0.4 \u00d7 1 \u00d7 0.4 {size}")
+            self.assertEqual(page.mesh_hint.text(), "")
+        # A long size takes two lines, rather than make the entries wider.
+        self.assertEqual(page._entries.minimumSizeHint().width(), narrowest)
 
     def test_a_large_mesh_is_shown_without_gaps(self):
         """The view joins near corners. It leaves out no triangle that would leave a hole."""
@@ -1981,7 +2014,7 @@ class PoSolver(BuildFiles):
         self.assertEqual(Path(page.output.path()).stem, "box_po")
         self.assertNotIn("round body", names())
         # When Solve was pressed before that was known, nothing else is solved in its place.
-        page._solve(tuple(page.materials.lines()), True)
+        page._solve(tuple(page.materials.lines()), "po_ghost")
         self.assertIn("This mesh has no round body.", page.error.text())
         self.assertFalse(page.job_is_running())
         # A nose that floats in front of its tube is not left out without a word.
@@ -1993,6 +2026,193 @@ class PoSolver(BuildFiles):
         self.look()
         self.assertFalse(box_.isEnabled())
         self.assertIn("lie apart", box_.toolTip())
+
+    def test_a_mesh_that_is_saved_anew_while_it_is_read(self):
+        """An export that ends after one is back in GRIM shows as soon as the reading ends."""
+        page, mesh = self.page, self.dir / "body.stl"
+        write_stl(mesh, box((0.1, 0.3, 0.05)))
+        self.enter(mesh.name, frequencies="1")
+        old, started, release = page._survey, threading.Event(), threading.Event()
+        even = po.full_wave.even
+
+        def wait_for_export(*args):
+            started.set()
+            release.wait(30)
+            return even(*args)
+
+        with mock.patch.object(po.full_wave, "even", wait_for_export):
+            try:
+                page.full_wave.click()
+                self.until(started.is_set)
+                write_stl(self.dir / "other.stl", box((0.2, 0.4, 0.1)))
+                os.replace(self.dir / "other.stl", mesh)
+            finally:
+                release.set()
+            self.look()
+        self.assertIsNot(page._survey, old)
+        np.testing.assert_allclose(page._survey.size, (0.2, 0.4, 0.1))
+        self.assertIn("0.2 \u00d7 0.4 \u00d7 0.1", page.mesh_size.text())
+        self.assertIn(" GB", page.run_time.text())
+
+    def test_tries_only_the_method_that_is_chosen(self):
+        """So full wave tells its time soon. Its trial does not keep the shape that PO needs."""
+        page, shapes = self.page, []
+        write_stl(self.dir / "body.stl", box((0.1, 0.3, 0.05)))
+        shape_of = po.estimate_advice.shape_of
+
+        def observe(*args, **kwargs):
+            shape = shape_of(*args, **kwargs)
+            shapes.append(weakref.ref(shape))
+            return shape
+
+        page.full_wave.click()
+        enter_samples(page.axes["frequencies_ghz"], "1")
+        with mock.patch.object(po.estimate_advice, "shape_of", observe), \
+                mock.patch.object(po.estimate_advice, "measured_speed",
+                                  wraps=po.estimate_advice.measured_speed) as measure:
+            self.enter("body.stl", frequencies="1")
+            self.look()
+            survey = page._survey
+            self.assertIn(" GB", page.run_time.text())
+            self.assertEqual(measure.call_count, 0)
+            gc.collect()
+            self.assertEqual(len(shapes), 1)
+            self.assertIsNone(shapes[0]())
+            full_trials = dict(survey.full_trials)
+            self.assertTrue(full_trials)
+            for full in (False, True, False):
+                page.full_wave.click()
+                self.look()
+                self.assertIs(page._survey, survey)
+                self.assertTrue(page.run_time.text().startswith("Takes "))
+                self.assertEqual(" GB" in page.run_time.text(), full)
+                self.assertEqual((len(shapes), len(survey.speeds), measure.call_count), (2, 4, 4))
+                self.assertEqual(survey.full_trials, full_trials)
+
+    def test_another_method_while_looks_are_tried(self):
+        """It ends the trial at once, and going back tries only what is missing."""
+        page, mesh = self.page, self.dir / "body.stl"
+        write_stl(mesh, box((0.1, 0.3, 0.05)))
+        page.units.setCurrentIndex(page.units.findData("meters"))
+        enter_samples(page.axes["frequencies_ghz"], "1")
+        started, release, stopped = threading.Event(), threading.Event(), threading.Event()
+        measure, calls = po.estimate_advice.measured_speed, []
+
+        def pause(*args, **kwargs):
+            calls.append((kwargs["coated"], kwargs["bounces"]))
+            if len(calls) == 2:
+                started.set()
+                if release.wait(30) and kwargs["cancel_check"]():
+                    stopped.set()
+                    raise InterruptedError
+            return measure(*args, **kwargs)
+
+        with mock.patch.object(po.estimate_advice, "measured_speed", pause):
+            try:
+                page.mesh.set_path(str(mesh))
+                page.mesh.editing_finished.emit()
+                self.until(started.is_set)
+                page.full_wave.click()
+            finally:
+                release.set()
+            self.look()
+            self.assertTrue(stopped.is_set())
+            self.assertEqual(len(page._survey.speeds), 1)
+            self.assertIn(" GB", page.run_time.text())
+            page.full_wave.click()
+            self.look()
+            self.assertEqual(len(page._survey.speeds), 4)
+            self.assertEqual(len(calls), 5)
+            self.assertEqual(calls.count(calls[0]), 1)
+
+    def test_solves_in_full_wave(self):
+        """A check box solves the whole body in full wave. The tab says what it takes, and what it cannot."""
+        write_stl(self.dir / "body.stl", box((0.1, 0.3, 0.05)))
+        page, full = self.page, self.page.full_wave
+        name = lambda: Path(page.output.path()).stem
+        self.enter("body.stl", frequencies="1", azimuths="0:360:45")
+        page.advanced.set_bounces(2)
+        self.assertTrue(full.isEnabled() and not full.isChecked())
+        full.click()
+        self.look()
+        self.assertRegex(page.run_time.text(),
+                         r"^Takes a few seconds and 0\.\d GB of memory for 8 looks\.$")
+        self.assertEqual(name(), "body_full_wave")
+        self.assertFalse(page.advanced.button.isEnabled())
+        self.assertIsNone(page.settings()["bounces"])
+        self.solve()
+        run = page.runs.runs[0]
+        self.assertEqual((run.state, run.looks()), (po.DONE, "1 GHz, el 0\u00b0, full wave"))
+        self.assertIn("bare metal, full wave", run.tip())
+        self.assertTrue(run.record["full_wave"])
+        # GHOST's round body and full wave are never both checked.
+        page.round_body.setChecked(True)
+        self.assertEqual((full.isChecked(), page.advanced.button.isEnabled()), (False, True))
+        page.runs.use_button.click()
+        self.look()
+        self.assertEqual((full.isChecked(), page.round_body.isChecked(), page.advanced.bounces()), (True, False, 2))
+        self.reuse(run.path)                                # from the file alone
+        self.assertTrue(full.isChecked())
+        # Too much for this computer: said beside the mesh, and again when Solve is pressed.
+        enter_samples(page.axes["frequencies_ghz"], "300")
+        self.look()
+        self.assertRegex(page.mesh_hint.text(), "of memory for this body at 300 GHz.*It fits up to about")
+        self.assertEqual(page.run_time.text(), "")
+        page.solve_button.click()
+        self.assertEqual((page.error.text(), len(page.runs.runs)), (page.mesh_hint.text(), 1))
+        enter_samples(page.axes["frequencies_ghz"], "3")
+        self.look()
+        self.assertFalse(page.mesh_hint.isVisible())
+        # Coated skin takes four times the memory, and is solved as well.
+        (self.dir / "ram.csv").write_text(RAM)
+        enter_samples(page.axes["frequencies_ghz"], "60")
+        self.look()
+        told = lambda: float(re.search(r"([\d.,]+) GB", page.run_time.text() + page.mesh_hint.text())[1].replace(",", ""))
+        bare = told()
+        self.coat(self.dir / "ram.csv")
+        self.assertEqual((name(), page.run_time.text()), ("body_full_wave_ram", ""))    # not at 60 GHz
+        page.solve_button.click()
+        self.assertIn("covers 2 to 4 GHz", page.error.text())
+        (self.dir / "wide.csv").write_text(RAM.replace("4e9", "9e10"))
+        self.coat(self.dir / "wide.csv")
+        self.assertTrue(3.0 * bare < told() < 5.0 * bare, (bare, told()))
+        enter_samples(page.axes["frequencies_ghz"], "3")
+        self.look()
+        self.solve()
+        self.assertIn("metal coated as in wide.csv, full wave", page.runs.runs[-1].tip())
+        self.material("", "Metal (PEC)")
+        # A mesh that it cannot solve says why, also when Solve was pressed before that was known.
+        write_stl(self.dir / "open.stl", box()[1:])
+        self.choose(page.mesh, self.dir / "open.stl")
+        self.assertFalse(full.isEnabled() or full.isChecked())
+        self.assertIn("This mesh has holes.", full.toolTip())
+        self.assertEqual(name(), "open_po")
+        page._solve(tuple(page.materials.lines()), "full_wave")
+        self.assertRegex(page.error.text(), "This mesh has holes. Press Solve again to solve it by physical optics.")
+        self.assertFalse(page.job_is_running())
+        self.choose(page.mesh, self.dir / "body.stl")
+        self.assertTrue(full.isEnabled())
+
+    def test_frequencies_on_the_way_to_others(self):
+        """No time is told for the 0 that 0.5 begins with. With Python 3.11 an error in ``event`` would end GRIM."""
+        write_stl(self.dir / "body.stl", box((0.1, 0.3, 0.05)))
+        page = self.page
+        self.enter("body.stl", frequencies="1")
+        frequencies = page.axes["frequencies_ghz"]
+        for full in (True, False):
+            page.full_wave.setChecked(full)
+            self.look()
+            self.assertRegex(page.run_time.text(), "^Takes ")
+            for typed in ("0", "-1", "0, 1", "0:3:1", "-1e308:1e308:1e307", "1e-300", "1e200"):
+                with self.subTest(typed, full=full), mock.patch.object(sys, "excepthook") as failed:
+                    enter_samples(frequencies, typed)
+                    self.app.sendEvent(page, QEvent(QEvent.Type.WindowActivate))    # back from another window
+                    self.assertEqual(failed.call_count, 0)
+                    if full or typed not in ("1e-300", "1e200"):    # those PO solves, whatever they are good for
+                        self.assertEqual(page.run_time.text(), "")
+            enter_samples(frequencies, "0.5")
+            self.look()
+            self.assertRegex(page.run_time.text(), "^Takes ")
 
     def test_counts_azimuth_in_the_axes_of_the_mesh(self):
         page = self.page
@@ -2070,7 +2290,8 @@ class PoSolver(BuildFiles):
                 self.coat(coating)
                 page.solve_button.click()
             self.choose(page.mesh, self.dir / "long.stl")
-            self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 2 \u00d7 0.2 m")  # read beside the run
+            # Read beside the run.
+            self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 2 \u00d7 0.2 m, good past 100 GHz")
             page.solve_button.click()
             self.material("", "Metal (PEC)")
             page.output.set_path(str(self.dir / "last.grim"))

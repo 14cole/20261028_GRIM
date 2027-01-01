@@ -457,7 +457,7 @@ def feature_assembly_plan_sha256(plan: 'FeatureAssemblyPlan') -> 'str':
         digest.update(json.dumps({"one_sided": placement.get("one_sided", True)},
                                  sort_keys=True).encode("utf-8"))
         for key in (
-            "location", "aperture_normal", "roll_ref", "shadow_location", "edge_on_shadow_location"
+            "location", "aperture_normal", "roll_ref", "shadow_location", "edge_on_shadow_location", "skin_bends"
         ):
             if key not in placement:
                 continue
@@ -470,9 +470,9 @@ def feature_assembly_plan_sha256(plan: 'FeatureAssemblyPlan') -> 'str':
                 pattern_index = len(unique_patterns)
                 unique_patterns[pattern_identity] = pattern_index
                 for key in (
-                    "azimuths", "elevations", "frequencies", "amplitude"
+                    "azimuths", "elevations", "frequencies", "amplitude", "flat_skin"
                 ):
-                    if hasattr(pattern, key):
+                    if getattr(pattern, key, None) is not None:
                         update_array(
                             f"pattern:{pattern_index}:{key}", getattr(pattern, key)
                         )
@@ -2225,7 +2225,39 @@ def prepare_point_placements(
                     dtype=float,
                 )
             )
+    _follow_the_skin(points, records, profile, surface, questions)
     return points, records
+
+
+def _follow_the_skin(points, records, profile, surface, notes):
+    """Give the copies of parts that were solved in a flat skin the bends of the skin around them."""
+
+    from GRIM_Backend.assembly.calculation.skin_bends import measured_bends
+    from GRIM_Backend.assembly.line_points import Skin
+
+    of_pattern: 'dict[int, list[int]]' = {}
+    for index, point in enumerate(points):
+        if getattr(point["pattern"], "flat_skin", None) is not None:
+            of_pattern.setdefault(id(point["pattern"]), []).append(index)
+    if not of_pattern or (profile is None and not isinstance(surface, TriangleSurface)):
+        return
+    # An outline is that of a round body along y.
+    skin, turn = (Skin(surface), np.eye(3)) if profile is None else (Skin(None, np.asarray(profile, float)), CAD2AXIS)
+    files = {}
+    for chosen in of_pattern.values():
+        frequencies = np.asarray(points[chosen[0]]["pattern"].frequencies, float)
+        found = measured_bends(
+            skin,
+            *(np.stack([points[index][key] for index in chosen]) @ turn for key in ("location", "aperture_normal", "roll_ref")),
+            2.0e9 * math.pi * frequencies / C0,
+        )
+        for index, bends in zip(chosen, found):
+            if bends[1:].any():         # flat all around it otherwise
+                points[index]["skin_bends"] = bends
+                records[index]["corrected_for_skin_bend"] = True
+                files[Path(records[index]["dataset"]).name] = None
+    if files and notes is not None:
+        notes.append(RecordNote(f"Corrected for the curve of the skin: {', '.join(files)}."))
 
 
 def _library_unit_scale(units: 'str', *, label: 'str') -> 'float':
@@ -2747,7 +2779,7 @@ from GRIM_Backend.assembly.calculation.preparation import (
 from GRIM_Backend.assembly.calculation.response_checks import check_placed_responses
 from GRIM_Backend.assembly.calculation.ring_gaps import active_rings, bind_rings, open_ring, ring_record
 from GRIM_Backend.po.calculation.mesh_estimate import (
-    estimate_is_unchanged, mesh_estimate_record, nose_azimuth_of, what_is_counted,
+    estimate_is_unchanged, mesh_estimate_record, nose_azimuth_of, said_of,
 )
 
 
@@ -3036,8 +3068,7 @@ def prepare_feature_assembly(
         base_payload, estimate, sources.base.name)
     if estimate is not None:
         pre_validation_warnings.append(RecordNote(
-            f"The body response is a physical-optics estimate from the mesh {estimate.get('mesh')}, "
-            f"not a full-wave result: {what_is_counted(estimate)}. The vehicle is an estimate too."))
+            said_of(estimate) + ("" if estimate.get("full_wave") else " The vehicle is an estimate too.")))
     if estimate_unchanged and nose_azimuth is not None and not same_body_angle(
             "axis_az_deg", nose_azimuth, nose_azimuth_of(base_payload)):
         raise ValueError(
@@ -3486,6 +3517,7 @@ def _execution_plan_snapshot(plan: 'FeatureAssemblyPlan') -> 'FeatureAssemblyPla
             frozen_array(pattern.frequencies),
             frozen_array(pattern.amplitude),
             dict(pattern.channel_indices),
+            None if pattern.flat_skin is None else frozen_array(pattern.flat_skin),
         )
         pattern_copies[identity] = frozen
         return frozen

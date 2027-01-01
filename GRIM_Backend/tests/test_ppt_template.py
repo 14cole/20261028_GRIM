@@ -12,7 +12,7 @@ import tempfile
 import time
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import zipfile
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -203,18 +203,45 @@ class OpenTemplateTests(unittest.TestCase):
     def test_export_tells_if_a_title_leaves_its_box(self):
         def shape(*_place):
             made = plain()
-            made.Width, made.Height = 300.0, 36.0
-            made.TextFrame.TextRange.BoundWidth, made.TextFrame.TextRange.BoundHeight = width, 26.0
+            text = made.TextFrame.TextRange
+            made.Left, made.Top, made.Width, made.Height = 50.0, 20.0, 300.0, 36.0
+            text.BoundLeft, text.BoundTop, text.BoundWidth, text.BoundHeight = 50.0, 20.0 + top, width, 26.0
             return made
 
         plain = Slide.shape
-        for width, told in ((300.0, False), (448.8, True)):
-            with self.subTest(width=width), patch.object(Slide, "shape", staticmethod(shape)):
+        for width, top, told in ((300.0, 0.0, False), (448.8, 0.0, True), (300.0, 10.0, False), (300.0, 16.0, True)):
+            with self.subTest(width=width, top=top), patch.object(Slide, "shape", staticmethod(shape)):
                 self.output.unlink(missing_ok=True)
                 self.run_job(self.tab.export_report)
                 shown = self.tab.status_label.text()
                 self.assertIn(f"PowerPoint report saved: {self.output}", shown)
                 self.assertEqual("the title on slide 1 runs past the title box of the template" in shown, told, shown)
+
+    def test_a_new_presentation_that_refuses_its_size_is_closed(self):
+        """It has no window, so nobody else could close it."""
+        class Setup:
+            def __setattr__(self, name, value):
+                if name == refused:
+                    raise OSError(f"{name} refused")
+
+        def add(**_options):
+            made = Presentation(self.office, self.folder / "new.pptx")
+            made.PageSetup = Setup()
+            if stays:
+                made.Close = Mock(side_effect=OSError("Close refused"))
+            self.office.Presentations.append(made)
+            return made
+
+        self.tab.template_edit.clear()
+        self.assertTrue(self.tab.build_preview(), self.tab.last_error)
+        self.office.Presentations.Add = add
+        for refused, stays in (("SlideWidth", False), ("SlideHeight", False), ("SlideHeight", True)):
+            with self.subTest(refused=refused, stays=stays):
+                self.run_job(self.tab.export_report)
+                self.assertIn(f"{refused} refused", self.tab.last_error)
+                self.assertFalse(self.output.exists())
+                self.assertEqual(self.office.Presentations[1:] != [], stays)
+                self.assertEqual(self.office.Presentations[0], self.users)
 
     def test_check_without_a_template(self):
         """The two layout names stay in their fields, but nothing uses them."""

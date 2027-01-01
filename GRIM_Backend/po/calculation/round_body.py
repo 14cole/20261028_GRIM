@@ -21,6 +21,8 @@ _ON_THE_BODY = 1e-3
 _LEAST_SHOWN = 0.6
 # Triangles that the search looks at; a finer mesh is thinned out for it.
 _MOST_TRIED = 20_000
+# How many times three triangles are tried for the axis, and how many others tell which line is the best.
+_THREES, _JUDGES = 2000, 500
 # How far apart, per body size, two solids may lie and still count as joined: the play of a shoulder
 # in its bore, or between two flat faces.
 _PLAY = 2e-3
@@ -116,19 +118,26 @@ def _faces_around(axis, foot, middle, normals):
     return np.abs(np.einsum("ij,ij->i", normals, around)) >= 0.2
 
 
-def _fitted_axis(axis, foot, triangles, normals, area):
-    """The line near this one that the most normals of the skin meet, as those of a round body do."""
+def _fitted_axis(axis, foot, triangles, normals, area, near=False):
+    """The line near this one that the most normals of the skin meet, as those of a round body do.
+
+    ``near`` is for a line that is nearly right already: other skin counts next to nothing then.
+    """
     # The middles of the sides stand for a whole triangle: so it doesn't matter how a face is cut into them.
     lever = np.cross(0.5 * (triangles + triangles[:, [1, 2, 0]]), normals[:, None])
     summed, squared = lever.sum(axis=1), np.einsum("tci,tcj->tij", lever, lever).reshape(-1, 9)
     corner = np.cross(triangles, normals[:, None])
-    for limit in (0.1, 0.03, 0.01, 0.003, 0.003):
+    # How far beside the line a normal may pass and still count, from step to step.
+    for limit in (0.003,) * 4 if near else (0.1, 0.03, 0.01, 0.003, 0.003):
         moment = np.cross(foot, axis)
-        # The distance of the axis from the nearest of the lines through each triangle, along its normal.
+        # The distance of the axis from the lines through each triangle, along its normal.
         apart = (normals @ moment)[:, None] + corner @ axis
-        apart = np.maximum(np.maximum(apart.min(axis=1), -apart.max(axis=1)), 0.0)
+        least, most = apart.min(axis=1), apart.max(axis=1)
+        # The nearest line, or the middle one. That is right for the wide faces of a coarse tube, too, and tells
+        # them from a wing, whose large triangles all have some line that meets the axis.
+        apart = 0.5 * np.abs(least + most) if near else np.maximum(np.maximum(least, -most), 0.0)
         apart /= np.maximum(np.linalg.norm(np.cross(normals, axis), axis=1), 0.05)
-        weight = area / (1.0 + (apart / limit) ** 2)
+        weight = area / (1.0 + (apart / limit) ** 2) ** (2 if near else 1)
         turning = (weight @ squared).reshape(3, 3)
         both = np.einsum("t,ti,tj->ij", weight, summed, normals)
         moving = np.linalg.pinv(np.einsum("t,ti,tj->ij", 3.0 * weight, normals, normals), rcond=1e-9)
@@ -139,6 +148,34 @@ def _fitted_axis(axis, foot, triangles, normals, area):
     apart = normals @ moment + summed @ axis / 3.0
     met = np.abs(apart) < 0.01 * np.maximum(np.linalg.norm(np.cross(normals, axis), axis=1), 0.05)
     return axis, foot, float(area[met].sum() / area.sum())
+
+
+def _axes_of_three(triangles, normals, area):
+    """The best lines that three triangles tell, if these belong to the same tube or cone.
+
+    The normals of a tube or a cone make one angle with its axis, and meet it. Large fins and wings, which pull
+    at a line that is fitted to all of the skin, make no difference here.
+    """
+    drawn = np.random.default_rng(0).choice(len(area), 3 * _THREES + _JUDGES, p=area / area.sum())
+    some, judges = drawn[:3 * _THREES].reshape(-1, 3), drawn[3 * _THREES:]
+    one, two, three = np.moveaxis(normals[some], 1, 0)
+    axis = np.cross(one - two, one - three)
+    length = np.linalg.norm(axis, axis=1)
+    some, axis = some[length > 0.01], axis[length > 0.01] / length[length > 0.01, None]
+    # Each normal and the axis span a plane through both. The foot lies in all three planes, and square to the axis.
+    beside = np.cross(normals[some], axis[:, None])
+    planes = np.concatenate([beside, axis[:, None]], axis=1)
+    apart = np.concatenate([np.einsum("tij,tij->ti", beside, triangles[some].mean(axis=2)),
+                            np.zeros((len(some), 1))], axis=1)
+    foot = np.einsum("tij,tj->ti", np.linalg.pinv(planes, rcond=1e-6), apart)
+    # How near the normals of the others meet each line, as in the fit.
+    beside = np.cross(axis[:, None], normals[judges])
+    apart = np.einsum("jcx,tjx->tjc", triangles[judges], beside) - np.einsum("tx,tjx->tj", foot, beside)[..., None]
+    apart = 0.5 * np.abs(apart.min(axis=2) + apart.max(axis=2))
+    apart /= np.maximum(np.linalg.norm(beside, axis=2), 0.05)
+    # A round body has skin on every side of its axis, a wing on two: the direction with less of it counts.
+    around = np.einsum("tj,tjx,tjy->txy", (1.0 + (apart / 0.003) ** 2) ** -2.0, beside, beside)
+    return [(axis[best], foot[best]) for best in np.argsort(-np.linalg.eigvalsh(around)[:, 1])[:3]]
 
 
 def _likely_axes(triangles, normals, area):
@@ -157,7 +194,12 @@ def _likely_axes(triangles, normals, area):
         axis, foot = _straight(axis, foot)
         # An axis of the mesh goes first where others are as good, as in a sphere.
         lines.setdefault(tuple(np.round([*axis, *foot], 3)), (met + 0.01 * (axis.max() == 1.0), axis, foot))
-    return [each[1:] for each in sorted(lines.values(), key=lambda each: -each[0])]
+    likely = [each[1:] for each in sorted(lines.values(), key=lambda each: -each[0])][:3]
+    for axis, foot in _axes_of_three(triangles, normals, area):
+        axis, foot = _straight(*_fitted_axis(axis, foot, triangles, normals, area, near=True)[:2])
+        if all(np.abs(np.subtract((axis, foot), other)).max() > 1e-3 for other in likely):
+            likely.append((axis, foot))
+    return likely
 
 
 def _cut(corner, radius, height, turn, angle):
@@ -380,12 +422,24 @@ def _crossing(points, away, other, on, allowed):
     return None
 
 
-def _meeting(line, others, last):
+def _goes_in(own, other, piece, spot):
+    """Whether the way along the other outline goes on from this spot into the solid with the outline ``own``."""
+    ahead = np.concatenate([spot[None], other[piece + 1:]])
+    if other[0, 0] > 0.0:
+        # The outline of a ring comes back to where it begins.
+        ahead = np.concatenate([ahead, other[1:piece + 1], spot[None]])
+    points = _dotted(ahead, 0.25 * _PLAY)[0]
+    points = points[np.logical_and.accumulate(_within(own, points, 0.5 * _SAME))]
+    return bool((_nearest_on(own, points)[1] > _SAME).any())
+
+
+def _meeting(line, others, last, own):
     """Where the way along ``line`` first meets another outline from outside, or None.
 
     The one numbered ``last`` was left at the start of the line, so it counts once the way has been
-    clear of it. Returns the piece of the line, the point, the number of the other outline, its piece
-    and the point there.
+    clear of it. One that goes on inside of this solid, whose whole outline is ``own``, is not met there.
+    Returns the piece of the line, the point, the number of the other outline, its piece and the point
+    there.
     """
     points, piece = _dotted(line, 0.25 * _PLAY)
     side = np.diff(line, axis=0)[piece]
@@ -402,7 +456,8 @@ def _meeting(line, others, last):
         if number == last:
             # A band farther off the skin than it is thick comes near again, but not as near.
             farthest = int(np.argmax(away))
-            play = min(_PLAY, 0.5 * (away[farthest] + away[farthest:].min()))
+            # Faces that lie on each other all the way are never clear of each other.
+            play = max(2e-6, min(_PLAY, 0.5 * (away[farthest] + away[farthest:].min())))
         # What lies behind has been passed, as where a sleeve begins at a joint.
         meets = begun & (away < play) & (toward >= -0.5 * away - 1e-6) & (ahead >= -0.1 * away - 1e-6)
         allowed = np.ones(len(points), bool)
@@ -411,13 +466,22 @@ def _meeting(line, others, last):
             meets[:clear[0] if len(clear) else len(meets)] = False
             allowed = np.maximum.accumulate(away) >= 0.5 * _SAME
         found = []
-        if meets.any():
+        while meets.any():
             first = int(np.argmax(meets))
+            if not _goes_in(own, other, on[first], spots[first]):
+                break
+            passed = np.flatnonzero(~meets[first:])
+            meets[:first + passed[0] if len(passed) else len(meets)] = False
+        if meets.any():
             # In single precision, two faces on each other are up to some 1e-7 apart.
             while first + 1 < len(points) and away[first + 1] < away[first] - 2e-6:
                 first += 1
             found = [(gone[first] + away[first], (piece[first], points[first], number, on[first], spots[first]))]
         crossed = _crossing(points, away, other, on, allowed)
+        while crossed is not None and _goes_in(own, other, crossed[2], crossed[1]):
+            # The other one stands out by less than the play there, and goes on inside.
+            allowed[:crossed[0] + 1] = False
+            crossed = _crossing(points, away, other, on, allowed)
         if crossed is not None:
             before, spot, into = crossed
             reached = gone[before] + np.linalg.norm(spot - points[before])
@@ -457,7 +521,7 @@ def _joined(lines, least=_ON_THE_BODY):
     now = max((number for number in lines if lines[number][0][0, 0] == 0.0), key=lambda n: lines[n][0][0, 1])
     (line, faces), last, points, found = lines[now], None, [lines[now][0][:1]], []
     for _ in range(4 * len(lines)):
-        met = _meeting(line, {n: lines[n][0] for n in lines if n != now}, last)
+        met = _meeting(line, {n: lines[n][0] for n in lines if n != now}, last, lines[now][0])
         if met is None:
             break
         piece, spot, other, begin, there = met
@@ -544,8 +608,13 @@ def find_round_body(triangles, skin=None, *, cancel_check=None):
     double = np.linalg.norm(spread, axis=1)
     normals, area = spread / np.maximum(double, 1e-300)[:, None], 0.5 * double / size ** 2
     middle = points[corner].mean(axis=1)
-    some = np.arange(0, len(triangles), math.ceil(len(triangles) / _MOST_TRIED))
-    part = area[some] * area.sum() / area[some].sum()
+    # The large ones, such as those of fins in two triangles a side, all count, or the few that are taken would
+    # pull the axis toward them.
+    some = np.arange(len(triangles)) % math.ceil(len(triangles) / _MOST_TRIED) == 0
+    large = area > 2.0 / _MOST_TRIED * area.sum()
+    part = np.where(large, area, area * (area[~large].sum() / max(area[some & ~large].sum(), 1e-300)))
+    some = np.flatnonzero(some | large)
+    part = part[some]
 
     def shown_by(line, flat, looked, weight, covers=None):
         """The share of the surface of this outline that lies in the mesh, and which triangles do.
@@ -604,13 +673,24 @@ def find_round_body(triangles, skin=None, *, cancel_check=None):
 
     # Only skin that a round body can have counts, or a cut along a fin could show the sides of the fin.
     best = None
-    for axis, foot in _likely_axes(triangles[some] / size, normals[some], area[some])[:3]:
+    for axis, foot in _likely_axes(triangles[some] / size, normals[some], part):
         round_ = np.where(_faces_around(axis, foot, middle[some], normals[some]), 0.0, part)
+        own = None
         for lines, flat, way in cuts(axis, foot):
             shown, _ = shown_by(lines[0][0], flat, some, round_)
-            if best is None or shown > best[0] + 1e-9:
-                best = shown, axis, foot, lines, flat, way
-    if best is None or best[0] < 0.9 * _LEAST_SHOWN:
+            if own is None or shown > own[0] + 1e-9:
+                own = shown, axis, foot, lines, flat, way
+        if own is None or own[0] < 0.9 * _LEAST_SHOWN:
+            continue
+        # A pod can be shown as well as the body, but has less skin around it, and a disk in a wing next to none.
+        line = own[3][0][0]
+        most = own[0] * float((line[1:, 0] + line[:-1, 0]) @ np.abs(np.diff(line[:, 1])))
+        if best is None or most > 1.01 * best[0]:
+            best = most, *own[1:]
+        # Nothing else can have more skin than a round body with more than half of it all.
+        if own[0] > 0.95 and math.pi * most > 0.5 * part.sum():
+            break
+    if best is None:
         return None
     _, axis, foot, lines, flat, way = best
     bare = ~_faces_around(axis, foot, middle, normals)
@@ -684,16 +764,21 @@ def find_round_body(triangles, skin=None, *, cancel_check=None):
 
     # The tips and edges of fins pull a bit at the axis. That of the skin in this cut is more exact, as long as
     # the outlines there show no less of it.
-    most, looked = 0.0, np.ones(len(some), bool)
+    def on_these(lines, flat):
+        """Which of the triangles that count lie on the round outlines of a cut."""
+        return bare[some] & np.any(
+            [shown_by(each, flat, some, round_)[1] for each, _ in round_ones(lines, flat, _SAME)], axis=0)
+
+    looked = on_these(lines, flat)
+    most = part[looked].sum()
     for _ in range(3):
         nearer = _straight(*_fitted_axis(
-            axis, foot, points[corner[some]], normals[some], np.where(looked, area[some], 0.0))[:2])
+            axis, foot, points[corner[some]], normals[some], np.where(looked, part, 0.0))[:2])
         cut = next(cuts(*nearer, way), None)
         if cut is None:
             break
-        looked = bare[some] & np.any(
-            [shown_by(each, cut[1], some, round_)[1] for each, _ in round_ones(*cut[:2], _SAME)], axis=0)
-        seen = area[some][looked].sum()
+        looked = on_these(*cut[:2])
+        seen = part[looked].sum()
         if not seen or seen < 0.9999 * most:
             break
         (axis, foot), (lines, flat, _), most = nearer, cut, seen

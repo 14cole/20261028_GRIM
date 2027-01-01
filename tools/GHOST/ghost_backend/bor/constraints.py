@@ -111,6 +111,24 @@ def _rotate_test_rows(matrix, nodes):
     """Test n x field in (t, phi) coordinates: (-field_phi, field_t)."""
     return modal_block([[-matrix[nodes:, :]], [matrix[:nodes, :]]])
 
+ELECTRIC_ROWS = 4
+
+def _magnetic_rows(solver):
+    """Row slices (t, phi) of a conductor's combined equation, for ``_add_magnetic_rows``.
+
+    Any valid equation may be added to a test row. The rows of the nodes next to an end that joins
+    another surface stay electric. At the end itself the rotated test function would need the edge
+    term of a half basis, and close to it the magnetic field is the less accurate one: with one
+    electric row a coating that ends at a pocket was off by .0107 of the field, with four by .0045.
+    """
+    first = 0 if solver.gen.node_on_axis(0) else ELECTRIC_ROWS
+    stop = solver.Nn - (0 if solver.gen.node_on_axis(solver.Nn - 1) else ELECTRIC_ROWS)
+    return [slice(offset + first, offset + max(first, stop)) for offset in (0, solver.Nn)]
+
+def _add_magnetic_rows(target, offset, columns, rows, block):
+    for part in rows:
+        target[slice(offset + part.start, offset + part.stop), columns] += block[part, :]
+
 def _mix_dual_ibc_in_place(quads, alpha, scale, weights, chunk_rows: 'int' = 256) -> 'None':
     """Turn the EFIE quadrants ``T`` into ``alpha*T + scale*dual(T)*diag(w)``.
 

@@ -29,8 +29,8 @@ def direction(azimuth, elevation=0.0):
 def _apart(values, least):
     """Of rising values the first, each that is at least this far from the one taken before, and the last."""
     taken = [0]
-    while (after := int(np.searchsorted(values, values[taken[-1]] + least))) < len(values):
-        taken.append(max(after, taken[-1] + 1))
+    while (after := max(int(np.searchsorted(values, values[taken[-1]] + least)), taken[-1] + 1)) < len(values):
+        taken.append(after)
     return values[np.unique(taken + [len(values) - 1])]
 
 

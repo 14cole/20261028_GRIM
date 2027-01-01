@@ -6,8 +6,8 @@ diffraction that physical optics leaves out (Ufimtsev's fringe field of the
 wedge), and so does a rounding much smaller than the wavelength, however finely it
 is drawn. What bounces from face to face, as in corners and ducts, is followed by
 ray tubes. A coating on the skin, on a part of it, or one for each block of the
-mesh, is described by its surface impedance. Waves that travel along or creep around the body are left out.
-See GRIM_Backend/docs/PO_SOLVER_METHOD.md.
+mesh, is described by its surface impedance. Waves that travel along or creep around the body are left out,
+unless the body is solved in full wave instead (full_wave.py). See GRIM_Backend/docs/PO_SOLVER_METHOD.md.
 
 The result is an ordinary radar-frame body file, marked as an estimate.
 """
@@ -30,6 +30,7 @@ from GRIM_Backend.po.calculation.look_workers import share, stop_if as _stop_if
 from GRIM_Backend.po.calculation.joints import Joints, in_part_alone, met, with_own_corners
 from GRIM_Backend.po.calculation.small_roundings import Roundings, rungs_of
 from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
+from ghost_backend.twod.assembly.native import phase as native_phase
 
 SCHEMA = "ghost.assembly.mesh-estimate.v1"
 # One of the keys every GRIM writer keeps, so the assembled vehicle carries it too.
@@ -47,6 +48,9 @@ LIMITS = ("Near the nose and tail of a pointed body the real return can be 5 to 
 # With GHOST's solution of the round body.
 LIMITS_WITH_GHOST = ("GHOST solves the round body, and physical optics what the fins and wings add. "
                      "Single looks near the nose can still be about 5 dB off.")
+# In full wave.
+LIMITS_FULL_WAVE = ("On rockets with wings and fins 99 of 100 looks came out within 3 dB of other full-wave "
+                    "solutions.")
 # And of a body that is coated in part.
 LIMITS_IN_PART = ("Within 10 degrees of a coated nose with bare metal behind it, the real return can "
                   "be up to 10 dB lower.")
@@ -57,6 +61,9 @@ SHARP_EDGE_DEG = 30.0
 CREASE_DEG = 10.0
 # Up to this turn from facet to facet a round body may be meant, drawn with few sides.
 _ROUND_DEG = 50.0
+# A mesh is fine enough up to the frequency at which its flats lie this many wavelengths below the round
+# skin, on all but this share of it. What lies nearer than the last number, per body size, is no round skin.
+_BELOW_ROUND, _COARSE_SHARE, _HARDLY_ROUND = 0.004, 0.01, 1e-7
 # A strip of the skin narrower than this share of the body size takes the direction of
 # the skin beside it. CAD exports write triangles with next to no height, whose own
 # direction is rounding noise, and a rounding this small is a sharp edge to the radar.
@@ -91,7 +98,7 @@ _MAX_TUBES = 40_000
 _FINER_AT_JOINTS = 4
 # A tube is split, this often at most, while its phase bends by more than this many
 # radians from one end of a side to the other, or the slope at which it lands varies
-# by more than this fraction.
+# by more than this fraction. For some frequencies it is split at half of that bend.
 _MAX_BEND = 2.0
 _MAX_FAN = 0.5
 _HALVINGS = 3
@@ -107,13 +114,17 @@ def _above(turn, limit_deg):
     return turn > math.radians(limit_deg) + 1e-5
 
 
-def _single_bends(turn, along, corners, face, other, least_deg, most_deg):
+def _single_bends(turn, along, corners, face, other, least_deg, most_deg, drawn=None):
     """Sides that turn by ``least_deg`` to ``most_deg`` with skin beside them that does not.
 
     A crease is one; the sides of a curve drawn with flat triangles are not: there the turn
     goes on, by a quarter as much or more about the same direction, at the next line of
     sides. ``turn``, unit direction ``along`` and vertex numbers ``corners`` belong to the
     sides between ``face`` and ``other``. Turns above ``most_deg`` end the skin.
+    ``drawn``, the triangles and the point where each side begins, tells flat faces of the body
+    from steps of a curve as well. A curve then has three such lines or more, each turning by a
+    third as much as the next one at least, and no stretch of it is ten times as wide as the
+    next. A single triangle can lie unevenly on a curve, so one of the two at a crease has several.
     """
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
@@ -133,6 +144,8 @@ def _single_bends(turn, along, corners, face, other, least_deg, most_deg):
     owner = np.concatenate([patch[face[bent]], patch[other[bent]]])
     order = np.argsort(owner, kind="stable")
     side, owner = side[order], owner[order]
+    # Where the same side stands for the patch on its other side.
+    partner = np.argsort(order)[(order + len(bent)) % len(order)]
     # Sides that follow each other around the patch without a corner are one line.
     entry = np.tile(np.arange(len(side)), 2)
     vertex = corners[side].T.ravel()
@@ -143,8 +156,23 @@ def _single_bends(turn, along, corners, face, other, least_deg, most_deg):
                & (np.einsum("ij,ij->i", leaving[one], leaving[two]) < -0.85))
     one, two = entry[one], entry[two]
     line = groups(one[follows], two[follows], len(side))
+    fits, much = np.ones(len(side), bool), 0.25
+    if drawn is not None:
+        triangles, start = drawn
+        holds = np.bincount(patch)
+        found &= (holds[patch[face]] > 1) | (holds[patch[other]] > 1)
+        # How wide the patch is across each of its lines.
+        one = np.unique(line, return_index=True)[1]
+        size = holds[owner[one]]
+        begin = np.cumsum(size) - size
+        inside = np.argsort(patch, kind="stable")[
+            np.arange(size.sum()) + np.repeat((np.cumsum(holds) - holds)[owner[one]] - begin, size)]
+        way = triangles[inside] - np.repeat(start[side[one]], size, axis=0)[:, None]
+        off = np.linalg.norm(np.cross(way, np.repeat(along[side[one]], size, axis=0)[:, None]), axis=2)
+        wide = np.maximum.reduceat(off.max(axis=1), begin)[line]
+        fits, much = wide <= 10.0 * wide[partner], 1.0 / 3.0
     order = np.lexsort((line, owner))
-    side, owner, line = side[order], owner[order], line[order]
+    side, owner, line, fits = side[order], owner[order], line[order], fits[order]
     begin = np.flatnonzero(np.diff(line, prepend=-1))
     count = np.diff(begin, append=len(line))
     # Of a long line, a hundred sides or so speak for all.
@@ -155,29 +183,70 @@ def _single_bends(turn, along, corners, face, other, least_deg, most_deg):
     spot = np.zeros(len(patch), int)
     spot[owner[speaks[begin]]] = np.arange(len(begin))
     # Compare each side with those of the other lines around the same patch.
-    own = np.flatnonzero(found[side])
+    own = np.flatnonzero(found[side]) if drawn is None else np.arange(len(side))
     many = count[spot[owner[own]]]
-    for some in np.split(np.arange(len(own)), np.flatnonzero(
-            np.diff(np.cumsum(many) // 1_000_000)) + 1):
-        size = many[some]
-        mine = np.repeat(own[some], size)
-        near = speaks[np.arange(size.sum()) - np.repeat(np.cumsum(size) - size, size)
-                      + np.repeat(begin[spot[owner[own[some]]]], size)]
-        alike = np.abs(np.einsum("ij,ij->i", along[side[mine]], along[side[near]]))
-        goes_on = (line[mine] != line[near]) & (turn[side[near]] * alike > 0.25 * turn[side[mine]])
-        found[side[mine[goes_on]]] = False
+    parts = np.split(np.arange(len(own)), np.flatnonzero(np.diff(np.cumsum(many) // 1_000_000)) + 1)
+
+    def going_on():
+        """Sides, each with one of another line around the same patch at which the turn goes on."""
+        for some in parts:
+            size = many[some]
+            mine = np.repeat(own[some], size)
+            near = speaks[np.arange(size.sum()) - np.repeat(np.cumsum(size) - size, size)
+                          + np.repeat(begin[spot[owner[own[some]]]], size)]
+            alike = np.abs(np.einsum("ij,ij->i", along[side[mine]], along[side[near]]))
+            on = ((line[mine] != line[near]) & fits[mine] & fits[near]
+                  & (turn[side[near]] * alike > much * turn[side[mine]]))
+            yield mine[on], near[on]
+
+    if drawn is None:
+        for mine, _near in going_on():
+            found[side[mine]] = False
+        return found
+    ends = np.ones(len(side), bool)
+    for mine, _near in going_on():
+        ends[mine] = False
+    # The turn goes on both ways from these, so a line at which it goes on with one of them is of a curve.
+    inner = np.bincount(side, ends, len(turn)) == 0
+    for mine, near in going_on():
+        found[side[mine[inner[side[mine]] | inner[side[near]]]]] = False
     return found
 
 
-def _sag(area, turn, length, sides):
+def _between_faces(turn, corners, face, other):
+    """Sides between two flat faces that the body really has.
+
+    The corners of a mesh lie on the skin, so none lies inside a flat that stands for a round one. Where all
+    triangles around a corner lie in one plane, that face is flat.
+    """
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    flat = turn < math.radians(0.1)
+    if flat.all():
+        return np.zeros(len(turn), bool)
+    count = int(max(face.max(), other.max())) + 1
+    links = coo_matrix((np.ones(flat.sum()), (face[flat], other[flat])), shape=(count, count))
+    patches = connected_components(links, directed=False)[1][np.stack([face, other])]
+    least, most = np.full(corners.max() + 1, count), np.full(corners.max() + 1, -1)
+    for end in corners.T:
+        for patch in patches:
+            np.minimum.at(least, end, patch)
+            np.maximum.at(most, end, patch)
+    real = np.zeros(count, bool)
+    real[least[least == most]] = True
+    return real[patches].all(axis=0)
+
+
+def _sag(area, turn, length, sides, creases):
     """How far flat facets stray from the curved skin that they may stand for.
 
-    ``sides`` are the arguments of ``_single_bends``. A facet much wider than the next one is
-    a wall beside a rounding.
+    ``sides`` are the arguments of ``_single_bends``, and ``creases`` those that the body really has.
+    A facet much wider than the next one is a wall beside a rounding.
     """
     face, other = sides[-2:]
     sag = np.zeros(len(area))
-    curved = ~_above(turn, _ROUND_DEG) & ~_single_bends(*sides, 1.0, _ROUND_DEG)
+    curved = ~_above(turn, _ROUND_DEG) & ~creases
     width = 2.0 * area[np.stack([face, other])] / length
     narrow = width.min(axis=0)
     for side, wide in zip((face, other), width):
@@ -329,10 +398,10 @@ class _CoatedArea:
         length = np.maximum(np.linalg.norm(along, axis=1), 1e-300)
         turn = np.arccos(np.clip(np.einsum(
             "ij,ij->i", self.normals[face], self.normals[other]), -1.0, 1.0))
-        self.sag = _sag(self.size, turn, length, (
-            turn, along / length[:, None],
-            np.stack([corner[face, first % 3], corner[face, (first % 3 + 1) % 3]], axis=1),
-            face, other))
+        sides = (turn, along / length[:, None],
+                 np.stack([corner[face, first % 3], corner[face, (first % 3 + 1) % 3]], axis=1),
+                 face, other)
+        self.sag = _sag(self.size, turn, length, sides, _single_bends(*sides, 1.0, _ROUND_DEG))
         smooth = ~_above(turn, SHARP_EDGE_DEG)
         self.patch = connected_components(coo_matrix(
             (np.ones(smooth.sum()), (face[smooth], other[smooth])), shape=(len(kept),) * 2),
@@ -442,7 +511,9 @@ class MeshShape:
         self.area_normals = 0.5 * np.cross(
             triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
         self.area = np.linalg.norm(self.area_normals, axis=1)
-        self.normals = self.area_normals / np.maximum(self.area, 1e-300)[:, None]
+        # Of the flat triangles themselves; narrow strips get other ones in ``normals``.
+        self.plane_normals = self.area_normals / np.maximum(self.area, 1e-300)[:, None]
+        self.normals = self.plane_normals.copy()
         # Square meters of that area on the skin; coated outside it, left bare within it, and
         # drawn where there is no skin.
         self.coated_area_drawn = float(self.area.sum())
@@ -465,10 +536,15 @@ class MeshShape:
                  np.stack([corner[face, first % 3], corner[face, (first % 3 + 1) % 3]], axis=1),
                  face, other)
         sharp = _above(turn, SHARP_EDGE_DEG)
+        shallow = _single_bends(*sides, 1.0, SHARP_EDGE_DEG, (triangles, head))
         single = _single_bends(*sides, CREASE_DEG, SHARP_EDGE_DEG) & ~sharp
         sharp |= single
         smooth = ~sharp
-        self.sag = _sag(self.area, turn, length, sides)
+        creases = _single_bends(*sides, 1.0, _ROUND_DEG)
+        self.sag = _sag(self.area, turn, length, sides, creases)
+        # Joints and shadows go by that one. How fine the mesh is takes more of the creases out.
+        creases |= _single_bends(*sides, 1.0, _ROUND_DEG, (triangles, head)) | _between_faces(turn, *sides[2:])
+        self._below_round = _sag(self.area, turn, length, sides, creases)
         bends = first, second, np.where(inner, -turn, turn), sharp, single, alike
         if coated_area is not None:
             self._coat(_CoatedArea(np.asarray(coated_area, float), self.extent), cancel_check)
@@ -482,6 +558,10 @@ class MeshShape:
         joined = smooth & alike
         self.corner_normals, point = _corner_normals(
             corner, triangles, self.normals, self.area, (first[joined], second[joined]))
+        # To a ray that bounces, a flat face beside a shallow crease is flat, and no part of a curve.
+        joined &= ~shallow
+        self.bounce_normals = _corner_normals(
+            corner, triangles, self.normals, self.area, (first[joined], second[joined]))[0]
         level = np.zeros(len(triangles), bool)
         in_plane = joined & (np.einsum(
             "ij,ij->i", self.normals[face], self.normals[other]) > 1.0 - 1e-9)
@@ -495,7 +575,8 @@ class MeshShape:
         _stop_if(cancel_check)
         self.free = self._never_hidden(np.unique(corner, return_index=True)[1])
         self.roundings = Roundings(self.triangles, point, self.normals, self.area, self.corner_normals,
-                                   _NARROW_STRIP * self.extent, *bends, self.skin[face] != self.skin[other])
+                                   _NARROW_STRIP * self.extent, *bends, self.skin[face] != self.skin[other],
+                                   self.extent / _PIECES_ACROSS)
         self.edge_bends = np.flatnonzero(outer)
 
     def __getstate__(self):
@@ -616,12 +697,16 @@ class MeshShape:
             self.strayed[strip], half[strip] = reached[taken], ~half[theirs[taken]]
             open_[strip] = False
 
-    def coarse_above_ghz(self, share=0.05):
-        """Frequency above which the facets of ``share`` of the skin are too flat."""
-        order = np.argsort(self.sag)[::-1]
-        reached = np.searchsorted(np.cumsum(self.area[order]), share * self.area.sum())
-        sag = float(self.sag[order[min(reached, len(order) - 1)]])
-        return math.inf if sag <= 0.0 else C0 / (16.0 * sag) / 1e9
+    def coarse_above_ghz(self):
+        """Frequency above which the flats of too much round skin lie too far below it, or infinite without
+        round skin."""
+        curved = self._below_round > _HARDLY_ROUND * self.extent
+        if not curved.any():
+            return math.inf
+        below, area = self._below_round[curved], self.area[curved]
+        order = np.argsort(below)[::-1]
+        reached = np.searchsorted(np.cumsum(area[order]), _COARSE_SHARE * area.sum())
+        return _BELOW_ROUND * C0 / float(below[order[min(reached, len(order) - 1)]]) / 1e9
 
 
 def _split(triangles, owner, longest):
@@ -662,6 +747,25 @@ def _phase_integral(p0, p1, p2):
     return 2.0 * np.exp(1j * base) * np.where(small, series, exact)
 
 
+def _phase_sums(corners, k, weight, cancel_check, order=None, first=None, last=None):
+    """For each wave number, the sum over triangles of ``weight`` times the mean of exp(j*k*path).
+
+    ``corners`` (3, triangle) is the path at their corners, and ``weight`` is (triangle, 1 or
+    frequency, ...). Triangle i counts for the frequencies ``order[first[i]:last[i]]``, or for all.
+    """
+    if order is None:
+        order = np.arange(len(k))
+    if native_phase.available():
+        return native_phase.sums(corners, k, weight, order, first, last, cancel_check)
+    found = np.zeros((len(k), *weight.shape[2:]), complex)
+    for number, column in enumerate(order):
+        _stop_if(cancel_check)
+        on = slice(None) if first is None else np.flatnonzero((first <= number) & (number < last))
+        found[column] = np.tensordot(_phase_integral(*(k[column] * corners[:, on])),
+                                     weight[on, column if weight.shape[1] > 1 else 0], axes=1)
+    return found
+
+
 def _fringe(angle, look):
     """Fringe coefficients (field along, field across the edge) of a metal wedge.
 
@@ -694,6 +798,8 @@ class _Tubes(NamedTuple):
     start: np.ndarray       # cross-section at the start
     focus: np.ndarray       # foci passed
     halvings: np.ndarray    # how often it may still be split
+    first: np.ndarray       # the frequencies that it counts for, from the lowest one: from this number
+    last: np.ndarray        # up to the one before this number
 
     def take(self, which):
         return _Tubes(*(part[which] for part in self))
@@ -729,7 +835,6 @@ class _Bounces:
     def __init__(self, shape, occluder, lift, limit, cancel_check=None):
         self.shape, self.occluder, self.lift, self.limit = shape, occluder, lift, limit
         self._skin_of = shape.skin
-        self.finest = 0.0                       # largest wavenumber of the run: how finely tubes are split
         rest = np.flatnonzero(~shape.free & (shape.area > 0.0))
         longest = max(shape.extent / _TUBES_ACROSS,
                       math.sqrt(4.0 * shape.area[rest].sum() / _MAX_TUBES))
@@ -753,7 +858,8 @@ class _Bounces:
         from GRIM_Backend.geometry.surface import TriangleSurface
 
         triangles, middle = self.shape.triangles, corners.mean(axis=1)
-        radius = np.linalg.norm(corners - middle[:, None], axis=2).max(axis=1)
+        # Often a face touches the piece at its farthest corner only. Rounding must not decide then.
+        radius = (1.0 + 1e-9) * np.linalg.norm(corners - middle[:, None], axis=2).max(axis=1)
         found = np.zeros(len(corners), bool)
         for piece, face in self.occluder.triangles_near(middle, radius, cancel_check):
             height = np.einsum("nij,nj->ni", triangles[face] - middle[piece, None], normals[piece])
@@ -765,7 +871,7 @@ class _Bounces:
 
     def _skin(self, face, point, steps):
         """Unit normal of the smooth skin, and its change along both ``steps``."""
-        gradient, normals = self.gradient[face], self.shape.corner_normals[face]
+        gradient, normals = self.gradient[face], self.shape.bounce_normals[face]
         share = np.clip(1.0 / 3.0 + np.einsum(
             "nij,nj->ni", gradient, point - self.shape.triangles[face].mean(axis=1)), 0.0, 1.0)
         normal = np.einsum("ni,nij->nj", share, normals)
@@ -779,20 +885,22 @@ class _Bounces:
     def field(self, look, k, vertical, horizontal, cancel_check, impedance=None):
         """(received V, H; sent V, H) field of one look for every wavenumber, how many bounces
         were followed, and twice the cross-section of what goes on after the last of them."""
-        field, most, left = np.zeros((len(k), 2, 2), complex), 1, 0.0
+        field, most, left = np.zeros((len(k), 2, 2), complex), 1, np.zeros(len(k))
         pieces = np.flatnonzero(self.shape.normals[self.owner] @ look > 1e-6)
         at_once = max(1, len(pieces) if impedance is None else _MAX_CARRIED // len(k))
         for at in range(0, len(pieces), at_once):
             count, rest = self._follow(field, pieces[at:at + at_once], look, k, vertical,
                                        horizontal, cancel_check, impedance)
             most, left = max(most, count), left + rest
-        return field, most, left
+        return field, most, left.max(initial=0.0)
 
     def _follow(self, field, pieces, look, k, vertical, horizontal, cancel_check, impedance):
         """Add what the tubes from these pieces return to ``field``.
 
-        Returns the most bounces of a tube, and twice the cross-section of those that go on.
+        Returns the most bounces of a tube, and twice the cross-section of those that go on, for every
+        wavenumber from the smallest one. Each is followed as if it were the only one.
         """
+        order, rising = np.argsort(k, kind="stable"), np.sort(k)
         corners, point, count = self.corners[pieces], self.middle[pieces], len(pieces)
         steps = corners[:, 1:] - corners[:, :1]
         sent = np.stack([vertical, horizontal])
@@ -801,7 +909,7 @@ class _Bounces:
             np.zeros_like(steps),
             np.broadcast_to(sent, (count, 2, 3) if impedance is None else (count, len(k), 2, 3)),
             -(point @ look), np.zeros(count), np.abs(self.spread[pieces] @ look), np.zeros(count),
-            np.full(count, _HALVINGS))
+            np.full(count, _HALVINGS), np.zeros(count, int), np.full(count, len(k)))
         for bounce in range(self.limit):
             landed, waiting = [], tubes
             while len(waiting.face):
@@ -811,22 +919,28 @@ class _Bounces:
                     lit = self._clear(waiting.point[source], waiting.face[source], look, cancel_check)
                     source, tubes, size, bend, fan = (
                         source[lit], tubes.take(lit), size[lit], bend[lit], fan[lit])
-                # A tube that lands on too much of a curve goes on as smaller ones.
-                split = ((bend * self.finest > _MAX_BEND) | (fan > _MAX_FAN)) & (tubes.halvings > 0)
-                seen = np.flatnonzero(~split & (self.shape.normals[tubes.face] @ look > 1e-6))
+                # Where a tube lands on too much of a curve for a frequency, smaller ones go on for that one.
+                # All wavenumbers from one power of 2 to the next do so together, and share their tubes.
+                most = 2.0 ** np.floor(np.log2(_MAX_BEND / np.maximum(bend, 1e-300)))
+                small = np.searchsorted(rising, most, side="right")
+                small = np.where(tubes.halvings > 0, np.where(fan > _MAX_FAN, 0, small), len(k))
+                small = np.clip(small, tubes.first, tubes.last)
+                split, tubes = np.flatnonzero(small < tubes.last), tubes._replace(last=small)
+                seen = np.flatnonzero((small > tubes.first) & (self.shape.normals[tubes.face] @ look > 1e-6))
                 seen = seen[self._clear(tubes.point[seen], tubes.face[seen], look, cancel_check)]
                 if len(seen):
-                    self._radiate(field, look, k, sent, impedance,
+                    self._radiate(field, look, k, order, sent, impedance,
                                   tubes.take(seen), size[seen], cancel_check)
-                landed.append(tubes.take(~split))
-                waiting = waiting.take(source[split]).split()
+                landed.append(tubes.take(small > tubes.first))
+                waiting = waiting.take(source[split])._replace(first=small[split]).split()
                 if bounce > 0 and len(waiting.face):
                     waiting = self._put_back(waiting, cancel_check)
             tubes = _joined(landed) if landed else tubes
             if not len(tubes.face):
                 return bounce + 1, 0.0
         source = self._next(tubes, look, impedance, cancel_check)[0]
-        return self.limit + 1, float(tubes.start[source].sum())
+        on, off = (np.bincount(at[source], tubes.start[source], len(k) + 1) for at in (tubes.first, tubes.last))
+        return self.limit + 1, np.cumsum(on - off)[:-1]
 
     def _put_back(self, parts, cancel_check):
         """Parts of split tubes, each at the place where it lands itself.
@@ -903,7 +1017,7 @@ class _Bounces:
         ), np.abs(c0 + reach * (c1 + reach * c2)), bend.max(axis=1), np.abs(
             np.einsum("nsj,nj->ns", turns, plane) / facing).max(axis=1)
 
-    def _radiate(self, field, look, k, receive, impedance, tubes, size, cancel_check):
+    def _radiate(self, field, look, k, order, receive, impedance, tubes, size, cancel_check):
         """Physical-optics field of the currents that the tubes excite where they land."""
         plane, ray, carried = self.shape.normals[tubes.face], tubes.ray, tubes.carried
         facing = np.einsum("ij,ij->i", ray, plane)
@@ -920,12 +1034,9 @@ class _Bounces:
         # Phase at the footprint's corners: on the way there, and back to the radar.
         slope = np.einsum("nsj,nj->ns", tubes.steps, look - ray)
         first = tubes.point @ look - tubes.path - slope.sum(axis=1) / 3.0
-        ends = (first, first + slope[:, 0], first + slope[:, 1])
-        for column, wavenumber in enumerate(k):
-            _stop_if(cancel_check)
-            phase = _phase_integral(*(wavenumber * end for end in ends))
-            field[column] += -1j * wavenumber / (2.0 * math.pi) * np.einsum(
-                "nij,n->ij", weight[:, column if impedance is not None else 0], phase)
+        ends = np.stack([first, first + slope[:, 0], first + slope[:, 1]])
+        field += (-0.5j / math.pi * k)[:, None, None] * _phase_sums(
+            ends, k, weight, cancel_check, order, tubes.first, tubes.last)
 
 
 def _roots_within(c0, c1, c2, limit):
@@ -1022,10 +1133,10 @@ class MeshBody:
         self._joints = Joints(shape, self._occluder, self._lift, (CREASE_DEG, SHARP_EDGE_DEG))
         shape.roundings.end_at(self._joints.hidden_bends())
 
-    def _pieces(self, middle, length, along, normals, angle, lean, clear, faces, out, share, free):
-        """Edges cut into pieces that are seen or hidden as one. ``out`` points away from the body."""
+    def _pieces(self, middle, length, along, normals, angle, lean, clear, faces, out, free, pieces, share):
+        """Edges cut into ``pieces`` that are seen or hidden as one. ``out`` points away from the body, and
+        ``share`` has a row for each piece."""
         shape = self.shape
-        pieces = np.where(free, 1, np.maximum(1, np.ceil(length / self._longest))).astype(int)
         edge = np.repeat(np.arange(len(length)), pieces)
         step = np.arange(len(edge)) - np.repeat(np.cumsum(pieces) - pieces, pieces)
         length = length[edge] / pieces[edge]
@@ -1034,7 +1145,7 @@ class MeshBody:
         lift = self._lift + 2.0 * shape.strayed[faces[edge]].max(axis=1)
         return _Edges(middle, length, along[edge], normals[edge], angle[edge],
                       _ALONG_A_FACE + _IN_DOUBT * lean[edge], shape.skin[faces[edge]], free[edge],
-                      middle + lift[:, None] * out[edge], clear[edge], share[edge], faces[edge],
+                      middle + lift[:, None] * out[edge], clear[edge], share, faces[edge],
                       shape.part[faces[edge, 0]])
 
     def edges_at(self, frequencies_ghz, cancel_check=None):
@@ -1044,24 +1155,35 @@ class MeshBody:
         side = shape.edges[:, 1] - shape.edges[:, 0]
         length = np.linalg.norm(side, axis=1)
         out = shape.edge_normals.sum(axis=1)
+        # An edge that nothing can hide is one piece if all of it counts alike.
+        bends = shape.roundings
+        first = bends.begins[shape.edge_bends]
+        differ = np.bincount(bends.of, (alone != alone[bends.begins[bends.of]]).any(axis=1))
+        free = shape.free[shape.edge_faces].all(axis=1) & (differ[shape.edge_bends] == 0)
+        pieces = np.where(free, 1, bends.pieces[shape.edge_bends])
+        # Where bare metal comes last, an edge can run the other way than its pieces.
+        turned = np.einsum("ij,ij->i", side, bends.side[first]) < 0.0
+        place = np.arange(pieces.sum()) - np.repeat(np.cumsum(pieces) - pieces, pieces)
+        place = np.where(np.repeat(turned, pieces), np.repeat(pieces, pieces) - 1 - place, place)
         # A straight edge cuts through the curve that it stands for. The skin ahead rises over it,
         # and would hide it. Twice that is safe.
         sharp = self._pieces(
             shape.edges.mean(axis=1), length, side / np.maximum(length, 1e-300)[:, None],
             shape.edge_normals, shape.edge_angle, shape.edge_lean, 2.0 * shape.edge_rise,
             shape.edge_faces, out / np.maximum(np.linalg.norm(out, axis=1), 1e-9)[:, None],
-            alone[shape.edge_bends], shape.free[shape.edge_faces].all(axis=1))
+            free, pieces, alone[np.repeat(first, pieces) + place])
         # Bare metal comes last, as at the sharp edges.
         swap = shape.skin[joined.faces[:, 0]] < shape.skin[joined.faces[:, 1]]
         joined.along[swap] *= -1.0
         for both in (joined.normals, joined.lean, joined.clear, joined.faces):
             both[swap] = both[swap, ::-1]
         half, first = 0.5 * (joined.angle - math.pi)[:, None], joined.normals[:, 0]
+        pieces = np.maximum(1, np.ceil(joined.length / self._longest)).astype(int)
         small = self._pieces(
             joined.middle, joined.length, joined.along, joined.normals, joined.angle, joined.lean,
             joined.clear, joined.faces,
-            np.cos(half) * first + np.sin(half) * np.cross(joined.along, first), joined.share,
-            np.zeros(len(joined.length), bool))
+            np.cos(half) * first + np.sin(half) * np.cross(joined.along, first),
+            np.zeros(len(joined.length), bool), pieces, np.repeat(joined.share, pieces, axis=0))
         edges = _Edges(*(np.concatenate([one, two])[np.concatenate(
             [sharp.share, small.share]).any(axis=1)] for one, two in zip(sharp[:-2], small[:-2])))
         edges, steps = self._joints.as_one(edges, rungs_of(wavelengths)[0], _ALONG_A_FACE)
@@ -1092,19 +1214,17 @@ class MeshBody:
             size *= max(1.02, math.sqrt(count / _MAX_TRACED))
 
     def fields(self, directions, frequencies_ghz, *, impedance=None, edges=None, cancel_check=None,
-               report=None, workers=None, looks_at_once=_LOOKS_PER_TASK, highest_ghz=None):
+               report=None, workers=None, looks_at_once=_LOOKS_PER_TASK):
         """Axis-frame (F_vv, F_hh, F_vh) as an array (look, frequency, 3).
 
         ``impedance`` is that of the coated skin at each frequency, over that of free space,
         or that of each coating, (coating, frequency). None is bare metal all over.
-        ``edges`` are those of ``edges_at`` for these frequencies, if they are known, and
-        ``highest_ghz`` is for some of the frequencies of a run: the highest of them all.
+        ``edges`` are those of ``edges_at`` for these frequencies, if they are known.
         """
         from ghost_backend.execution.options import fresh_cpu_budget
 
         looks, frequencies = np.asarray(directions, float), np.asarray(frequencies_ghz, float)
         k = 2.0 * math.pi * frequencies * 1e9 / C0
-        highest = frequencies.max() if highest_ghz is None else highest_ghz
         result = np.zeros((len(looks), len(k), 3), complex)
         self.most_bounces, self.left_over = np.ones(len(looks), int), np.zeros(len(looks))
         vertical, horizontal = _pol_unit_vectors(looks)
@@ -1119,7 +1239,7 @@ class MeshBody:
                     result[:, part] = self.fields(
                         looks, frequencies[part], impedance=coatings[:, part], cancel_check=cancel_check,
                         edges=edges._replace(rungs=edges.rungs[:, part]), workers=workers,
-                        looks_at_once=looks_at_once, highest_ghz=highest,
+                        looks_at_once=looks_at_once,
                         report=None if report is None else (
                             lambda done, total, before=number: report(before * total + done, len(parts) * total)))
                 return result
@@ -1130,8 +1250,6 @@ class MeshBody:
                 edges.angle[(edges.skins == (one, two)).all(axis=1)],
                 impedance[[one, two]], cancel_check)
                 for one, two in np.unique(edges.skins, axis=0).tolist() if one}
-        if self._bounces is not None:
-            self._bounces.finest = 2.0 * math.pi * highest * 1e9 / C0
         starts = range(0, len(looks), looks_at_once)
         kept = []
 
@@ -1170,21 +1288,35 @@ class MeshBody:
         counted = np.clip(0.5 + 0.5 * above / edges.doubt.T[:, None], 0.0, 1.0).prod(axis=0)
         across = np.clip(across, 0.0, edges.angle)
         rows, columns = np.nonzero((counted > 0.0) & ~edges.free)
-        side = np.argmin(above[:, rows, columns], axis=0)
-        near, face = above[side, rows, columns], edges.faces[columns, side]
+        nearer = above[:, rows, columns]
+        side = np.argmin(nearer, axis=0)
+        # In the plane of a wing both faces beside its front edge are equally near, from the front and, as 0 and 360
+        # degrees, from behind. Each of them counts half there, the mean of a look from just above the plane and one
+        # from below. Else rounding would choose, piece by piece.
+        even = np.abs(nearer[0] - nearer[1])
+        even = np.flatnonzero((even < _ALONG_A_FACE) | (even > 2.0 * math.pi - _ALONG_A_FACE))
+        way, side = np.append(np.arange(len(rows)), even), np.append(side, 1 - side[even])
+        edge, near, face = columns[way], nearer[side, way], edges.faces[columns[way], side]
+        near = np.minimum(near, 2.0 * math.pi - near)
         # The ray to the radar goes out over the nearer face, or along it at least.
-        start = edges.seen_from[columns] + edges.clear[columns, side, None] * face
-        toward = looks[rows] + np.maximum(2.0 * _ALONG_A_FACE - near, 0.0)[:, None] * face
-        clear = self._occluder._rays_clear(start, toward, self._occluder.bias, cancel_check)
-        # What hides an edge at each frequency: nothing, or a step that is too low there. Number 0 is none.
-        behind, passed = np.zeros(counted.shape, np.int8), np.ones((len(edges.low.height) + 1, len(k)))
-        for number, height in enumerate(edges.low.height, 1):
-            passed[number] = edges.low.share[number - 1:].sum(axis=0) @ edges.rungs
-            hidden = np.flatnonzero(~clear)
-            over = hidden[self._occluder._rays_clear(
-                start[hidden] + 1.01 * height * face[hidden], toward[hidden], self._occluder.bias, cancel_check)]
-            clear[over], behind[rows[over], columns[over]] = True, number
-        counted[rows, columns] *= clear
+        start = edges.seen_from[edge] + edges.clear[edge, side, None] * face
+        toward = looks[rows[way]] + np.maximum(2.0 * _ALONG_A_FACE - near, 0.0)[:, None] * face
+        # A step that is too low at a frequency hides no edge there. So a hidden one is looked at from the height
+        # of each such step as well. ``sees`` tells which ways see the radar, from the skin and from these heights.
+        sees = np.zeros((len(way), 1 + len(edges.low.height)))
+        sees[:, 0] = self._occluder._rays_clear(start, toward, self._occluder.bias, cancel_check)
+        hidden = np.flatnonzero(sees[:, 0] == 0.0)
+        for number, height in enumerate(edges.low.height if len(hidden) else (), 1):
+            sees[hidden, number] = self._occluder._rays_clear(
+                start[hidden] + 1.01 * height * face[hidden], toward[hidden], self._occluder.bias, cancel_check)
+        sees[even] = 0.5 * (sees[even] + sees[len(rows):])
+        # ``passed`` is how much counts for each set of ways that see the radar; number 0 sees it from the skin.
+        some = np.flatnonzero(sees[:len(rows), 0] < 1.0)
+        sets, which = np.unique(sees[some], axis=0, return_inverse=True)
+        behind = np.zeros(counted.shape, int)
+        behind[rows[some], columns[some]] = which.ravel() + 1
+        passed = np.concatenate([np.ones((1, len(k))), sets[:, :1] + sets[:, 1:] @ edges.low.share @ edges.rungs])
+        counted[rows, columns] *= sees[:len(rows)].any(axis=1)
         reach = counted > 0.0
         counted *= edges.length
 
@@ -1221,16 +1353,17 @@ class MeshBody:
                         edges.along[at], look, vertical[row], horizontal[row]
                     ) * counted[row, at, None, None])
             edge_path, parts = 2.0 * (edges.middle[seen] @ look), edges.share[seen]
+            scale = -0.5j / math.pi * k
+            if coated is None:
+                field[row, :, :2] = (scale * _phase_sums(path.T, k, weight[:, None], cancel_check))[:, None]
             for column, wavenumber in enumerate(k):
                 _stop_if(cancel_check)
-                returned = weight * _phase_integral(*(wavenumber * path.T))
-                scale = -1j * wavenumber / (2.0 * math.pi)
-                if coated is None:
-                    field[row, column, :2] = scale * np.sum(returned)
-                else:
+                if coated is not None:
                     strength = every[:, column].T
-                    field[row, column] = [scale * np.sum(returned * share) for share in (
-                        coated_skin.facet_return(impedance[skin, column], cosine, *sides))]
+                    returned = weight[:, None] * np.stack(
+                        coated_skin.facet_return(impedance[skin, column], cosine, *sides), axis=1)
+                    field[row, column] = scale[column] * _phase_sums(
+                        path.T, k[column:column + 1], returned[:, None], cancel_check)[0]
                 part = parts @ edges.rungs[:, column] * passed[behind[row, seen], column]
                 some = part != 0.0
                 phase = (np.exp(1j * wavenumber * edge_path[some]) * part[some]
@@ -1246,20 +1379,29 @@ class MeshBody:
         return field, most, left
 
 
-def _shape_warnings(shape, frequencies_ghz):
+def two_digits(ghz):
+    """A frequency up to which a mesh is fine enough, as it is shown: rounded down, so that what is shown
+    holds."""
+    if not 0.0 < ghz < math.inf:
+        return ghz
+    digit = 10.0 ** (math.floor(math.log10(ghz)) - 1)
+    return float(f"{math.floor(ghz / digit * (1.0 + 1e-9)) * digit:.3g}")
+
+
+def _shape_warnings(shape, frequencies_ghz, full_wave=False):
     """What makes this mesh or band a poor match for the estimate."""
     low, high = float(np.min(frequencies_ghz)), float(np.max(frequencies_ghz))
     found = []
     across = shape.extent * low * 1e9 / C0
-    if across < 5.0:
+    if across < 5.0 and not full_wave:
         found.append(
             f"The body is only {across:.2g} wavelengths long at {low:g} GHz. The estimate suits "
             "bodies of many wavelengths, and can be far off here.")
-    limit = shape.coarse_above_ghz()
+    limit = two_digits(shape.coarse_above_ghz())
     if high > limit:
         found.append(
             f"Where the flat triangles stand for a round shape, the mesh is too coarse for "
-            f"{high:g} GHz: it is good to about {limit:.2g} GHz, and needs a finer tolerance. "
+            f"{high:g} GHz: it is good to {limit:g} GHz, and needs a finer tolerance. "
             "Facets that the body really has need none.")
     if shape.inward_open_parts:
         found.append(
@@ -1523,8 +1665,8 @@ def _round_body_change(body, whole, low, looks, frequencies, impedance, bounces,
 
 def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimuths_deg,
                             elevations_deg, coating=None, coated_area=None, block_coatings=None,
-                            bounces=None, flip_normals=False, round_body=False, may_write=None,
-                            cancel_check=None, progress_callback=None):
+                            bounces=None, flip_normals=False, round_body=False, full_wave=False,
+                            may_write=None, cancel_check=None, progress_callback=None):
     """Write the estimated response of ``mesh`` as a body file.
 
     The mesh is in the CAD frame: +x right, +y nose, +z up. The azimuth counts from +x toward
@@ -1539,6 +1681,8 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     ray until it leaves the body.
     ``round_body`` is for a round body with fins: GHOST solves the body alone, and takes the place
     of what the estimate says for it.
+    ``full_wave`` solves the currents on the whole skin instead of the estimate. The mesh must be closed,
+    and there are no bounces to choose.
     ``may_write(path)`` is asked right before the result is saved there: where it says no, the
     result gets another name. Without it a file at ``output_grim`` is replaced.
     Returns the written path, the warnings and the shape's facts. ``saved_elsewhere`` says why
@@ -1574,6 +1718,8 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         raise ValueError("A coated area needs a coating.")
     if block_coatings and (coating or coated_area):
         raise ValueError("Give a coating for the body or one for each block, not both.")
+    if full_wave and round_body:
+        raise ValueError("Full wave solves the whole body, so there is no round body left for GHOST.")
     digest = sha256_file(str(source))
     triangles, block, names = read_surface_blocks(str(source))
     coatings, skin = [str(coating)] if coating else [], None
@@ -1585,7 +1731,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         blocks=None if skin is None else (block, names),
         coated_area=to_axis_frame(read_surface_mesh(str(coated_area))) * UNIT_SCALE[key]
         if coated_area else None, flip_normals=flip_normals)
-    warnings = _shape_warnings(shape, frequencies)
+    warnings = _shape_warnings(shape, frequencies, full_wave)
     impedance, counted = None, {}
     if coatings:
         impedance = np.array([coated_skin.bounded(coated_skin.skin_impedance(file, frequencies))
@@ -1604,23 +1750,30 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
              "coating_sha256": hashes.get(str(file))}
             for name in names for file in [block_coatings[name]]]
         counted["coated_share"] = round(_coated_share(shape), 6)
-    report(3, "Finding which parts can hide others")
+    report(3, "Making even triangles" if full_wave else "Finding which parts can hide others")
     directions, basis = radar_frame_basis(azimuths, elevations, NOSE_AZIMUTH_DEG)
     clock = _Clock(report)
-    if round_body:
-        from GRIM_Backend.po.calculation.round_body import seconds_of
-        round_ = _round_body_of(shape, key, cancel_check)
-        clock = _Clock(report, seconds_of(round_, frequencies))
-        counted["round_body"] = True
-    body = MeshBody(shape, bounces=bounces, cancel_check=cancel_check)
-    clock.begin()
-    edges = body.edges_at(frequencies, cancel_check)
-    field = body.fields(directions, frequencies, impedance=impedance, edges=edges,
-                        cancel_check=cancel_check, report=clock.tell)
-    warnings += _count_bounces(counted, body, bounces)
-    if round_body:
-        field += _round_body_change(
-            round_, body, edges.low, directions, frequencies, impedance, bounces, clock, cancel_check)
+    if full_wave:
+        from GRIM_Backend.po.calculation.full_wave import solved_fields
+        field, unknowns = solved_fields(
+            shape, directions, frequencies, impedance=impedance, cancel_check=cancel_check,
+            report=clock.left)
+        counted.update(full_wave=True, unknowns=max(unknowns))
+    else:
+        if round_body:
+            from GRIM_Backend.po.calculation.round_body import seconds_of
+            round_ = _round_body_of(shape, key, cancel_check)
+            clock = _Clock(report, seconds_of(round_, frequencies))
+            counted["round_body"] = True
+        body = MeshBody(shape, bounces=bounces, cancel_check=cancel_check)
+        clock.begin()
+        edges = body.edges_at(frequencies, cancel_check)
+        field = body.fields(directions, frequencies, impedance=impedance, edges=edges,
+                            cancel_check=cancel_check, report=clock.tell)
+        warnings += _count_bounces(counted, body, bounces)
+        if round_body:
+            field += _round_body_change(
+                round_, body, edges.low, directions, frequencies, impedance, bounces, clock, cancel_check)
     scatter = np.empty(field.shape[:2] + (2, 2), complex)
     scatter[..., 0, 0], scatter[..., 1, 1] = field[..., 0], field[..., 1]
     scatter[..., 0, 1] = scatter[..., 1, 0] = field[..., 2]
@@ -1631,7 +1784,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         destination, bor_result=None, placements=[], frequencies_ghz=frequencies,
         azimuths_deg=azimuths, elevations_deg=elevations,
         axis_az_deg=NOSE_AZIMUTH_DEG, source_path=source.name,
-        history=f"estimate from the mesh {source.name}: {what_is_counted(counted)}",
+        history=f"{'solved' if full_wave else 'estimate'} from the mesh {source.name}: {what_is_counted(counted)}",
         cancel_check=cancel_check, _return_payload=True, _save=False)
     amplitude = payload.pop("_amp")
     grid = amplitude.shape[:3]
@@ -1640,9 +1793,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     payload["rcs_amp_real"], payload["rcs_amp_imag"] = amplitude.real, amplitude.imag
     payload["rcs_power"] = (4.0 * math.pi * np.abs(amplitude) ** 2).astype(np.float32)
     payload["rcs_phase"] = np.angle(amplitude).astype(np.float32)
-    _record_metadata_advisory(payload, (
-        f"The body response is a physical-optics estimate from the mesh {source.name}, not "
-        f"a full-wave result: {what_is_counted(counted)}."))
+    _record_metadata_advisory(payload, said_of(dict(counted, mesh=source.name)))
     payload[RECORD_KEY] = np.asarray(json.dumps({
         "schema": SCHEMA,
         "mesh": source.name,
@@ -1660,10 +1811,10 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         "model_scope": ("one surface impedance at every angle" if coatings else "bare metal")
                        + (", on the coated area only" if coated_area else
                           ", one coating for each block" if len(coatings) > 1 else "")
-                       + "; bounces with shadowing; sharp outer edges; no creeping or "
-                         "traveling waves" + (" but on the round body, which GHOST solves alone"
-                                              if round_body else ""),
-        "limits": LIMITS_WITH_GHOST if round_body
+                       + ("; the currents on the whole skin at once" if full_wave else
+                          "; bounces with shadowing; sharp outer edges; no creeping or traveling waves"
+                          + (" but on the round body, which GHOST solves alone" if round_body else "")),
+        "limits": LIMITS_FULL_WAVE if full_wave else LIMITS_WITH_GHOST if round_body
                   else f"{LIMITS} {LIMITS_IN_PART}" if 0 < _coated_share(shape) < 1 and coatings
                   else LIMITS,
         "warnings": warnings,
@@ -1694,6 +1845,14 @@ def _skin_of_blocks(blocks, share):
         f" ({100.0 * share:.3g}% of the skin)" if bare and share else "")
 
 
+def said_of(record):
+    """What a body response from a mesh is, in a sentence."""
+    if record.get("full_wave"):
+        return f"The body response was solved from the mesh {record.get('mesh')}: {what_is_counted(record)}."
+    return (f"The body response is a physical-optics estimate from the mesh {record.get('mesh')}, not a "
+            f"full-wave result: {what_is_counted(record)}.")
+
+
 def what_is_counted(record):
     """The skin of an estimate and its bounces, in words; the first ones counted one."""
     count, coating = record.get("bounces", 1), record.get("coating")
@@ -1706,6 +1865,8 @@ def what_is_counted(record):
         skin = _skin_of_blocks(record["blocks"], record.get("coated_share"))
     elif coating:
         skin = f"metal coated as in {coating}"
+    if record.get("full_wave"):
+        return skin + ", full wave"
     if record.get("round_body"):
         skin += ", the round body solved by GHOST"
     if record.get("all_bounces"):

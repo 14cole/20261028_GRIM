@@ -1008,8 +1008,24 @@ coating medium, including corresponding cross-surface terms. In the direct
 single-coating notation, the core row is
 `[Tco + etaL*R*Pco, -eta0*Pco + eta0/etaL*R*Tco, -Tcc - etaL*Kcc]`,
 where `R` rotates tangential test rows and `Kcc` includes the MFIE jump.
-The full multilayer path uses the same core equation. Partial core surfaces
-meeting material junctions retain their existing junction formulation.
+The full multilayer path uses the same core equation. On a core that is coated
+in part, the bare metal has the combined equation too, in air and with the
+currents of the coatings next to it. The rows of the four nodes next to a
+coating stay electric: at the coating's end the rotated test function would need
+the edge term of a half basis, and close to it the magnetic field is the less
+accurate one. Without the combined equation, a plate 0.2 wavelengths thick and
+coated on top was off by half a percent of its field at one radius and right at
+another 0.01 wavelengths away, because the hollow inside resonates. The covered
+part of the metal and bare metal with an impedance keep the electric equation.
+
+A partly coated body may have any arrangement of coatings: one on another, separate areas of one
+material, a filled ring, or an air pocket under a coating. The map of the drawing's regions
+(`geometry/regions.py`) tells which sides bound which region. Every region that a drawing closes off
+has its own unknowns, also where two regions hold the same material.
+
+Each side is meshed for the materials next to it, as in 2D. A coating elsewhere on the body leaves the
+panels of a bare side alone. Panels on the two walls of a gap may be longer than the gap is wide, and
+also much shorter: pairs of short ones are integrated directly.
 
 Preview, certified dispatch and direct full-coating APIs require every inner
 interface/core to lie strictly inside its enclosing surface, without crossing
@@ -1017,6 +1033,137 @@ or touching it. Same-surface separated pairs route to checked near integration
 when the gap is below twice the larger panel length, as well as the existing
 angular-resolution threshold. Preview memory includes these geometric pair
 counts; a fixed index stencil alone cannot price tight grooves accurately.
+
+### Fastener in a flat skin
+
+`bor/fastener.py` finds what a round fastener adds to a flat skin that has no edge, which is what
+Assembly needs for a copy at a point. The drawing ends on the skin at Y = 0. GHOST carries the skin on
+to four round plates, 0.2 wavelengths thick, whose skin reaches 2, 2 1/3, 2 2/3 and 3 wavelengths past the
+fastener. It solves each with the fastener and with bare skin in its place, and subtracts.
+
+The plates' edges do not cancel in that difference. A wave along the skin is weaker at the fastener
+than on an endless skin, because its front edge is only a few wavelengths away, and it counts twice,
+on the way in and out. The edge also returns the waves that the fastener sends along the skin. For a small
+metal dome one plate is up to 6 dB off straight on, and 8 to 11 dB at 5 degrees above the skin.
+
+Both effects follow known laws in the plate's radius `a` and the wavenumber `k`:
+
+- **Front edge.** The factor `(1 + F)^2`, where `F` is Sommerfeld's Fresnel integral for the edge of a half
+  plane, times `1/sqrt(sin(t) + 2/(pi k a))` for the round edge that gathers the wave at its axis. `t`
+  is the angle from the axis. On a coating or an impedance the ground wave of that skin takes the place of the wave
+  along metal. Its impedance follows from the layers for a wave along the skin, whatever the look.
+- **Waves by way of an edge.** Four terms with the phases `exp(-j k a (1 - sin t))`, `exp(-j k a (1 + sin t))`,
+  `exp(-2j k a (1 - sin t))` and `exp(-2j k a)`. Their sizes depend on the fastener and are not known.
+
+At each angle a least-squares fit takes the four differences apart into the response on the endless skin
+and these terms. The unknown terms are held to their usual size (8, 8, 8 and 2 times the
+size of a ray from the edge), and the differences are taken to be right to 3 percent.
+
+Along the skin itself, HH is zero, and VV too if the skin is coated or has an impedance: the wave has faded
+out on its way. Straight on, V and H are the same look, and both get their mean.
+
+**Guided waves.** A thick coating with little loss guides a wave along the skin. It comes back from the plates' edges
+with a phase of its own, and none of the terms above stands for it. GHOST therefore also looks at what the fit leaves
+over, at seven angles from 15 to 75 degrees, in units of the assumed 3 percent of the response. It stops with a message if
+that is more than 0.7 plus 0.3 per wavelength that the fastener reaches from the middle of the skin. For a metal rivet
+head 0.3 in wide and 0.08 in high at 10 GHz, solved on these plates and on four others from 3.17 wavelengths on:
+
+| Coating | Left over | Largest change from one set of plates to the other |
+|---|---|---|
+| `eps_r = 3 - 0.03j`, 0.02 in | 0.13 | 0.2 dB |
+| the same, 0.04 in | 0.29 | 0.6 dB |
+| the same, 0.06 in | 0.63 | 1.6 dB |
+| `eps_r = 8 - 0.5j`, 0.04 in | 0.53 | 1.0 dB |
+| `eps_r = 3 - 0.3j`, 0.1 in | 1.3 | 8.5 dB, refused |
+
+Large parts on bare metal leave more, although they are right: a half sphere of 0.2, 1.5 and 4 wavelengths radius
+0.13, 0.61 and 1.2, all within 2.3 dB of the exact answer except for one deep null, and a post 2 wavelengths high and
+0.5 wide 0.7.
+
+**Mesh.** The drawn lines keep their points and their N. Where N is not a positive count, a line gets
+small panels at its corners. The first is a tenth of the shortest line there, or of the distance to the next corner if
+that is shorter, and each next one is 1.5 times as long. They are for narrow gaps. Six coated fasteners with gaps
+0.012 inches wide change by up to 0.12 dB on the finer mesh at 2 GHz, where the gap is 0.002 wavelengths wide.
+Without the small panels the check refuses two of them there. They also stand on the skin's side of the outermost
+corner. With larger panels there, a gap 0.01 wavelengths wide that was full of `eps_r = 1.0001` was 1.5 dB off the
+empty gap straight on, and up to 7 dB in the weakest looks, on a plate 0.8 wavelengths wide.
+
+The added skin has 10 panels per wavelength in the denser medium beside it, at least 20 per wavelength in air, or the
+drawn skin's N if that is negative. It is the same with and without the fastener. In the fastener's place the bare
+skin keeps the panels of every face that is level with it, such as the top of a flush head or a coating that goes on
+over the fastener. Small panels also stand next to the fastener and at the plate's corners, the first 0.005
+wavelengths long. A coated fastener can return
+less than a hundredth of what its plate returns. Without the small panels at the corners the plate's own error
+was a third of such a response. Most of that error cancels, as it is the same on both plates. For this the solver
+also weighs the equations of both plates by all materials of the drawing, although only one of them holds the fastener's.
+
+Light coatings and narrow gaps are the hardest cases. At 10 GHz, up to 80 degrees from straight on, the gaps up to 85:
+
+| Fastener | Largest difference, VV | HH |
+|---|---|---|
+| Metal half sphere, 0.05 wavelengths, under 1.8 mm of foam (`eps_r = 1.05`), against the exact bare one | 0.5 dB | 0.2 dB |
+| Plug with 5 percent more `eps_r` in 1 mm of absorber under the same foam, against the exact one without foam | 1.3 dB | 0.7 dB |
+| Ring gap 0.012 in wide and 0.06 in deep, full of `eps_r = 1`, against the empty gap | 0.3 dB | 0.1 dB |
+| The same, 0.003 in wide and 0.03 in deep | 0.6 dB, 3 dB in a null 42 dB deep | 0.1 dB |
+
+The levels of these two gaps, empty and full of a resin with `eps_r = 3`, are within 0.5 dB of an exact solution for a
+ring gap in a flat metal skin at 10 GHz, but for the null.
+
+A gap that is full of a real material is refused at low frequencies: 0.012 in wide at 3 GHz, 0.003 in wide at 5 GHz. It
+can be drawn empty then if it is shallow. By the exact solution, at 3 and 5 GHz and for `eps_r` from 3 to 8, this changes
+the level by up to 1 dB if the gap is a tenth of a wavelength deep in its material, and by up to 2.5 dB at 0.15. For
+`eps_r = 3` a tenth is 0.14 in at 5 GHz and 0.23 in at 3 GHz. Near a quarter of a wavelength the full gap resonates, and
+the empty one is more than 20 dB off.
+
+**Curved skin.** The file also holds the impedance of the endless skin, over that of free space, for VV and HH at ten
+elevations (`flat_skin_json`). With it Assembly turns a copy's response into the one on a skin that bends
+(`assembly/curved_skin.py`). The fastener answers the field at its place, on the way in and out, so the response is
+multiplied by `(E_bent / E_flat)^2`. `E_flat` follows from the impedance, and `E_bent` is V. A. Fock's field for a convex
+surface of radius `R` with that impedance. It depends on `(k R / 2)^(1/3)` times the sine of the look's elevation above the
+skin, and from 2.5 on it is that of a flat skin. Where a flat skin all but shorts the fastener out, as metal does with HH
+below about 10 degrees, its own pattern is taken from the lowest look that still shows it. From 60 degrees up the
+correction fades out, as a look from straight above comes from no side. For metal and five impedances, the
+field in and out together is within 3.6 dB of exact cylinders from a radius of 0.16 wavelengths on, and within 1.7 dB from
+0.6 wavelengths on. The flat field is up to 9 dB too strong there, or too weak without limit.
+
+`R` is that of the skin on the radar's side: `R = (s^2 - D^2) / (2 D)`, where the skin at the distance `s` lies `D` below
+the tangent plane. `s` is 0.4 times `(2 R^2 / k)^(1/3)`, over which the field settles. In 2-D solves of ten shapes with
+edges, flat ends, fins and flares this put 80 percent (field across the skin) and 96 percent (along it) of the looks
+within 3 dB, against 58 and 82 percent as solved. Nothing is changed where the skin rises toward the radar.
+
+Fock's field is that of a wave that comes in square to a cylinder. In two cases the wave comes in otherwise:
+
+- **Slim noses.** Seen from the nose, the skin of a cone or an ogive bends across the way more than along it, and the wave
+  closes in from the sides. On metal VV keeps most of the 6 dB that the bend alone would take. With `T` the angle in
+  radians by which the skin turns ahead of the fastener, up to where it has fallen by 0.7 of the radius across the way, and
+  `R_a` that radius, the loss is multiplied by `max(0, 1 - 2 / (k R_a T))`. The 2 was chosen with other bodies than
+  those below.
+- **Slanted looks at a tube or a cone.** The wave runs around the tube on a screw line, which bends more than the skin
+  does toward the radar, and it mixes VV and HH: P. H. Pathak, N. Wang, W. D. Burnside and R. G. Kouyoumjian, "A uniform
+  GTD solution for the radiation from sources on a convex surface", 1981. So a round fastener has some cross-pol there.
+
+A coating weakens VV along the skin, whatever bent it. With `M` the VV that Fock's field gives for the same bend on
+metal, a slim nose changes `E_bent` by the same factor as `M`, and the mixing is weaker by `E_bent / M`. So bare
+metal goes over into paint and into absorbers without a step.
+
+Checked with a very small half sphere at 89 places on 16 round metal bodies, against the currents of the round-body solver.
+Share of looks within 20 degrees of the nose, above the skin and within 20 dB of the strongest, that are within 3 dB:
+
+| Skin | VV as solved | VV corrected | HH as solved | HH corrected |
+| --- | --- | --- | --- | --- |
+| Bare metal | 87% | 99% | 37% | 65% |
+| Paint, impedance 0.03j to 0.05j | 66% | 99% | 35% | 52% |
+| Coatings, 0.1 to 0.2 and 0.1+0.1j | 36% | 98% | 65% | 78% |
+| Coatings, 0.1j | 27% | 85% | 33% | 38% |
+| Coatings, 0.3, 0.1+0.2j and 0.25+0.33j | 17% | 88% | 72% | 80% |
+
+From the sides VV is within 3 dB in 99.6 percent of the looks at metal, and HH in 95. From the rear, past the flat end, VV is
+in 93 percent at metal and in 59 to 98 at coated skins, and HH in 41 at metal. HH that misses it is mostly too
+weak, below 20 degrees over the skin, and some 14 dB under the strongest HH. On tubes shorter than about two
+wavelengths HH can be up to 6 dB too strong at a slant, as the screw line needs some way to form.
+
+With the finer mesh of the usual check, only the smallest plate is solved again. Its change is added to
+all four differences, and the usual limits apply to the fastener's own response.
 
 ## TE sheets
 

@@ -74,6 +74,7 @@ jobs:
           python -m unittest -v
           GRIM_Backend.tests.test_assembly_features GRIM_Backend.tests.test_assembly_mesh
           GRIM_Backend.tests.test_assembly_round_body GRIM_Backend.tests.test_assembly_surface_files
+          GRIM_Backend.tests.test_po_full_wave
       - name: Audit the 1.35 GHz cambered airfoil against dense LU
         if: success() || failure()
         run: python scripts/benchmark_twod_asymmetric.py foil2 audit

@@ -20,6 +20,7 @@ REQUIRED_SYMBOLS = {
              'ghost_thin_squares', 'ghost_thin_remainder', 'ghost_thin_contract',
              'ghost_near_has_fused'),
     'rays': ('ghost_rays_clear', 'ghost_rays_nearest'),
+    'phase': ('ghost_phase_sums',),
     'fmm_passes': ('ghost_fmm_run', 'ghost_fmm_sizes', 'ghost_fmm_digest'),
     'fmm_nearfield': ('ghost_fmm_nearfield', 'ghost_fmm_expansions'),
     'fmm_inverse': ('ghost_fmm_eliminate', 'ghost_fmm_blocks', 'ghost_fmm_free'),
@@ -190,14 +191,14 @@ def main():
     parser.add_argument('--reproduce-fmm', action='store_true',
                         help='The same for the FMM libraries of Windows and Linux.')
     parser.add_argument('--reproduce-rays', action='store_true',
-                        help='The same for the ray libraries of Windows and Linux.')
+                        help='The same for the ray and phase libraries of Windows and Linux.')
     args = parser.parse_args()
     if args.reproduce_fmm or args.reproduce_rays:
         if args.output_dir is None:
             parser.error('--reproduce-fmm and --reproduce-rays require --output-dir')
         for system in ('windows', 'linux'):
             for name in REQUIRED_SYMBOLS:
-                if args.reproduce_fmm and name.startswith('fmm_') or args.reproduce_rays and name == 'rays':
+                if args.reproduce_fmm and name.startswith('fmm_') or args.reproduce_rays and name in ('rays', 'phase'):
                     print(f'Verified release SHA-256 of {reproduce(name, system, args.output_dir, args.compiler)}')
         return
     if args.reproduce_windows_far:

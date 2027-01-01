@@ -244,6 +244,55 @@ class Finding(unittest.TestCase):
                     self.assertAlmostEqual(long(found), long(right), delta=2e-3)
                     np.testing.assert_array_equal(body.drawn, np.arange(len(mesh)))
 
+    def test_parts_that_are_drawn_too_long(self):
+        """The end of one lies inside of the other one, or the rear faces of both lie in one plane."""
+        tube, turn = [[0.0, 1.7], [0.1, 1.7], [0.1, 0.0], [0.0, 0.0]], lambda lean: np.tan(np.radians(lean))
+        cases = []
+        for lean, inside in ((60.0, 0.005), (60.0, 0.04), (45.0, 0.04)):
+            end = 1.7 - inside
+            cone = [[0.0, end + 0.1 / turn(lean)], [0.1, end], [0.0, end]]
+            cut = 0.1 - inside * turn(lean)
+            cases.append((f"nose cone of {lean:g} degrees, {1e3 * inside:g} mm", cone, [
+                cone[0], [cut, 1.7], *tube[1:]]))
+        for lean, inside in ((10.0, 0.012), (20.0, 0.012), (45.0, 0.005)):
+            long = 0.04 / turn(lean)
+            tail = [[0.0, inside], [0.1, inside], [0.06, inside - long], [0.0, inside - long]]
+            cases.append((f"boat tail of {lean:g} degrees, {1e3 * inside:g} mm", tail, [
+                *tube[:2], [0.1, 0.0], [0.1 - inside * turn(lean), 0.0], *tail[2:]]))
+        for lean in (20.0, 45.0):
+            for below in (0.0, 0.001):
+                flare = [[0.0, 0.2], [0.1, 0.2], [0.1 + (0.2 + below) * turn(lean), -below], [0.0, -below]]
+                cases.append((f"flare of {lean:g} degrees, {1e3 * below:g} mm longer", flare, [*tube[:2], *flare[1:]]))
+        for name, part, outline in cases:
+            for precision in (np.float64, np.float32):
+                with self.subTest(name, precision=precision.__name__):
+                    mesh = np.concatenate([round_mesh(tube, 72), round_mesh(part, 72)])
+                    body = find_round_body(mesh.astype(precision).astype(float))
+                    size = np.ptp(np.array(outline)[:, 1])
+                    found, right = body.outline / size, np.array(outline) / size
+                    for one, other in ((found, right), (right, found)):
+                        away, _ = round_body._nearest_piece(one, round_body._dotted(other, 0.01)[0])
+                        self.assertLess(away.max(), 3e-4)
+                    np.testing.assert_array_equal(body.drawn, np.arange(len(mesh)))
+
+    def test_an_end_a_little_wider_than_the_tube_it_goes_into(self):
+        """A boat tail and a nose cone whose wide end shows by less than a millimeter around the tube."""
+        lean, radius, tube = np.tan(np.radians(23.0)), 0.088, (0.045, 1.35)
+        for wider, inside in ((1e-4, 5e-3), (1e-4, 0.012), (2e-4, 7e-4), (3e-4, 1e-3), (2e-3, 5e-3)):
+            tail = [[radius + wider, tube[0] + inside], [radius + wider - (tube[0] + inside) * lean, 0.0]]
+            rim = tail[1][0] + tube[0] * lean
+            right = [[0.0, tube[1]], [radius, tube[1]], [radius, tail[0][1]], tail[0],
+                     [radius, tail[0][1] - wider / lean], [radius, tube[0]], [rim, tube[0]], tail[1], [0.0, 0.0]]
+            solids = [[[0.0, tube[1]], [radius, tube[1]], [radius, tube[0]], [0.0, tube[0]]],
+                      [[0.0, tail[0][1]], *tail, [0.0, 0.0]]]
+            for up in (1.0, -1.0):
+                with self.subTest(wider=wider, inside=inside, up=up):
+                    mesh = np.concatenate([round_mesh(part, 48) for part in solids]) * [1.0, up, up]
+                    found = find_round_body(mesh).outline * [1.0, up]
+                    for one, other in ((found, np.array(right)), (np.array(right), found)):
+                        away, _ = round_body._nearest_piece(one, round_body._dotted(other, 1e-3)[0])
+                        self.assertLess(away.max(), 1e-3 * tube[1])
+
     def test_what_the_estimate_takes_out_is_what_ghost_adds(self):
         """A flat strip on the skin stays, and a skirt of one solid with its fins is not counted twice."""
         parts = [round_mesh([*OUTLINE[:13], [0.0, 0.15]], 48), round_mesh([[0.0, 0.15], *OUTLINE[12:]], 40)]
@@ -292,6 +341,47 @@ class Finding(unittest.TestCase):
                 self.assertLess(np.linalg.norm(np.cross(body.axis, turned[:, 2])), 2e-5)
                 self.assertLess(np.linalg.norm(np.cross(moved - body.foot, body.axis)), 2e-6)
                 self.assertAlmostEqual(body.outline[:, 0].max(), 0.05, delta=2e-6)
+
+    def test_large_fins_on_a_fine_mesh(self):
+        """The search looks at a part of a fine mesh only. Fins of a few large triangles count no more by that,
+        also where they stand on one side only."""
+        rows = [*NOSE, *((0.05, height) for height in np.linspace(0.15, -0.2, 30)[1:]), (0.0, -0.2)]
+        tube = round_mesh(rows, 96)
+        for number, (count, height) in enumerate(
+                ((1, 0.1), (1, 0.1), (2, 0.08), (3, 0.1), (4, 0.05), (4, 0.1), (4, 0.15))):
+            turned = Rotation.random(random_state=number).as_matrix()
+            mesh = (np.concatenate([tube, fins(count, height)]) @ turned.T).astype(np.float32).astype(float)
+            with self.subTest(count=count, height=height), mock.patch.object(round_body, "_MOST_TRIED", 500):
+                body = find_round_body(mesh)
+                self.assertIsNotNone(body)
+                self.assertGreater(body.shown, 0.98)
+                self.assertLess(np.linalg.norm(np.cross(body.axis, turned[:, 2])), 1e-4)
+                # The axis can point to either end.
+                along = np.sign(body.axis @ turned[:, 2])
+                away, _ = round_body._nearest_piece(body.outline * [1.0, along], OUTLINE)
+                self.assertLess(away.max(), 3e-4)
+
+    def test_a_wing_larger_than_the_body(self):
+        """One straight or swept wing has more skin than the body, faces two ways only, and can carry a round pod."""
+        tube, pod = round_mesh(OUTLINE, 48), 0.4 * round_mesh(OUTLINE, 24) + [0.15, -0.03, 0.0]
+        for number, (half, chord, height, sweep, parts) in enumerate((
+                (0.25, 0.08, 0.0, 0.0, [tube]), (0.4, 0.08, 0.045, 0.0, [tube]), (0.35, 0.25, 0.0, 0.2, [tube]),
+                (0.4, 0.3, -0.03, 0.4, [tube]), (0.3, 0.1, 0.0, 0.3, [tube, pod]), (0.4, 0.25, 0.0, 0.0, [pod, tube]))):
+            # Each half is a wedge, thick at the rear.
+            one = box((1.0, 1.0, 1.0)) * [half, 0.014, chord] + [0.5 * half, 0.0, 0.0]
+            one[..., 1] *= 0.55 - 0.9 * one[..., 2] / chord
+            one += [0.0, height, -0.05]
+            one[..., 2] -= sweep * one[..., 0]
+            mesh = np.concatenate([*parts, one, (one * [-1.0, 1.0, 1.0])[:, ::-1]])
+            for name, turned in (("as it is", np.eye(3)), ("turned", Rotation.random(random_state=number).as_matrix())):
+                with self.subTest(half=half, chord=chord, height=height, solids=len(parts) + 2, name=name):
+                    body = find_round_body((mesh @ turned.T).astype(np.float32).astype(float))
+                    self.assertIsNotNone(body)
+                    self.assertGreater(body.shown, 0.98)
+                    self.assertLess(np.linalg.norm(np.cross(body.axis, turned[:, 2])), 1e-4)
+                    self.assertLess(np.linalg.norm(np.cross(body.foot, turned[:, 2])), 1e-4)
+                    self.assertAlmostEqual(body.outline[:, 0].max(), 0.05, delta=1e-4)
+                    self.assertAlmostEqual(np.ptp(body.outline[:, 1]), 0.5, delta=1e-4)
 
     def test_other_shapes_have_none(self):
         rng = np.random.default_rng(3)

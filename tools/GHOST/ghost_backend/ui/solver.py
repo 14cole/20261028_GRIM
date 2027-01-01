@@ -457,12 +457,18 @@ class _SolveWorker(QObject):
             raise ValueError("Bistatic sweeps are not supported by the BoR "
                              "solver yet; use Monostatic.")
         kwargs = self._bor_arguments()
-        solve = (solve_monostatic_rcs_bor_certified if self.mesh_certification
-                 else solve_monostatic_rcs_bor_survey)
+        if self._is_fastener():
+            from ghost_backend.bor.fastener import solve_fastener_rcs_bor as solve
+        else:
+            solve = (solve_monostatic_rcs_bor_certified if self.mesh_certification
+                     else solve_monostatic_rcs_bor_survey)
         from ghost_backend.execution.fresh_sweep import run_fresh
         return run_fresh(solve, kwargs, self.bor_options, 'double', self.mesh_certification,
                          solver_kind='bor', frequency_workers='auto', recovery=self.recovery,
                          on_frequency_complete=self._on_frequency_complete)
+
+    def _is_fastener(self):
+        return bool((self.preflight_setup or {}).get('fastener'))
 
     def _bor_arguments(self):
         """One request definition for input capture and actual execution."""
@@ -479,6 +485,8 @@ class _SolveWorker(QObject):
         )
         if self.mesh_certification:
             kwargs['mesh_convergence_policy'] = self.mesh_policy
+        if self._is_fastener():
+            kwargs['mesh_certification'] = self.mesh_certification
         return kwargs
 
     def _run_2d(self, snapshot, progress_callback):
@@ -715,7 +723,8 @@ class _BoundaryDensityWorker(QObject):
 
 from ghost_backend.runs.controls import MESH_WORKFLOWS
 from ghost_backend.runs.setup import (
-    DEFAULT_QUALITY, HALF_OUTLINE, RunSetupMixin, check_run_setup, looks_like_half_outline,
+    DEFAULT_QUALITY, FASTENER, HALF_OUTLINE, RunSetupMixin, check_run_setup, looks_like_fastener,
+    looks_like_half_outline,
 )
 
 
@@ -1011,6 +1020,13 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         )
         self.cmb_solver_kind.currentIndexChanged.connect(self._on_solver_kind_changed)
 
+        self.cmb_outline = QComboBox()
+        self.cmb_outline.setAccessibleName("Outline")
+        self.cmb_outline.addItem("Whole body", userData="body")
+        self.cmb_outline.addItem("Fastener in a flat skin", userData="fastener")
+        self.cmb_outline.setToolTip("The outline of a fastener ends on the skin around it, at Y = 0.")
+        self.cmb_outline.currentIndexChanged.connect(self._on_outline_changed)
+
         self.cmb_units = QComboBox()
         self.cmb_units.addItems(["inches", "meters"])
         self.cmb_units.setCurrentText("inches")
@@ -1073,6 +1089,9 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         self.edit_bor_elev_start = QLineEdit("-90")
         self.edit_bor_elev_stop = QLineEdit("90")
         self.edit_bor_elev_step = QLineEdit("5")
+        # A fastener is seen from outside its skin only. It keeps its own elevations.
+        self._elevations_of = "body"
+        self._elevation_entries = {"fastener": (1, "0, 30, 60, 90", "0", "90", "1")}
 
         self.cmb_scatter_mode = QComboBox()
         self.cmb_scatter_mode.addItem("Monostatic", userData="monostatic")
@@ -1114,6 +1133,8 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         units_layout.addWidget(self.lbl_run_dimensions, 1)
         geometry_form.addRow("Geometry units", units_row)
         geometry_form.addRow("Solver", self.cmb_solver_kind)
+        geometry_form.addRow("Outline", self.cmb_outline)
+        self.geometry_form = geometry_form
         geometry_form.addRow("Scattering", self.cmb_scatter_mode)
         self.cmb_accuracy_target = QComboBox()
         self.cmb_accuracy_target.addItem("Standard", "standard")
@@ -1148,8 +1169,9 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         self.sweep_form = sweep_form
         self.bor_elev_line = sweep_line(self.cmb_bor_elev_mode, self.edit_bor_elev_list, self.bor_elev_sweep_row)
         self.obs_line = sweep_line(self.cmb_obs_mode, self.edit_obs_angles, self.obs_sweep_row)
+        self.azimuth_line = sweep_line(self.cmb_elev_mode, self.edit_elev_list, self.elev_sweep_row)
         sweep_form.addRow("Frequency (GHz)", sweep_line(self.cmb_freq_mode, self.edit_freq_list, self.freq_sweep_row))
-        sweep_form.addRow(self.lbl_angle_mode, sweep_line(self.cmb_elev_mode, self.edit_elev_list, self.elev_sweep_row))
+        sweep_form.addRow(self.lbl_angle_mode, self.azimuth_line)
         sweep_form.addRow("Elevation (°)", self.bor_elev_line)
         sweep_form.addRow("Observation azimuth (°)", self.obs_line)
         tools_form.addRow("Comparison target", self.cmb_accuracy_target)
@@ -1410,6 +1432,8 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         self.edit_elev_stop.setEnabled(not busy and not elev_discrete)
         self.edit_elev_step.setEnabled(not busy and not elev_discrete)
 
+        self.geometry_form.setRowVisible(self.cmb_outline, is_bor)
+        self.sweep_form.setRowVisible(self.azimuth_line, not self.solves_fastener())
         self.sweep_form.setRowVisible(self.bor_elev_line, is_bor)
         self.edit_bor_elev_list.setVisible(bor_elev_discrete)
         self.bor_elev_sweep_row.setVisible(not bor_elev_discrete)
@@ -1532,6 +1556,9 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
             "Observation azimuths",
         )
 
+    def solves_fastener(self):
+        return self.cmb_solver_kind.currentData() == "bor" and self.cmb_outline.currentData() == "fastener"
+
     def _collect_bor_radar_grid(self) -> 'Dict[str, Any]':
         from ghost_backend.assembly.fields import validate_radar_grid
 
@@ -1544,17 +1571,18 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
                 self.edit_bor_elev_step.text(),
                 "Elevations",
             )
+        if self.solves_fastener():
+            if not 0 <= min(elevations) <= max(elevations) <= 90:
+                raise ValueError("Elevations of a fastener: use 0 (along the skin) to 90 (straight at it).")
+            return dict(azimuths_deg=[0.0], elevations_deg=validate_radar_grid([0.0], elevations)[1],
+                        axis_az_deg=0.0, axis_el_deg=90.0, roll_deg=0.0)
         azimuths = self._collect_elevation_values()
         # A full-circle sweep includes its closing look in 2D. BoR stores
         # unique directions, so omit that repeated endpoint for sweeps only.
         if (self.cmb_elev_mode.currentIndex() == 1 and len(azimuths) > 1
                 and math.isclose(azimuths[-1] - azimuths[0], 360.0, abs_tol=1e-9)):
             azimuths = azimuths[:-1]
-        try:
-            azimuths, elevations = validate_radar_grid(azimuths, elevations)
-        except ValueError as exc:
-            message = str(exc).replace("AZIMUTHS_DEG", "Azimuths").replace("ELEVATIONS_DEG", "Elevations")
-            raise ValueError(message) from exc
+        azimuths, elevations = validate_radar_grid(azimuths, elevations)
         if len(azimuths) * len(elevations) > 100000:
             raise ValueError("BoR radar grids support at most 100,000 azimuth/elevation looks.")
         return dict(azimuths_deg=azimuths, elevations_deg=elevations,
@@ -1584,6 +1612,7 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         self.progress_box.setVisible(busy)
         self.cmb_solver_kind.setEnabled(not busy)
         self.cmb_units.setEnabled(not busy)
+        self.cmb_outline.setEnabled(not busy)
         self.cmb_scatter_mode.setEnabled(not busy and not is_bor)
         self.edit_cfie_alpha.setEnabled(not busy and is_bor)
         self.cmb_freq_mode.setEnabled(not busy)
@@ -1670,6 +1699,26 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         self.cmb_elev_mode.setCurrentIndex(mode)
         for entry, value in zip(
                 (self.edit_elev_list, self.edit_elev_start, self.edit_elev_stop, self.edit_elev_step), values):
+            entry.setText(value)
+
+    def _on_outline_changed(self, _index: 'int' = 0) -> 'None':
+        outline = self.cmb_outline.currentData()
+        if outline != self._elevations_of:
+            self._elevation_entries[self._elevations_of] = self._elevations_entered()
+            self._elevations_of = outline
+            self._enter_elevations()
+        self._apply_job_state()
+
+    def _elevations_entered(self):
+        return (self.cmb_bor_elev_mode.currentIndex(), self.edit_bor_elev_list.text(),
+                self.edit_bor_elev_start.text(), self.edit_bor_elev_stop.text(), self.edit_bor_elev_step.text())
+
+    def _enter_elevations(self):
+        """Enter the elevations that were kept for this outline."""
+        mode, *values = self._elevation_entries.get(self._elevations_of, self._elevations_entered())
+        self.cmb_bor_elev_mode.setCurrentIndex(mode)
+        for entry, value in zip((self.edit_bor_elev_list, self.edit_bor_elev_start, self.edit_bor_elev_stop,
+                                 self.edit_bor_elev_step), values):
             entry.setText(value)
 
     def _on_solver_kind_changed(self, _index: 'int' = 0) -> 'None':
@@ -1885,12 +1934,12 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
             self.progress.setValue(self._solver_progress_percent)
         return True
 
-    def _start_solver_progress(self, mesh_certification, solver_kind, frequencies):
+    def _start_solver_progress(self, mesh_certification, solver_kind, frequencies, fastener=False):
         self._remaining_frequencies = Counter(frequencies)
         self._set_frequency_count(0, len(frequencies))
         self._solver_progress_percent = 0
         self._solver_finishing = False
-        self._solver_progress_indeterminate = (len(frequencies) == 1 and
+        self._solver_progress_indeterminate = (len(frequencies) == 1 and not fastener and
                                                (mesh_certification or solver_kind == 'bor'))
         self.progress.setFormat('%p%')
         self.progress.setRange(0, 100)
@@ -2064,9 +2113,15 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         solved = self._note_interrupted_run()
         if solved:
             message += f"\n{solved} frequencies were solved before."
-        half = context.get("solver_kind") == "2d" and looks_like_half_outline(context["snapshot"])
-        self.lbl_status.setText(f"Solve failed: {HALF_OUTLINE if half else message}")
-        QMessageBox.critical(self, "Solver Error", f"{HALF_OUTLINE}\n\nThe 2D solver says: {message}" if half else message)
+        kind, hint = context.get("solver_kind"), ""
+        if kind == "2d" and looks_like_half_outline(context["snapshot"]):
+            hint = HALF_OUTLINE
+        elif kind == "bor" and not self.solves_fastener() and looks_like_fastener(
+                context["snapshot"], 0.0254 if context.get("units") == "inches" else 1.0):
+            hint = FASTENER
+        self.lbl_status.setText(f"Solve failed: {hint or message}")
+        QMessageBox.critical(self, "Solver Error", f"{hint}\n\nThe {'2D' if kind == '2d' else 'BoR'} solver says: {message}"
+                             if hint else message)
         self._set_solving_state(False)
 
     @Slot(str)
@@ -2121,7 +2176,8 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
             return
 
         self._interrupted_run = ""
-        self._start_solver_progress(mesh_certification, solver_kind, preflight_setup['frequencies_ghz'])
+        self._start_solver_progress(mesh_certification, solver_kind, preflight_setup['frequencies_ghz'],
+                                    preflight_setup.get('fastener', False))
         sweep_notes = list(getattr(self, "_sweep_notes", []) or [])
         self.lbl_status.setText(
             "Starting\u2026" + "".join(f" Note: {note}" for note in sweep_notes))
@@ -2448,7 +2504,7 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         self.lbl_result_details.show()
         self._sync_export_state()
         if view == "preview" and self._preview_kind is not None:
-            self._reset_rcs_axes(self._preview_kind)
+            self._reset_rcs_axes(self._preview_kind, self._preview_context)
             for curves in self._preview_curves.values():
                 self._append_rcs_lines(curves, self._preview_frequencies)
             if not self.canvas.ax.lines:
@@ -2525,7 +2581,7 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
 
     def _plot_results(self, result: 'Dict[str, Any]'):
         self._prepare_result_plot(result)
-        self._reset_rcs_axes(_result_kind(result))
+        self._reset_rcs_axes(_result_kind(result), self.last_solve_context)
         for frequency in sorted(self._result_curves):
             self._append_rcs_lines(self._result_curves[frequency], self._result_curves)
         self._update_rcs_legend()
@@ -2580,14 +2636,15 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
             dict(loc="upper left", bbox_to_anchor=(1.01, 1), borderaxespad=0)))
         self._apply_plot_theme_to_axes()
 
-    def _reset_rcs_axes(self, kind):
+    def _reset_rcs_axes(self, kind, context=None):
         self._curve_colors, self._plotted_polarizations = None, {}
         self.canvas.fig.clear()
         self.canvas.ax = self.canvas.fig.add_subplot(111)
         ax = self.canvas.ax
         if kind == "bor":
             ax.set_title("Monostatic RCS (BoR)")
-            ax.set_xlabel("Angle from the nose, +Y (\u00b0)")
+            fastener = ((context or {}).get("radar_grid") or {}).get("axis_el_deg") == 90.0
+            ax.set_xlabel(f"Angle from the {'axis' if fastener else 'nose'}, +Y (\u00b0)")
             ax.set_ylabel("RCS (dBsm)")
         elif kind == "2d_bistatic":
             ax.set_title("Bistatic 2-D Scattering Width")

@@ -14,7 +14,7 @@ The two files are what FREDDY exports for its own demo materials on metal, from 
 
 1. Open the PO Solver tab and drop `rocket.exo` on it. The units are inches.
 2. Under **Material**, choose **Material file…** beside `nose` and beside `fins`, and take the two files.
-3. Enter frequency 10, azimuth 0 to 360 in steps of 1, and elevation 0.
+3. Enter frequency 6, azimuth 0 to 360 in steps of 1, and elevation 0.
 4. Press **Solve**. It takes about half a minute.
 
 ## Without the window

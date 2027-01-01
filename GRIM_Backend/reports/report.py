@@ -22,7 +22,7 @@ import sys
 import tempfile
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, Literal, Mapping, Protocol, Sequence
@@ -1322,13 +1322,8 @@ class PowerPointComBridge:
                 ) from exc
             yield copy
         finally:
-            # PowerPoint can hold a file for a moment after closing it. Nothing
-            # here may raise, or a finished report would be thrown away.
-            for _attempt in range(20):
-                shutil.rmtree(folder, ignore_errors=True)
-                if not os.path.exists(folder):
-                    break
-                time.sleep(0.1)
+            # Nothing here may raise, or a finished report would be thrown away.
+            _delete_folder(folder)
 
     def preflight_template(self, template_path: Path, selectors: Sequence[str]) -> list[str]:
         """Resolve actual PowerPoint master/layout names on GRIM's own copy.
@@ -1370,8 +1365,14 @@ class PowerPointComBridge:
     def _open_presentation(application: Any, template_path: Path | None) -> Any:
         if template_path is None:
             presentation = application.Presentations.Add(WithWindow=MSO_FALSE)
-            presentation.PageSetup.SlideWidth = SLIDE_WIDTH_POINTS
-            presentation.PageSetup.SlideHeight = SLIDE_HEIGHT_POINTS
+            try:
+                presentation.PageSetup.SlideWidth = SLIDE_WIDTH_POINTS
+                presentation.PageSetup.SlideHeight = SLIDE_HEIGHT_POINTS
+            except BaseException:
+                # Nobody else knows of this one, and it has no window.
+                with suppress(Exception):
+                    presentation.Close()
+                raise
             return presentation
         return application.Presentations.Open(
             str(template_path),
@@ -1607,8 +1608,10 @@ class PowerPointComBridge:
 
         try:
             text = shape.TextFrame.TextRange
-            return (float(text.BoundWidth) > float(shape.Width) + 0.5
-                    or float(text.BoundHeight) > float(shape.Height) + 0.5)
+            left, top = float(text.BoundLeft) - float(shape.Left), float(text.BoundTop) - float(shape.Top)
+            return (min(left, top) < -0.5
+                    or left + float(text.BoundWidth) > float(shape.Width) + 0.5
+                    or top + float(text.BoundHeight) > float(shape.Height) + 0.5)
         except Exception:
             return False
 
@@ -1952,6 +1955,18 @@ def _output_is_held(output: Path) -> RuntimeError:
     )
 
 
+def _delete_folder(folder: str | os.PathLike[str]) -> bool:
+    """Delete a temporary folder without raising, and return whether it is gone."""
+
+    # PowerPoint can hold a file for a moment after closing it.
+    for _attempt in range(20):
+        shutil.rmtree(folder, ignore_errors=True)
+        if not os.path.exists(folder):
+            return True
+        time.sleep(0.1)
+    return False
+
+
 def _output_is_not_ours(output: Path) -> RuntimeError:
     # Nobody was asked whether this file may be replaced.
     return RuntimeError(
@@ -2100,6 +2115,9 @@ def export_powerpoint_report(
                     f"temporary file {staging.name} in {staging.parent}. Delete it yourself."
                 ) from exc
         raise
+    if not _delete_folder(temporary_directory) and notes is not None:
+        notes.append(f"Warning: GRIM could not delete its temporary folder {temporary_directory}, "
+                     "which holds pictures of the plots. Delete it yourself.")
     if notes is not None:
         notes.extend(remarks or ())
     return output
@@ -2130,6 +2148,21 @@ def _check_image_export_path_lengths(paths: Iterable[Path]) -> None:
     """Support Windows installations without long-path filesystem opt-in."""
     if sys.platform == 'win32' and any(len(str(path).encode('utf-16-le')) // 2 >= 260 for path in paths):
         raise ValueError('Image export paths are too long for Windows. Choose a shorter destination path.')
+
+
+@contextmanager
+def _image_staging(output: Path) -> Iterator[Path]:
+    """Yield a temporary folder beside the output, which gets that name once it is complete."""
+
+    temporary = tempfile.TemporaryDirectory(prefix='.grim-images-', dir=output.parent)
+    try:
+        yield Path(temporary.name)
+    except BaseException:
+        temporary.cleanup()
+        raise
+    # Nothing is left to delete, so an error here says nothing about the images.
+    with suppress(OSError):
+        temporary.cleanup()
 
 
 def export_report_images(
@@ -2173,8 +2206,7 @@ def export_report_images(
         'slide_count': len(plan.slides), 'plot_count': plan.plot_count,
         'style': asdict(style), 'slides': [],
     }
-    with tempfile.TemporaryDirectory(prefix='.grim-images-', dir=output.parent) as temporary:
-        staging = Path(temporary)
+    with _image_staging(output) as staging:
         with tempfile.TemporaryDirectory(prefix='.render-', dir=staging) as render_directory:
             # The shared renderer uses stable plot IDs in its temporary names;
             # those can be longer than the friendly published captions.

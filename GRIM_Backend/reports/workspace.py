@@ -15,6 +15,7 @@ import tempfile
 import time
 import weakref
 from collections import Counter
+from contextlib import suppress
 from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
@@ -34,6 +35,7 @@ from GRIM_Backend.reports.plot_data import (
 from GRIM_Backend.reports.report import (
     DEFAULT_AZIMUTH_TEMPLATE_LAYOUT,
     DEFAULT_FREQUENCY_TEMPLATE_LAYOUT,
+    PlotRenderStyle,
     PlotSpec,
     PresentationPlan,
     POINTS_PER_INCH,
@@ -64,6 +66,7 @@ _MAX_AZIMUTH_REPORT_FREQUENCIES = 60
 # Interference nulls sit within roughly 40 dB of a curve's median. A level this
 # much lower is a numerically zero field, not a feature worth scaling to.
 _NUMERICAL_NULL_DROP_DB = 60.0
+_LINE_PATTERNS = ("-", "--", ":", "-.")
 DEFAULT_POWERPOINT_TEMPLATE = (
     Path(__file__).resolve().parent / "templates" / "GRIM_Report_Template.pptx"
 )
@@ -182,6 +185,24 @@ def _finite_common_y_limits(plots: Sequence[PlotSpec]) -> tuple[float, float]:
     if rounded_high <= rounded_low:
         rounded_high = rounded_low + step
     return float(rounded_low), float(rounded_high)
+
+
+def _line_patterns(chosen: Sequence[str | None], own_color: Sequence[bool], usual: str) -> list[str]:
+    """Return the line pattern of each dataset. ``chosen`` holds the user's own, or None.
+
+    The default colors repeat after the last one. A dataset that gets one again
+    takes a pattern that no other dataset in this color has.
+    """
+
+    colors = len(PlotRenderStyle().default_colors)
+    order = (usual, *(pattern for pattern in _LINE_PATTERNS if pattern != usual))
+    patterns = list(chosen)
+    for index, pattern in enumerate(chosen):
+        if pattern is None:
+            taken = {patterns[other] for other in range(index % colors, len(patterns), colors)
+                     if not own_color[other]} if index >= colors and not own_color[index] else ()
+            patterns[index] = next((free for free in order if free not in taken), usual)
+    return patterns
 
 
 def _automatic_scale_warnings(plots: Sequence[PlotSpec]) -> tuple[str, ...]:
@@ -1771,11 +1792,18 @@ if GUI_AVAILABLE:
             global_style = str(self.global_line_style_combo.currentData() or "-")
             values: list[PlotSpec] = []
             for plot in plots:
+                dataset_ids = [
+                    entries[index].dataset_id if index < len(entries) else ""
+                    for index in range(len(plot.series))
+                ]
+                patterns = _line_patterns(
+                    [self._series_line_styles.get(dataset_id) for dataset_id in dataset_ids],
+                    [bool(self._series_line_colors.get(dataset_id, series.color))
+                     for dataset_id, series in zip(dataset_ids, plot.series)],
+                    global_style,
+                )
                 styled_series = []
-                for index, series in enumerate(plot.series):
-                    dataset_id = (
-                        entries[index].dataset_id if index < len(entries) else ""
-                    )
+                for dataset_id, pattern, series in zip(dataset_ids, patterns, plot.series):
                     styled_series.append(
                         replace(
                             series,
@@ -1786,10 +1814,7 @@ if GUI_AVAILABLE:
                                     global_width,
                                 )
                             ),
-                            line_style=self._series_line_styles.get(
-                                dataset_id,
-                                global_style,
-                            ),
+                            line_style=pattern,
                         )
                     )
                 values.append(replace(plot, series=tuple(styled_series)))
@@ -2719,7 +2744,8 @@ if GUI_AVAILABLE:
                     horizontal_value(plot, value)
                     for plot in plots
                     for series in plot.series
-                    for value in series.x
+                    # The ends of a distribution's curve are no samples.
+                    for value in (level_samples(plot, series) if plot.kind in DISTRIBUTION_KINDS else series.x)
                 ),
                 x_limits,
                 "horizontal-axis",
@@ -3089,15 +3115,22 @@ if GUI_AVAILABLE:
             )
             self._update_navigation()
 
+        def _turn_to_slide(self, slide_index: int) -> None:
+            shown = self._current_slide_index
+            self._current_slide_index = slide_index
+            try:
+                self._render_current_slide()
+            except Exception as exc:
+                self._current_slide_index = shown
+                with suppress(Exception):
+                    self._render_current_slide()    # Its images are there already.
+                self._show_error(str(exc))
+
         @Slot()
         def previous_slide(self) -> None:
             if self._preview_plan is None or self._current_slide_index <= 0:
                 return
-            self._current_slide_index -= 1
-            try:
-                self._render_current_slide()
-            except Exception as exc:
-                self._show_error(str(exc))
+            self._turn_to_slide(self._current_slide_index - 1)
 
         @Slot()
         def next_slide(self) -> None:
@@ -3105,11 +3138,7 @@ if GUI_AVAILABLE:
                 return
             if self._current_slide_index >= len(self._preview_plan.slides) - 1:
                 return
-            self._current_slide_index += 1
-            try:
-                self._render_current_slide()
-            except Exception as exc:
-                self._show_error(str(exc))
+            self._turn_to_slide(self._current_slide_index + 1)
 
         def _update_navigation(self) -> None:
             usable = self._preview_plan is not None and self._preview_is_current

@@ -1402,11 +1402,14 @@ distribution levels. Distribution probability axes stay at 0–100%, and
 tick settings change only the view—not the dataset samples. Dataset legends
 can appear once across the slide header, inside every plot, or not at all; the
 master header legend is the default and follows the dataset order above.
+From the seventh dataset on, the default colors repeat with another line
+pattern, unless you chose one for that dataset.
 Dataset rows can be dragged only to insertion positions; reordering preserves
 every row, check state, and stable dataset identity. Slide footer/page furniture
 is left to the selected PowerPoint master rather than duplicated by GRIM.
 Azimuth-band percentiles are sample-weighted across the finite common stored
-angles; the plot title reports the common sample count. A direction stored
+angles; the plot title reports the common sample count and, if some samples are
+invalid, how many each frequency has left. A direction stored
 twice, such as 0° and 360°, counts once, and limits outside the dataset's
 stored angular convention are rejected instead of silently reinterpreted.
 
@@ -1472,9 +1475,10 @@ changes after tuning the examples.
 Export writes to a staging file and replaces the requested output only after
 PowerPoint succeeds. A report that is open in PowerPoint or read-only can't be
 replaced; GRIM says so before it starts. If an export fails and its staging file
-can't be deleted, the message names that file. A slide title that is too long for
-its line gets a smaller font, in the preview as well as in the report. A warning
-beside the preview names a title that doesn't fit even then.
+can't be deleted, the message names that file. A warning names GRIM's temporary
+folder if the pictures of the plots can't be deleted. A slide title that is too
+long for its line gets a smaller font, in the preview as well as in the report.
+A warning beside the preview names a title that doesn't fit even then.
 An existing output requires explicit replacement confirmation. If another program
 saves a file there during the export, GRIM keeps that file, even if you agreed to
 replace the earlier one. The preview

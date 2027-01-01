@@ -99,8 +99,9 @@ class LowSteps(NamedTuple):
 
     @classmethod
     def of(cls, heights):
-        """These steps, one height for each rung."""
-        height, which = np.unique(heights, return_inverse=True)
+        """These steps, one height in meters for each rung."""
+        # The same to the nanometer is one.
+        height, which = np.unique(np.round(heights, 9), return_inverse=True)
         share = (np.arange(len(height))[:, None] == which).astype(float)
         return cls(height[height > 0.0], share[height > 0.0])
 
@@ -163,12 +164,26 @@ class Roundings:
     themselves, and ``single`` ones only by what lies beside them. ``alike`` tells where both
     triangles have the same side out, and ``border`` where the skin changes its material. Details
     smaller than ``finest`` do not count.
+
+    A side longer than ``longest`` is cut into pieces, and each of them is a bend: what stands beside one
+    piece, such as a pylon on a wing, says nothing about the others.
     """
 
     def __init__(self, triangles, point, normals, area, corner_normals, finest, first, second, turn,
-                 sharp, single, alike, border):
+                 sharp, single, alike, border, longest):
         self.triangles, self.point, self.normals, self.area = triangles, point.ravel(), normals, area
         self.corner_normals, self.finest = corner_normals, finest
+        start, end = triangles[first // 3, first % 3], triangles[first // 3, (first % 3 + 1) % 3]
+        side = end - start
+        length = np.linalg.norm(side, axis=1)
+        side /= np.maximum(length, 1e-300)[:, None]
+        # The pieces of each side follow each other, and ``number`` is that of its first one.
+        self.pieces = np.maximum(np.ceil(length / longest - 1e-9), 1).astype(int)
+        self.pieces[(np.abs(turn) <= 1e-6) & ~border] = 1
+        self.begins = np.cumsum(self.pieces) - self.pieces
+        self.of = of = np.repeat(np.arange(len(first)), self.pieces)
+        first, second, turn, sharp, single, alike, border = (
+            which[of] for which in (first, second, turn, sharp, single, alike, border))
         self.first, self.second, self.turn, self.sharp, self.border = first, second, turn, sharp, border
         self.single = single
         self.drawn = sharp & (turn > math.radians(_DRAWN_EDGE))
@@ -177,12 +192,10 @@ class Roundings:
         self.across = np.full(3 * len(triangles), -1)
         self.across[first[alike]], self.across[second[alike]] = second[alike], first[alike]
         self.number = np.full(3 * len(triangles), -1)
-        self.number[first] = self.number[second] = np.arange(len(first))
-        face, corner = first // 3, first % 3
-        start, end = triangles[face, corner], triangles[face, (corner + 1) % 3]
-        self.middle, side = 0.5 * (start + end), end - start
-        self.length = np.linalg.norm(side, axis=1)
-        self.side = side / np.maximum(self.length, 1e-300)[:, None]
+        self.number[first] = self.number[second] = self.begins[of]
+        self.start, self.side, self.length = start[of], side[of], (length / self.pieces)[of]
+        self.middle = self.start + ((np.arange(len(of)) - self.begins[of] + 0.5) * self.length)[:, None] * self.side
+        self.halfway = 0.5 * (start + end)[of]
 
     def end_at(self, bends):
         """The skin ends at these bends, as where its material changes."""
@@ -202,7 +215,9 @@ class Roundings:
         total = np.stack([np.bincount(face, part, count) + np.bincount(other, part, count)
                           for part in bends.T], axis=1)
         size = np.maximum(self.area, 1e-300)
-        near = [(mine[some], beside[some]) for mine, beside in ((face, other), (other, face))
+        once = self.begins[self.of[smooth]] == smooth
+        near = [(mine[some], beside[some])
+                for mine, beside in ((face[once], other[once]), (other[once], face[once]))
                 for some in [self.area[beside] <= _WALL * self.area[mine]]]
         for _ in range(_ROUNDS):
             more, larger = total.copy(), size.copy()
@@ -228,6 +243,12 @@ class Roundings:
         self.axis[some], self.radius[some] = axis, 1.0 / bent
         self.ball[some] = np.clip((np.einsum("ijj->i", total[more]) - bent) / bent, 0.0, 1.0)
 
+    def _piece(self, number, point):
+        """The piece where each point lies, on the sides whose first pieces have these numbers."""
+        place = np.einsum("ij,ij->i", point - self.start[number], self.side[number])
+        place = np.clip(place / np.maximum(self.length[number], 1e-300), 0, self.pieces[self.of[number]] - 1)
+        return np.where(number < 0, number, number + place.astype(int))
+
     def _around(self, bends):
         """Two directions square to the axis of each bend: up from the skin, and on to its second side."""
         axis = self.axis[bends]
@@ -240,7 +261,10 @@ class Roundings:
         """The places of these bends in parts, so that the ways of one part fit into memory."""
         if not len(bends):
             return []
-        size = np.sqrt(np.maximum(self.area[self.first[bends] // 3], 1e-300))
+        # The way goes across a long strip, not along it.
+        face = self.first[bends] // 3
+        longest = np.linalg.norm(self.triangles[face] - self.triangles[face][:, [1, 2, 0]], axis=2).max(axis=1)
+        size = np.maximum(2.0 * self.area[face] / longest, 1e-300)
         rows = np.cumsum(np.minimum(4.0 + 4.0 * reach / size, _MOST_STEPS))
         return np.split(np.arange(len(bends)), np.flatnonzero(np.diff(rows // _AT_ONCE)) + 1)
 
@@ -287,7 +311,7 @@ class Roundings:
                 leave = around(some, (1.0 - part) * self.corner_normals[face, leaves]
                                + part * self.corner_normals[face, then])
                 crossed = 3 * face + leaves
-                following, number = self.across[crossed], self.number[crossed]
+                following, number = self.across[crossed], self._piece(self.number[crossed], out)
                 goes_on = following >= 0
                 sharp = goes_on & self.sharp[number]
                 along = np.abs(np.einsum("ij,ij->i", self.side[number], axis[some]))
@@ -320,14 +344,17 @@ class Roundings:
         return np.abs(np.einsum("ij,ij->i", self.normals[faces], axis)) < _BESIDE_IT
 
     def _ends_flat(self, bends, cancel_check):
-        """Which of these bends belong to a rounding between flat skins, 1, or to a body, 0."""
+        """Which of these bends belong to a rounding between flat skins, 1, or to a body, 0; and beside which
+        of them something stands on the skin or is cut into it."""
         if not len(bends):
-            return np.zeros(0)
+            return np.zeros(0), np.zeros(0, bool)
         radius = np.maximum(self.radius[bends], 5.0 * self.finest)
         octave = np.floor(np.log2(radius))
-        speaker, spoken_for = self._cells(bends, 2.0 ** octave / 2.0, octave, self.turn[bends])
+        # A piece has the weight of the whole side.
+        speaker, spoken_for = self._cells(bends, 2.0 ** octave / 2.0, octave,
+                                          self.turn[bends] * self.pieces[self.of[bends]])
         bends, radii = bends[speaker], radius[speaker]
-        share, cut = np.ones(len(bends)), np.zeros(len(bends), bool)
+        share, cut, beside_it = np.ones(len(bends)), *np.zeros((2, len(bends)), bool)
         steps = int(2 * _BESIDE)
         for part in self._parts(bends, _BESIDE * radii):
             some, radius = bends[part], radii[part]
@@ -337,6 +364,7 @@ class Roundings:
             for past in (0, 1):
                 row = np.flatnonzero(way.past == past)
                 bend, turn = way.bend[row], way.turn[row]
+                beside_it[part[bend[turn < -math.radians(_LEAST_BEND[1])]]] = True
                 place = 2.0 * way.stop[row] / radius[bend]          # in half radii
                 bent = np.bincount((bend * (steps + 1) + np.minimum(place, steps).astype(int)), turn,
                                    len(some) * (steps + 1)).reshape(-1, steps + 1)[:, :steps]
@@ -360,7 +388,7 @@ class Roundings:
                             * (1.0 - _within(even / np.maximum(largest, 1e-9), *_EVEN)))
         # Near the end of a wing the way runs off it before the skin is flat. The rounding is what it is
         # a little further along.
-        cut, seen = np.flatnonzero(cut), np.flatnonzero(~cut)
+        ends_there, cut, seen = cut, np.flatnonzero(cut), np.flatnonzero(~cut)
         if len(cut) and len(seen):
             from scipy.spatial import cKDTree
 
@@ -374,7 +402,35 @@ class Roundings:
                     & (np.einsum("nki,ni->nk", up[near], up[cut]) > _ALIKE_UP))
             share[cut] = np.where(like.any(axis=1), share[near[np.arange(len(cut)), like.argmax(axis=1)]],
                                   share[cut])
-        return share[spoken_for]
+        return share[spoken_for], (beside_it | ends_there)[spoken_for]
+
+    def _pieces_flat(self, bends, cancel_check):
+        """``_ends_flat`` of the pieces of long sides as well.
+
+        The middle of a side speaks for all of it, as such a side of a cone has only one radius. A piece with
+        something beside it counts no more than that. If something stands beside the middle itself, or another
+        solid covers it, the nearest piece without speaks instead, and no piece counts more than it would alone.
+        """
+        middle = (self.begins + self.pieces // 2)[self.of]
+        kept, beside = np.zeros(len(self.turn)), np.zeros(len(self.turn), bool)
+        some = bends[middle[bends] == bends]
+        beside[np.setdiff1d(middle[bends], some)] = True
+        # None of an even number of pieces lies at the middle of the side.
+        centers, self.middle = self.middle, self.halfway
+        try:
+            kept[some], beside[some] = self._ends_flat(some, cancel_check)
+        finally:
+            self.middle = centers
+        some = bends[(self.pieces[self.of[bends]] > 1) & (beside | (kept > 0.0))[middle[bends]]]
+        if len(some):
+            own, near = self._ends_flat(some, cancel_check)
+            order = np.lexsort([np.abs(some - middle[some]), near, self.of[some]])
+            some, own, near = some[order], own[order], near[order]
+            begins = np.diff(self.of[some], prepend=-1) != 0
+            blocked = beside[middle[some]]
+            speaker = np.where(blocked, own[begins][np.cumsum(begins) - 1], kept[middle[some]])
+            kept[some] = np.where(blocked | near, np.minimum(own, speaker), speaker)
+        return kept[bends]
 
     def _cells(self, bends, size, kind, weight):
         """One bend of each cell of this size speaks for those of its kind that bend the same way.
@@ -529,7 +585,7 @@ class Roundings:
         bends = np.flatnonzero(~self.sharp & ~self.border & ~plane & (self.radius < largest)
                                & (self.ball < _BALL[1]))
         kept = np.zeros(len(self.turn))
-        kept[bends] = _within(self.ball[bends], *_BALL) * self._ends_flat(bends, cancel_check)
+        kept[bends] = _within(self.ball[bends], *_BALL) * self._pieces_flat(bends, cancel_check)
         sharp = np.flatnonzero(self.sharp & ~self.single & ~self.ends)
         between = self._between_walls(sharp, lengths, cancel_check)
         alone = np.ones((len(self.turn), len(lengths)))
@@ -628,7 +684,9 @@ class Roundings:
         lean = np.abs(_wrapped(ends - way.flat[last]))
         # Where the rounding has ended, the skin is a wall from its last bend on, or from the foot of the
         # step beside it. The triangles of a wall lean a little from it, and the way as a whole does not.
-        over = (way.side[last] < 0) | ~inside[way.side[last]]
+        # A wall can end at the foot of another step.
+        foot = self.sharp[way.side[last]] & (self.turn[way.side[last]] < 0.0)
+        over = (way.side[last] < 0) | ~inside[way.side[last]] | foot
         entered, passed = np.stack([self.first[bends], self.second[bends]]), np.zeros((2, many))
         begins = self._on_the_skin(entered, np.stack([self.middle[bends]] * 2), self.axis[bends])
         end = np.union1d(near[rounds[way.side[near]]], back)            # the farthest one is kept

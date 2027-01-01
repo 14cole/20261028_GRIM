@@ -186,11 +186,14 @@ class Skin:
         return self.surface is not None or self.profile is not None
 
     @property
+    def size(self):
+        return float(np.ptp(self.profile if self.surface is None else self.surface.triangles.reshape(-1, 3), axis=0).max())
+
+    @property
     def near(self):
         """How far points may be off and still be moved onto it."""
 
-        size = np.ptp(self.profile if self.surface is None else self.surface.triangles.reshape(-1, 3), axis=0).max()
-        return _NEARBY * float(size)
+        return _NEARBY * self.size
 
     def nearest(self, points, hints=None):
         """The nearest places and the outward directions there.
@@ -202,6 +205,26 @@ class Skin:
             _distances, places, outward, _faces = self.surface.nearest(points, normal_hints=hints)
             return places, outward
         return _on_outline(np.asarray(points, float), np.asarray(self.profile, float))
+
+    def piece_widths(self, points, hints=None):
+        """How wide the flat piece at each of the points is: its triangle at its narrowest, or a line of the outline."""
+
+        if self.surface is not None:
+            return self._narrowest(self.surface.nearest(points, normal_hints=hints)[3])[0]
+        places = _on_outline(np.asarray(points, float), np.asarray(self.profile, float))[0]
+        level = np.stack([np.hypot(places[:, 0], places[:, 2]), places[:, 1]], axis=1)
+        start, along = self.profile[:-1], np.diff(self.profile, axis=0)
+        lengths = np.linalg.norm(along, axis=1)
+        share = np.einsum("ijk,jk->ij", level[:, None] - start, along) / lengths ** 2
+        off = np.linalg.norm(level[:, None] - start - np.clip(share, 0.0, 1.0)[..., None] * along, axis=2)
+        return lengths[off.argmin(axis=1)]
+
+    def _narrowest(self, faces):
+        """How wide these triangles are at their narrowest, and their longest sides."""
+
+        sides = np.roll(self.surface.triangles[faces], -1, axis=1) - self.surface.triangles[faces]
+        longest = np.linalg.norm(sides, axis=2).max(axis=1)
+        return np.linalg.norm(np.cross(sides[:, 0], sides[:, 1]), axis=1) / longest, longest
 
     def outward(self, points, hints=None, *, limit):
         """The outward directions at the nearest places, with the flat triangles of a mesh rounded off.
@@ -219,9 +242,7 @@ class Skin:
         _distances, places, flat, faces = self.surface.nearest(points, normal_hints=hints)
         outward = flat.copy()
         # As wide as the triangle is at its narrowest: one flat piece of a tube, however long it is.
-        sides = np.roll(self.surface.triangles[faces], -1, axis=1) - self.surface.triangles[faces]
-        longest = np.linalg.norm(sides, axis=2).max(axis=1)
-        radius = np.linalg.norm(np.cross(sides[:, 0], sides[:, 1]), axis=1) / longest
+        radius, longest = self._narrowest(faces)
         # And as wide as it is at this place, seen from its nearest corner.
         tapered = np.linalg.norm(self.surface.triangles[faces] - places[:, None], axis=2).min(axis=1) * radius / longest
         across = np.cross(flat, np.eye(3)[np.argmin(np.abs(flat), axis=1)])

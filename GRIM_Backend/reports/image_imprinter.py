@@ -8,7 +8,7 @@ Windows, desktop PowerPoint, and pywin32.
 from __future__ import annotations
 
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Sequence
 
 from PySide6.QtCore import QSettings, Qt
@@ -296,11 +296,8 @@ class PowerPointBridge:
             contained_type = int(shape.PlaceholderFormat.ContainedType)
             return contained_type in (MSO_PICTURE, MSO_LINKED_PICTURE)
         except Exception:
-            try:
-                shape.PictureFormat
-                return True
-            except Exception:
-                return False
+            shape.PictureFormat     # Only pictures have it.
+            return True
 
     @classmethod
     def _collect_picture_shapes(cls, shape: Any) -> tuple[list[Any], int]:
@@ -315,6 +312,7 @@ class PowerPointBridge:
             if shape_type == MSO_GROUP:
                 group = shape.GroupItems
                 children = [group.Item(index) for index in range(1, int(group.Count) + 1)]
+            is_picture = cls._is_picture_like(shape, shape_type)
         except Exception as exc:
             raise RuntimeError(
                 f"PowerPoint did not say whether {_shape_name(shape)} is or holds a picture, "
@@ -325,7 +323,7 @@ class PowerPointBridge:
             found = [cls._collect_picture_shapes(child) for child in children]
             return [picture for pictures, _ in found for picture in pictures], sum(skipped for _, skipped in found)
 
-        if cls._is_picture_like(shape, shape_type):
+        if is_picture:
             return [shape], 0
         return [], 1
 
@@ -368,6 +366,8 @@ class PowerPointBridge:
         touched: list[tuple[ShapeProfile, Any]] = []
         try:
             for before, (profile, target) in zip(snapshots, pairs):
+                if options.size and before.lock is None:
+                    before = replace(before, lock=int(target.LockAspectRatio))
                 touched.append((before, target))
                 apply_profile_to_shape(profile, target, options)
         except Exception as exc:

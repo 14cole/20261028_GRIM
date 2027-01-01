@@ -24,6 +24,10 @@ _NODES = 80
 _LIMIT = 26.0
 
 
+def _span(low, high):
+    return f"{low:g} GHz" if low == high else f"{low:g} to {high:g} GHz"
+
+
 def skin_impedance(path, frequencies_ghz):
     """Surface impedance over that of free space at each frequency, from a CSV file."""
     from ghost_backend.twod.geometry import _load_impedance_csv
@@ -33,9 +37,8 @@ def skin_impedance(path, frequencies_ghz):
     wanted = np.asarray(frequencies_ghz, float)
     slack = 1e-9 * high
     if wanted.min() < low - slack or wanted.max() > high + slack:
-        raise ValueError(
-            f"The coating file covers {low:g} to {high:g} GHz. The estimate needs "
-            f"{wanted.min():g} to {wanted.max():g} GHz.")
+        raise ValueError(f"The coating file covers {_span(low, high)}. "
+                         f"The run needs {_span(wanted.min(), wanted.max())}.")
     return np.array([table.sample(frequency) for frequency in np.clip(wanted, low, high)]) / ETA0
 
 

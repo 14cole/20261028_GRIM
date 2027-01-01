@@ -202,7 +202,7 @@ The window asks for the **3-D response** and a **Points CSV**. The CSV decides w
 | Points CSV | The part | Solve it |
 | --- | --- | --- |
 | Empty | Stays where it was solved, such as an inlet | On the vehicle, or on a piece of it |
-| Chosen | Has a copy at each point, such as latches | Once, on a small flat piece of skin |
+| Chosen | Has a copy at each point, such as latches | Once, on a flat piece of skin |
 
 ### A part that stays where it was solved
 
@@ -225,8 +225,30 @@ long as it stays where it is on the vehicle and is the same in both.
 Solve the part once, on a small flat piece of skin: the outer face of the skin at z = 0, the outside
 toward +z, and the part centered at x = 0, y = 0. Give a part that is not round its length along +x.
 Solve all azimuths and the elevations from 0 to 90 degrees, with VV, HH and VH. Solve the same piece of
-skin without the part, about the same origin. The part's file is the first less the second. The edges of
-the skin must be the same in both, so that they cancel.
+skin without the part, about the same origin and with the same mesh around it. The part's file is the
+first less the second.
+
+For a round part, such as a fastener, GHOST does all of this and removes the effect of the skin's edges:
+
+1. Draw half of its outline on GHOST's Geometry page, from the axis outward, with the outer end up and
+   the outer face of the skin at Y = 0. End it on the skin. A coating of the skin belongs to the drawing.
+2. On the Solver page choose **BoR**, and **Fastener in a flat skin** under **Outline**.
+3. Use the saved file with the CSV of points as it is. It stands out of the skin already.
+
+For any other part the edges of the piece matter, though they are the same in both solves. They
+weaken the waves that run along the skin and return those that the part sends to them. A small metal
+dome on a metal plate that reaches 2 to 2.75 wavelengths past it shows how much:
+
+| Seen from | One plate | Average of four plates |
+| --- | --- | --- |
+| Straight above | up to 6 dB off | within 0.1 dB |
+| 20 to 80 degrees above the skin | up to 9 dB off, usually 3 | within 2.7 dB |
+| 5 to 15 degrees above the skin, VV | 3 to 9 dB too low | 2 to 8 dB too low |
+| 5 to 15 degrees above the skin, HH | up to 11 dB too high | up to 10 dB too high |
+
+So solve four pieces of skin. Each reaches a quarter of a wavelength farther than the one before on every
+side. Take the four differences, add them with **Coherent +** in Plotting, and lower the sum with
+**Offset** by -12.04 dB. For a band of frequencies, use the wavelength in its middle.
 
 The origin of the solve goes on each point of the CSV, so it sets the phase of every copy. With the
 skin at z = 0.1 in, the phase at 10 GHz is off by up to 61 degrees, and the build cannot tell. If the
@@ -234,13 +256,13 @@ part was solved elsewhere, select the subtracted file in Plotting, choose **Phas
 where the middle of the part meets the outer skin in that solve, such as 0, 0, 0.1 in. Save the new
 dataset and use that file. The build says how far it was moved.
 
-For a round part, GHOST's round-body page is enough. Draw it with the skin at z = 0 and its outer end up,
-and solve azimuths 0 to 90 degrees at elevation 0, with and without the part. GHOST lays the axis of
-the part flat, while on the vehicle it has to point out of the skin. GRIM says "GHOST solved this part
+If you solved the round plates yourself, as whole bodies in GHOST at elevation 0, the axis of the part
+lies flat, while on the vehicle it has to point out of the skin. GRIM says "GHOST solved this part
 lying on its side." and never turns it by itself: check **Stand it up** next to the message. The top of the
-drawing, azimuth 0 in GHOST, then points outward, and the one sweep gives all looks. The box is
-on the part's page too. Leave it unchecked if you turned the part already. If the skin is not at z = 0 in
-the drawing, move the subtracted file with **Phase Center…** along x, as the axis of the part lies there.
+drawing, azimuth 0 in GHOST, then points outward, and one sweep over azimuths 0 to 90 degrees gives all
+looks. The box is on the part's page too. Leave it unchecked if you turned the part already. If the skin is
+not at z = 0 in the drawing, move the subtracted file with **Phase Center…** along x, as the axis of the
+part lies there.
 
 The CSV has one row per copy, in the vehicle's units and the axes of the mesh:
 
@@ -284,9 +306,43 @@ elevations that the copies use, and warns above 5% of the peak with the step siz
 for. A response whose steps are far too coarse can still look smooth in its samples, so confirm a
 new one against a finer solve.
 
-A copy does not know what is around it. The response of the flat piece stands in for the curved skin,
-and nothing bounces between the part and the vehicle. For a large part, or one beside a wing, solve it
-where it is.
+A copy does not know what is around it: nothing bounces between the part and the vehicle. For a large
+part, or one beside a wing, solve it where it is.
+
+### On a curved skin
+
+Low above a curved skin the field is weaker or stronger than above a flat one, depending on the polarization
+and the coating. The build corrects parts from GHOST's **Fastener in a flat skin** for this. It measures on
+the body's mesh, or on the outline of a GHOST body, how the skin falls away around each point toward the radar,
+and **Notes for the record** names the files. Looks from high above and copies on wide flat skin stay as they are.
+Every other part is placed as it was solved, because its file does not say on what skin that was.
+
+The files hold what this takes since GHOST saves the skin with the fastener. An older file is placed as it is until the
+fastener is solved again. Solve all frequencies in one run: a file that Datasets joined or subtracted is not corrected.
+
+A button head 0.375 in wide and 0.1 in high, in the middle of a round metal nose at 10 GHz, against a GHOST solve of
+nose and head together. The numbers are the largest differences from straight above down to 1 degree above the skin:
+
+| Width of the nose | Stronger polarization, as solved | Corrected | Weaker polarization, as solved | Corrected |
+| --- | --- | --- | --- | --- |
+| 12 in | 6.2 dB | 0.9 dB | 38 dB | 0.4 dB |
+| 6 in | 6.2 dB | 1.4 dB | 44 dB | 1.1 dB |
+| 3 in | 6.6 dB | 2.8 dB | 50 dB | 3.9 dB |
+| 1.5 in | 6.3 dB | 4.3 dB | 58 dB | 7.3 dB |
+| 1 in | 6.9 dB | 6.4 dB | 62 dB | 9.1 dB |
+
+On the small noses the rest is the head's own: it was solved in a flat skin, and on one that bends within its own width
+it answers differently. If such a fastener matters, solve nose and head together in GHOST.
+
+Looks from the nose along a slim nose and the tube behind it need less correction than others, and get it: the skin
+ahead bends across the way, so the wave closes in from the sides. That holds for bare metal, paint and coatings.
+
+Close to a sharp edge the correction halves the difference, but does not remove it: with the head on a flat round
+end, 0.6 to 2.4 in from its edge, up to 5.5 dB are left. Below its own horizon a copy still adds nothing,
+though a curved skin carries some of the wave around.
+
+Seen along a wide flat skin, HH of such a fastener is zero, and VV too if the skin is coated: the wave has
+faded out on its way.
 
 ## Line expansions
 
@@ -334,6 +390,9 @@ settings the same. The first less the second is what the gap adds. Use that diff
 in Plotting with **Coherent -**. Or choose the one with the gap: GRIM then asks for the
 other, subtracts them, and saves the difference beside the first one as
 `<with>_minus_<without>.grim`.
+
+In the drawing without the gap, keep the two points where the gap's walls meet the skin. Both runs then
+have the same panels on each side of it, and their errors cancel.
 
 With **Mesh** on **Automatic**, what a narrow gap adds can be several dB off if it lies about 80 dB or
 more below the return of the panel itself. Then solve both with **Fixed, not checked** and P3, as in

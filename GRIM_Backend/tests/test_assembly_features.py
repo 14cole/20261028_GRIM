@@ -11,6 +11,8 @@ from unittest import mock
 
 import numpy as np
 
+from scipy.special import h2vp, hankel2, jv, jvp
+
 from GRIM_Backend.assembly.calculation import placed_response, workflow
 from GRIM_Backend.assembly.calculation.body_axes import recorded_azimuth
 from GRIM_Backend.assembly.pieces import piece_problem
@@ -26,6 +28,7 @@ from GRIM_Backend.datasets.transforms import crop_dataset, join_datasets, offset
 from GRIM_Backend.geometry.frames import CAD2AXIS, to_axis_frame
 from GRIM_Backend.geometry.surface import TriangleSurface
 from ghost_backend.assembly import fields
+from ghost_backend.assembly.curved_skin import ELEVATIONS
 from ghost_backend.assembly.line_expansion import (
     C0, SeamCoefficients, expand_perimeter, prepare_perimeter_frame,
 )
@@ -1258,6 +1261,134 @@ class PlacedParts(BuildFiles):
                              ("vehicle", lambda payload: payload.update(feature_provenance_json="[]"))):
             self.rewrite(self.dir / "sweep.grim", f"{name}.grim", change)
             self.assertNotIn("on its side", response_traits(self.dir / f"{name}.grim"))
+
+    def test_a_fastener_from_ghost_stands_already(self):
+        """GHOST's own run for a fastener in a flat skin gives a file that needs nothing but its points."""
+        level = np.arange(0.0, 91.0, 5.0)
+        vv, hh = bolt(level)
+        fields.save_fastener_grim({GHZ: dict(theta_deg=level, amp_vv=vv, amp_hh=hh)}, str(self.dir / "latch.grim"))
+        self.assertEqual(response_traits(self.dir / "latch.grim"), {"3-D", "own axes"})
+        placed = load_placed_response(self.dir / "latch.grim")
+        stood = load_placed_response(write_round_part(self.dir / "sweep.grim", level, [0.0]), stand_up=True)
+        np.testing.assert_allclose(placed.elevations, level)
+        np.testing.assert_allclose(placed.amplitude[0], stood.amplitude[0][stood.elevations >= 0.0], atol=1e-12)
+        _, plan = self.built("x,y,z\n0.05,0.2,0.1\n", box())
+        self.assertNotIn("lying on its side", " ".join([str(plan.validation_warnings), *plan.record_notes]))
+        with self.assertRaisesRegex(ValueError, "Uncheck Stand it up"):
+            load_placed_response(self.dir / "latch.grim", stand_up=True)
+
+    def rivets(self, impedance=0.0):
+        """latch.grim as GHOST's run saves a fastener in such a skin, plain.grim without what it says of the skin."""
+        level = np.arange(0.0, 91.0, 1.0)
+        rise = np.sin(np.radians(level))
+        body = {GHZ: dict(theta_deg=90.0 - level[::-1], amp_vv=np.full(len(level), 0.02), amp_hh=-0.02 * rise[::-1] ** 2)}
+        if impedance:
+            rise = np.maximum(rise[::-1], 1e-6)             # a coating takes this much of the field on the way in, and out
+            body[GHZ]["amp_vv"] = 0.02 * (rise / (rise + impedance)) ** 2
+            body[GHZ]["amp_hh"] = -0.02 * (rise / (1.0 + impedance * rise)) ** 2
+        body[GHZ]["amp_hh"][0] = body[GHZ]["amp_vv"][0]     # straight at it V and H are one
+        fields.save_fastener_grim(body, str(self.dir / "latch.grim"), skin_impedances={
+            GHZ: [[impedance, impedance]] * len(ELEVATIONS)})
+        fields.save_fastener_grim(body, str(self.dir / "plain.grim"))
+
+    def test_a_fastener_from_a_flat_skin_follows_a_round_one(self):
+        """Copies around a tube, seen square to it: the tube's exact field, in and out. Each half has a mirror image."""
+        self.rivets()
+        radius, tall = 0.06, np.linspace(-0.5, 0.5, 9)
+        turn = np.linspace(0.0, 2.0 * np.pi, 73)
+        ring = radius * np.stack([np.cos(turn), 0.0 * turn, np.sin(turn)], axis=1)
+        tube = []
+        for low, high in zip(tall, tall[1:]):
+            a, b = ring + [0.0, low, 0.0], ring + [0.0, high, 0.0]
+            tube += [np.stack([a[1:], a[:-1], b[:-1]], axis=1), np.stack([a[1:], b[:-1], b[1:]], axis=1)]
+        for end, order in ((tall[0], (0, 1, 2)), (tall[-1], (0, 2, 1))):
+            flat = ring + [0.0, end, 0.0]
+            tube.append(np.stack([np.broadcast_to([0.0, end, 0.0], flat[1:].shape), flat[:-1], flat[1:]], axis=1)[:, order])
+        tube = np.concatenate(tube)
+        if np.einsum("ij,ij->", tube[:, 0], np.cross(tube[:, 1], tube[:, 2])) < 0.0:
+            tube = tube[:, ::-1]
+        place = np.radians(2.5)                             # in the middle of a flat piece
+        self.AZIMUTHS, self.ELEVATIONS = [0.0, 180.0], np.arange(-90.0, 91.0, 2.5)
+        flat = radius * np.cos(place)
+        text = "x,y,z,roll_x,roll_y,roll_z\n" + ",".join(map(repr, (
+            float(flat * np.cos(place)), 0.0, float(flat * np.sin(place)), 0.0, 1.0, 0.0))) + "\n"
+        k = 2.0 * np.pi * GHZ * 1e9 / C0
+        placed, plan = self.built(text, tube)
+        as_solved, bare = self.built(text, tube, "plain.grim")
+        note = "Corrected for the curve of the skin: latch.grim."
+        self.assertIn(note, plan.record_notes)
+        self.assertTrue(plan.point_records[0]["corrected_for_skin_bend"])
+        self.assertNotIn("curve of the skin", " ".join(bare.record_notes))
+        self.assertNotIn("corrected_for_skin_bend", bare.point_records[0])
+        self.assertNotEqual(workflow.feature_assembly_plan_sha256(plan), workflow.feature_assembly_plan_sha256(bare))
+        above = 90.0 - np.abs(self.ELEVATIONS - np.degrees(place))
+        seen = above > -0.1
+        x, turned = k * radius, np.radians(90.0 - above[seen])[:, None]
+        m = np.arange(-int(x + 20), int(x + 20) + 1)
+        waves = 1j ** m * np.exp(1j * m * turned)
+        # The magnetic field along the tube for the plane across it, and the current for the field along it.
+        hard = (waves * (jv(m, x) - hankel2(m, x) * jvp(m, x) / h2vp(m, x))).sum(axis=1)
+        soft = (waves * (jvp(m, x) - h2vp(m, x) * jv(m, x) / hankel2(m, x))).sum(axis=1)
+        np.testing.assert_array_less(np.abs(20.0 * np.log10(np.abs(placed[0, seen, 0]) / (0.02 * np.abs(hard) ** 2 / 4.0))), 1.5)
+        np.testing.assert_array_less(np.abs(20.0 * np.log10(np.abs(placed[0, seen, 1]) / (0.02 * np.abs(soft) ** 2 / 4.0))), 1.5)
+        np.testing.assert_array_equal(placed[:, ~seen], 0.0)
+        self.assertGreater(20.0 * np.log10(np.abs(as_solved / placed)[0, np.abs(above - 2.5) < 1.0, 0]).min(), 4.0)
+        # A mirror image, which has its own part and bends, adds what the same looks from the other side show.
+        both, plan = self.built(text, tube, point_response_settings={"latch": {"mirror": "x"}})
+        self.assertEqual(plan.record_notes.count(note), 1)
+        np.testing.assert_allclose(both, placed + placed[::-1] * [1.0, 1.0, -1.0], atol=1e-3 * np.abs(placed).max())
+
+    def test_a_fastener_on_a_slim_nose(self):
+        """The exact field of a cone with a tube behind it, seen from the nose, and the same however the part is turned.
+
+        Of metal, with a thin coat of paint, and with a coating that takes some of the wave.
+        """
+        wave, lean = C0 / (GHZ * 1e9), np.radians(15.0)
+        wide = 1.27 * wave                                  # the tube's radius
+        turn = np.linspace(0.0, 2.0 * np.pi, 181)
+        rings = [(0.0, wide / np.tan(lean)), *((wide * f, wide / np.tan(lean) * (1.0 - f)) for f in np.linspace(0.0, 1.0, 41)[1:]),
+                 *((wide, -wave * f) for f in np.linspace(0.0, 7.0, 36)[1:]), (0.0, -7.0 * wave)]
+        rings = [np.stack([r * np.cos(turn), np.full(len(turn), y), r * np.sin(turn)], axis=1) for r, y in rings]
+        cone = np.concatenate([np.concatenate([np.stack([a[1:], a[:-1], b[:-1]], axis=1), np.stack([a[1:], b[:-1], b[1:]], axis=1)])
+                               for a, b in zip(rings, rings[1:])])
+        cone = cone[np.linalg.norm(np.cross(cone[:, 1] - cone[:, 0], cone[:, 2] - cone[:, 0]), axis=1) > 1e-12 * wave ** 2]
+        if np.einsum("ij,ij->", cone[:, 0], np.cross(cone[:, 1], cone[:, 2])) < 0.0:
+            cone = cone[:, ::-1]
+        self.AZIMUTHS, self.ELEVATIONS = [90.0], np.array([2.0, 5.0, 10.0])
+        # From the currents of GHOST's round-body solver, once with the field across the skin and once with that along it.
+        for impedance, exact in (
+                (0.0, [[-1.51, -37.58], [-0.86, -32.94], [-1.36, -26.90]]),
+                (0.03j, [[-0.43, -35.90], [-0.04, -31.71], [-1.20, -26.22]]),
+                (0.1, [[-6.99, -35.15], [-6.29, -31.57], [-6.12, -26.50]])):
+            with self.subTest(impedance=impedance):
+                self.rivets(impedance)
+                levels = []
+                for turned in (0.0, 10.0, 33.0) if not impedance else (0.0,):
+                    a = np.radians(turned)
+                    text = "x,y,z,roll_x,roll_y,roll_z\n" + ",".join(map(repr, map(float, (
+                        0.0, -wave, wide, np.sin(a), np.cos(a), 0.0)))) + "\n"
+                    placed, _ = self.built(text, cone)
+                    levels.append(20.0 * np.log10(np.abs(placed[0, :, :2]) / 0.02))
+                    np.testing.assert_allclose(levels[-1], levels[0], atol=0.2)
+                off = levels[0] - exact
+                self.assertLess(np.abs(off[:, 0]).max(), 2.0, off)
+                self.assertLess(np.abs(off[1:, 1]).max(), 2.0, off)     # H is weak so low above the skin
+
+    def test_a_fastener_from_a_flat_skin_on_a_flat_one(self):
+        """Along a panel nothing changes. Toward an edge close by its low looks do, as the field is weaker there."""
+        self.rivets()
+        self.AZIMUTHS, self.ELEVATIONS = np.arange(0.0, 360.0, 45.0), np.arange(0.0, 90.0, 7.5)
+        wide, near = "x,y,z\n0,0,0.5\n", "x,y,z\n1.98,0,0.5\n"
+        panel = box((40.0, 40.0, 1.0))                      # its edges are 200 wavelengths away
+        flat, plan = self.built(wide, panel)
+        np.testing.assert_allclose(flat[:, 1:], self.built(wide, panel, "plain.grim")[0][:, 1:], atol=1e-12)
+        panel = box((4.0, 4.0, 1.0))
+        edge, plan = self.built(near, panel)
+        self.assertIn("Corrected for the curve of the skin: latch.grim.", plan.record_notes)
+        change = np.abs(edge - self.built(near, panel, "plain.grim")[0])[:, :, :2].max(axis=2) / 0.02
+        self.assertGreater(change[0, :4].min(), 0.3)        # azimuth 0 looks over the edge beside it
+        self.assertLess(change[4, 1:].max(), 0.12)          # and 180 along the panel, 40 wavelengths long
+        self.assertLess(change[4, 2:].max(), 1e-3)
 
     def test_what_a_part_needs_to_be_stood_up(self):
         write_latch(self.dir / "latch.grim")
