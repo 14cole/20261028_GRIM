@@ -177,6 +177,17 @@ The method still underestimated the distance on 36 edges.
 A polygonal body might also have been intended. The experiment
 does not change the shapes used for ordinary predictions.
 
+On the [Austin aircraft](results/CHORD.md) compare with the CC
+tessellation. On the closed-duct AA mesh the predicted RMS movement
+was 35.137 μm with the rims fixed. The actual midpoint difference
+was 59.24 μm RMS. The correction reduced that to 43.387 μm RMS,
+while 3,510 individual points moved farther from the control.
+The maximum on the open-duct AA mesh increased from 557.34 to
+557.63 μm. In [preflight](results/chord_plan.jsonl), moving
+the crease points of that model generated an intersection.
+Reproduce with `python -m checks.airframe IVC crease --band 2
+--plan`. This estimate cannot bound the error in the input.
+
 ### Narrow air channels
 
 The [groove trials](results/GROOVE.md) found a missed resonance on

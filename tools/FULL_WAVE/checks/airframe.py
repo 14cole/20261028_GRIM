@@ -69,7 +69,8 @@ def remap(t,cc,choice,options,stats):
 
 def run(name,choice,band,plan):
     ((ghz,(az,refs)),) = tables(name,band).items()
-    options = solver.Options(angular_interpolation=False)
+    options = solver.Options(angular_interpolation=False,
+                             threads=1 if plan and choice in ('tangent','crease') else 4)
     stats = {}
     start = perf_counter()
     mesh = 'AA' if choice in ('refit','tangent','crease') else choice
@@ -79,7 +80,7 @@ def run(name,choice,band,plan):
     cc = surface(name,'CC')*[-1.,-1.,1.] if mesh!='CC' else xyz
     fn = remap(xyz,cc,choice,options,stats)
     args = dict(name=name,choice=choice,mesh=mesh,band=band,ghz=ghz,revision=REV,fit=stats,
-                n_input=len(xyz),options=dict(angular_interpolation=False))
+                n_input=len(xyz),options=dict(angular_interpolation=False,threads=options.threads))
     try:
         with (patch.object(remesh,'fit_surface',fn),patch.object(solver,'fit_surface',fn)):
             out = solver.solve(xyz,[ghz],az,**model(name,band),options=options,plan=plan)

@@ -5676,3 +5676,15 @@ smooth ring second-order experiment stayed within 2.5749 dB
 on all nonzero samples. Test that choice without fitting on
 additional geometries before recommending it. Review the
 aircraft and prepare spatial prism integration.
+
+## Separate source shape from current resolution
+
+`python -m checks.chord_report --air` compares all 20 geometric
+runs with the CC tessellations. The largest midpoint error
+increased on the open-duct AA mesh. Three of four plans passed at 7 GHz.
+Moving crease points on the open-duct model caused an
+intersection and was refused. Keep these as experiments.
+`checks.chord_fields_report` is for the subsequent full field
+comparison once the plain aircraft runs are complete. The
+second-order smooth-circle rule is also being checked on
+reserved annular slots.

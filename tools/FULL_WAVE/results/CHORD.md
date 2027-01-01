@@ -39,9 +39,38 @@ Distances in micrometers.
 | ellipsoid 4 | tangent | 7,680 | 0.0408 | 0.0382 | 65.8 | 80.304 | 80.546 | 1.3189 | 1.3189 | 157.71 | 168.51 | 10.797 | 4,252 | 0 |
 | ellipsoid 4 | crease | 7,680 | 0.0455 | 0.0454 | 65.8 | 80.304 | 80.546 | 1.3189 | 1.3189 | 157.71 | 168.51 | 10.797 | 4,252 | 0 |
 
+## Aircraft held for evaluation
+
+The [UT Austin PRIME inputs](PRIME.md) differ in both vertex positions and connectivity. The CC file at small scale is the reference here. Its own row compares CC to itself. Preselect the rules on analytic surfaces. Hold the rules fixed for every supplied aircraft surface.
+
+Distances in micrometers.
+
+| Shape | Rule | Edges | Wall s | CPU s | MiB | Pred RMS | Old RMS | New RMS | Local RMS | Pred max | Old max | New max | Under | Worse |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| IVA AA | tangent | 15,606 | 0.2545 | 0.2111 | 93.3 | 35.137 | 59.24 | 43.387 | 42.21 | 215.63 | 436.19 | 366.4 | 7,286 | 3,510 |
+| IVA AA | crease | 15,606 | 0.4089 | 0.1004 | 93.5 | 36.9 | 59.24 | 43.149 | 42.51 | 390.96 | 436.19 | 366.42 | 6,752 | 3,860 |
+| IVA AB | tangent | 30,540 | 1.5495 | 0.4453 | 96.6 | 21.342 | 38.441 | 30.449 | 29.862 | 156.22 | 371.08 | 371.08 | 11,868 | 7,760 |
+| IVA AB | crease | 30,540 | 1.0971 | 0.3780 | 96.4 | 22.195 | 38.441 | 30.418 | 30.124 | 292.62 | 371.08 | 371.65 | 11,104 | 8,242 |
+| IVA BB | tangent | 65,292 | 0.6010 | 0.4870 | 115.4 | 11.248 | 25.696 | 22.546 | 22.243 | 98.934 | 377.9 | 377.9 | 23,663 | 18,916 |
+| IVA BB | crease | 65,292 | 0.8859 | 0.4350 | 116.0 | 11.774 | 25.696 | 22.536 | 22.355 | 191.16 | 377.9 | 378.27 | 22,529 | 19,582 |
+| IVA BC | tangent | 120,321 | 4.1603 | 1.4190 | 139.1 | 7.0959 | 14.772 | 13.377 | 13.024 | 68.883 | 379.21 | 379.21 | 40,705 | 49,752 |
+| IVA BC | crease | 120,321 | 4.3596 | 1.1082 | 139.2 | 7.3776 | 14.772 | 13.376 | 13.09 | 146.32 | 379.21 | 379.22 | 39,220 | 50,784 |
+| IVA CC | tangent | 233,148 | 3.3043 | 2.4732 | 199.5 | 4.4619 | 1.1041e-12 | 4.4509 | 4.4619 | 60.063 | 2.7759e-11 | 59.621 | 0 | 227,882 |
+| IVA CC | crease | 233,148 | 8.8235 | 2.3027 | 200.4 | 4.4935 | 1.1041e-12 | 4.4593 | 4.4935 | 60.063 | 2.7759e-11 | 59.621 | 0 | 230,810 |
+| IVC AA | tangent | 18,354 | 0.2228 | 0.1801 | 101.6 | 43.435 | 66.508 | 47.128 | 45.585 | 232.78 | 557.34 | 557.63 | 8,497 | 4,304 |
+| IVC AA | crease | 18,354 | 0.0993 | 0.0800 | 99.8 | 44.691 | 66.508 | 46.963 | 46.286 | 391.08 | 557.34 | 557.63 | 7,680 | 4,798 |
+| IVC AB | tangent | 35,439 | 0.3923 | 0.3150 | 101.5 | 24.387 | 38.978 | 29.472 | 28.738 | 215 | 380.27 | 374.58 | 13,429 | 8,102 |
+| IVC AB | crease | 35,439 | 0.5327 | 0.4305 | 103.6 | 25.238 | 38.978 | 29.378 | 29.1 | 295.24 | 380.27 | 374.58 | 12,244 | 8,685 |
+| IVC BB | tangent | 72,426 | 1.8517 | 1.2305 | 121.9 | 13.091 | 23.709 | 18.689 | 18.355 | 97.19 | 242.94 | 232.9 | 23,527 | 16,720 |
+| IVC BB | crease | 72,426 | 0.7262 | 0.5967 | 124.1 | 13.761 | 23.709 | 18.652 | 18.68 | 192.13 | 242.94 | 208.11 | 21,847 | 17,608 |
+| IVC BC | tangent | 139,146 | 2.3719 | 1.5650 | 156.9 | 7.9191 | 10.757 | 8.5853 | 8.3184 | 68.886 | 237.47 | 240.66 | 46,748 | 50,364 |
+| IVC BC | crease | 139,146 | 1.6772 | 1.5762 | 157.4 | 8.1571 | 10.757 | 8.5719 | 8.4584 | 146.33 | 237.47 | 240.66 | 44,358 | 51,670 |
+| IVC CC | tangent | 286,611 | 3.5948 | 2.8698 | 229.5 | 4.7679 | 1.127e-12 | 4.755 | 4.7679 | 60.927 | 2.7756e-11 | 59.99 | 0 | 277,712 |
+| IVC CC | crease | 286,611 | 5.9314 | 3.9147 | 234.5 | 4.9786 | 1.127e-12 | 4.767 | 4.9786 | 97.84 | 2.7756e-11 | 59.99 | 0 | 281,722 |
+
 ## Reproduce
 
-Raw distances and timings are in [chord_analytic](chord_analytic.jsonl). For aircraft get the input files with the commands in [the first study](PRIME.md).
+Raw distances and timings are in [chord_analytic](chord_analytic.jsonl), [chord_air](chord_air.jsonl). For aircraft get the input files with the commands in [the first study](PRIME.md).
 
 ~~~bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
@@ -53,5 +82,12 @@ python -m unittest checks.test_chord
     done
   done
 ) >results/chord_analytic.jsonl
-python -m checks.chord_report
+(
+  for args in 'IVA AA' 'IVA AB' 'IVA BB' 'IVA BC' 'IVA CC' 'IVC AA' 'IVC AB' 'IVC BB' 'IVC BC' 'IVC CC'; do
+    for mode in tangent crease; do
+      nice -n 19 python -m checks.chord $args "$mode" || exit
+    done
+  done
+) >results/chord_air.jsonl
+python -m checks.chord_report --air
 ~~~
