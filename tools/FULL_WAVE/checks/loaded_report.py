@@ -24,7 +24,7 @@ def archive(data):
         writer.writerow(['run','azimuth']+[p+'_'+s+'_m' for p in ['VV','HH','cross1','cross2'] for s in ['re','im']])
         for name,row in data.items():
             a = np.ascontiguousarray(np.load(row['save']))
-            assert a.shape==(360,3 if name=='external' else 4)
+            assert a.shape==(360,3 if row['case']=='baseline' else 4)
             assert np.isfinite(a).all() and a.dtype==np.dtype(complex)
             for i,x in enumerate(a.view(float)):
                 writer.writerow([name,i,*x,*['']*(8-len(x))])
@@ -41,6 +41,8 @@ def scores(data,control):
             dest.append([float(v) for v in x if v])
     runs = {k:np.asarray(a).view(complex) for k,a in runs.items()}
     assert set(runs)==set(data)
+    for name,z in runs.items():
+        assert z.shape==(360,3 if data[name]['case']=='baseline' else 4) and np.isfinite(z).all()
     out = {}
     with (ROOT/'loaded_misses.csv').open('w',encoding='ascii',newline='') as f:
         writer = csv.writer(f,lineterminator='\n')
@@ -75,15 +77,19 @@ def write(files,collect):
     if collect:
         archive(data)
     result = scores(data,control)
-    ext = next(r for r in fresh if r['case']=='baseline')
+    ext = data['external']
+    comparators = {name:r for name,r in data.items() if r['case']=='baseline'}
+    assert all((r['kind'],r['ohm'],r['eta'])==(ext['kind'],ext['ohm'],ext['eta'])
+               for r in comparators.values())
+    pins = ', '.join(f"{k} at `{r['rev']}`" for k,r in comparators.items())
     assert all(r['threads']==4 and r['cpu']==ext['cpu'] and r['ghz']==1.5 for r in results)
     lines = ['# Finned body with uniform impedance on both solvers','',
        f"Linux x64 on {ext['cpu']}, four-core quota. Four native and BLAS threads. "
        'One fresh process per case, one solver at a time except for the historical '
        '[fine](COATING.md) control. Short diagnostic work overlapped some runs, including '
        'mesh-only tests at the start of the external run. The 100 inch assembly at 1.5 GHz has a uniform '
-       '100 + 15j Ω exterior impedance. The comparison code at '
-       f"`{ext['rev']}` expects Z divided by {ext['eta']} Ω at label 1. Check the label "
+       '100 + 15j Ω exterior impedance. Comparison versions are '
+       f"{pins}. Each expects Z divided by {ext['eta']} Ω at label 1. Check the label "
        'on every panel after remeshing. Apply its own size rule and surface wave factor. '
        'FULL_WAVE receives impedance in ohms. Neither model resolves a dielectric layer.','',
        'Use 360 equatorial monostatic directions with VV and HH. Cross-polarization '
@@ -96,12 +102,15 @@ def write(files,collect):
        'The planning calls build the actual matrix layout and stop before assembly. '
        'Seconds and peak MiB include preflight only, with no field score. The 11 GiB '
        'guard belongs to the harness on the 16 GiB test host.','',
-       '| GHz | Side m | Unknowns | Plan s | MiB | Estimated GiB | Over guard |',
-       '|---:|---:|---:|---:|---:|---:|:---|']
+       '| Version | GHz | Side m | Unknowns | Plan s | MiB | Estimated GiB | Over guard |',
+       '|:---|---:|---:|---:|---:|---:|---:|:---|']
     plan = read(ROOT/'loaded_baseline_plan.jsonl')
+    if 'revised' in comparators:
+        plan += read(ROOT/'loaded_revised_plan.jsonl')
     for r in plan:
         assert r['cpu']==ext['cpu'] and r['threads']==4
-        lines.append(f"| {r['ghz']:g} | {r['edge_m']:.5g} | {r['dof']:,} | {r['seconds']:.3f} | "
+        label, = [k for k,x in comparators.items() if x['rev']==r['rev']]
+        lines.append(f"| {label} | {r['ghz']:g} | {r['edge_m']:.5g} | {r['dof']:,} | {r['seconds']:.3f} | "
                      f"{r['peak_MiB']:.1f} | {r['estimated_GiB']:.3f} | {'yes' if r['over_limit'] else 'no'} |")
     for ref in dict.fromkeys((control,'fine')):
         lines.extend(['',f'## Compared with {ref}','',
@@ -115,8 +124,9 @@ def write(files,collect):
         for name,r in data.items():
             d,s = r.get('details',r),result[name,ref]
             speed = '–'
-            if name not in (ref,'fine') and comparable(s,result['external',ref]):
-                speed = f"{ext['seconds']/r['seconds']:.2f}×"
+            if name not in (ref,'fine') and name not in comparators:
+                speed = ', '.join(f"{k} {x['seconds']/r['seconds']:.2f}×"
+                                  for k,x in comparators.items() if comparable(s,result[k,ref])) or '–'
             lines.append(f"| {name} | {d.get('algorithm','external')} | {d['dof']:,} | {r['seconds']:.2f} "
                    f"| {r['peak_MiB']:.1f} | {speed} | {s['above_floor']} | {s['pct_1dB']:.2f}% | "
                    f"{s['over_3dB']} | {s['worst_dB']:.4g} | {s['looks']-s['above_floor']} | "
@@ -151,11 +161,14 @@ def write(files,collect):
         'following [COATING.md](COATING.md). Omit `--collect` when rescoring the archive.','',
         '~~~bash','export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4',
         'for g in 1.5 3 4; do python -m checks.loaded_baseline --ghz "$g" --plan || exit; done >results/loaded_baseline_plan.jsonl'])
+    if 'revised' in comparators:
+        lines.append('for g in 1.5 3 4; do python -m checks.loaded_baseline --revised --ghz "$g" --plan || exit; done >results/loaded_revised_plan.jsonl')
     for file in files:
         lines.append('(')
         for r in read(file):
             if 'rev' in r:
-                lines.append('  python -m checks.loaded_baseline --ghz 1.5 || exit')
+                flag = ' --revised' if r['rev']!=ext['rev'] else ''
+                lines.append(f'  python -m checks.loaded_baseline --ghz 1.5{flag} || exit')
             else:
                 opt = json.dumps(r['options'],separators=(',',':'))
                 lines.append(f"  python -m checks.coated_suite loaded {key(r)} --ghz 1.5 --reference fine --options '{opt}' || exit")
@@ -166,6 +179,7 @@ def write(files,collect):
 
 if __name__=='__main__':
     p = ArgumentParser()
-    p.add_argument('files',nargs='*',default=['results/loaded_compare.jsonl'])
+    p.add_argument('files',nargs='*',default=['results/loaded_compare.jsonl']+
+                   (['results/loaded_revised.jsonl'] if (ROOT/'loaded_revised.jsonl').exists() else []))
     p.add_argument('--collect',action='store_true')
     write(**vars(p.parse_args()))

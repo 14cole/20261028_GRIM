@@ -3906,3 +3906,16 @@ insufficient rank, memory denial, an injected bad projection and
 cancellation. The revised 1.5 GHz baseline finished. It is visibly
 closer than the first revision on both controls. Keep scoring it at
 the same thresholds while the higher frequencies run.
+
+## Keep both impedance comparison revisions
+
+Resume at `b5929d9` after the usage break. The timed queue continued
+and is on the revised external 3 GHz run. `checks.loaded_baseline
+--revised` selects the same second pin used for bare metal, keeps
+its own field file and uses that revision's meshing and size
+estimate. Extend `checks.loaded_report` to attribute each ratio
+to the actual pin and check the shape of every archived channel.
+Rescoring with and without `--collect` reproduced the original
+numbers in [LOADED](results/LOADED.md). The catalog passed. Run
+the second impedance plan and its comparison after the queued
+bare-metal checks. Next prepare the full strip comparison.

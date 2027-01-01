@@ -200,7 +200,8 @@ second. Both controls use the same method. Retain both scores.
 A later comparator, `e84b8b4638921963881225dba30fc8de76e9ad83`,
 changes the Python entry point. The native libraries match the
 first pin. Keep both data sets. The option `--revised` selects
-the later external revision in `checks.baseline` and `checks.equal`.
+the later external revision in `checks.baseline`, `checks.equal`
+and `checks.loaded_baseline`.
 It has its own ignored working directory. No part of the external
 solver is used in FULL_WAVE.
 
