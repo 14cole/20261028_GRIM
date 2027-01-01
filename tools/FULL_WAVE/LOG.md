@@ -4115,3 +4115,23 @@ checks.test_sector_batch checks.test_correction -q`. Catalog
 validation passed. Windows dcc8f43 passed in run 53087636658.
 Next compare an external boundary integral discretization on
 aligned meshes and each remeshed run. Tip controls are running.
+
+## Hold the interior field probes fixed during nose refinement
+
+[Tip checks](results/TIPS.md) and `python -m checks.tip_report
+--collect results/tip_controls.jsonl` retain all complex fields.
+The cone and ogive use full 3-D panels on a sector and one
+independent GHOST control at each of two resolutions.
+The worst ogive difference through the floor was 3.2145 dB
+before restoring tip grading and 0.7668 after. Extending the
+grading with a 0.16 h floor and growth of 0.055 brought both
+the cone and ogive below 1 dB in all tested co-polar looks,
+including the weak samples. Increasing the magnetic share to
+0.5 instead missed by 7.0648 dB on the ogive. Separate CHIEF
+points did not fix the weak cone samples. The same interior
+points remained in the excluded volume after each change.
+Timings disclose the simultaneous low-priority external check.
+
+Catalog passed. Next implement the extended tip option, keep
+the historical comparison reproducible, test other frequencies,
+then compare the queued rocket variants at unchanged probe points.

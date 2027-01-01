@@ -1745,6 +1745,18 @@ monostatic cross-polar reciprocity separately. A small residual, small
 interior field or reciprocal answer can still be inaccurate. In
 particular, a consistently biased shape can pass all three tests.
 
+Holding the [same interior probes](results/TIPS.md) fixed while
+grading an ogive shows the limits of this check. The worst co-polar
+change against GHOST through the floor fell from 3.2145 to 0.5126 dB
+with a longer graded zone. The peak inside changed only from 0.01725
+to 0.01597 of the incident amplitude. Increasing the magnetic share to
+one half gave a worst discrepancy of 7.0648 dB. On the cone, fitting
+separate interior rows decreased the interior peak to 0.00434 but
+left the weak maximum over 10 dB. Local grading brought the weak
+maximum below 1 dB with a larger interior field. The full three-dimensional
+meshes here follow the polygonal input around each ring. GHOST follows
+the circular meridian.
+
 A verification run computes the same requested angles on a finer
 mesh, stores every signed magnitude change in dB, and reports the
 complex peak-normalized change. The live test conservatively includes

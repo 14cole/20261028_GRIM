@@ -63,7 +63,9 @@ def write(files,store):
         'worker and one BLAS thread. Other cases used four native and BLAS workers. '
         'Time covers both GHOST resolutions or one remesh and solve with diagnostics. '
         'The prototype also records local element sizes. MiB is process peak resident '
-        'memory. Compare actual fields separately from cancellation inside the body.','',
+        'memory. The cone and ogive controls overlapped a low-priority single-worker '
+        'Bempp check, including compilation. Compare actual fields separately from '
+        'cancellation inside the body.','',
         '## Test design','',
         'Use a 61 mm radius cylinder extending down to −300 mm with a 310 mm straight '
         'cone or a 340 mm parabolic ogive. The [piecewise linear meridian](../checks/tip_trial.py) '
