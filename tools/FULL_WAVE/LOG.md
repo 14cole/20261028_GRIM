@@ -7629,3 +7629,16 @@ fresh runs repeat degree 16 with separate processes and retain
 all complex fields for offline scoring. Next compare the original
 mesh, normal motion toward the input facets and a local quadratic
 fit constrained to each connected surface.
+
+## First same-runner Windows timing comparison
+
+[Windows](results/WINDOWS.md) retains all nine computed cuts and
+the one external preflight stop from Actions run 53190674260.
+Recomputed both control scores and compared all fields to Linux.
+On the four-core EPYC 7763 the 3 GHz lean solve took 33.148 s
+and 1,181.5 MiB vs 367.015 s and 5,995.6 MiB for Sharp.
+Worst main/weak errors across the two controls were 1.5062/5.7440
+and 2.1712/7.4986 dB. At 4 GHz the default took 124.337 s and
+3,129.0 MiB. Sharp estimated 12.546 GiB against an 11.456 GiB
+guard despite 13.97 GiB available. Repeat on one Windows host with
+an explicit reserve after the memory estimate. Keep both trials.
