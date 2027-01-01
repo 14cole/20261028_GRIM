@@ -26,7 +26,7 @@ Size and angle follow the square root of the frequency: 23 edges around a full t
 
 **Smaller roundings need a smaller smallest size:** the radius of the smallest rounded fin edge, or half the radius of the smallest fillet, whose quarter turn is only half as long. Either gets its three steps that way, as GRIM's guide asks for.
 
-**With "Solve the round body with GHOST"** take the row for 18 GHz at 10 GHz, and the row for 3 GHz at 1 GHz, until [false creases](../false_creases/README.md) on the round skin are corrected.
+**With "Solve the round body with GHOST"** the row of your highest frequency is enough up to 4 GHz since [UPD-281](../UPD-281/README.md). For 6 GHz take the row for 10 GHz, and for 10 GHz the row for 18 GHz. Then 99% or more of the looks of a plain round body are within 3 dB.
 
 In Cubit, for 10 GHz, by [its guide](https://coreform.com/cubit_help/latest/mesh_generation/meshing_schemes/traditional/trimesh.htm) (not tried here):
 
@@ -96,7 +96,7 @@ The round body of the rocket alone, bare, 361 azimuths at elevation 0, against G
 | 10 GHz, by the table | 72 | 95.6% | 72.3% | 7.4 dB | 96.6% | 78.2% | 7.1 dB |
 | 10 GHz, by the row for 18 GHz | 103 | 99.5% | 86.6% | 3.7 dB | 98.7% | 82.6% | 5.1 dB |
 
-Above -20 dBsm nearly every look of these runs is within 3 dB, at least 99.7%. What is left up to 6 GHz comes from [false creases](../false_creases/README.md): PO takes some sides of the irregular triangles on the round skin for sharp edges. Without them it is 99.3 to 99.9% by the table at 1 to 3 GHz, and 97.5 to 98.8% at 6 GHz. At 10 GHz PO's own error on uneven triangles counts besides. The check box takes PO's round body away as even strips, so both errors stay in the sum.
+These runs are from before UPD-281. Above -20 dBsm nearly every look of them is within 3 dB, at least 99.7%. What is left up to 6 GHz comes from [false creases](../false_creases/README.md): PO takes some sides of the irregular triangles on the round skin for sharp edges. Without them it is 99.3 to 99.9% by the table at 1 to 3 GHz, and 97.5 to 98.8% at 6 GHz. At 10 GHz PO's own error on uneven triangles counts besides. The check box takes PO's round body away as even strips, so both errors stay in the sum.
 
 PO alone at 10 GHz has 74.6, 81.8 and 83.6% within 3 dB from Delaunay meshes with 45, 60 and 72 edges. Its own limit there is about 85%, see the first table below. On finned vehicles its other errors hide the mesh.
 

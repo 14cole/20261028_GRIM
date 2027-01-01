@@ -35,7 +35,7 @@ The distance of the flats below the round skin that 1% of that skin exceeds may 
 - **Against `main`:** files and words of twelve whole runs are the same, among them three in **Full wave** ([`same_files.py`](../UPD-274/same_files.py)).
 - **Tests:** on Windows 115 of 115 test files, 14 of 14 checks of the running window, 4,966 random actions without an error. On Linux all 129 files: 126 in the complete run, and the three that runs of mine beside them had slowed down when repeated by themselves. The tests of the mesh and of the tab pass on Python 3.13 too. Random use of the windows on Linux: 2,499 actions without an error.
 
-One sentence of the guide was wrong, and it came from me too: that up to 6 GHz a finer mesh changes nothing with **Solve the round body with GHOST**. I had measured only 3 and 6 GHz. At 1 GHz it does: 98 to 99% of the looks within 3 dB instead of 94%. Commit `7fbfe738` corrects it, in the guide only. The cause is a fault of its own, [false creases](../false_creases/README.md) on the round skin. Its fix comes as the next update.
+One sentence of the guide was wrong, and it came from me too: that up to 6 GHz a finer mesh changes nothing with **Solve the round body with GHOST**. I had measured only 3 and 6 GHz. At 1 GHz it does: 98 to 99% of the looks within 3 dB instead of 94%. Commit `7fbfe738` corrects it, in the guide only. The cause is a fault of its own, [false creases](../false_creases/README.md) on the round skin. [UPD-281](../UPD-281/README.md) corrects it. Its fix comes as the next update.
 
 ## What stays
 

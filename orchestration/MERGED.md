@@ -2,6 +2,7 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-281 | **PO Solver** · PO Solver: no false edges on the round skin with "Solve the round body with GHOST" | [`d897b763`](https://github.com/14cole/20261028_GRIM/commit/d897b7639667083f5ad4a7f1f4549d05a6731700) | 2027-01-01 |
 | UPD-280 | **PO Solver** · PO Solver: the tab shows up to which frequency the mesh is fine enough, and the guide gets the table | [`7ddeb487`](https://github.com/14cole/20261028_GRIM/commit/7ddeb487e8779178d87efbc969203eee0d201e4a) | 2027-01-01 |
 | UPD-279 | **PO Solver** · PO Solver: a smaller share of the magnetic equation in "Full wave" | [`4b2e81a6`](https://github.com/14cole/20261028_GRIM/commit/4b2e81a60cf80b59177b2243c3d99b9fc0110740) | 2027-01-01 |
 | UPD-278 | **PO Solver** · PO Solver: "Full wave" makes finer triangles along sharp edges and at pointed tips | [`a32ff066`](https://github.com/14cole/20261028_GRIM/commit/a32ff066c202f71e9e5ee64f62116707d4b13ac9) | 2027-01-01 |

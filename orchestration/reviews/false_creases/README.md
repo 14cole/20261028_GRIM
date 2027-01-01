@@ -1,6 +1,6 @@
 # False creases in "Solve the round body with GHOST"
 
-Found on 2027-01-01 while checking [the mesh table](../accuracy_goal/mesh_fineness.md) for UPD-280. In `main` at `4b2e81a6`, and older than that update.
+Found on 2027-01-01 while checking [the mesh table](../accuracy_goal/mesh_fineness.md) for UPD-280. In `main` at `4b2e81a6`, and older than that update. **Corrected in `main` since 2027-01-01 by [UPD-281](../UPD-281/README.md)** (merge [`d897b763`](https://github.com/14cole/20261028_GRIM/commit/d897b7639667083f5ad4a7f1f4549d05a6731700)), with a closer limit than my trial here: a triangle counts as round skin only if it leans from it by little more than the skin turns over that triangle. It takes the same false edges out.
 
 **What is wrong:** on a mesh of irregular triangles, as Cubit and most other meshers make them, PO finds sharp edges on the round skin that the body doesn't have. With **Solve the round body with GHOST** they stay in the result. A plain round body, which GHOST solves exactly, then has only 94 to 98% of the looks above -40 dBsm within 3 dB. Without them it has 99 to 100% at 1 to 3 GHz, and 97.5 to 98.8% at 6 GHz.
 

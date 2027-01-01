@@ -2,7 +2,7 @@
 
 It comes under the owner's go-ahead for confirmed faults. The fault, its cause and my trial of the remedy stand on the page [false creases](../false_creases/README.md). The first commit, `9d50044c` on `main` at `7ddeb487`, does what it should, but it also takes real edges away where the triangles beside them are small. So it went back once. The second commit, `34b804e7`, corrects that.
 
-**State: in review.** Everything that can be checked without the complete test run is right.
+**State: in `main` since 2027-01-01** (`d897b763`). On a plain round body drawn in irregular triangles, **Solve the round body with GHOST** now brings 99% or more of the looks above -40 dBsm within 3 dB of the exact solution up to 4 GHz with the mesh row of that frequency, before 94 to 98%.
 
 ## What it does
 
@@ -107,3 +107,13 @@ It takes the closer limit, written its own way. Only the rule in `round_body.py`
 | Ogive nose and tube | 3 GHz | +0.3 / 0.0 | +0.2 / +0.1 |
 | Cone and tube | 1 GHz | 0.0 / 0.0 | 0.0 / 0.0 |
 | Cone and tube | 3 GHz | +0.6 / -0.8 | -0.2 / -0.2 |
+
+- **Random use** of the running window on Linux: 5,967 actions, no error.
+- **Every earlier PO check with a round body or several solids:** 26 of 26 as in `main`.
+
+## Still further off
+
+- **By their own rows of the mesh table** 6 GHz reaches 97.5 to 98.8% and 10 GHz 97.7 to 98.2%. The next finer row (10 GHz for 6, 18 GHz for 10) brings 99.4 to 99.8%.
+- **A flare or a step in the body**, by the next finer row: 98.5 to 99.0% at 6 GHz and 95.5 to 97.3% at 10 GHz.
+- **Vehicles with fins hardly change.** What is left there comes from the fins.
+- **A slender straight cone** keeps 41 false pieces of edge at 1 GHz, because GRIM's outline ends 0.6 in below its tip. 99.9% of its looks are within 3 dB all the same.
