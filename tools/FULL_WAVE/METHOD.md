@@ -3748,6 +3748,16 @@ the cap rejected the trial and therefore added work. Increasing it
 consumed about as much CPU as the original range finder. Retain the
 bounded trial. These are kernel results on two meshes of one shape.
 
+[Real projections](results/REAL_RANGE.md) use a common real basis
+for the real and imaginary columns. A row phase can help if a
+wavefront travels approximately along the longest axis. On the
+3 GHz sector the plane-wave version reduced projection CPU time
+from 4.052 to 2.240 seconds. Both root ranks grew from 288 to
+384 and factor storage grew from 146.73 to 172.62 MB. Its median
+total CPU advantage at 3 GHz reversed at 2 GHz. Using the phase
+of a sampled complex second moment did not produce a consistent
+advantage either. Retain complex arithmetic through the factorization.
+
 A [further attempt using contiguous column bands](results/BANDS.md)
 reuses each basis found at the far end for all closer columns. The
 right factor is block triangular. With a final singular value

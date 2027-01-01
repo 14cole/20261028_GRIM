@@ -6559,3 +6559,32 @@ symmetric part of a join. Check strided inputs, offsets,
 both precisions, stop checks and the three-real-product
 identity with `python -m unittest checks.test_product_tiles`.
 Run the variants with the same full-row check next.
+
+## Windows retest and small material pilot in progress
+
+Windows run 53152011056 on `c266575` passed 590 quick tests, 11
+long tests, 114 older-wheel checks, the control audit and the two
+Zig builds. Obtain the counts with `gh run view 53152011056 --log`.
+The later product test cases are in the next run.
+
+Investigate low-frequency homogeneous transmission. Separating the
+potentials protects the current basis but leaves amplified errors in
+the static part of the curl. The prototype runs `python -m checks.dual_trial`
+on a fixed sphere. For a closed genus-zero regional boundary and
+divergence-free source and test traces the magnetostatic curl
+reaction vanishes. Compare subtraction after integration with
+analytic removal before integration, and keep the physical curl for
+all terms that involve a tree current. The local library trial uses
+a separate build while the production performance queue continues.
+
+## Test real and phase-adjusted range compression
+
+[Range results](results/REAL_RANGE.md) include repeated rectangles
+and 24 independent sector processes against the full double matrix.
+The plane phase at 3 GHz saved projection work but increased both
+ranks and storage. At 2 GHz even the total CPU effect had the
+opposite sign. Keep the complex search. Checked all sector
+responses, entries and residuals from the archived records, then
+released the two dense scratch matrices. The 6 GHz metal trials
+finished. Continue with impedance and check the low-frequency
+transmission prototypes against the series.
