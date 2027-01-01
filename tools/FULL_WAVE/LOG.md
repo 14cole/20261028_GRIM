@@ -4993,3 +4993,15 @@ Linux metal and lossy dielectric/magnetic co-polar worst errors
 0.06816 and 0.03313 dB, with relative complex errors below 0.018.
 These are installation checks on 12 directions per sphere. They do
 not qualify other shapes. Next compare the compressed inverse trials.
+
+## Compare six lower-rank choices for the approximate inverse
+
+`python -m checks.thinner_report` checks saved reactions against the
+same 18,756-current, 128-column 4 GHz impedance sector. All full
+defect checks passed. Linux EPYC 9V74, four workers. At 0.03, sorting
+row energies took 8.752 s median with 1189.8 MiB peak and 0.0013281
+dB worst weak change. The leading rotated basis took 9.695 s with
+1185.0 MiB and 0.001685 dB. Prefix took 8.393 to 20.439 s with 1187.4
+MiB and 0.0011436 dB. Width savings overstate factor savings. See
+results/THINNER.md and retain prefix pending tighter alternation.
+Next score shared correction columns and plan paired repeats.

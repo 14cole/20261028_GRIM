@@ -1921,6 +1921,18 @@ The [sweep study](results/DEFECT.md) found speedups in memory at 3
 and 4 GHz. With packed disk storage, repeated operator reads could
 cost more than the saved factorization work.
 
+[Subspace trials](results/THINNER.md) compared sorting by row
+energy with rotations from the eigenvectors of VVᴴ on the 4 GHz
+loaded sector. For factor tolerance 0.03, first assigning 4% of the
+squared truncation budget to the tail and diagonalizing the rest
+reduced the summed width from 1,551 to 1,122. Factor bytes fell only
+from 279.90 to 270.27 MB. Leading rotation took 9.695 s median,
+with 1,185.0 MiB peak and 0.001685 dB worst weak change, Linux EPYC
+9V74, four threads. The unrotated prefix ranged from 8.393 to
+20.439 s at 1,187.4 MiB and 0.0011436 dB worst weak change. The
+larger runs need stable timing evidence to justify retaining private
+rotated strips until the inverse consumes them.
+
 If the shortened inverse needs a contiguous leading part of a block,
 read only that prefix. The last partial group of a packed prefix
 keeps its original scale. Keep the current write order and measure

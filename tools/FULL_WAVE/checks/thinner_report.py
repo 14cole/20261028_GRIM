@@ -23,7 +23,9 @@ def table():
         'accurate operator. Write the original strips to packed scratch storage '
         'before timing. Allow 0.85 GB to keep decoded original blocks after '
         'factorization. Each solve includes full defect correction and the '
-        'independent projected residual. Every row runs in a fresh process.', '',
+        'independent projected residual. Every row runs in a fresh process. '
+        'Short lower-priority checks shared this host. Timing scatter between repetitions '
+        'can exceed the differences between methods. Compare widths and factor bytes too.', '',
         'On a compressed strip QV try to remove a relative Frobenius norm of '
         'at most half the inverse tolerance t from V. This is a cost rule. '
         'The columns of Q from successive batches need not be orthogonal. '
