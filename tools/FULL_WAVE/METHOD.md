@@ -448,6 +448,22 @@ fell from 3.7207 to 2.5749 dB. Both retained their grid-change
 warnings. Do not apply a polarization projection or suppress
 direct values to force a match on these examples.
 
+The [point and rim comparisons](results/POINTS.md) add ten
+GHOST controls, including two impedance surfaces. The automatic
+3-D branch kept all co-polar returns within 1.4207 dB through the
+cutoff, with a 4.8749 dB discrepancy below it on the cone. Tip
+grading on a separate triangular mesh cut the cone's weak error
+from 10.2824 to 0.8627 dB. The same grading increased the largest
+in-band discrepancy for the flare from 1.3352 to 1.7821 dB.
+
+On the eight PEC profiles excluded from choosing the order of
+the circular correction, the largest in-band error after correction
+was 0.2029 dB. The largest weak error was 0.51247 dB on the cone.
+Correction worsened the weak return on the flare from 0.081547 to
+0.41936 dB. The comparison uses circular GHOST meridians, so it
+assumes that the original polygon rings describe circles. Preserve
+the choice of physical geometry as an explicit input.
+
 [The isolated runs](results/MATCHED.md) use the pinned dense comparator,
 the standard mesh at `adbd234`, and a refined fin mesh with automatic
 or axial factorization. From the saved complex fields, compare the

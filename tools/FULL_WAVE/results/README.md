@@ -61,6 +61,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Sensitivity of a resolved 2 mm coating on fins](MESH_LAYER.md) — Coating sensitivity to resolved corners and independent mesh size changes.
 * [Rechecking every look on a finer finned-body mesh](EDGES.md) — Mesh and equation choices, including cases with misleading agreement.
 * [Does the field vanish behind the nose?](TIPS.md) — Fixed interior probes on graded tips and different combined-field shares.
+* [Isolated points before a symmetry cut](POINTS.md) — Automatic, triangular and tip-graded solutions on pointed and recessed profiles.
 * [Local sizing on the assembly rocket](FINS.md) — Training results for the inward thickness test and crease refinement.
 
 ## Materials and independent reference calculations

@@ -332,6 +332,9 @@ monostatic directions, a positive magnetic share and default mesh
 sizes. The [four-channel calculations](results/FAMILY_CHANGE.md)
 show why weak cross-polar directions can benefit. The
 [slot trials](results/ROUND_CHANGE.md) test a different shape.
+For [eight more pointed and recessed shapes](results/RING_CUT.md)
+the corrected co-polar fields stayed within 0.52 dB of GHOST,
+including the weak returns. These comparisons assume circular sections.
 The assumed order can fail, particularly near a sharp feature or
 a null. The default leaves this correction off.
 

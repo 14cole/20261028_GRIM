@@ -6158,3 +6158,16 @@ second disconnected body and a concave corner. Both Linux
 wheel sets passed all 13 checks with `python -m unittest
 checks.test_hybrid checks.test_sheet_cells`. Next confirm the
 repair on Windows and score the independent point comparisons.
+
+## Challenge the tip and circular choices on separate profiles
+
+`python -m checks.point_report --collect` and `python -m
+checks.ring_cut_report --repeat` use ten GHOST meridians, with
+eight PEC shapes held apart from choosing the order of the smooth
+correction. Default co-polar errors reached 1.4207 dB in band and
+4.8749 dB below the cutoff. Grading the triangular tips resolved
+the weak cone but worsened the flare in band. With circular sections,
+extrapolation reduced the largest errors on the eight PEC shapes
+to 0.2029 and 0.51247 dB. Keep both physical choices explicit.
+Windows job for `9995bb7` is running. Next review the repeated
+electrical sizing runs and finish the Bempp comparison.
