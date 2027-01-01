@@ -421,6 +421,16 @@ automatic threshold during a sweep. To keep the correction active
 at all frequencies on a purely dielectric or magnetic problem, set
 `"air_reference": true`. Interfaces identical to air still disappear.
 
+For bistatic measurements with weak transmission contrast,
+`air_reference.first_order_nulls` counts receive and transmit
+polarizations whose first-order scattering cancels for every
+active medium. A [warning](results/BORN_NULLS.md) gives the
+strongest such sample above 1e−12 of the computed peak. Its
+zero-based look index runs through elevations first, then
+azimuths. The first polarization letter is the receiver.
+True multiple scattering can produce a finite signal here.
+Treat it as unresolved until you check both formulations.
+
 Use [coated.json](examples/coated.json) for physical shells. List layers
 in order from metal toward air. Each has a bulk `material` and positive
 `thickness_m` in meters regardless of mesh units. The offset constructor
@@ -796,7 +806,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `chief_points` | Add interior electric field equations on a closed PEC or impedance skin. Defaults to zero. See the reciprocal surface option below. |
 | `volume_iteration` | Choose `"auto"`, `"gmres"` or `"compact"` for volume solves. This setting does not select a discretization. |
 | `volume_cells`, `volume_extrapolate` | Select a volume grid by count across the longest side and choose whether to extrapolate. Allow at least twelve cells per free-space wavelength. An explicit count overrides automatic material sizing. |
-| `air_reference` | Automatic for pure transmission when every non-air medium has abs(εr − 1) + abs(μr − 1) below 0.1. Choose true to force or false to disable. Requires dense or cyclic double precision, with no conductors, walls or sheets. Disk-backed dense factors are allowed. |
+| `air_reference` | Automatic for pure transmission when every non-air medium has abs(εr − 1) + abs(μr − 1) below 0.1. Choose true to force or false to disable. Requires double-precision dense, cyclic or low-frequency loop and tree factors without conductors, walls or sheets. Disk-backed dense factors are allowed. |
 
 For a large body, try one survey frequency with
 `{"quality":"survey","algorithm":"hierarchical","scratch_dir":"scratch"}`.

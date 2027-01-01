@@ -47,6 +47,65 @@ def plan(scene,options):
                                             for e,m in laws)))
 
 
+def polarization_nulls(laws,r,pol,tx,field,cancel):
+    """First-order material factor only, independent of phase and geometry.
+
+    For any scalar region the Born amplitude is a scalar Fourier
+    integral times the same electric/magnetic polarization factor.
+    Requiring that factor to vanish in *every* region is sufficient.
+    It need not detect cancellation between different spatial regions.
+    """
+    directions,source = tx
+    electric = source[0].T
+    magnetic = np.cross(source[0],directions[0]).T
+    contrasts = [(e-1,m-1) for e,m in laws if e!=1 or m!=1]
+    peak = float(abs(field).max())
+    scale = 1.e-12
+    count = visible = 0
+    largest = -1.
+    worst = None
+    for begin in range(0,len(r),2048):
+        check(cancel)
+        part = slice(begin,begin+2048)
+        q = pol[part]
+        a = q@electric
+        b = np.cross(q,r[part,None])@magnetic
+        dark = np.ones(a.shape,dtype=bool)
+        for e,m in contrasts:
+            check(cancel)
+            dark &= abs(e*a-m*b)<=scale*(abs(e)+abs(m))
+            if not dark.any():
+                break
+        # Match the archive order VV, HH, VH, HV.
+        dark = dark[:,[0,1,0,1],[0,1,1,0]]
+        value = np.where(dark,abs(field[part]),-1.)
+        count += int(dark.sum())
+        visible += int((value>scale*peak).sum())
+        if value.max()>largest:
+            i,j = np.unravel_index(value.argmax(),value.shape)
+            largest = float(value[i,j])
+            worst = dict(look_index=begin+int(i),channel=('VV','HH','VH','HV')[j],field_m=largest)
+    return dict(total=count,above_numerical_floor=visible,relative_floor=scale,largest=worst)
+
+
+def check_polarization(scene,r,pol,tx,field,info,cancel):
+    """Alert if a weak transmission field relies on higher-order scattering."""
+    record = info['air_reference']
+    if record['maximum_contrast']>=THRESHOLD:
+        return
+    names = sorted({v for pair in sides(scene.boundaries) for v in pair}-{'air'})
+    laws = [scene.materials[name] for name in names]
+    state = polarization_nulls(laws,r,pol,tx,field,cancel)
+    record['first_order_nulls'] = state
+    n = state['above_numerical_floor']
+    if n:
+        worst = state['largest']
+        info['alerts'].append(f"First-order scattering vanishes in every material for {n} "
+            f"nonzero bistatic samples. Largest at look index {worst['look_index']} "
+            f"{worst['channel']}. Higher-order scattering and numerical leakage can be "
+            "hard to separate. Cross-check with volume_cells")
+
+
 class DoubledAir(RegionalOperator):
     """For a single material, the two maps have opposite signs on every trace."""
     def submatrix(self,*args,**kw):

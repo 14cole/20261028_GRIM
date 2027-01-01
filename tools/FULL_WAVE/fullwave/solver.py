@@ -1729,6 +1729,9 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             changes[:,:,i] = delta.reshape(len(az),len(el),4)
         else:
             info['notes'].append("Single discretization. Accuracy against truth is unverified")
+        if tx_frame is not None and 'air_reference' in info:
+            from .transparent import check_polarization
+            check_polarization(scene,r,pol,tx_frame,fields[-1],info,cancel)
         record_motion(fields[-1],fields[0] if paired else None,info,(az,el),
                       k*radius,transmitter is None,cancel)
         if opts.ring_extrapolate:

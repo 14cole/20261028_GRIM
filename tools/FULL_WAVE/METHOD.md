@@ -1456,6 +1456,24 @@ by less than 10% of their summed magnitudes. Compare the individual
 matrix residuals in the diagnostics. They cannot bound the error
 near a cancellation.
 
+On a weak-contrast bistatic cut with the reference active, test
+the polarization factor in the first variation separately for
+each active region. Count a null if the factor for each region
+is at most 1e−12 times its |δε| + |δμ|. This test requires no
+Fourier integral or symmetry of the input. If a returned field
+in one of these channels exceeds 1e−12 of the computed peak,
+record the count and the largest affected amplitude, then
+warn. The test cannot detect cancellations between separated
+regions or zeros of the volume transform. It also flags some
+accurately resolved higher-order returns.
+
+On the [nearly transparent sphere](results/BORN_NULLS.md)
+at k₀a = 0.02, at both tested surface resolutions it selected
+all 36 finite errors over 3 dB. The other 28 selected channels
+were zeros at reference precision. Replacing these with zero
+would erase any genuine multiple scattering in the selected
+channels. Preserve the full complex result.
+
 #### Junction currents
 
 At each geometric edge represent its incident panels as directed links

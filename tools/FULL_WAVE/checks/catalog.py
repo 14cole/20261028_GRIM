@@ -78,6 +78,7 @@ GROUPS = [
         'MOVED':'Shifting the same narrow band relative to two volume grids',
         'HIGH_CONTRAST':'The volume grid against both sphere theory and surface transmission',
         'LONG_WAVE':'Charge cancellation and conditioning at small electrical sizes',
+        'BORN_NULLS':'Geometry-independent bistatic polarization zeros and measured misses at weak contrast',
         'DUAL_ORBITS':'Projecting material responses on verified input rotations at small electrical size',
         'INTERFACE':'Six local material normal rules near a weak polarization zero',
         'ELLIPSOIDS':'Triaxial checks against independent electrostatic and magnetostatic limits',

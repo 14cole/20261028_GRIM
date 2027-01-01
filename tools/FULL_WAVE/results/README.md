@@ -74,6 +74,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Translating a narrow band through a fixed grid](MOVED.md) — Shifting the same narrow band relative to two volume grids.
 * [A high-contrast sphere after linear convergence](HIGH_CONTRAST.md) — The volume grid against both sphere theory and surface transmission.
 * [Low-frequency surface currents](LONG_WAVE.md) — Charge cancellation and conditioning at small electrical sizes.
+* [First-order bistatic polarization nulls](BORN_NULLS.md) — Geometry-independent bistatic polarization zeros and measured misses at weak contrast.
 * [Rotation tests on low-frequency material regions](DUAL_ORBITS.md) — Projecting material responses on verified input rotations at small electrical size.
 * [Weak polarization on a volume grid](INTERFACE.md) — Six local material normal rules near a weak polarization zero.
 * [Tilted ellipsoids in the static limit](ELLIPSOIDS.md) — Triaxial checks against independent electrostatic and magnetostatic limits.

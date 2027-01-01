@@ -6767,3 +6767,18 @@ error to 0.22519 dB above and 1.3384 dB below the floor. The
 18 and 30 combination still had a 3.1018 dB miss. Next select a
 thickness rule and check finite-size cases. Keep skew, thin and
 pin separate until the rule is fixed.
+
+## Detect bistatic first-order polarization zeros
+
+When the weak transmission problem uses a transparent companion,
+test the electric and magnetic polarization factors in each active
+medium separately. For a fixed transmitter, flag numerical returns
+with no first-order source even before comparing grid sizes.
+Keep the complex field and the strongest affected look. On the
+[stored weak sphere](results/BORN_NULLS.md) at k₀a = 0.02 this
+caught all 36 finite misses over 3 dB at each of two resolutions.
+The other 28 selected samples were zeros in the reference.
+Linux passed the 8 null and transparent-reference checks. Next
+compare the warning with the tilted ellipsoid controls and the
+independent volume method. The ongoing 6 GHz impedance trial is
+on its third matrix layout.
