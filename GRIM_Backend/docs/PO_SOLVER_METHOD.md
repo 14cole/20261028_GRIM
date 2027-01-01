@@ -392,10 +392,10 @@ sides, as irregular triangles and as straight strips, and, as described under Ro
 
 | Body | Irregular | Strips | Irregular, with GHOST |
 | --- | --- | --- | --- |
-| Ogive nose, 1 GHz | -11.0 / -12.7 | -11.8 / -11.7 | +0.1 / -0.1 |
-| Ogive nose, 3 GHz | -2.5 / -0.7 | -2.4 / -1.6 | -0.2 / +0.8 |
-| Cone, 1 GHz | -9.5 / -9.7 | -9.5 / -9.3 | 0.0 / 0.0 |
-| Cone, 3 GHz | -5.3 / -3.2 | -5.4 / -4.2 | -0.2 / +0.1 |
+| Ogive nose, 1 GHz | -11.0 / -12.7 | -11.8 / -11.7 | -0.1 / 0.0 |
+| Ogive nose, 3 GHz | -2.5 / -0.7 | -2.4 / -1.6 | -0.3 / -0.1 |
+| Cone, 1 GHz | -9.5 / -9.7 | -9.5 / -9.3 | -0.1 / +0.1 |
+| Cone, 3 GHz | -5.3 / -3.2 | -5.4 / -4.2 | +0.4 / +0.2 |
 
 With the direction of each triangle alone, the rear rim was missing there: the ogive nose at 3 GHz
 read -14.5 / -5.2 dB, and -5.2 / -2.6 dB with GHOST.
@@ -478,9 +478,10 @@ And on a finned rocket, 96 in long and 8 in wide, in bare metal against a much f
 By the table, a vehicle with four canards, one with straight wings and a tail, and one with mid wings and tail fins
 have 99.7, 99.7 and 99.4% within 3 dB at 3 GHz, and 96.8, 96.9 and 94.7% within 1 dB.
 
-The same limit serves the other ways of solving. **Solve the round body with GHOST** has 94.5% within 3 dB on a plain
-round body at 10 GHz from a mesh that reads 10 GHz, 95.6% by the table, and 99.5% by its next row, all from irregular
-triangles.
+The same limit serves the other ways of solving. **Solve the round body with GHOST** has 95.4% within 3 dB on a plain
+round body at 10 GHz from a mesh that reads 10 GHz, 97.7 to 98.2% by the table, and 99.7 to 99.8% by its next row, all
+from irregular triangles. Up to 4 GHz the table's own row gives 99% or more, as shown under
+[Round body](#round-body).
 
 Where 1% comes from: the round nose of a tube 8 in wide and 96 in long is 4% of its round skin. GHOST solved it with
 the nose in few steps from its tip to the tube, and as it is. Looks above -40 dBsm within 30 degrees of the nose:
@@ -540,6 +541,32 @@ body cancels. `solve_monostatic_rcs_bor` solves the outline, without the points 
 wavelength of the line past them, with 12 elements per wavelength. Against 20, the average level within
 30 degrees of the nose changed by up to 0.03 dB, in bare metal at 1, 3 and 10 GHz and with a coated
 nose at 1 and 3 GHz, and single looks by up to 0.6 dB in the dips.
+
+Some sides between irregular triangles take the whole turn of the round skin, and the sides beside them next to none.
+PO takes many of those for creases that the body doesn't have. The even strips have none, so these edges would stay in
+the result. So in both estimates an edge between two triangles of the round skin counts only if it runs
+around the axis, within about 18 degrees, as a rim or a step does, or if a coating ends there. A triangle is one of the
+round skin if its corners and its middle lie within 0.001 of the body size and twice the depth of the flat sides of the
+mesh from the outline, and if it faces within 60 degrees of the way the skin does there. So a strap along the tube and
+a real flat keep their edges. A round body 96 in long and 8 in wide with a boat tail, bare metal, 361 azimuths at
+elevation 0 in VV and HH, against GHOST's exact solution of the true shape: looks above -40 dBsm within 3 dB (within
+1 dB), for two ways of laying irregular triangles, Delaunay / MeshAdapt:
+
+| Frequency | Mesh by the row for | Without the rule | With it |
+| --- | --- | --- | --- |
+| 1 GHz | 1 GHz | 93.9 (73.4) / 94.0 (73.5)% | 99.7 (97.6) / 99.9 (97.4)% |
+| 2 GHz | 2 GHz | 96.2 (74.9) / 96.5 (80.8)% | 99.3 (95.7) / 99.7 (96.4)% |
+| 3 GHz | 3 GHz | 98.0 (78.2) / 95.4 (74.1)% | 99.3 (90.9) / 99.3 (94.0)% |
+| 4 GHz | 4 GHz | 97.2 (73.4) / 95.9 (69.9)% | 99.4 (89.0) / 99.0 (88.5)% |
+| 6 GHz | 6 GHz | 97.4 (80.6) / 95.9 (78.6)% | 98.8 (88.6) / 97.5 (84.5)% |
+| 6 GHz | 10 GHz | 96.8 (82.2) / 96.6 (82.8)% | 99.4 (92.6) / 99.5 (92.5)% |
+| 10 GHz | 10 GHz | 95.6 (72.3) / 96.6 (78.2)% | 97.7 (78.2) / 98.2 (84.5)% |
+| 10 GHz | 18 GHz | 99.8 (87.8) / 99.5 (88.4)% | 99.8 (93.6) / 99.7 (93.6)% |
+
+Six other round bodies, among them a cone and one with a step of 0.3 in, have 99.2 to 100% within 3 dB at 1 GHz, and
+without the cone 97.7 to 100% at 3 GHz, each by the row for it. A low cover along the tube with sides beveled by 45
+degrees loses edges if it stands out by less than the distance above. On a body 96 in long, a cover 60 in long and
+0.09 in high changed by that no look above -40 dBsm by more than 0.9 dB at 10 GHz.
 
 Its amplitudes have the phase and the level of the estimate. With `a` the axis, a look `d` is at
 `acos(d.a)` from it. `V` and `H` of the frame are taken apart into those about `a`, which GHOST solves,

@@ -4,6 +4,7 @@ import unittest
 from unittest import mock
 
 import numpy as np
+from scipy.spatial import Delaunay
 from scipy.spatial.transform import Rotation
 
 from GRIM_Backend.geometry.frames import CAD2AXIS
@@ -12,7 +13,7 @@ from GRIM_Backend.po.calculation.mesh_estimate import MeshBody, MeshShape, estim
 from GRIM_Backend.po.calculation.round_body import RoundBody, find_round_body, solved_fields
 from GRIM_Backend.tests import test_assembly_features as shared
 from GRIM_Backend.tests.test_assembly_features import amplitude, box, load, write_stl
-from GRIM_Backend.tests.test_assembly_mesh import round_mesh, toward
+from GRIM_Backend.tests.test_assembly_mesh import prism, round_mesh, toward
 from GRIM_Backend.tests.test_assembly_surface_files import write_exodus
 from ghost_backend.assembly import fields
 from ghost_backend.assembly.line_expansion import C0
@@ -50,6 +51,27 @@ def grown(profile, sides, row, every, height):
             other = (one + 1) % 4
             parts.append(np.array([[root[one], root[other], tip[other]], [root[one], tip[other], tip[one]]]))
     return np.concatenate(parts)
+
+
+def irregular_tube(sides, seed=1, length=0.5, radius=0.05):
+    """A tube with flat ends, its middle at 0, of irregular triangles as most meshers make them."""
+    step, draw = 2.0 * np.pi / sides, np.random.default_rng(seed)
+    rows = round(length / (radius * step))
+    row, at = np.divmod(np.arange(sides * (rows + 1)), sides)
+    moved = draw.uniform(-0.35, 0.35, (2, len(row))) * ((row > 0) & (row < rows))
+    turn, up = (at + 0.5 * (row % 2) + moved[0]) * step, ((row + moved[1]) / rows - 0.5) * length
+    # Around the tube the points go on as they begin.
+    plane = Delaunay(np.concatenate([np.stack([turn + lap, up / radius], axis=1)
+                                     for lap in (-2.0 * np.pi, 0.0, 2.0 * np.pi)]))
+    middle = plane.points[plane.simplices][..., 0].mean(axis=1)
+    points = np.stack([radius * np.cos(turn), radius * np.sin(turn), up], axis=1)
+    mesh = points[plane.simplices[(middle >= 0.0) & (middle < 2.0 * np.pi)] % len(points)]
+    inward = np.einsum("ij,ij->i", np.cross(mesh[:, 1] - mesh[:, 0], mesh[:, 2] - mesh[:, 0])[:, :2],
+                       mesh.mean(axis=1)[:, :2]) < 0.0
+    mesh[inward] = mesh[inward, ::-1]
+    return np.concatenate([mesh, *(
+        np.stack([np.broadcast_to(ring.mean(axis=0), ring.shape), ring, np.roll(ring, 1, axis=0)], axis=1)
+        for ring in (points[:sides], points[-sides:][::-1]))])
 
 
 def by_hand(axis=(0.0, 0.0, 1.0), foot=(0.0, 0.0, 0.0), skin=0):
@@ -425,6 +447,45 @@ class Finding(unittest.TestCase):
         self.assertLess(np.abs(one - other).max(), 0.01 * np.abs(one).max())
 
 
+class Edges(unittest.TestCase):
+    """Which edges of the estimate count beside GHOST's solution."""
+
+    def taken_and_kept(self, mesh, skin=None):
+        """The edges of this mesh, and those of them that the body has."""
+        shape = MeshShape(mesh, skin=skin)
+        edges = MeshBody(shape, bounces=1).edges_at([5.0])
+        body = find_round_body(shape.triangles, shape.skin)
+        return edges, mesh_estimate._real_edges(edges, body, shape.triangles)
+
+    def test_irregular_triangles_make_none(self):
+        turned = Rotation.from_euler("xyz", (20.0, 35.0, 10.0), degrees=True).as_matrix()
+        for sides in (24, 32):
+            with self.subTest(sides):
+                taken, kept = self.taken_and_kept(irregular_tube(sides) @ turned.T + [0.3, -0.2, 0.1])
+                self.assertGreater(len(taken.length), 3 * sides)
+                self.assertEqual(len(kept.length), 2 * sides)               # the rims of both ends
+                np.testing.assert_allclose(np.abs((kept.middle - [0.3, -0.2, 0.1]) @ turned[:, 2]), 0.25, atol=1e-9)
+
+    def test_those_that_the_body_has_stay(self):
+        tube = irregular_tube(24)
+        # A strap along the tube, so thin that its top lies as near to the outline as the skin does.
+        strap = box((1.0, 1.0, 1.0)) * [0.002, 0.016, 0.3] + [0.0495, 0.0, 0.0]
+        kept = self.taken_and_kept(np.concatenate([tube, strap]))[1]
+        of_it = (kept.face >= len(tube)).any(axis=1) & (np.abs(kept.along[:, 2]) > 0.99)
+        self.assertAlmostEqual(kept.length[of_it].sum(), 4.0 * 0.3, places=6)
+        # A real flat, in two long triangles as a CAD export has it.
+        around = np.linspace(np.pi / 6.0, 11.0 * np.pi / 6.0, 49)
+        flat = prism(0.05 * np.stack([np.cos(around), np.sin(around)], axis=1), -0.25, 0.25)
+        taken, kept = (edges.length[np.abs(edges.along[:, 0]) > 0.99].sum() for edges in self.taken_and_kept(flat))
+        self.assertAlmostEqual(taken, 1.0, places=6)
+        self.assertEqual(kept, taken)
+        # Where a coating ends, on no straight line.
+        taken, kept = ((edges.skins[:, 0] != edges.skins[:, 1]).sum() for edges in self.taken_and_kept(
+            tube, (tube[..., 2].mean(axis=1) > 0.05).astype(int)))
+        self.assertGreater(taken, 24)
+        self.assertEqual(kept, taken)
+
+
 class Solving(unittest.TestCase):
     """GHOST's field in the frame of the mesh."""
 
@@ -560,6 +621,19 @@ class RoundBodyFile(shared.BuildFiles):
         self.assertIn("5 dB", record["limits"])
         self.assertTrue(mesh_estimate.estimate_is_unchanged(payload, record))
         self.assertNotIn("round_body", self.estimate("tube.stl")[1])
+
+    def test_irregular_triangles_change_nothing(self):
+        """Of one solid the estimate takes out even strips, and of two their own triangles."""
+        line = [(0.0, 0.25), (0.05, 0.25), (0.05, -0.25), (0.0, -0.25)]
+        half = [irregular_tube(32, seed, length=0.25) + [0.0, 0.0, up] for seed, up in ((1, 0.125), (2, -0.125))]
+        looks = dict(self.LOOKS, azimuths_deg=np.arange(0.0, 91.0, 10.0).tolist())
+        with mock.patch.object(self, "LOOKS", looks):
+            exact = np.abs(self.exact([(line, 0)]))[:, 0, ::-1]
+            for name, mesh, most in (("one", irregular_tube(32), 1.0), ("two", np.concatenate(half), 0.5)):
+                write_stl(self.dir / f"{name}.stl", mesh @ CAD2AXIS)
+                found = np.abs(self.estimate(f"{name}.stl", round_body=True)[0][:, 0, 0, :2])
+                with self.subTest(name):
+                    self.assertLess(np.abs(20.0 * np.log10(found / exact)).max(), most)
 
     def test_each_block_with_its_material(self):
         """A coated nose on a metal tube, and what goes not all the way around."""
