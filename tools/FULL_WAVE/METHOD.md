@@ -1592,6 +1592,17 @@ Repeat property setup at every requested frequency. The
 [example](examples/gradient_layer.json) exercises an electric
 gradient and a diagonal magnetic tensor.
 
+In [the fixed-interface comparison](results/TENSOR_SHELL.md)
+the strongly stretched layer at 1.5 GHz had a 10.068 dB
+bistatic error through the floor on the first subdivision.
+The second reduced that to 1.3844 dB with one depth interval
+and 1.3872 dB with two. The 1.96 GHz case retained a 2.8865 dB
+weak error with one interval on that grid. Exact zeros are
+sensitive to broken symmetry. On the twisted layer the second
+subdivision left 0.00036552 m of leakage at these zeros.
+On a user survey mesh that layer needed the full set of
+currents even though the conducting base was symmetric.
+
 #### Oblique transfer as an independent check of the prism interior
 
 In a homogeneous slab use z measured outward from the backing,

@@ -74,6 +74,7 @@ GROUPS = [
         'NEGATIVE':'Lossy sign-changing scalar solids, layers and interface waves',
         'CONTRAST':'Nearly transparent bodies against sphere fields and the weak cuboid limit',
         'DIRECTIONAL':'Surface tensors, local axes and circular or faceted geometry',
+        'TENSOR_SHELL':'Spatially varying ε and μ on fitted metal-backed prisms against exact series',
         'FRONTS':'Interior elimination on a tree of tetrahedral subdomains',
         'SPARSE_PRISMS':'Symmetric sparse prism loads on matched shells, including a finned body',
         'PRISM_API':'Public prism and ordinary surface options against exact layered spheres',

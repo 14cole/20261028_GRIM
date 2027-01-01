@@ -5746,3 +5746,15 @@ samples or misses over 3 dB in this new group. The sharper
 prior rim remains the cautionary example. Next check the
 double-precision ridge closure attempts and continue the
 separate circular option.
+
+## Compare fitted tensor layers with exact scattering
+
+`python -m checks.transformed_layer_report --public` scores
+the controlled interfaces, including rotation with depth
+and a nonuniform magnetic response. The strongly stretched
+1.5 GHz shell improved from 10.068 to 1.3844 dB in band
+on the second subdivision with a single depth interval.
+Doubling the depth count alone did little. The finer grid
+still had up to 2.8865 dB on weak nonzero fields across
+the cases. Catalog and link checks passed. Next finish
+the end-to-end surface mesher runs and ring verification.
