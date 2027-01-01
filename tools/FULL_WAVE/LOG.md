@@ -6588,3 +6588,16 @@ responses, entries and residuals from the archived records, then
 released the two dense scratch matrices. The 6 GHz metal trials
 finished. Continue with impedance and check the low-frequency
 transmission prototypes against the series.
+
+## Separate transmission breakdown mechanisms
+
+[The 35 comparisons](results/COUPLED_LIMIT.md) keep all complex
+fields. A direct LU with ordinary coefficients missed a sphere
+by 56.92 dB with 960 unknowns at k₀a = 2e−8. Protect charge and
+excitation but leave the static curl unchanged and the maximum
+is 1.718 dB. Remove the static cross coupling only between loops
+and it is 0.299 dB. At the smallest size the difference of two
+rounded curls no longer scales correctly. The native experiment
+therefore integrates the analytic remainder. Continue with a
+separate compilation to check ordinary kernel cost and with
+exterior, buried, junction and layered tests.

@@ -1123,6 +1123,34 @@ below. The weak miss count fell from 98 to zero. The same geometry
 helped choose the correction. This comparison tests the implementation,
 with no claim of performance on unseen shapes.
 
+### Low-frequency transmission
+
+A [small sphere test](results/COUPLED_LIMIT.md) separates the failure
+of the vector and scalar potential sum from the failure of the curl.
+For 960 current coefficients at k₀a = 2e−8, the ordinary two-current
+equation missed by 56.92 dB. Stabilizing only the diagonal electric
+and dual electric equations left a 1.718 dB error. Removing the
+numerical static curl in the loop block reduced it to 0.299 dB.
+All three solutions share the same flat panels. Curvature and
+resolution still affect the last comparison.
+
+For each homogeneous region take the two divergence-free traces
+f and g on its closed boundary. The magnetostatic field
+H = curl S₀ g is curl-free on either side, since the scalar
+single-layer potential S₀ is harmonic off the boundary and
+div S₀ g vanishes. On each genus-zero boundary component, the
+tangential trace of H is a surface gradient. Its reaction with f
+vanishes by surface integration by parts. Both limiting traces
+have this property, hence so does their mean. This argument does
+not cover global circulation around a handle.
+
+At k₀a = 2e−10 direct subtraction of two assembled integrals
+left a maximum normalized cross entry of 1.289e−6, versus
+5.388e−13 from the rescaled difference. Dropping the whole cross
+block between loops also gave good magnitudes here, but omits a
+physical interaction at finite frequency. These trials motivate
+calculating the dynamic part directly before summation.
+
 ### Graded and directional surface laws
 
 Let U have two rows, a unit tangent and its cross product with n
