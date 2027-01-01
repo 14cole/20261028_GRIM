@@ -76,6 +76,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Low-frequency surface currents](LONG_WAVE.md) — Charge cancellation and conditioning at small electrical sizes.
 * [Rotation tests on low-frequency material regions](DUAL_ORBITS.md) — Projecting material responses on verified input rotations at small electrical size.
 * [Weak polarization on a volume grid](INTERFACE.md) — Six local material normal rules near a weak polarization zero.
+* [Tilted ellipsoids in the static limit](ELLIPSOIDS.md) — Triaxial checks against independent electrostatic and magnetostatic limits.
 * [Accuracy of the reference near a polarization zero](RADIAL_PRECISION.md) — Extended-precision radial and Cartesian angular checks at polarization zeros.
 * [Charge and curl cancellation at low frequency](COUPLED_LIMIT.md) — Separating charge and curl leakage on an electrically small material sphere.
 * [Low-frequency pilot with free sheet resistance](SHEET_LIMIT.md) — Comparing loaded cycle bases on sheets and a three-way conductor edge.

@@ -6753,3 +6753,17 @@ Windows [run 53160313926](https://github.com/14cole/20261028_GRIM/actions/runs/5
 for ef69694 passed 604 quick, 11 long and 125 compatibility
 tests and both Zig binary comparisons. Continue the independent
 triaxial and finite-size volume comparison.
+
+## Test tensor volume directions on tilted ellipsoids
+
+[Ellipsoid controls](results/ELLIPSOIDS.md) use the electrostatic
+and magnetostatic tensors of a smooth triaxial body with independent
+dielectric, magnetic and geometry axes. The sphere agrees with
+the high precision wave series to 3.3e−16 of peak. On the thin
+tilted body, centered differences at 48 cells missed two weak
+returns, by up to 13.373 dB. Both tripped local grid-change flags.
+Combining 30 and 48 cells linearly in the width reduced the worst
+error to 0.22519 dB above and 1.3384 dB below the floor. The
+18 and 30 combination still had a 3.1018 dB miss. Next select a
+thickness rule and check finite-size cases. Keep skew, thin and
+pin separate until the rule is fixed.
