@@ -3517,3 +3517,16 @@ orders of the retention variants, two panel sizes, partial caps and
 both plain and packed scratch. Compare with the reload of every
 original operator row and with the dense fields in INVERSE.
 Next build the independent score and check the large-run plan.
+
+## Audit retention costs and field changes
+
+`python -m checks.warm_report --collect` will retain all four
+channels from the disk experiments. The replay compares current
+norms and complex reactions with the original frozen sector and
+checks memory and I/O accounting. Full sweeps require the dense
+INVERSE fields and matched SECTORS settings. Keep separate
+factorization, restoration, action, substitution and wall times.
+The replay audit passed the tiny archived inputs. The report
+index and local links passed `python -m checks.catalog --check`.
+Next investigate why disk compaction consumes so much time in
+the largest two-current assembly.

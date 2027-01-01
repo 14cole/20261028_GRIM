@@ -96,6 +96,7 @@ GROUPS = [
         'RESPONSE':'Reduce distant inverse images while constructing a symmetric join',
         'STATIONARY':'Loose inverse, reaction correction and full-row iterative refinement',
         'SECTORS':'Projecting and solving multiple panels together with disk factors',
+        'WARM':'Memory, scratch reads and substitution time with decoded residual blocks',
         'DEFECT':'Coarse inverse on complete sweeps, full corrections and resource tradeoffs',
         'INVERSE':'Bounded low-rank child solves against direct sweeps and a full-row check',
         'CUTS':'Diagonal thresholds and nonuniform partitions through all sectors',
