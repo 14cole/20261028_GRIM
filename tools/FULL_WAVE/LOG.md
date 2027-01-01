@@ -3430,3 +3430,24 @@ passed. Add the finer GHOST meridians with `--larger` after that
 series finishes. Check a third flat assembly mesh. The external
 resolution sweep is running. Meanwhile isolate the sharp nose and
 check the interior cancellation on fixed physical probes.
+
+## Fixed probe experiment
+
+An isolated cone point is detected as a high angular defect on the
+full CAD skin. The cut through that point can put it on a marked
+edge in the symmetry sector, where the isolated-tip rule excludes
+it. `checks.tip_trial` identifies these points before the cut and
+tests three growth laws against controls. Keep the unmodified
+point set for each remesh. CHIEF uses additional, distinct points.
+Vary magnetic weighting separately. Preserve the old default.
+
+Both `python -m unittest checks.test_tip_trial -v` cases passed.
+A single-thread, low-priority 2.4 GHz cone plan saw the expected
+point. Brief plan, tests and score-generation commands shared the
+host with the first external resolution tests. The queue after
+the external sweep includes a tighter PEC control and two round
+controls, then the CLI band, sector groups, tip controls, large
+plans, finer external run, frequency prototypes, seam trials, extra
+GHOST meridians, FEM, aircraft, fixed-probe assembly and a third
+flat-cap mesh. Check `scratch/jobs5b.sh` and `scratch/jobs6a.sh`
+before starting other large runs.
