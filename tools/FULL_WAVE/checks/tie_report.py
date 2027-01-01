@@ -93,6 +93,11 @@ def run(release=False):
             base = field(records[i,'plain']).reshape(-1,4)
             for mode in modes:
                 doc.append(compare(records[i,mode],y,base,w))
+    if release:
+        doc += ['','Release at `7e4b64b` uses only small turns toward the '
+                'closest point (absolute cosine above 0.995) and requires '
+                'component agreement within 1e−8 up to sign after the '
+                'direction change. The pilot hook time is zero on this path.']
     doc += [
         '','## Choice','',
         'Point alone cannot recover symmetries lost through roundoff in very '
@@ -112,8 +117,11 @@ def run(release=False):
         '    nice -n 19 python -P -m checks.tie_sweeps "$i" "$m" || exit',
         '  done','done >results/tie_sweeps.jsonl','unset PYTHONPATH']
     if release:
-        doc += ['for i in {0..6}; do','  nice -n 19 python -m checks.tie_sweeps "$i" release || exit',
-                'done >results/tie_sweeps_release.jsonl']
+        doc += ['mkdir -p scratch/tie_release',
+                'git archive 7e4b64b -- fullwave | tar -xf - -C scratch/tie_release',
+                'export PYTHONPATH="$PWD/scratch/tie_release:$PWD"',
+                'for i in {0..6}; do','  nice -n 19 python -P -m checks.tie_sweeps "$i" release || exit',
+                'done >results/tie_sweeps_release.jsonl','unset PYTHONPATH']
     doc += ['python -m checks.tie_report'+(' --release' if release else ''),'```','']
     (ROOT/'TIES.md').write_text('\n'.join(doc),encoding='utf-8')
 

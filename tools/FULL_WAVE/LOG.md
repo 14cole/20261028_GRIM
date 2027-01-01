@@ -7105,3 +7105,17 @@ errors were 1.0026 and 0.22821 dB. The explicitly coarse tilted
 grid still missed by 6.6872 dB above the floor and 9.1623 dB
 below. The automatic comparison and independent ray study
 continue using the pinned version as their comparator.
+
+## Rescore the installed projection on all seven analytic cuts
+
+The [installed repeats](results/TIES.md) at 7e4b64b recovered
+24 symmetries on all six uniform or radial cuts and only one
+on the spatially mapped material. The 360-angle case used 24
+directions rather than 71, changed co-polar magnitudes at most
+0.0078576 dB and missed the series by 0.994921 dB at worst.
+On the Linux EPYC four-core quota with one worker this run took
+1.600 s wall, 1.272 CPU and 74.0 MiB. The 18-cell cut used
+nine directions but 38.414 s wall, 6.920 CPU and 83.2 MiB under
+load. Its worst error was 0.312438 dB. All seven cuts have alerts,
+including the 2.26824 dB radial case. Test the moment predictor
+before deciding how to select angular directions for compact grids.
