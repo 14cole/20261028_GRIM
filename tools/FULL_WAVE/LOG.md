@@ -4472,3 +4472,17 @@ discretization. Separator timings will follow. Windows passed at
 `16e07db` and `94b72c6`. The twelve PRIME aircraft verification
 plans are running. Next audit their maximum memory demand and
 attack cancellation and restart with larger cases.
+
+## Guard job identity and shared sweep memory
+
+Added failing controls to `checks.test_checkpoint` and
+`checks.test_trace_law`. A progress callback editing the source
+arrays and material dictionaries changed a checkpointed job. A
+complex scalar in place of spatial breakpoints hit the same digest
+as a valid pair. A failed cyclic reduction of an anisotropic disk
+lost all 33,920 bytes of its sweep reserve. Snapshot checkpointed
+inputs, distinguish types while fingerprinting, and pass the reserve
+through the retry. The 15 tests in those two modules now pass.
+The aircraft verification plans show a default RAM refusal at the
+largest size. Keep the default audit and test paging separately.
+Next exercise sparse restarts through the GRIM reader.

@@ -609,7 +609,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 full = replace(scene,profile=None,symmetry=Symmetry(np.zeros(3)))
                 retry = _preflight(full,ghz,requested if requested is not None else looks,
                                    options,cancel,progress,mono,mesh_cache,angular_grid,requested,rim_scan,
-                                   mesh_ghz,mesh_index,memory_limit=memory_limit)
+                                   mesh_ghz,mesh_index,memory_limit=memory_limit,sweep=sweep)
                 retry.diagnostics['notes'].append(f"{exc}. Replanned without cyclic symmetry")
                 return retry
             cyclic = False
@@ -1197,6 +1197,11 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         if opts.frequency_tolerance is not None:
             raise ValueError("Resume stores independent frequencies. Omit frequency_tolerance or resume_dir")
         if not plan:
+            # Keep the checkpoint job independent of edits to the caller's
+            # arrays or material dictionaries during a progress callback.
+            from copy import deepcopy
+            blocks, materials = deepcopy((blocks, materials))
+            az, el, freq, labels = (a.copy() for a in (az, el, freq, labels))
             from .checkpoint import Checkpoints
             checkpoints = Checkpoints(resume_dir,(t,labels,names),blocks,materials,opts,
                                       (az,el,freq),transmitter,root,cancel,progress)

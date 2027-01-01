@@ -35,6 +35,28 @@ def _json(x):
     return json.dumps(x, default=_encode, allow_nan=False, separators=(',', ':')).encode('utf8')
 
 
+def _key_value(x):
+    """Preserve types that the material parser distinguishes.
+
+    In particular, a complex scalar and a pair of reals can have
+    different meanings in a spatial law. Tag every container so a
+    user array cannot masquerade as a tagged scalar.
+    """
+    if isinstance(x, dict):
+        return ('map', [(_key_value(k), _key_value(v)) for k,v in x.items()])
+    if isinstance(x, (list, tuple)):
+        return ('sequence', [_key_value(v) for v in x])
+    if isinstance(x, np.ndarray):
+        return ('array', x.dtype.str, x.shape, _key_value(x.tolist()))
+    if isinstance(x, np.generic):
+        return ('number', x.dtype.str, _key_value(_encode(x)))
+    if isinstance(x, complex):
+        return ('complex', x.real, x.imag)
+    if isinstance(x, os.PathLike):
+        return ('path', os.fspath(x))
+    return x
+
+
 def _array(h, a, cancel):
     if a is None:
         h.update(b'none')
@@ -96,8 +118,9 @@ class Checkpoints:
         t, b, names = geometry
         if blocks is not None and (not isinstance(blocks, dict) or not all(isinstance(k,str) for k in blocks)):
             raise ValueError("Map each named block in a dictionary")
-        h = hashlib.sha256(_json(('FULL_WAVE 1', sys.version, sys.platform, np.__version__,
-                                  scipy.__version__, names, blocks, materials, asdict(options), tx)))
+        job = (names, blocks, materials, asdict(options), tx)
+        h = hashlib.sha256(_json(('FULL_WAVE 2', sys.version, sys.platform, np.__version__,
+                                  scipy.__version__, _key_value(job))))
         for a in (t, b, *axes):
             _array(h, a, cancel)
         code = Path(__file__).resolve().parent

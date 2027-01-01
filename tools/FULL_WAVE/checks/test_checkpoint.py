@@ -128,6 +128,40 @@ class CheckpointTests(unittest.TestCase):
         fill(1.5)
         self.assertFalse(any(d.get('resumed') for d in solve(**args).diagnostics))
 
+    def test_input_snapshot_across_callbacks(self):
+        # A progress handler can edit the job being prepared for the next sweep.
+        # The current one must keep its original laws, axes and block assignments.
+        surface = box([-.025]*3,[.025]*3)
+        labels = np.zeros(len(surface),int)
+        spec = dict(impedance=[65.,5.],minus='pec',plus='air')
+        args = dict(self.args,mesh=(surface,labels,['m','empty']),
+                    blocks={'*':spec},frequencies=np.array([.49,.53]),
+                    azimuths=np.array([12.,24.,35.]),resume_dir=self.cache)
+        def edit_next(_):
+            spec['impedance'][1] = 90.
+            args['azimuths'][2] = 11.
+            labels[:] = 1
+        direct = solve(**dict(args,resume_dir=None))
+        first = solve(**dict(args,progress=edit_next))
+        np.testing.assert_array_equal(first.azimuths,[12.,24.,35.])
+        np.testing.assert_array_equal(first.field,direct.field)
+        spec['impedance'][1] = 5.
+        args['azimuths'][2] = 35.
+        labels[:] = 0
+        again = solve(**args)
+        self.assertTrue(all(d['resumed'] for d in again.diagnostics))
+        np.testing.assert_array_equal(again.field,first.field)
+
+    def test_material_cache_separates_types(self):
+        # A malformed array input must not hit the checkpoint of a valid pair.
+        args = dict(self.args,resume_dir=self.cache)
+        def config(v):
+            return {'*':dict(impedance=dict(axis='x',at_m=v,values=[30.,90.]),
+                             minus='pec',plus='air')}
+        solve(**args,blocks=config([-.1,.1]))
+        with self.assertRaises((ValueError,TypeError)):
+            solve(**args,blocks=config(-.1+.1j))
+
     def test_air_and_unsupported(self):
         args = dict(self.args,resume_dir=self.cache)
         air = {'*':dict(minus='air',plus='air')}

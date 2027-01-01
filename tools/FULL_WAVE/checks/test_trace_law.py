@@ -58,6 +58,8 @@ class TensorSurface(unittest.TestCase):
         b = run()
         self.assertEqual(b.diagnostics[0]['sectors'],1)
         self.assertIn('Replanned without cyclic',' '.join(b.diagnostics[0]['notes']))
+        from fullwave.forecast import sweep_bytes
+        self.assertEqual(b.diagnostics[0]['sweep_bytes'],sweep_bytes(b.field.shape,False))
         ref = run(symmetry=False)
         np.testing.assert_allclose(b.field,ref.field,atol=1.e-12)
         with self.assertRaisesRegex(ValueError,'changes the integrated'):
