@@ -17,7 +17,7 @@ from scipy.sparse.linalg import LinearOperator, gmres
 
 from .files import frame, Result
 from .materials import C0, bulk
-from . import subcell
+from . import recurrence,subcell
 from .spatial import sampler,medium_key
 from .native import project,multiply_spectrum
 from .regions import incidence_sign, prepare_regions, sides
@@ -356,7 +356,7 @@ def _wavelength_index(mesh,pairs,media,depths,ghz,root,cancel):
 
 def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, progress=None,
             conductor=None,info=None):
-    """Left-preconditioned volume-polarization solve for each independent RHS."""
+    """Solve and check the polarization equation for each independent RHS."""
     k = kd/d
     n, count = len(points), chi.shape[1]*3
     pre = np.linalg.inv(np.eye(3)-conv.self_term*chi)
@@ -372,6 +372,46 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
     size = n*count
     a = LinearOperator((size,size),matvec=matvec,dtype=complex)
     m = LinearOperator((size,size),matvec=precondition,dtype=complex)
+    scheme = (info or {}).get('volume_iteration')
+    if scheme is None:
+        scheme,_ = recurrence.plan('gmres',conductor is not None,0,0,0)
+    response = None
+    def iterate(field,rhs,steps):
+        nonlocal response
+        norm_rhs = np.linalg.norm(rhs)
+        residual = None
+        for i,method in enumerate((scheme['first'],scheme['backup'])):
+            if method is None:
+                break
+            check(cancel)
+            if i:
+                key = 'gmres_fallbacks' if method=='gmres' else 'recurrence_fallbacks'
+                scheme[key] += 1
+            if method=='cocr':
+                if response is None:
+                    response = pre@chi
+                u,reason = recurrence.cocr(field,chi,response,conv,_apply,norm_rhs,tolerance,steps,scheme)
+                if scheme['first']=='gmres':
+                    response = None
+            else:
+                restart = scheme['restart']
+                u,status = gmres(a,rhs,M=m,atol=0.,restart=restart,maxiter=300//restart,
+                                 callback=steps.append,callback_type='pr_norm',
+                                 **{_GMRES_RELATIVE:tolerance})
+                reason = 'GMRES failed to converge' if status else None
+            if u is not None:
+                residual = float(np.linalg.norm(matvec(u)-rhs)/max(norm_rhs,1.e-100))
+                if reason is None and np.isfinite(residual) and residual<=tolerance*1.05:
+                    if method=='cocr':
+                        scheme['recurrence_solved'] += 1
+                    return u,residual
+                reason = reason or 'failed independent residual check'
+            counts = scheme['reasons']
+            counts[reason] = counts.get(reason,0)+1
+            del u
+        report = "" if residual is None else f" Last independent relative residual {residual:.3g}."
+        raise ValueError("Polarization iteration failed to converge. "+", ".join(scheme['reasons'])+"."+report+
+                         " For uniform regions, try the transmission surface solver.")
     send, polar = (r,pol) if transmitter is None else frame(*transmitter)
     result = np.zeros((len(r),2,2),complex)
     iterations, worst = [], 0.
@@ -409,12 +449,7 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
                 field += conductor.feedback(illumination[:,j])
             rhs = _apply(chi,field).ravel()
             steps = []
-            u, status = gmres(a, rhs, M=m, atol=0., restart=30, maxiter=10,
-                              callback=steps.append, callback_type='pr_norm',
-                              **{_GMRES_RELATIVE:tolerance})
-            residual = float(np.linalg.norm(matvec(u)-rhs)/max(np.linalg.norm(rhs),1.e-100))
-            if status or not np.isfinite(residual) or residual>tolerance*1.05:
-                raise ValueError(f"Polarization iteration failed to converge. Relative residual {residual:.3g}")
+            u,residual = iterate(field,rhs,steps)
             worst = max(worst,residual)
             iterations.append(len(steps))
             stats.notify('Solved volume excitations',len(iterations),len(send)*2)
@@ -622,7 +657,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                     mem += 16*4*len(r)*12+16*256*sampling.count
                     illuminations = sampling.cost
             step = .00065+padded*math.log2(padded)*1.45e-8
-            seconds = 1.+2*illuminations*20*step*(1.85 if magnetic else 1.)
+            nominal = recurrence.predicted_steps(waves,index_est)
+            seconds = 1.+2*illuminations*nominal*step*(1.85 if magnetic else 1.)
             if hybrid:
                 extra,time = wall.plan(math.prod(shape),magnetic,illuminations,opts)
                 mem += extra
@@ -639,8 +675,16 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 seconds += power_plan['samples']*math.prod(shape)*1.2e-7
                 if hybrid:
                     seconds += power_plan['samples']*wall.current.shape[1]*3.8e-7*4/min(opts.threads,4)
+            scheme,mem = recurrence.plan(opts.volume_iteration,hybrid,math.prod(shape),mem,budget)
             info = dict(ghz=float(ghz),method='hybrid' if hybrid else 'volume',cell_m=d,shape=shape,estimated_bytes=mem,
                         estimated_seconds=seconds, budget_bytes=budget, sweep_bytes=sweep, alerts=[], notes=[])
+            info['volume_iteration'] = scheme
+            scheme['estimated_steps'] = nominal
+            if nominal>20 or unknown:
+                info['notes'].append(f"Time estimate assumes {nominal} steps per polarization. "
+                                     "Material contrast, resonances or retries can change this")
+            if scheme['saved_bytes']:
+                info['notes'].append("Compact polarization iteration. Extra iterations may increase the solve time")
             info.update(fft_shape=embedding,estimated_spectrum_bytes=kernel_bytes)
             info['volume_resolution'] = dict(automatic=automatic,base_cells=base,
                 index=index_est,unresolved=unknown,requested_ppw=target if automatic else None)
@@ -770,6 +814,9 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             fields.append(f)
             info.update(dof=3*len(active)*chi.shape[1],max_iterations=it,relative_residual=res,
                         seconds=preparation+perf_counter()-start)
+            if info['volume_iteration']['reasons']:
+                info['notes'].append("Retried polarization iteration after "+
+                                     ", ".join(info['volume_iteration']['reasons']))
             if conductor is not None:
                 conductor.report()
                 info['volume_dof'] = info['dof']

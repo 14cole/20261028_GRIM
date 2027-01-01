@@ -6236,3 +6236,32 @@ large errors on a fixed coarse grid. Next compare it with
 automatic sizing and a separate surface calculation. Windows run
 53140649825 at `5e9bc9f` passed 547 quick, 11 long and 72
 compatibility tests.
+
+## Guard compact iteration and forecast volume work
+
+Added `volume_iteration`. The usual attempt uses GMRES(30).
+A pure volume can retry with guarded COCR. A tight budget
+selects COCR first, reserving a GMRES(12) backup. Hybrid
+models always use a GMRES basis. Check independent Euclidean
+residuals before accepting any column. `python -m
+checks.krylov_stress_report --release` found 522 products
+instead of 955 on seven problems. The largest paired model
+saved 91.8 MiB of peak RSS. Despite agreement to better than
+0.00036 dB, an under-resolved high-contrast sphere missed by
+23.811 dB and raised warnings.
+
+`python -m checks.iteration_budget --release` compared the
+original and revised preflight estimates. Fitting only the
+first 25 iteration counts reduced the worst factor in CPU
+time for five additional media from 2.51 to 1.73. Shared
+host wall time was still off by up to a factor of 4.1. See
+the report for processor, memory, timing and field error.
+A test input exceeded the contrast guard and was corrected
+to compare two accepted plans. The original 545-test process
+had loaded the old package list before `recurrence.py` was
+created and failed that one assertion. A fresh run passed 38
+focused checks including the packaged install, both retries,
+the memory guard and a dual cube at breakdown. Catalog, audit
+and bundle passed. Full Linux repeat in progress. Next score
+the automatic high-contrast case on all samples and compare
+the independently assembled operators.

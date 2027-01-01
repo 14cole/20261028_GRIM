@@ -76,6 +76,7 @@ GROUPS = [
         'FLUX_FIELDS':'Repeat transformed dielectric and magnetic tensor tests with clipped cell geometry',
         'MOVED':'Shifting the same narrow band relative to two volume grids',
         'KRYLOV':'Volume iteration, memory use and short recurrences',
+        'VOLUME_TIME':'Forecasting iteration counts before allocating the volume grid',
         'RECURRENCE':'High contrast and near cancellation in volume iteration',
         'ELECTRICAL':'Setting volume resolution by the wavelength in the material',
         'PULSE':'Double cube integration and the gap between energy balance and field accuracy',

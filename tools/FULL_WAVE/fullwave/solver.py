@@ -86,8 +86,11 @@ class Options:
     prism_intervals: int | None = None
     ring_extrapolate: bool = False
     solid_order: tuple[str,...] | list[str] | None = None
+    volume_iteration: str = 'auto'
 
     def settings(self):
+        if not isinstance(self.volume_iteration,str) or self.volume_iteration not in ('auto','gmres','compact'):
+            raise ValueError("volume_iteration must be auto, gmres or compact")
         if self.solid_order is not None:
             order = self.solid_order
             if (not isinstance(order,(tuple,list)) or len(order)<2 or

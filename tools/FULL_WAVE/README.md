@@ -677,6 +677,25 @@ its entries as needed. The plan includes `fft_shape` for the padded
 grid and `estimated_spectrum_bytes` for the operator alone. After
 a solve, `spectrum_bytes` gives the actual operator size.
 
+The volume solver checks the residual of the original polarization
+equation after every solve. With `volume_iteration` set to `"auto"`,
+the default, it normally starts with GMRES. When the estimated
+workspace would exceed your memory limit it tries a smaller basis
+or a short recurrence. Set `"compact"` to request this behavior
+from the start. Set `"gmres"` to keep the original restart length
+and disable automatic retries. Coupled wall problems always use
+GMRES. See `volume_iteration` in each diagnostic for the planned
+iteration, estimated saving, retry counts and reasons. A small
+residual indicates convergence on that grid. For an accuracy check
+compare grids or use an independent scattering solution.
+
+The [volume time estimate](results/VOLUME_TIME.md) assumes a
+dedicated core and one attempt per column. The plan gives the
+assumed count in `volume_iteration.estimated_steps`. Compare with
+the measured `max_iterations` after the run. Heavy CPU contention,
+callable and NPZ properties or a resonance can make the run
+substantially slower.
+
 A bulk medium can also touch or surround a closed PEC. Use a named
 metal interface with `minus` set to `pec` and `plus` set to the adjacent
 medium, or use a layer stack. This selects an experimental coupled
@@ -752,6 +771,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `interior_points` | Off-surface consistency checks on closed boundaries. Zero disables them. No finite set can detect every spurious mode. |
 | `power_check` | Optional. Use `lossless` to check energy conservation or `passive` to test for apparent gain with any input polarization. Requires solved currents at each frequency. |
 | `chief_points` | Add interior electric field equations on a closed PEC or impedance skin. Defaults to zero. See the reciprocal surface option below. |
+| `volume_iteration` | Choose `"auto"`, `"gmres"` or `"compact"` for volume solves. This setting does not select a discretization. |
 | `volume_cells`, `volume_extrapolate` | Select a volume grid by count across the longest side and choose whether to extrapolate. Allow at least twelve cells per free-space wavelength. An explicit count overrides automatic material sizing. |
 | `air_reference` | Automatic for pure transmission when every non-air medium has abs(εr − 1) + abs(μr − 1) below 0.1. Choose true to force or false to disable. Requires dense or cyclic double precision, with no conductors, walls or sheets. Disk-backed dense factors are allowed. |
 

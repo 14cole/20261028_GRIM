@@ -1568,6 +1568,46 @@ The physical polarization residual is χ times the field residual.
 In particular the smallness of a bilinear form in this indefinite
 metric does not establish convergence.
 
+The production iteration begins with GMRES(30) by default. On
+a pure volume it can retry with COCR if convergence fails. When
+the forecast exceeds the memory budget, or `volume_iteration`
+is `"compact"`, begin with COCR and keep space for GMRES(12).
+Hybrid problems use only the corresponding GMRES basis because
+the conductor coupling has no verified transpose reduction.
+A request for `"gmres"` retains restart 30 without retries.
+Recheck the reduced forecast before allocating the grid. The
+full estimate includes six components for each possible Arnoldi
+vector. Compact mode removes 18 vectors and allows space for
+two additional 3 by 3 tensors per cell on pure volume problems.
+
+Abandon COCR if the absolute reaction is at most 1e−13 times
+the product of Euclidean norms, the residual grows by a factor
+of 1e6 or 60 updates fail to gain a percent. Each method has a
+limit of 300 inner updates. Recompute the original Euclidean
+residual by a separate operator application. Reject a false
+convergence and restart from zero if a fallback is available.
+For explicit failures and a dual cube with a vanishing reaction,
+run `python -m unittest checks.test_recurrence`.
+
+Across [seven stress cases](results/RECURRENCE.md) production
+compact iteration needed 522 products versus 955 for GMRES.
+On a grid with 223,344 unknowns, the peak resident saving was
+91.8 MiB. The largest finite change between solvers in these trials
+was below 0.00036 dB. All iterations missed one coarse high-contrast
+return by over 23 dB against the analytical series. That run raised
+both a resolution warning and a contrast warning.
+
+[Volume time forecasting](results/VOLUME_TIME.md) uses the excess
+phase η = πD(n − 1)/λ₀ with the largest extent D and the same
+index bound n used for sizing. On 25 trials the rounded quadratic
+fit to the fine-grid iteration count gave 2 + 8η². Use its ceiling
+between 20 and 300 steps for one attempt. For five other media
+the worst error factor against CPU time fell from 2.51 to 1.73.
+Even with this change the worst factor against actual elapsed
+time under competing workloads was 4.1. Discarding unknown
+material contributions and ignoring retries can make predictions
+optimistic.
+
 ### Independent tensor controls
 
 [The anisotropy experiment](results/TENSORS.md) has a known exterior
@@ -2433,7 +2473,7 @@ of peak elsewhere on the cut. This limits artificial filling of deep
 nulls by interpolation. A whole channel at the numerical noise floor
 still needs to be interpreted in meters. On failure
 solve every remaining requested direction. Interpolated sweeps use
-GMRES tolerance 2e−8 instead of 2e−7. Disable this option for a direct
+a linear residual tolerance of 2e−8 instead of 2e−7. Disable this option for a direct
 comparison or use verification. See `checks/test_cuts.py` for an
 unresolved harmonic, shifted fields on both axes and an anisotropic
 grid compared with direct iteration.
