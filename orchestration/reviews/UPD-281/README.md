@@ -64,7 +64,7 @@ So a finer mesh made the result worse. How much, on bodies by the row for 3 GHz 
 
 Single looks moved by up to 3.3, 4.5, 13.2 and 0.6 dB. Where the commit and the closer limit differ by more than 0.5 dB, the closer limit is nearer to **Full wave** in 283 of 472 looks: 94 of 137, 47 of 70 and 142 of 265. In the last run the two are the same: both take out the same three pieces of edge there.
 
-**The closer limit** ([`closer_limit.diff`](closer_limit.diff), against the commit, with a test): a triangle of the skin itself leans from it by less than the skin turns from corner to corner of that triangle. So it may lean by that and 5 degrees more, and by 60 degrees at most. On 58 meshes of eight round bodies and four finned vehicles it takes out exactly the same false edges as the commit, to the last piece ([`limits.py`](limits.py)).
+**The closer limit** ([`closer_limit.diff`](closer_limit.diff), against the commit, with a test): a triangle of the skin itself leans from it by less than the skin turns from corner to corner of that triangle. So it may lean by that and 5 degrees more, and by 60 degrees at most. On 58 meshes of eight round bodies and four finned vehicles it takes out exactly the same false edges as the commit, to the last piece ([`limits.py`](limits.py)). CAD exports of the four vehicles have none, at 1, 3 and 10 GHz. Its test notices the commit's 60 degrees, 30 degrees more than the skin turns, 10 degrees less, and the corners themselves in place of points just inside them.
 
 **Low covers** beveled by 45 degrees, 60 in long, by the row for 1 GHz, against **Full wave** at 1 GHz, 361 azimuths at elevations 0 and 20 ([`cover.py`](cover.py)):
 
