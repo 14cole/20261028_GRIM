@@ -161,8 +161,8 @@ triangles:
 | Cruise missile with one straight wing | 48% | 99.9% | 52% | 99.7% |
 | Rocket with four tail fins | 43% | 100% | 49% | 98.2% |
 
-The looks that were further off are all weaker than -26 dBsm. The average level within 30 degrees of the nose was
-at most 0.2 dB off, and with PO up to 12 dB. A solver that is not part of GRIM and has triangles of its own, finer
+The looks that were further off are all weaker than -22 dBsm. The average level within 30 degrees of the nose was
+at most 0.3 dB off, and with PO up to 12 dB. A solver that is not part of GRIM and has triangles of its own, finer
 at the edges too, was run for three of the vehicles: 99.6% of the looks were within 3 dB of it in full wave.
 
 Coatings are solved as well, from the same material files: on the whole body, on a part of it or on its blocks.

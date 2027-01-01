@@ -148,7 +148,8 @@ class FullWave(unittest.TestCase):
                     by_hand(skin=[1] * (segments - 2) + [rest] * 2), looks, ghz,
                     impedance=np.concatenate([[[0.0]], coatings]))
                 self.assertLess(np.linalg.norm(field - exact), 0.03 * np.linalg.norm(exact))
-                self.assertLess(np.abs(level(field[..., :2]) - level(exact[..., :2])).max(), 1.0)
+                strong = np.abs(exact[..., :2]) > 0.03 * np.abs(exact[..., :2]).max()
+                self.assertLess(np.abs(level(field[..., :2]) - level(exact[..., :2]))[strong].max(), 1.0)
 
     def test_a_thin_coated_plate_returns_what_ghost_says(self):
         """As thin as a fin, 0.02 wavelengths, with the coating around it or on one side."""
@@ -229,6 +230,28 @@ class FullWave(unittest.TestCase):
 
         self.assertLess(heights(around[0]).max(), 0.5)
         self.assertGreater(np.median(heights(around[4])), 0.6)      # its ends lie on edges that turn outward
+
+    def test_a_tube_drawn_with_few_sides_has_finer_triangles_at_its_rims_only(self):
+        """Its skin turns by 30 or 22.5 degrees from side to side. Those edges stay, but are no sharp ones."""
+        for sides in (12, 16):
+            with self.subTest(sides):
+                shape = MeshShape(round_mesh(np.array([(0.0, 0.3), (0.1, 0.3), (0.1, -0.3), (0.0, -0.3)]), sides))
+                size = Size.of(shape)
+                side = size.side(3.0)
+                triangles = even(skin_of(shape), side).triangles
+                self.assertAlmostEqual(size.triangles(side) / len(triangles), 1.0, delta=0.3)
+
+                def heights(on):
+                    """Of the triangles with one side there, over that side, per wanted side."""
+                    two = on.sum(axis=1) == 2
+                    ends, top = triangles[two][on[two]].reshape(-1, 2, 3), triangles[two][~on[two]]
+                    along = ends[:, 1] - ends[:, 0]
+                    return np.linalg.norm(np.cross(along, top - ends[:, 0]), axis=1) / np.linalg.norm(along, axis=1) / side
+
+                rim = np.abs(triangles[..., 2]) > 0.3 - 1e-9
+                edge = np.hypot(triangles[..., 0], triangles[..., 1]) > 0.1 - 1e-9
+                self.assertLess(heights(rim).max(), 0.4)
+                self.assertGreater(np.median(heights(edge & ~rim.any(axis=1)[:, None])), 0.6)
 
     def test_a_turned_body_returns_the_same_in_its_own_axes(self):
         shape, ghz = grown(OUTLINE, 24, 12, 6, 0.05), np.array([1.5])

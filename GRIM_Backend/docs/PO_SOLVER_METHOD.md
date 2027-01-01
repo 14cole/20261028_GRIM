@@ -575,12 +575,15 @@ average and not inside: that took a quarter off the error of a round body.
 The wanted side is 0.22 wavelengths. Where the body then has fewer than 12,000 unknowns, it is shorter, down to
 0.11. Frequencies within 5% of each other share their triangles.
 
-The currents peak along sharp edges that turn outward, at pointed tips and at corners, and even triangles cannot
-follow them there. So each triangle that touches such an edge is cut in two along it, at a third of its height.
-At a tip or a corner, where the angles around the point fall short of a full turn by more than half a radian,
-the sides that leave it are cut, also those along an edge. Sides shorter than 0.15 of the wanted one stay whole.
+The currents peak along edges that turn outward by more than 42 degrees, at pointed tips and at corners, and even
+triangles cannot follow them there. So each triangle that touches such an edge is cut in two along it, at a third
+of its height. At a tip or a corner, where the angles around the point fall short of a full turn by more than half
+a radian, the sides that leave it are cut, also those along an edge. Sides shorter than 0.15 of the wanted one
+stay whole.
 This comes on top of the 12,000 unknowns. On a disk, a tube and a cone with a pointed tip at 1.5 GHz it took what is
-wrong to a quarter. Edges that turn inward, as at the foot of a fin, have no such peak and are not cut.
+wrong to a quarter. Edges that turn inward, as at the foot of a fin, have no such peak and are not cut. Edges that
+turn by 25 to 40 degrees don't need it: tubes that narrow with such a bend stay within 0.2 dB of GHOST without
+it. So a round body drawn with few sides, but nine or more, is cut at its ends and not along each of its sides.
 
 ### Checks
 
@@ -596,8 +599,8 @@ solution at 361 looks from nose to tail:
 
 Most looks that are over 1 dB off lie in nulls. The table under "Full wave" in the [guide](PO_SOLVER.md) has four vehicles
 with fins. Their references have sides of 0.11 wavelengths at 1.5 GHz and 0.16 at 3 GHz, cut twice at the edges,
-and the electric field equation alone: 22,044 to 64,938 unknowns. Of 11,539 looks above -40 dBsm 46 were 3 dB or
-more off, by up to 9.9 dB, and 96.5% were within 1 dB. Of all looks, deep nulls included, 99.4% were within 3 dB.
+and the electric field equation alone: 22,044 to 64,938 unknowns. Of 11,539 looks above -40 dBsm about 50 were 3 dB
+or more off, by up to 10 dB, and 96.5% were within 1 dB. Of all looks, deep nulls included, 99.4% were within 3 dB.
 
 A moment-method solver that is not part of GRIM and shares no code with it was run for three of the vehicles at
 3 GHz and for one at 1.5 GHz, on triangles of its own that were cut at the edges in the same way. 99.6% of 5,774 looks above
