@@ -88,6 +88,7 @@ class Options:
     solid_order: tuple[str,...] | list[str] | None = None
     volume_iteration: str = 'auto'
     volume_prediction: bool = True
+    volume_basis: bool = True
 
     def settings(self):
         if not isinstance(self.volume_iteration,str) or self.volume_iteration not in ('auto','gmres','compact'):
@@ -102,7 +103,7 @@ class Options:
         # here, before a flag can change the geometry or the solution method.
         for name in ('symmetry','align','angular_interpolation','fit','gap_refine',
                      'verify','strict','pack_scratch','smooth_rings','compress_joins','mirror_rings','ring_extrapolate',
-                     'defer_merges','tip_refine','volume_prediction'):
+                     'defer_merges','tip_refine','volume_prediction','volume_basis'):
             if type(getattr(self,name)) is not bool:
                 raise ValueError(f"{name} must be true or false")
         for name in ('cache_waves','band_mesh','compress_rhs','volume_extrapolate','fin_refine','air_reference'):

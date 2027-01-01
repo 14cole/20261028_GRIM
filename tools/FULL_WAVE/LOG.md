@@ -7197,3 +7197,20 @@ tighter pivot tolerances is still running. Next install the
 single-product start check and capped direction basis, repeat on
 current geometry, and measure whether retaining the full pivot
 images is worth their memory.
+
+## Check each generated right side against the actual polarization equation
+
+Added bounded QR selection of pairs of incident waves in
+`fullwave.illumination`. Use a proposed current only if the actual
+operator test passes or as an initial iterate. Reuse one product
+on the first GMRES call only when the input vectors agree exactly.
+The independent last-iterate check and cold retry remain. Disable
+with `volume_basis=false`. Exclusions and resource limits are
+listed in [METHOD](METHOD.md#independent-volume-incident-fields).
+`python -m unittest checks.test_illumination checks.test_volume_start`
+passed 13 tests including failure injection. The shared
+`python -m unittest checks.compat -v` passed 158 tests on Linux
+with NumPy 1.26.4 and SciPy 1.11.4. `python bundle.py` included
+the new module. Check Windows, new solver on all five controls,
+extra direct batches around polarization nulls and the budget for
+storing operator images. The reserved targets remain excluded.

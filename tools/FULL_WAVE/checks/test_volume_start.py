@@ -68,16 +68,23 @@ class FrequencyStarts(TestCase):
     def test_failed_guess(self):
         args = sweep()
         unmodified = volume.gmres
+        initial = volume_reuse.initial
+        def inaccurate(*args):
+            # Even late in the sweep, force an iteration. A good
+            # extrapolation could now pass the true residual immediately.
+            seed = initial(*args)
+            return None if seed is None else .5*seed
         def fail_if_started(a,rhs,**kw):
             if 'x0' in kw:
                 # Even a nominal success needs a true residual check.
                 return np.zeros_like(rhs),0
             return unmodified(a,rhs,**kw)
-        with patch.object(volume,'gmres',fail_if_started):
+        with patch.object(volume_reuse,'initial',inaccurate),patch.object(volume,'gmres',fail_if_started):
             x = solve(**args)
         args['options'].update(volume_prediction=False)
         np.testing.assert_array_equal(x.field,solve(**args).field)
         for d in x.diagnostics[1:]:
+            self.assertEqual(d.get('prechecked',0),0)
             self.assertEqual(d['volume_prediction']['cold_retries'],2)
             self.assertEqual(d['volume_iteration']['recurrence_fallbacks'],0)
             self.assertEqual(d['volume_iteration']['reasons']['failed independent residual check'],2)

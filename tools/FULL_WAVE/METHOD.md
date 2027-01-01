@@ -2157,6 +2157,73 @@ single sample at that abscissa. The residual controls iteration
 error only. The forced ten-cell grid on the tilted case missed
 the 3 dB target 192 times above the floor with either starting rule.
 
+### Independent volume incident fields
+
+Use a Taylor expansion of the incident field to find dependencies
+of the sources at one frequency. Write the incident factors as
+
+~~~text
+c(r) = exp(j k r·o) ∏ᵢ sinc(k d rᵢ/2)
+bₚ(r) = c(r) χₚ q(r) exp(j k r·(xₚ − o))
+~~~
+
+Here sinc(t) = sin(t)/t, o is the center of the active point box,
+d is the cell width, and q contains both transverse electric basis
+vectors and, if needed, their cross products with r. Group the two
+polarizations of one direction into a single column. Form rows
+qₗ(r) r₁ᵃ r₂ᵇ r₃ᶜ √(m!/(a!b!c!)) with a+b+c = m for every degree
+up to p. These are entries of the symmetric tensor powers of r,
+normalized so the sum of squared monomials at each degree is one.
+Any exact linear dependence in this matrix implies the same
+dependence of the Taylor fields through degree p, after division
+by c. Multiplication by the local susceptibility and application
+of a fixed linear inverse preserve those dependencies.
+
+Bound the phase remainder by B^(p+1)/(p+1)! using the unit
+modulus of the exponential along the real segment. B is k times
+half the diagonal of the active point box. Require the bound
+below 0.005 times the requested relative residual by degree nine.
+Use pivoted QR with diagonal cutoff 1e−12 of the first diagonal.
+Solve the triangular system for columns of weights. Restore the
+c ratios and require a maximum sum of absolute weights of 16.
+Also require |c| ≥ 0.1 and at least a quarter fewer independent
+directions. The Taylor estimate controls only source selection.
+No polynomial expansion replaces the convolution or radiation.
+
+Reserve space for a maximum of 256 directions and 48 independent
+pairs, reduced by the available memory and the number of planned
+directions. Use a cap of 256 MiB and one twelfth of the job budget.
+Skip a batch that is too large, has fewer than eight directions,
+or needs more independent currents than reserved. Skip this method
+for fixed transmission, a coupled surface solve, primary short
+recurrences, a power audit, a resumed job or grid verification.
+Solve the pivots first. Reject a new candidate with norm above
+four times its right-hand side norm. A rejected start can still use
+the previous frequencies. Return the fields in the original order.
+
+For guesses from either mechanism first apply the actual operator
+to the proposed current and test the true residual. On success
+the solve is complete. Otherwise allow GMRES to reuse that one
+product only on its first multiplication and only if every
+input component agrees exactly. Recompute the residual for the
+final iterate and retry from zero on failure. This keeps a separate
+accuracy check even for highly correlated sources and weak rays.
+
+[The pilot measurements](results/MOMENTS.md) separate the cost of
+new directions from that of retesting an unchanged prediction.
+On the tilted ellipsoid, using the automatic grids, the original
+frequency predictor needed 9,940 convolutions. Reusing solved
+directions reduced this to 8,468. Testing each initial prediction
+once brought it to 4,726. On Linux EPYC 9V74 with one low-priority
+worker the last run used 341.66 CPU seconds and 262.9 MiB peak RSS.
+The worst differences after grid extrapolation were 0.28516 dB
+through the cutoff and 0.50998 dB below against the independent
+static tensor response. This is a case where individual grids
+were misleading. The fine field still missed the 3 dB criterion
+on 48 weaker samples. The extrapolation improved the dB result
+but increased the peak-relative complex error from 0.007404
+to 0.008849. All frequencies had warnings.
+
 ### Short recurrences for volume polarizations
 
 [Six volume iterations](results/KRYLOV.md) reuse the same field

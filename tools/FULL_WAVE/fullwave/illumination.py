@@ -1,0 +1,144 @@
+"""Find independent incident directions for a compact volume integral equation."""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+from scipy.linalg import qr,solve_triangular
+from scipy.sparse.linalg import LinearOperator
+
+from .topology import check
+
+
+def degree(radius,tol):
+    """Taylor remainder on a real phase interval centered at zero."""
+    tail = 1.
+    for p in range(10):
+        tail *= radius/(p+1.)
+        if tail<tol*.005:
+            return p
+
+
+def plan(item,k,looks,budget):
+    """Limit storage by the largest eligible batch and full, six-vector grid."""
+    if item['volume_iteration']['first']!='gmres':
+        return
+    shape = item['shape']
+    count = min(256,item.get('angular_plan',{}).get('estimated_looks',looks))
+    radius = .5*k*item['cell_m']*np.linalg.norm(np.array(shape)-1)
+    if count<8 or degree(radius,2.e-7) is None:
+        return
+    # No batch larger than the planned one can allocate a temporary
+    # basis, including extra directions from an angular fallback.
+    space = min(256*1024**2,budget//12,budget-item['estimated_bytes'])
+    col = 96*math.prod(shape)
+    matrix = 1024**2+32*count*(12*math.comb(12,3)+count)
+    rank = min(48,count*3//4,(space-matrix-4*col)//(2*col))
+    if rank<3:
+        return
+    reserve = matrix+col*(2*rank+4)
+    item['estimated_bytes'] += reserve
+    item['direction_basis'] = dict(rank_limit=int(rank),direction_limit=int(count),
+                                   reserved_bytes=int(reserve),batches=[])
+
+
+def _coefficients(r,pol,magnetic,p):
+    """One column per direction, containing both polarizations.
+
+    The spatial monomials, powers of jk and inverse factorials do
+    not affect exact column dependencies. Scale the distinct entries
+    of each symmetric tensor power of r to give it unit norm.
+    """
+    q = pol
+    if magnetic:
+        q = np.concatenate((q,np.cross(q,r[:,None])),axis=2)
+    q = q.reshape(len(r),-1)
+    powers = r[:,None,:]**np.arange(p+1)[None,:,None]
+    basis = []
+    for n in range(p+1):
+        for i in range(n+1):
+            for j in range(n-i+1):
+                h = n-i-j
+                weight = math.sqrt(math.comb(n,i)*math.comb(n-i,j))
+                basis.append(weight*powers[:,i,0]*powers[:,j,1]*powers[:,h,2])
+    a = q[:,:,None]*np.stack(basis,axis=1)[:,None,:]
+    return a.reshape(len(r),-1).T
+
+
+class Directions:
+    """Use solved polarizations only for initial guesses at this frequency."""
+    def __init__(self,order,mix,size,stats):
+        self.order = order
+        self.inverse = np.argsort(order)
+        self.mix = mix
+        self.rank = len(mix)
+        self.stats = stats
+        self.values = np.empty((2,self.rank,size),complex)
+
+    @classmethod
+    def select(cls,points,magnetic,k,d,r,pol,tol,info,cancel):
+        limits = info['direction_basis']
+        if not 8<=len(r)<=limits['direction_limit']:
+            return
+        lo,hi = points.min(axis=0),points.max(axis=0)
+        p = degree(.5*k*np.linalg.norm(hi-lo),tol)
+        if p is None:
+            return
+        check(cancel)
+        design = _coefficients(r,pol,magnetic,p)
+        tri,index = qr(design,pivoting=True,mode='r',check_finite=False,overwrite_a=True)
+        check(cancel)
+        diag = abs(np.diag(tri))
+        rank = int(np.count_nonzero(diag>diag[0]*1.e-12))
+        if rank==0 or rank>limits['rank_limit'] or 4*rank>3*len(r):
+            return
+        mix = solve_triangular(tri[:rank,:rank],tri[:rank,rank:],check_finite=False)
+        s = r[index]
+        # Restore the true translation and Cartesian cell average.
+        phase = np.exp(1j*k*(s@((lo+hi)*.5)))*np.prod(np.sinc(k*d*s/(2*np.pi)),axis=1)
+        if np.min(abs(phase))<.1:
+            return
+        mix = mix*(phase[None,rank:]/phase[:rank,None])
+        gain = float(np.sum(abs(mix),axis=0).max())
+        if not gain<=16.:
+            return
+        stats = dict(degree=p,looks=len(s),rank=rank,gain=gain,installed=0,
+                     rejected=0,solves=0,cold_retries=0)
+        limits['batches'].append(stats)
+        size = len(points)*(6 if magnetic else 3)
+        return cls(index,np.asfortranarray(mix),size,stats)
+
+    def guess(self,i,j,norm):
+        if i<self.rank:
+            return
+        x = self.mix[:,i-self.rank]@self.values[j]
+        if not 0.<np.linalg.norm(x)<=4.*norm:
+            self.stats['rejected'] += 1
+            return
+        self.stats['installed'] += 1
+        return x
+
+    def save(self,i,j,u):
+        if i<self.rank:
+            self.values[j,i] = u
+
+
+def first_product(a,seed,rhs,rhs_norm,tol):
+    """Check the actual equation once before entering GMRES.
+
+    If necessary give GMRES the product it will need for the initial
+    residual. Match the entire vector. Never reuse a product for a
+    changed iterate or for a different direction.
+    """
+    image = a.matvec(seed)
+    error = float(np.linalg.norm(image-rhs)/max(rhs_norm,1.e-100))
+    if np.isfinite(error) and error<=tol:
+        return None,error
+    def product(x):
+        nonlocal image
+        if image is not None:
+            saved,image = image,None
+            if np.array_equal(x,seed):
+                return saved
+        return a.matvec(x)
+    return LinearOperator(a.shape,matvec=product,dtype=complex),error

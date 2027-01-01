@@ -461,23 +461,38 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
     if scheme is None:
         scheme,_ = recurrence.plan('gmres',conductor is not None,0,0,0)
     response = None
-    def iterate(field,rhs,steps,history,carrier):
+    independent = None
+    if info and 'direction_basis' in info:
+        from .illumination import Directions
+        independent = Directions.select(points,count==6,k,d,r,pol,tolerance,info,cancel)
+        if independent is not None:
+            r,pol = r[independent.order],pol[independent.order]
+    def iterate(field,rhs,steps,history,carrier,look,j):
         nonlocal response
         norm_rhs = np.linalg.norm(rhs)
         residual = None
-        seed = None
-        if history:
+        seed = None if independent is None else independent.guess(look,j,norm_rhs)
+        source_stats = independent.stats if seed is not None else None
+        if seed is None and history:
             from .volume_reuse import initial
             seed = initial(history,k,carrier,norm_rhs,info)
+            source_stats = info['volume_prediction']
         attempts = [(scheme['first'],None),(scheme['backup'],None)]
         if seed is not None:
+            from .illumination import first_product
+            start_operator,relative = first_product(a,seed,rhs,norm_rhs,tolerance)
+            if start_operator is None:
+                info['prechecked'] = info.get('prechecked',0)+1
+                return seed,relative
+            if independent is not None and source_stats is independent.stats:
+                source_stats['solves'] += 1
             attempts.insert(0,('gmres',seed))
         for i,(method,x0) in enumerate(attempts):
             if method is None:
                 break
             check(cancel)
             if i==1 and seed is not None:
-                info['volume_prediction']['cold_retries'] += 1
+                source_stats['cold_retries'] += 1
             elif i:
                 key = 'gmres_fallbacks' if method=='gmres' else 'recurrence_fallbacks'
                 scheme[key] += 1
@@ -492,7 +507,8 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
                 params = {_GMRES_RELATIVE:tolerance}
                 if x0 is not None:
                     params['x0'] = x0
-                u,status = gmres(a,rhs,M=m,atol=0.,restart=restart,maxiter=300//restart,
+                op = a if x0 is None else start_operator
+                u,status = gmres(op,rhs,M=m,atol=0.,restart=restart,maxiter=300//restart,
                                  callback=steps.append,callback_type='pr_norm',**params)
                 reason = 'GMRES failed to converge' if status else None
             if u is not None:
@@ -547,7 +563,9 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
             rhs = _apply(chi,field).ravel()
             steps = []
             history = None if starts is None else starts.column(info,k,direction,e,(n,count))
-            u,residual = iterate(field,rhs,steps,history,carrier)
+            u,residual = iterate(field,rhs,steps,history,carrier,l,j)
+            if independent is not None:
+                independent.save(l,j,u)
             if history is not None:
                 history.append((k,u.reshape(n,count)*carrier.conj()[:,None]))
             worst = max(worst,residual)
@@ -571,6 +589,8 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
                 return f*(k*k*d**3/(4*np.pi))
             evaluate(info['power_plan'],k,direction,basis,radiate,info,cancel)
             captured.clear()
+    if independent is not None:
+        result = result[independent.inverse]
     result *= k*k*d**3/(4*np.pi)
     return result[:,[0,1,0,1],[0,1,1,0]], max(iterations), worst
 
@@ -868,6 +888,11 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             cache.plan(distinct,records,budget)
         if starts is not None:
             starts.plan(records,budget)
+        if (opts.volume_basis and transmitter is None and not hybrid and checkpoints is None
+                and allow_prediction and not (opts.strict or opts.verify or opts.power_check)):
+            from .illumination import plan as direction_plan
+            for info in records:
+                direction_plan(info,k,len(r),budget)
         for info in records:
             mem,seconds = info['estimated_bytes'],info['estimated_seconds']
             if progress:
