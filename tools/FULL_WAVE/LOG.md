@@ -7835,8 +7835,8 @@ external control. All missing-fin Windows cases except the two
 
 ## Complete both meshes of the one-mirror vehicle
 
-All twelve Windows jobs for the seven-fin geometry returned complete
-grids and passed GRIM reload. Reproduce with the `seven-` commands
+All twelve Windows grids for the seven-fin geometry completed
+and passed GRIM reload. Reproduce with the `seven-` commands
 in [VEHICLES](results/VEHICLES.md). At 10 GHz the finer impedance
 run used 9,330.0 MiB, 26.420 GB of scratch and 8,806.31 s. It
 exceeds an hour. Across both meshes there are 40 co-polar disagreements
@@ -7847,3 +7847,14 @@ and [warnings](results/vehicle_alerts.csv). After verification I
 interrupted the redundant Linux copy of that job. It released its
 scratch and left no grid. No partial timing is in the tables.
 Next write the final review handoff and stop.
+
+## Final review handoff
+
+[HANDOFF](HANDOFF.md) points to the code and complete measurement tree
+at `2fe40151f1474ba03d39f0aa163b4b07abfe2016`. No solver changes.
+Rechecked `python -m checks.vehicle_report`, `python -m checks.catalog --check`
+and `python -m checks.audit`. The offline report reproduced byte for byte.
+A separate amplitude-ratio check on the retained NPZ files matched all
+587 CSV entries by run, row and polarization. The CLI and Python box
+examples produced grids that GRIM loaded. No measurements are pending.
+Stop here for independent review.
