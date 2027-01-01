@@ -1528,6 +1528,20 @@ independent linear transfer and the discrete periodic test was
 possible source of miter error. Oblique, nonperiodic and edge
 fields need further checks.
 
+[Three higher-order trials](results/GRADIENT.md) test the effect
+of giving the transverse field a linear dependence on w. Add
+λᵢ(1 − 2w)∇w, its curl-free completion ∇[λᵢ w(1 − w)], or
+the latter and w(1 − w) times each tangential Whitney function.
+All added traces vanish tangentially at both ends. Conforming
+copies share coefficients along the vertical edges and side faces.
+
+The gradient removes the excess variance for a normally incident
+plane wave. All 50 cases passed the normal test with one interval,
+but only 18 passed the combined oblique magnitude and complex
+criteria. Four quadratic intervals and eight linear intervals have
+the same number of unknowns and passed the same 30 of 50 cases.
+Do not infer adequate resolution from the normal check alone.
+
 #### Metal ridge at the base of a bevel
 
 A flat cap adds triangles to the outer surface. On each of these

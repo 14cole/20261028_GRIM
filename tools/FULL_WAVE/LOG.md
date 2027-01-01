@@ -5526,3 +5526,18 @@ standard error was on the step at 1.16 GHz, 21° VV. Linux EPYC
 cumulative RSS. Read the independent convergence, shifts and
 messages in `results/SLOTS.md`. Continue with the slanted prism
 and the four-channel controls on the original fixture directions.
+
+## Three alternatives to ordinary transverse prism functions
+
+`python -m checks.gradient_report`. Across 450 additional periodic
+cell trials on a Linux EPYC 9V74 with one BLAS thread, the linear
+normal addition and curl-free enrichment each passed all 50 normal
+cases at one interval. Only 16 and 18 respectively passed the joint
+oblique criteria. Four quadratic and eight ordinary intervals passed
+the same 30 of 50 at identical unknown counts. Keep all three
+experimental. See `results/GRADIENT.md` for the per-case controls
+and timings. `python -m unittest checks.test_plane_prism
+checks.test_gradient checks.test_prisms checks.test_prism_sparse`
+passed 14 tests including nested spaces and independent full lifts.
+Next score the sharp point, check air between the two surfaces,
+and guard against shear in user-specified prism meshes.

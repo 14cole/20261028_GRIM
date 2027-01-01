@@ -47,7 +47,7 @@ def symbols(k,h,theta,phi):
     return trace,wall,vertical
 
 
-def cell(k,layers,theta,phi,h,depth,*,shear=0.):
+def cell(k,layers,theta,phi,h,depth,*,shear=0.,local_form=element,extra=0):
     """One Bloch-periodic cell. Restrict the top trace to two incident plane waves.
 
     The interior is the same linear edge element as in the curved shell.
@@ -63,7 +63,9 @@ def cell(k,layers,theta,phi,h,depth,*,shear=0.):
     trace,wall,vertical = symbols(k,h,theta,phi)
     count = len(theta)
     n = depth*len(layers)
-    width = 4*n-1
+    if extra not in (0,1,4):
+        raise ValueError("Choose an ordinary, nodal or quadratic through-thickness space")
+    width = (4+extra)*n-1
     if depth<1 or width>100 or not 0<h:
         raise ValueError('Use a small positive cell with 1 to 25 intervals in total')
     matrix = np.zeros((count,width,width),complex)
@@ -71,11 +73,13 @@ def cell(k,layers,theta,phi,h,depth,*,shear=0.):
     lower = mesh[[[0,1,2],[0,2,3]]]
     for i,(d,eps,mu) in enumerate(layers):
         upper = lower+[shear*d/depth,0.,d/depth]
-        local,volume,_ = element(lower,upper,k,eps,mu,3)
+        local,volume,_ = local_form(lower,upper,k,eps,mu,3)
+        size = 9+(3 if extra else 0)+(3 if extra==4 else 0)
+        assert local.shape==(2,size,size)
         np.testing.assert_allclose(volume,h*h*d/depth,rtol=1.e-13,atol=0.)
         for level in range(i*depth,(i+1)*depth):
             for tri in range(2):
-                form = np.zeros((count,9,width),complex)
+                form = np.zeros((count,size,width),complex)
                 t = wall[tri]
                 if level:
                     form[:,:3,2+3*(level-1):2+3*level] = t
@@ -83,7 +87,12 @@ def cell(k,layers,theta,phi,h,depth,*,shear=0.):
                     form[:,3:6,:2] = t@trace
                 else:
                     form[:,3:6,2+3*level:5+3*level] = t
-                form[:,6:,2+3*(n-1)+level] = vertical[tri]
+                form[:,6:9,2+3*(n-1)+level] = vertical[tri]
+                if extra:
+                    form[:,9:12,4*n-1+level] = vertical[tri]
+                    if extra==4:
+                        first = 5*n-1+3*level
+                        form[:,12:,first:first+3] = t
                 matrix += form.conj().transpose(0,2,1)@(local[tri]@form)
     matrix /= k*h*h
     identity = np.eye(2)
