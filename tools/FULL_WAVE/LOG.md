@@ -5852,3 +5852,14 @@ standard depth count to two raised the weak maximum from
 The in-band maximum did not decrease. Do not rely on a depth
 test alone. Next continue the nested symmetric factor trial,
 finish the public circular cases and score the paged aircraft.
+
+## Return to the weak can and spindle samples through the public API
+
+`python -m checks.ring_cut_report --pilot` checks both direct grids
+and the returned fields. All nonzero comparisons on the 2 GHz can
+and spindle were within 3 dB after correction, including weak samples.
+The eight additional cases are waiting for independent controls.
+Repeating the first four runs will also check for changes after the
+separate motion diagnostic. Windows 53127818877 passed 505 quick,
+11 long and 57 older-wheel tests plus reproducibility and archives.
+Next score the completed paged aircraft and the nested sector trials.

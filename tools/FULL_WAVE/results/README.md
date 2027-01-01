@@ -11,6 +11,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Offline check of the headline comparisons](ACCEPTANCE.md) — Rescore the main comparisons offline from retained complex amplitudes.
 * [All four polarizations on the supplied round-body angles](FAMILY_ANGLE.md) — All four channels at original fixture angles with independently refined meridians.
 * [Carry the round-body extrapolation over to narrow slots](ROUND_CHANGE.md) — Apply the selected second-order field formula to resonant slots.
+* [End-to-end test of the smooth PEC correction](RING_CUT.md) — Recompute weak returns with the public two-grid circular option.
 * [Weak-return checks on the full supplied angle grid](FAMILY_CHANGE.md) — Coherent extrapolation and missed warnings in the noncoplanar returns.
 * [Supplied sphere, can, disk and spindle](FAMILY.md) — Sphere series, round-body controls and the external dense solver.
 * [Austin RCS Benchmark Suite](AUSTIN.md) — Published computations and measured RCS, separated by source.

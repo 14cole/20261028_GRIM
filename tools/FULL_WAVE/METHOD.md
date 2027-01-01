@@ -374,6 +374,13 @@ and flag extra magnitude or reciprocity changes on the corrected
 fields. The treatment of ideal zeros is unchanged. See
 `python -m unittest checks.test_ring_change`.
 
+On the [public runs](results/RING_CUT.md) at 2 GHz the largest
+nonzero weak discrepancy fell from 4.3206 dB on the circular fine
+grid to 1.2529 dB after correction on the can. On the spindle it
+fell from 3.7207 to 2.5749 dB. Both retained their grid-change
+warnings. Do not apply a polarization projection or suppress
+direct values to force a match on these examples.
+
 [The isolated runs](results/MATCHED.md) use the pinned dense comparator,
 the standard mesh at `adbd234`, and a refined fin mesh with automatic
 or axial factorization. From the saved complex fields, compare the
