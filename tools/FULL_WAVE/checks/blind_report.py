@@ -85,6 +85,19 @@ def collect(rows,controls,w):
     return summary,phase_rows,warning
 
 
+def controls(rows):
+    """Retain GHOST's original refusal and use a separate trace reference."""
+    fallback = ROOT/'annulus_selected.jsonl'
+    if not fallback.is_file():
+        return rows
+    extra, = read(fallback)
+    assert extra['case']=='control' and extra['name']=='annulus'
+    assert extra['threads']==1 and extra['source']=='Müller'
+    original, = [row for row in rows if row['name']=='annulus']
+    assert original['case']=='no_control' and original['ghz']==extra['ghz']
+    return [extra if row is original else row for row in rows]
+
+
 def write(only):
     groups = ['blind_control']+([] if only else ['blind_test'])
     data = {k:read(ROOT/(k+'.jsonl')) for k in groups}
@@ -92,10 +105,11 @@ def write(only):
         assert [r['name'] for r in rows]==labels()
         assert all(r['threads']==(1 if name=='blind_control' else 4) for r in rows)
     cpu, = {r['cpu'] for rows in data.values() for r in rows}
-    refs = {r['name']:r for r in data['blind_control']}
+    refs = {r['name']:r for r in controls(data['blind_control'])}
+    alternate = 'source' in refs['annulus']
     methods = {name:('meridian' if name in GHOST else 'multipole') for name in labels()}
     lines = ['# Four-channel holdouts','',
-        'These targets, directions, settings and controls were fixed in [the driver](../checks/blind.py) '
+        'The targets, directions and solver settings were fixed in [the driver](../checks/blind.py) '
         'before running the comparison. They were excluded from parameter selection. '
         'No interpolation between angular samples. Every receiver direction uses VV, HH, VH, HV '
         'in that order. The Cartesian grid has 19 azimuths and five elevations. Use 380 '
@@ -105,7 +119,8 @@ def write(only):
         'Use one joint reference peak per frequency. Band extends through −40 dB. '
         'ΔF is maximum absolute complex difference divided by that reference peak.','',
         '## Independent controls','',
-        'One thread. Wall time covers both control resolutions and export. '
+        'One thread. Wall time covers both control resolutions. For the annulus it sums '
+        'the two separate runs and excludes grid export. '
         'Use the finer control for scoring. Changes from the lower order indicate sensitivity. '
         'They do not bound the true error.','',
         '* Tilt the open recess, impedance flare, resistive sloping sheet and dielectric annulus '
@@ -121,6 +136,14 @@ def write(only):
         '| Test | GHz | Method | s | MiB | Band | ≤1 dB | >3 | Max dB | Weak | >3 | Weak dB | ΔF |',
         '|:---|---:|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     warnings = []
+    if alternate:
+        methods['annulus'] = 'Müller'
+        original = next(r for r in data['blind_control'] if r['name']=='annulus')
+        warnings.append(f"* GHOST refused the annulus after {original['seconds']:.2f} s, "
+                        f"{original['peak_MiB']:.1f} MiB. {original['reason']}")
+        lines.insert(-3,'* Keep the annulus hole. Use the [independent Müller reference]'
+                     '(ANNULUS.md) after the GHOST refusal. The fitted rings are a separate '
+                     'test of that reference.')
     for name,r in refs.items():
         if r['case']=='no_control':
             warnings.append(f"* {name} control refused after {r['seconds']:.2f} s, {r['peak_MiB']:.1f} MiB. {r['reason']}")
@@ -166,6 +189,10 @@ def write(only):
               'records in '+', '.join(f'[{v}]({v}.jsonl)' for v in groups)+'.','',
               '~~~bash','for_tests="'+' '.join(labels())+'"']
     for k in groups:
+        if k=='blind_control' and alternate:
+            lines += ['python -m checks.annulus_report --install --coarse '
+                      +' --fine '.join(refs['annulus']['levels'])
+                      +' results/annulus_base.jsonl results/annulus_extra.jsonl results/annulus_trace.jsonl']
         t = data[k][0]['threads']
         lines += [f'export OPENBLAS_NUM_THREADS={t} OMP_NUM_THREADS={t} MKL_NUM_THREADS={t}',
                   'for q in $for_tests; do python -m checks.blind "$q" '+k.split('_')[1]+' || exit; done >results/'+k+'.jsonl']

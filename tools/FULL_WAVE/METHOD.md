@@ -4447,6 +4447,27 @@ development fin was 0.709 dB above the floor, 2.476 dB below it.
 The automatic rotational mesh missed two weak samples by over 3 dB.
 The continuous and faceted shapes are slightly different.
 
+## Independent reference for a ring with a central hole
+
+For the [blind tests](results/BLIND.md), GHOST's magnetic annulus
+control refused a closed loop away from the axis. Keep the hole and
+use two additional frequency-domain solvers. In one, expand the field
+in rings of electric and magnetic dipoles on either side and fit the
+tangential boundary conditions. In the other, Fourier transform the
+Müller trace equation in azimuth, subtract singular terms analytically
+and integrate the remaining weak singularities on a graded meridian.
+Use independent radiation integrals. The two solvers share plane-wave
+coefficients, frames and phase translation. See the [equations,
+series checks and sensitivity tables](results/ANNULUS.md).
+
+The fine spherical tests have worst co-polar series differences of
+5.63e−9 dB for dipoles and 1.73e−6 dB for traces. On the ring the
+dipole fit was unstable. Adding sources near an edge could move the
+far field by over 30 dB. Use the trace solution for comparison.
+The last two trace results differ by up to 0.002063 dB in band
+and 0.000285 dB below the floor. This measures numerical sensitivity
+of the control. The 3-D mesh also facets the azimuthal direction.
+
 ## Independent aircraft holdouts
 
 The [UT Austin PRIME trials](results/PRIME.md) use metal with open

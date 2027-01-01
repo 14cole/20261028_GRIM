@@ -70,8 +70,8 @@ def rocket():
 
 def blind():
     from .blind import AZ,EL
-    from .blind_report import local,pair
-    for r,c in zip(read(ROOT/'blind_test.jsonl'),read(ROOT/'blind_control.jsonl'),strict=True):
+    from .blind_report import local,pair,controls
+    for r,c in zip(read(ROOT/'blind_test.jsonl'),controls(read(ROOT/'blind_control.jsonl')),strict=True):
         assert r['name']==c['name']
         if r['case']=='test' and c['case']=='control':
             coarse,fine = pair(r)

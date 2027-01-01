@@ -7248,3 +7248,18 @@ sample of the reduced reactive sphere miss by over 3 dB.
 Keep the existing default, add the averaged law as a controlled
 option, repeat the fine sphere and compare the native path with
 the integrated tensor implementation.
+
+## Fill the missing blind control with a meridian trace solve
+
+Keep the original annulus refusal and add separately reproducible
+controls. [Annulus study](results/ANNULUS.md) compares electric
+and magnetic auxiliary rings and a Fourier Müller discretization,
+including sphere checks and a failed attempt to crowd sources near
+the corners. On Linux EPYC 9V74, one shared worker at low priority,
+the graded trace took 94.957 s wall and 327.7 MiB peak. The finer
+trace took 213.082 s and 670.8 MiB. Across the four channels their
+largest difference was 0.002063 dB in band and 0.000285 dB weak.
+`python -m unittest checks.test_trace_control` passed. Loaded the
+annulus archive through `RcsGrid.load` and verified the stored complex
+array and power. Keep these controls separate from model selection.
+Next finish the two wall implementations and the volume trials.
