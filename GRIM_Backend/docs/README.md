@@ -1,14 +1,14 @@
 # GRIM application
 
 GRIM is the host application for this distribution. Its desktop tabs are
-**Plotting | FREDDY | GHOST | Assembly (BETA) | PPT | Python**. GHOST and FREDDY remain
+**Plotting | FREDDY | GHOST | PO Solver | Assembly (BETA) | PPT | Python**. GHOST and FREDDY remain
 self-contained tools under `tools/`; GRIM embeds their authoritative user
 interfaces instead of copying their numerical implementations into the
 plotting code.
 
-FREDDY, GHOST, and Assembly initialize when first opened or requested by another
-tool. Unopened workspaces avoid the cost of constructing their interfaces and
-plots. The first use may take a moment; afterward each workspace stays loaded
+FREDDY, GHOST, PO Solver, and Assembly initialize when first opened or requested
+by another tool. Unopened workspaces avoid the cost of constructing their interfaces
+and plots. The first use may take a moment; afterward each workspace stays loaded
 and retains its state when switching tabs. Theme changes, dataset updates, and
 closing GRIM do not initialize an unused workspace.
 
@@ -646,7 +646,7 @@ panels, and explicit ticks. Line and magnitude-image reduction retain bucket
 extrema; oversized phase images stop with a request to narrow the axes rather
 than applying a nonphysical scalar phase reduction. These display limits do not
 change stored samples or reported full-resolution statistics. Overlap,
-statistics, interpolation, medianization, Range Cal, Support Ref -, native `.grim` saves,
+statistics, interpolation, medianization, Range Cal, native `.grim` saves,
 dataset loading, and CSV export run in the dataset worker so large jobs do not
 freeze the GUI. High-memory dataset work and ISAR reconstruction are serialized
 to protect process memory; files dropped during ISAR are queued and load when
@@ -699,8 +699,8 @@ from complex phase history. The user chooses which data to plot. SENTRi theta,
 other elevation conventions, near-field/bistatic geometry, motion, phase
 references, and range-phase declarations do not block formation. The selected
 numeric azimuth/elevation values are used as supplied after degree/radian unit
-conversion; SENTRi elevations are not automatically relabeled. Use **Geometry &
-Units → SENTRi El→GRIM** when you want that coordinate conversion.
+conversion; SENTRi elevations are not automatically relabeled. Use **Dataset
+Operations → SENTRi El→GRIM** when you want that coordinate conversion.
 
 Metadata that disagrees with the imaging model produces informational notes,
 not confirmation dialogs. Missing conventions remain recorded assumptions.
@@ -1066,7 +1066,7 @@ own keeps its azimuths, and so do the files that are merged with it.
 Files can store V in opposite directions: GHOST, SENTRi and Assembly toward
 decreasing elevation (`earth V/H`), **Wedge → Conic** toward increasing elevation
 (`grim_conic_spherical_vh_v1`). VV and HH are the same in both, VH and HV have
-opposite signs. Join, Merge, **Coherent +**, **−** and **÷** and **Support Ref -**
+opposite signs. Join, Merge, **Coherent +**, **−** and **÷**
 therefore bring all inputs to the basis of the first one that declares it, as
 Assembly does. **Range Cal** brings both references to the basis of the DUT, and
 **Wedge → Conic** a file that already declares the opposite direction to its own.
@@ -1078,7 +1078,7 @@ you to check the sign of its VH/HV. This also applies to SENTRi data saved as
 `.grim` before GRIM recorded the basis; import the SENTRi table again to correct it.
 
 A field that **Phase Center** moved adds up with an unmoved one at another phase.
-**Coherent +**, **−** and **÷**, **Support Ref -**, Join and Merge therefore name in
+**Coherent +**, **−** and **÷**, Join and Merge therefore name in
 the status line which files were moved, by how much, and which were not. So does
 **Range Cal** when the DUT and the measured calibration differ. The samples stay as
 they are, because a move can also bring two files to one origin. Files that were
@@ -1087,7 +1087,7 @@ such check. The result's history records it, and a script gets the same words as
 warning.
 
 Files also store their channels in different orders, such as VV, HH, VH, HV and
-VV, HV, VH, HH. **Coherent +**, **−** and **÷**, **Support Ref -**, **Incoherent +**
+VV, HV, VH, HH. **Coherent +**, **−** and **÷**, **Incoherent +**
 and **−** and **Δ dB** match them by name, and the result has the order of the first
 file. A channel that only some of the files have is left out and named in the
 status line.
@@ -1734,7 +1734,7 @@ feature cross-polar contribution to both VH and HV without discarding either
 measured body channel.
 
 Import does not silently change SENTRi geometry. Select the loaded dataset and
-use **Geometry & Units → SENTRi El→GRIM** when a conventional signed elevation
+use **Dataset Operations → SENTRi El→GRIM** when a conventional signed elevation
 axis is needed. The exact mapping is `GRIM elevation = 90° - SENTRi Theta`, so
 waterline is 0°, top-down is +90°, and bottom-up is -90°. GRIM stable-sorts the
 new elevation axis and applies the same permutation to power, phase, and aligned
@@ -1827,32 +1827,36 @@ standard supplies a valid nonzero cross-pol reference; channels whose exact
 standard is zero are returned masked, not as fabricated nulls. Range-calibrated outputs preserve
 the complex result and provenance but drop stale solver/certification metadata.
 
-## Support-referenced complex difference
+## Support-referenced difference in scripts
 
-Use **Dataset Operations → Calibration → Support Ref -** when two phase-
-coherent acquisitions represent (1) the target on its support and (2) the
-support by itself. Select both rows and assign those roles explicitly. That
-selection expresses the subtraction intent; missing acquisition declarations
-are recorded as assumptions. GRIM then performs exactly
+Take two phase-coherent measurements, one of the target on its support and one of
+the support by itself. In the window, **Dataset Operations → Coherent -** subtracts
+them: select the target on its support first, then the support. A script can call
+`support_referenced_difference` instead:
+
+```python
+from GRIM_Backend.scripting.api import load_dataset
+
+target = load_dataset("target_on_support.grim")
+support = load_dataset("support_only.grim")
+target.support_referenced_difference(support).save("difference.grim")
+```
+
+Both make the same subtraction:
 
 ```text
 A_difference = A_target_plus_support - A_support_only
 ```
 
-The operation requires identical axes, units, physical quantities, and coordinate
-frames (only the order of the channels may differ); it never interpolates or regrids. Explicit
-metadata conflicts fail closed, including opposite two-way range-phase signs
-declared through `range_phase_convention`/`phase_law` aliases. Missing
-phase-reference/time/basis/acquisition declarations do not block. GRIM adds the
-unsaved result directly, reports finite coverage and QA in status, and stores
-before/reference/after energy, closure, and coherence diagnostics in provenance.
-The subtraction writes fresh
-power/phase arrays in bounded tiles and refuses an unsafe estimated working set
-before reading numerical tiles. Direct callers may set `maximum_working_bytes`;
-`GRIM_COHERENT_WORKING_SET_MB` sets a process-wide cap. The output is a new
-unsaved row with content hashes for both inputs and the result, QA, role labels,
-and assumptions in durable `.grim` provenance. The Python tab records the same
-`support_referenced_difference(...)` call for headless replay.
+Angles, frequencies, and units must be identical; nothing is interpolated. Signs of
+VH/HV, moved phase centers, and channels are treated alike, too. The script call
+also refuses files whose declared setups contradict each other, such as opposite
+two-way range-phase signs (`range_phase_convention` or `phase_law`); **Coherent -**
+subtracts them. Missing declarations are recorded as assumptions. The result of the
+script call stores the two roles, content hashes of both inputs and the result, the
+finite coverage, the energy before and after, and the coherence of the two inputs.
+`GRIM_COHERENT_WORKING_SET_MB` limits the memory of both, and a script can pass
+`maximum_working_bytes`.
 
 This is intentionally called a **support-referenced difference**, not pylon
 removal or a free-space target reconstruction. Two-file subtraction cannot
