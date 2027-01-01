@@ -1102,6 +1102,13 @@ with symmetry enabled, for eligible free sheets and in-memory
 settings compatible with the loop and tree method. Ordinary
 explicit algorithms remain unchanged. Arbitrary off-axis rotations
 and other approximate symmetries do not trigger this test.
+[A rerun through the automatic public interface](results/CYCLE_FIELDS.md)
+used the three frames on all twelve coarse sheets. It kept the
+four standard meshes at a single frame. The largest errors across
+the sixteen cases were 0.22693 dB through the floor and 0.22761 dB
+below. The weak miss count fell from 98 to zero. The same geometry
+helped choose the correction. This comparison tests the implementation,
+with no claim of performance on unseen shapes.
 
 ### Graded and directional surface laws
 

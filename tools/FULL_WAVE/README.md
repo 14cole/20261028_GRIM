@@ -1038,6 +1038,7 @@ preserves every labeled input triangle but fails on the generated
 mesh. The plan then shows `axis_cycle.frames`. One factorization
 serves the three rotated illuminations. The solver restores the
 origin phase before averaging, and warns about large changes.
+See the [automatic sheet checks](results/CYCLE_FIELDS.md).
 Set `symmetry=false` to opt out. This does not correct general
 mesh errors or label mismatches.
 

@@ -6501,3 +6501,19 @@ sheet grid with `checks.sheet_charges --release --ordinary`.
 The uncorrected series remains reproducible through the original
 commands. Continue the 6 GHz cost experiment and external grid
 refinement.
+
+## Rerun the public sweep with automatic selection
+
+`python -m checks.cycle_fields_report` rechecked the sixteen
+[production sheet trials](results/CYCLE_FIELDS.md) against an
+independently generated higher-order sphere series. The three
+rotated states were used only on the twelve custom coarse meshes.
+The largest error was 0.22693 dB through the floor and 0.22761 dB
+below. The 98 weak misses in the original stabilized runs dropped
+to zero. These are development cases. All file links, index and
+CSV and JSON structures checked.
+
+The 6 GHz metal queue is comparing the third full sweep. Its
+second configuration saved compression time but increased overall
+elapsed time. Continue with direct measurement of the matrix products
+used to join tree nodes on the saved physical sector.
