@@ -112,7 +112,7 @@ def element(bottom,top,k,eps,mu,order):
     return local,volume,detmin
 
 
-def assemble(dom,k,media,order=3,*,batch=4096):
+def assemble(dom,k,media,order=3,*,batch=4096,base=None):
     if len(media)!=dom.layers:
         raise ValueError('Provide one epsilon and mu pair per prism layer')
     m,n = dom.m,len(dom.boundary.points)
@@ -129,7 +129,11 @@ def assemble(dom,k,media,order=3,*,batch=4096):
             f = dom.boundary.faces[sl]
             d = np.column_stack([edge[sl]+(height+1)*m,edge[sl]+height*m,f+dom.layers*m+i*n])[:,skip:]
             sign = np.column_stack([signs[sl],signs[sl],np.ones_like(f)])[:,skip:]
-            local,volume,dmin = element(dom.x[i,f],dom.x[i+1,f],k,eps,mu,order)
+            args = dom.x[i,f],dom.x[i+1,f],k,eps,mu,order
+            if not i and base is not None:
+                local,volume,dmin = base(sl,*args)
+            else:
+                local,volume,dmin = element(*args)
             v += volume
             minimum = min(minimum,dmin)
             local = local[:,skip:,skip:]*sign[:,:,None]*sign[:,None,:]

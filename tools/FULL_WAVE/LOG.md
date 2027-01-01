@@ -4714,3 +4714,21 @@ run 53100655374 passed at e017532. Next check the revised
 baseline scale trials against both archived finned-body controls.
 The coarse 3 GHz timing shared its quota with the above low
 priority test run. Flag that timing in the report.
+
+## Regularize a physical coating at a sharp ridge
+
+Extend the first Maxwell prism interval to the flat caps that
+emerge from a line at the metal. Separate the nodal gradient and
+give each affected edge a tangential lift with vanishing initial
+slope. Check that the volume Jacobian has only a simple zero
+at the conducting edge. `python -m unittest checks.test_collapsed checks.test_prisms checks.test_prism_sparse`
+passed all 11 cases. `python -m checks.cap_report` rescores
+the first trial against GHOST. One worker at reduced priority on
+the four-core AMD EPYC 9V74 host used 85.8 MiB and 4.00 s on the
+small bicone. Ten through-floor samples missed by over 3 dB,
+worst 3.5750 dB, weak maximum 1.6294 dB. The 1.5 GHz rocket plan
+accepted 46,006 coefficients and refused a 0.24 air-wavelength
+trial when the bevel footprint changed too much. Next vary layer
+resolution and lift order, compare to the surface formulations on
+the capped body and preflight higher frequencies. The 33,045-current
+baseline run is still in progress.

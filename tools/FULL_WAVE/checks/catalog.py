@@ -44,6 +44,7 @@ GROUPS = [
         'COATING':'Keep the local surface model separate from the resolved dielectric',
         'MITER':'Corner offsets, physical displacement and resource limits',
         'WEDGE':'Sampling at the projected metal rim inside a layered point',
+        'CAPS':'Prisms over a conducting ridge with a regularized tangential field',
         'BEVEL':'Flat ridge caps and pointed miters with separate independent meridians',
         'MESH_LAYER':'Coating sensitivity to resolved corners and independent mesh size changes',
         'EDGES':'Mesh and equation choices, including cases with misleading agreement',

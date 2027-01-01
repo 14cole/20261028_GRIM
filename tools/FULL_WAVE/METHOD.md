@@ -1248,6 +1248,37 @@ of layer count or junctions are included. Tangential sampling
 with the exterior wavelength is an experiment for thin metal-backed
 layers. A short normal path does not eliminate guided waves.
 
+#### Metal ridge at the base of a bevel
+
+A flat cap adds triangles to the outer surface. On each of these
+prisms the bottom triangle degenerates to a line. In reference
+coordinates the determinant must have a simple zero at w = 0.
+Test the sign of the remaining affine polynomial at both ends and
+all three vertices. A lift with nonzero initial derivative can
+produce a curl whose squared norm has divergent integral.
+
+Write hᵢⱼ for a reference Whitney edge form, aᵢⱼ for its tangential
+coefficient at w = 1, and bᵢ for the transverse line integral at
+vertex i. On the first slab use
+
+~~~text
+B = Σ λᵢ bᵢ
+E = ∇(w B) + Σ gᵢⱼ(w) (aᵢⱼ − bⱼ + bᵢ) hᵢⱼ
+g(w) = w [1 − (1 − w)ᵖ] on edges of collapsed prisms, w elsewhere.
+~~~
+
+For regular elements this recovers the ordinary first slab. For
+a degenerate base, the curl of the lift is O(w). The gradient
+part has zero contraction along the collapsed direction at the
+metal and zero curl everywhere. The mapped fields have finite
+energy. Share g on both sides of every quadrilateral face,
+including the regular neighbor of a collapsed cell. The trace at
+the top is unchanged. The circulation of a nodal gradient around
+each loop remains zero. The [unit cases](checks/test_collapsed.py)
+test the trace, gradient and loss sign. The [first trial](results/CAPS.md)
+on a coarse bicone missed ten samples through the floor despite a
+small projected residual. This is experimental.
+
 ### Coupled conductor and variable volume
 
 For a PEC in or near an inhomogeneous medium solve for surface J

@@ -90,12 +90,12 @@ def supports(dom,edges):
                      [.5*(a+b) for a,b in zip(dom.x,dom.x[1:])])
 
 
-def system(dom,sym,k,media,high,region_rows=None,faces=None,*,order=3):
+def system(dom,sym,k,media,high,region_rows=None,faces=None,*,order=3,base=None):
     """Keep the sparse block intact. Interior degrees have no radiating map."""
     tic = perf_counter()
     m = dom.m
     n = dom.unknowns+m
-    h,stats = prisms.assemble(dom,k,media,order)
+    h,stats = prisms.assemble(dom,k,media,order,base=base)
     cross = hstack([jumps(dom),csr_matrix((m,n-2*m))],format='csr')
     load = bmat([[None,cross],[cross.T,1j/k*h]],format='csr')
     load.sum_duplicates()
