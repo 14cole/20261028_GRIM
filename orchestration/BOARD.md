@@ -32,13 +32,13 @@ What you will notice:
 
 Earlier changes: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2027-01-01 21:26 UTC.
+Last updated 2027-01-01 22:08 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-281 | **PO Solver** · PO Solver: "Solve the round body with GHOST" leaves out false creases on the round skin | [`9d50044c`](https://github.com/14cole/20261028_GRIM/commit/9d50044c731c3a1058b7b705362b9ccfa91df23e) | Changes requested | PO Solver session: keep real edges beside small triangles |
+| UPD-281 | **PO Solver** · PO Solver: "Solve the round body with GHOST" leaves out false creases on the round skin | [`34b804e7`](https://github.com/14cole/20261028_GRIM/commit/34b804e7a3c175b1899e1ffd6fa76eb7b1a4aaaf) | In review | Orchestrator: check the corrected version |
 
 ## Skeptical review of `main`
 
