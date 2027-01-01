@@ -50,11 +50,52 @@ def _gradient(spec):
     return x,np.array([_constant(v) for v in values])
 
 
-def homogeneous(media):
+def support(t,labels,names,blocks,cancel):
+    """Enclose the interfaces of each named medium in the original frame.
+
+    The footprint of an automatic coating is not known until the offset
+    geometry has been built. Leave such laws for the material solver.
+    """
+    from .topology import check
+    if not isinstance(blocks,dict):
+        return {}
+    specs = [blocks.get(name,blocks.get('*')) for name in names]
+    if any(not isinstance(b,dict) or 'layers' in b for b in specs):
+        return {}
+    lower = np.full((len(names),3),np.inf)
+    upper = -lower
+    for i in range(0,len(t),32768):
+        check(cancel)
+        sl = slice(i,i+32768)
+        np.minimum.at(lower,labels[sl],t[sl].min(1))
+        np.maximum.at(upper,labels[sl],t[sl].max(1))
+    box = {}
+    for i,(b,lo,hi) in enumerate(zip(specs,lower,upper)):
+        if not i%4096:
+            check(cancel)
+        if lo[0]>hi[0] or b.get('minus')==b.get('plus'):
+            continue
+        for name in (b.get('minus'),b.get('plus')):
+            if name in (None,'air','pec'):
+                continue
+            if name in box:
+                a,c = box[name]
+                box[name] = np.minimum(a,lo),np.maximum(c,hi)
+            else:
+                box[name] = lo,hi
+    return box
+
+
+def _covers(axis,lo,hi):
+    tol = 64*np.finfo(float).eps*max(1.,abs(axis[0]),abs(axis[-1]))
+    return lo>=axis[0]-tol and hi<=axis[-1]+tol
+
+
+def homogeneous(media,*,bounds=None):
     """Return equivalent scalars only if *all* regions are exactly isotropic.
 
-    A repeated gradient value is constant on the full interpolation
-    domain. Do not sample callables or external grids to guess equality.
+    For a bounded table require full coverage of its material box and
+    equality at every knot. Never infer uniformity from sampled values.
     """
     result = {}
     converted = []
@@ -73,10 +114,26 @@ def homogeneous(media):
             if not isinstance(law,dict):
                 continue
             if set(law)=={'axis','at_m','values'}:
-                _,data = _gradient(law)
+                x,data = _gradient(law)
                 tensor = data[0]
-                if not np.all(data==tensor):
+                if not np.all(data==tensor) or not bounds or name not in bounds:
                     return media,[]
+                j = 'xyz'.index(law['axis'])
+                lo,hi = bounds[name]
+                if not _covers(x,lo[j],hi[j]):
+                    return media,[]
+            elif set(law)=={'grid'}:
+                from .grid_data import GridInput
+                grid = law['grid']
+                if not isinstance(grid,GridInput) or not bounds or name not in bounds:
+                    return media,[]
+                scalar = grid.uniform_scalar()
+                if scalar is None:
+                    return media,[]
+                lo,hi = bounds[name]
+                if not all(_covers(x,a,b) for x,a,b in zip(grid.axes,lo,hi)):
+                    return media,[]
+                tensor = np.eye(3)*scalar
             elif set(law) in ({'diagonal'},{'tensor'}):
                 tensor = _constant(law)
             else:

@@ -82,6 +82,7 @@ GROUPS = [
         'VOLUME_TIME':'Forecasting iteration counts before allocating the volume grid',
         'RECURRENCE':'High contrast and near cancellation in volume iteration',
         'ELECTRICAL':'Setting volume resolution by the wavelength in the material',
+        'GRID_WAVES':'Wavelength estimates from tabulated spatial materials',
         'PULSE':'Double cube integration and the gap between energy balance and field accuracy',
         'VOLUME_ORBITS':'Reflections and axis permutations verified cell by cell for both material tensors',
         'OCTANT':'Storing one octant of the Green tensor',

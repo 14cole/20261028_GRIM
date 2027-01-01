@@ -6394,3 +6394,29 @@ checks.real_range` using `prepare --ghz .41`, `blocks --ghz .41
 Run both 2 and 3 GHz at one worker after the graded folded-sheet
 experiment. The full sweeps with different processor partitions
 are still running on the main queue.
+
+## Resolve bounded material files before committing a volume grid
+
+On a translated sphere with a uniform NPZ permittivity the old
+automatic path planned 19 and 31 cells and missed 136 nonzero
+samples by more than 3 dB, all flagged. The normalized power
+violation was only 0.000728. The [new sizing and routing
+trial](results/GRID_WAVES.md) shows the exact uniform path at
+0.708 dB worst, 10.25 CPU s and 254.1 MiB against the old
+13.139 dB, 101.76 CPU s and 201.1 MiB. One core of EPYC 9V74.
+Commands, elapsed times, null leakage and the miss list are in
+that report. Keep both paths reproducible.
+
+Read the admitted automatic bulk arrays, test uniformity exactly,
+check full support before dropping a bounded law, and bound
+trilinear interpolation by its supporting knot norms. A disjoint
+constant one-axis profile could previously pass as a scalar even
+when the body lay completely outside its interpolation range.
+Reject it. Keep header-only admission for explicit cell counts.
+The 37 tests in `checks.test_grid_waves`, `checks.test_homogeneous`,
+`checks.test_wavelength`, `checks.test_grid_data` and
+`checks.test_subcell` passed here, along with the catalog, audit
+and portable zip check. Prior Windows run on `c67cba0` passed
+quick, long, compatibility and both build checks. Run the six
+remaining radial, warped and graded NPZ fields after real-basis
+trials. Continue the graded Bempp sheet and main sweeps.

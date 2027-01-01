@@ -77,6 +77,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Volume time forecast](VOLUME_TIME.md) — Forecasting iteration counts before allocating the volume grid.
 * [Stress tests of volume recurrences](RECURRENCE.md) — High contrast and near cancellation in volume iteration.
 * [Volume resolution in internal wavelengths](ELECTRICAL.md) — Setting volume resolution by the wavelength in the material.
+* [Choosing an internal wavelength for a spatial material file](GRID_WAVES.md) — Wavelength estimates from tabulated spatial materials.
 * [Volume pulse integration and energy balance](PULSE.md) — Double cube integration and the gap between energy balance and field accuracy.
 * [Volume look symmetries and checked sampling](VOLUME_ORBITS.md) — Reflections and axis permutations verified cell by cell for both material tensors.
 * [One octant of the volume spectrum](OCTANT.md) — Storing one octant of the Green tensor.

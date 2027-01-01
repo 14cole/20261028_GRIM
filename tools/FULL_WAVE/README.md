@@ -625,7 +625,11 @@ the field changes before using the extrapolated amplitude.
 When every region is homogeneous and isotropic, the solver can
 recognize a constant diagonal or full tensor that is exactly a
 scalar times the identity. This also works on one-axis profiles
-with identical tensors at every knot. It uses the homogeneous
+with identical tensors at every knot. An NPZ law can take this
+path when **every** grid value is identical and isotropic. For
+either bounded form the property must cover the material's entire
+box before conversion. An automatically offset coating with a
+bounded law keeps its spatial treatment. The solver uses the homogeneous
 surface formulation and lists the reduced properties under
 `constant_bulk_properties`. It never infers uniformity from a
 sample of a callable or grid. On tensor inputs set `volume_cells`,
@@ -652,8 +656,10 @@ A plan checks each NPZ header for array shape, type and uncompressed
 length. It includes the decoded values, coordinates and a temporary
 read buffer in `sweep_bytes`. The separate `material_grid_bytes` entry
 shows that contribution. Each file and property pair has one shared
-interpolator in a run. A plan can still miss errors in the values
-or their coverage until the solver evaluates the material.
+interpolator in a run. Automatic bulk sizing reads admitted property arrays during
+planning. Surface laws and explicit volume resolutions still use
+the headers alone for file admission. A plan can miss errors in
+a deferred array or in coverage of individual occupied cells.
 
 Use real numeric coordinates and finite numeric arrays for spatial
 grids. Equivalent constant scalar, diagonal and full tensors cancel
@@ -672,9 +678,13 @@ have a poor current approximation.
 
 The automatic volume grid targets 12, 24 or 32 cells per estimated
 internal wavelength at survey, standard or fine quality. See the
-[resolution trials](results/ELECTRICAL.md). The plan uses constant
-tensors, linear profiles and bulk tables. For NPZ data and Python
-functions the plan lists omitted properties in
+[resolution trials](results/ELECTRICAL.md) and the
+[spatial file comparison](results/GRID_WAVES.md). The plan uses constant
+tensors, linear profiles and bulk tables. With automatic bulk
+sizing it also scans the NPZ knots needed for trilinear
+interpolation in the material's box, including the bracketing
+knots. This can overestimate the index of a thin or curved part.
+The plan lists deferred properties, including Python functions, in
 `volume_resolution.unresolved`. Check `cells_per_wavelength` in
 the same diagnostic after sampling. If necessary, increase
 `volume_cells` and compare the results. A specified count is a
@@ -1067,7 +1077,7 @@ compatibility check, use a fresh Python 3.11 or 3.12 environment.
 ~~~text
 python -m pip install numpy==1.26.4 scipy==1.11.4
 python -m fullwave.selftest
-python -m unittest checks.test_blocked checks.test_volume checks.test_spectrum checks.test_grid_symmetry checks.test_grid_data checks.test_projected checks.test_bonds checks.test_subcell checks.test_hybrid checks.test_sheet_cells checks.test_recurrence checks.test_homogeneous checks.test_loop_tree -v
+python -m unittest checks.test_blocked checks.test_volume checks.test_spectrum checks.test_grid_symmetry checks.test_grid_data checks.test_projected checks.test_bonds checks.test_subcell checks.test_hybrid checks.test_sheet_cells checks.test_recurrence checks.test_homogeneous checks.test_loop_tree checks.test_grid_waves -v
 ~~~
 
 To check the main comparison tables without a numerical solve, run

@@ -299,12 +299,13 @@ def _depths(mesh,pairs,media):
     return out
 
 
-def _wavelength_index(mesh,pairs,media,depths,ghz,root,cancel):
+def _wavelength_index(mesh,pairs,media,depths,ghz,root,cancel,*,read_grids=False):
     """Conservative local wavenumber scale for known volume properties.
 
     Restrict the profile to its material's extent. A matrix norm on
     any linear segment is bounded by its values at the endpoints.
-    Avoid calling user code or decoding an entire NPZ during a plan.
+    Inspect NPZ grids only for automatic resolution, after the memory
+    check. Do not call user code during a plan.
     """
     from .spatial import _constant,_gradient
     index = 1.
@@ -318,22 +319,29 @@ def _wavelength_index(mesh,pairs,media,depths,ghz,root,cancel):
         bounds = None
         for key in ('eps','mu'):
             law = spec.get(key,1.)
-            if callable(law) or isinstance(law,dict) and 'grid' in law:
+            grid = isinstance(law,dict) and set(law)=={'grid'}
+            if callable(law) or (grid and not read_grids):
                 unknown.append(f"{name}.{key}")
                 norms.append(1.)
                 continue
-            if isinstance(law,dict) and 'axis' in law:
+            if grid or isinstance(law,dict) and 'axis' in law:
                 if bounds is None:
                     selected = np.array([name in pair and pair[0]!=pair[1] for pair in pairs])
                     vertices = mesh.faces[selected[mesh.block]].ravel()
                     points = mesh.points[vertices]
                     bounds = np.array([points.min(0),points.max(0)])
                     del vertices,points
+                if grid:
+                    norms.append(law['grid'].norm_bound(bounds))
+                    continue
                 x,y = _gradient(law)
                 for a in range(0,len(x),4096):
                     check(cancel)
                     subcell.validate(y[a:a+4096],key)
                 axis = 'xyz'.index(law['axis'])
+                tol = 64*np.finfo(float).eps*max(1.,abs(x[0]),abs(x[-1]))
+                if bounds[1,axis]<x[0]-tol or bounds[0,axis]>x[-1]+tol:
+                    raise ValueError(f"Spatial {key} grid does not overlap the material in meters")
                 lo,hi = np.clip(bounds[:,axis],x[0],x[-1])
                 ends = np.array([lo,hi])
                 j = np.clip(x.searchsorted(ends),1,len(x)-1)
@@ -596,7 +604,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
         base = opts.volume_cells if opts.volume_cells is not None else {'survey':10,'standard':16,'fine':24}[opts.quality]
         if type(base) is not int or not 4<=base<=1024:
             raise ValueError("volume_cells must be an integer from 4 through 1024")
-        index_est,unknown = _wavelength_index(mesh,pairs,distinct,depths,ghz,root,cancel)
+        index_est,unknown = _wavelength_index(mesh,pairs,distinct,depths,ghz,root,cancel,
+                                            read_grids=opts.volume_cells is None)
         target = {'survey':12,'standard':24,'fine':32}[opts.quality]
         waves = float(extent.max())*float(k)/(2*math.pi)
         needed = max(base,12*waves)

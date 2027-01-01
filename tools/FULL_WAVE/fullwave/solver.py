@@ -1377,8 +1377,9 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         raise ValueError("projection_looks requires a monostatic sweep")
     variable_bulk = variable(materials or {})
     constant_laws = []
-    if (variable_bulk and opts.volume_cells is None and opts.volume_extrapolate is None and
-            opts.prism_intervals is None and opts.volume_iteration=='auto'):
+    allow_homogeneous = (variable_bulk and opts.volume_cells is None and opts.volume_extrapolate is None
+                         and opts.prism_intervals is None and opts.volume_iteration=='auto')
+    if allow_homogeneous:
         from .spatial import homogeneous
         materials,constant_laws = homogeneous(materials)
         if constant_laws:
@@ -1393,8 +1394,6 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         # Tensor components and all spatial coordinates are defined in
         # the original axes. Symmetry is tested on the assembled matrix.
         opts = replace(opts,align=False)
-    if volume and (opts.projection_looks is not None or opts.defer_merges):
-        raise ValueError("projection_looks and defer_merges require compressed surface solves")
     extra = opts.volume_extrapolate
     if extra is None:
         extra = opts.volume_cells is None and opts.quality!='survey'
@@ -1447,6 +1446,21 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                              "Reduce the property grids or increase available memory")
         if progress:
             progress(f"Reserved {grid_bytes/1e6:.3g} MB for sampled material grids.")
+    if (allow_homogeneous and volume and
+            any(isinstance(v,dict) and ('axis' in v or 'grid' in v)
+                for b in materials.values() if isinstance(b,dict) for v in b.values())):
+        # Only after the file layout and memory checks can we examine
+        # every knot. Keep the original geometry, units and region names
+        # for the coverage test even if a later solve uses local axes.
+        from .spatial import support
+        materials,constant_laws = homogeneous(
+            materials,bounds=support(t,labels,names,blocks,cancel))
+        if constant_laws:
+            volume = False
+            if progress:
+                progress("Every bounded bulk law is uniform and isotropic. Using the homogeneous surface solver.")
+    if volume and (opts.projection_looks is not None or opts.defer_merges):
+        raise ValueError("projection_looks and defer_merges require compressed surface solves")
 
     def include_grids(result):
         if constant_laws:

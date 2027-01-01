@@ -135,6 +135,57 @@ class GridInput:
             self.values = values
         return self.interpolate
 
+    def uniform_scalar(self):
+        """Check every scalar or every tensor entry, including outside the skin."""
+        self.evaluator()
+        if not hasattr(self,'scalar'):
+            a = self.values
+            value = complex(a.flat[0])
+            if not np.isfinite(value):
+                raise ValueError(f"Nonfinite volume material in {self.key}")
+            expected = value if a.ndim==3 else value*np.eye(3)
+            for x,y in np.nditer((a,expected),flags=['external_loop','buffered'],buffersize=16384):
+                check(self.cancel)
+                if np.any(x!=y):
+                    value = None
+                    break
+            self.scalar = value
+        return self.scalar
+
+    def norm_bound(self,bounds):
+        """Bound a trilinear medium by the norms of all supporting knots.
+
+        Include the bracketing knots at both ends of each axis. This
+        covers interpolation between knots even for a very small body.
+        """
+        self.evaluator()
+        if not hasattr(self,'volume_axis'):
+            from .subcell import classify
+            self.volume_axis = classify(self.values,self.key,self.cancel)
+        intervals = []
+        for x,lo,hi in zip(self.axes,*bounds):
+            tol = 64*np.finfo(float).eps*max(1.,abs(x[0]),abs(x[-1]))
+            if hi<x[0]-tol or lo>x[-1]+tol:
+                raise ValueError(f"Spatial {self.key} grid does not overlap the material in meters")
+            first = max(0,int(x.searchsorted(lo,side='right'))-1)
+            end = min(len(x),int(x.searchsorted(hi))+1)
+            intervals.append((first,end))
+        if not hasattr(self,'bounds'):
+            self.bounds = {}
+        key = tuple(intervals)
+        if key not in self.bounds:
+            data = self.values[tuple(slice(a,b) for a,b in intervals)]
+            dims = data.shape[:3]
+            n = prod(dims)
+            maximum = 0.
+            for i in range(0,n,4096):
+                check(self.cancel)
+                block = data[np.unravel_index(np.arange(i,min(n,i+4096)),dims)]
+                norms = abs(block) if block.ndim==1 else np.linalg.norm(block,2,axis=(1,2))
+                maximum = max(maximum,float(norms.max()))
+            self.bounds[key] = maximum
+        return self.bounds[key]
+
 
 def prepare_grids(blocks,materials,root,cancel):
     """Register each field once. Keep the caller's JSON and array inputs intact."""

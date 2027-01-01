@@ -1374,9 +1374,18 @@ If every supplied bulk tensor or knot tensor is exactly one
 constant times the identity per property, and all other regions
 are homogeneous, use the scalar transmission formulation.
 Equality is exact. An off-diagonal entry of 1e−20, a varying
-profile, a Python function or an NPZ property prevents the
-reduction. Explicit tensor volume or prism settings keep the
-requested discretization.
+profile or a Python function prevents the reduction. For bounded
+laws check the entire input support of the named medium before
+dropping any coordinates. Automatic layer offsets have unknown
+support at this point and retain the bounded law. The NPZ test
+visits all values including those outside the body. An explicit
+volume or prism choice keeps the requested discretization.
+The [spatial file trial](results/GRID_WAVES.md) found
+136 misses over 3 dB when the header-only planner omitted a
+permittivity of 5.9. Recognizing the exact constant brought
+all nonzero returns within 0.708 dB of the sphere series.
+A small residual and a small lossless power mismatch were
+present even on the inaccurate run.
 
 This matters on the [high-contrast sphere](results/HIGH_CONTRAST.md)
 with εᵣ = 5.9 and μᵣ = 1.05. At k₀a = 2.3 the 44 and 71 cell
@@ -1618,9 +1627,14 @@ media, including air. Within one medium combine the separate maxima
 for each tensor. The spectral norm on a linear segment cannot exceed
 the larger endpoint norm. Evaluate every internal knot and both
 endpoints of the profile clipped to the material extent. Include
-the bulk table values at the requested frequency. A spatial NPZ or
-callable is omitted from this estimate and labeled unresolved.
-Continue to test the actual discretized properties after sampling.
+the bulk table values at the requested frequency. For trilinear
+interpolation all weights are nonnegative and sum to one. Bound the
+norm by the largest supporting knot norm in the box, including the
+immediately bracketing knots. Cache this maximum for each file,
+property and range of indices. Only decode after the file and memory
+checks. A callable and an NPZ on an explicit grid are deferred and
+labeled unresolved. Continue to test the actual discretized
+properties after sampling.
 
 Use at least 12 cells per wavelength in air, and target 12, 24 and
 32 per estimated internal wavelength for survey, standard and fine.
