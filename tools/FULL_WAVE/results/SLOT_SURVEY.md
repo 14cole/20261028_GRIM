@@ -42,7 +42,7 @@ Linux x64 on AMD EPYC 9V74 80-Core Processor, one low-priority worker on a share
 
 ## Repeat in tools/FULL_WAVE
 
-Use the solver revision just before the rectangular groove refinement.
+Use the solver revision `08a1ffd` just before the rectangular groove refinement.
 
 ~~~bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1

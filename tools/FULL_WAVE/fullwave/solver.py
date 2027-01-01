@@ -521,7 +521,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     h = target(spacing,minimum)
     survey_spacing,_,survey_count = _PROFILES['survey']
     survey_h = target(survey_spacing,survey_count)
-    rings = None
+    rings = slots = None
     rims = fin = None
     if cyclic and not lobed:
         # Resolve circumferential current variation on long strips.
@@ -533,6 +533,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         if not options.smooth_rings:
             profile,lines = reduce_lines(profile,h,cancel)
         profile,rings = circular_resolution(profile,h,mesh_k*ratio,options.smooth_rings,options.quality)
+        if scene.kind=='pec':
+            from .slots import grooves
+            profile,slots = grooves(profile,h,mesh_k,
+                                     options.gap_refine and options.quality!='survey',cancel)
         rings.update(lines)
         rings['mirror_rings'] = options.mirror_rings
         scene = replace(scene,profile=profile)
@@ -557,7 +561,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     mesh_sym = scene.profile if lobed else sym
     key = (h,grading,options.fit,cyclic,lobed,options.gap_refine,options.quality,options.tip_refine,
            (options.geometry_tolerance,mesh_k) if options.geometry_tolerance is not None else None,
-           scene.profile.count if cyclic else 0,rim_scan if fin is not None else None,options.mirror_rings)
+           scene.profile.count if cyclic else 0,rim_scan if fin is not None else None,options.mirror_rings,
+           mesh_k if slots is not None else None)
     reused = mesh_cache is not None and key in mesh_cache
     clearance = None
     geometry_seconds = 0.
@@ -883,6 +888,23 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         gap = clearance.inspect(np.concatenate([t[sign>0],t[sign<0,::-1]]))
         if gap['maximum_fractional_change']>.25:
             alerts.append("A sampled air gap changed by over 25%. Refine the surface resolution")
+    # Flat facing patches can have zero curvature and no central CAD
+    # vertex. Inspect the finished surface even when fitting is disabled.
+    from .slots import parallel_air
+    facing_air = parallel_air(m,sign,h,k,cancel)
+    if slots is not None:
+        if not slots['enabled']:
+            alerts.append("Deep rectangular air groove without lip refinement. "
+                          "Use standard or fine quality with gap_refine=true")
+        elif slots['limited']:
+            alerts.append("Narrow groove. The width limits lip grading. "
+                          "Check finer meridian and angular resolution")
+        elif any(abs(np.cos(2*np.pi*d*k/mesh_k))<.25 for d in slots['depths_wavelengths']):
+            alerts.append("The groove depth is near an odd quarter wavelength. "
+                          "Check for a slot resonance with a finer grid and nearby frequencies")
+    if facing_air is not None and facing_air['warn'] and slots is None:
+        alerts.append("Broad facing surfaces across a narrow air gap. "
+                      "Resolve the opening and check for resonant fields on a finer mesh")
     count = options.interior_points+options.chief_points if np.any(sign) else 0
     mem_probes = 0
     power_plan = None
@@ -983,6 +1005,13 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                                  f"{rings['input_sag_m']:.4g} m. The original polygon is preserved")
     if gap is not None:
         info['clearance'] = gap
+    if facing_air is not None:
+        info['opposed_air'] = facing_air
+    if slots is not None:
+        info['grooves'] = dict(slots,depths_wavelengths=[v*k/mesh_k for v in slots['depths_wavelengths']])
+        if slots['extra_rings']:
+            info['notes'].append(f"Graded {slots['count']} rectangular grooves with "
+                                 f"{slots['extra_rings']} additional meridian stations")
     if thin_check is not None:
         info['thin_wall_check'] = thin_check
     if tips is not None:

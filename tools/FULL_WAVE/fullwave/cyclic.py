@@ -237,6 +237,8 @@ def ring_mesh(profile,h,grading,cancel=None,local=False,kind='pec',*,mirror=Fals
         begin,end = g.points[x],g.points[y]
         length = np.linalg.norm(end-begin)
         count = max(1, math.ceil(length/h))
+        if count*g.count*sub>150000:
+            raise ValueError("The rotational mesh is too large. Reduce the frequency or model size")
         if local and count>1:
             # Bound every meridian edge, including the long middle of a
             # cylinder. Grade only the first two rows at a change of slope.

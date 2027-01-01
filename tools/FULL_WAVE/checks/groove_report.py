@@ -154,7 +154,7 @@ def make(initial=False,trials=False):
     table += ['','[All signed differences and normalized complex errors](groove_samples.csv).',
               '','## Repeat in tools/FULL_WAVE','',
               'The meridian runs require GHOST at the GRIM base commit and the named reference kit. '
-              'Use the full checkout. Use a fresh process per line.','',
+              'Use `08a1ffd` for the original ungraded solver and a fresh process per line.','',
               '~~~bash','export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1']
     table += ['nice -n 19 python -m checks.groove'+('' if s.startswith('_') else ' ')+s for s in commands]
     table += ['python -m checks.groove_report'+(' --initial' if initial else '')+(' --trials' if trials else ''),'~~~','']

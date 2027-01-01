@@ -66,7 +66,7 @@ def make():
                 f"{get(y,'largest_merit')} | {get(x,'area_error')} | {get(y,'area_error')} | "
                 f"{get(y,'minimum_m',1000)} | {alarm} |"]
     out += ['','## Refusals before scanning','',*bad,'','## Repeat in tools/FULL_WAVE','',
-            'Use the solver revision just before the rectangular groove refinement.','',
+            'Use the solver revision `08a1ffd` just before the rectangular groove refinement.','',
             '~~~bash','export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1',
             'nice -n 19 python -m checks.slot_survey >results/slot_survey.jsonl',
             'python -m checks.slot_survey_report','~~~','']

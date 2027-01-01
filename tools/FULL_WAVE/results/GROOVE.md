@@ -138,7 +138,7 @@ The [experiment](../checks/groove_experiment.py) modifies only the trial grid or
 
 ## Repeat in tools/FULL_WAVE
 
-The meridian runs require GHOST at the GRIM base commit and the named reference kit. Use the full checkout. Use a fresh process per line.
+The meridian runs require GHOST at the GRIM base commit and the named reference kit. Use `08a1ffd` for the original ungraded solver and a fresh process per line.
 
 ~~~bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1

@@ -157,6 +157,40 @@ but the worst weak disagreement rose from 2.829 to 8.193 dB.
 Keep the small magnetic share and offer the longer cap as an
 option. These trials do not establish truth on a finned body.
 
+### Narrow air channels
+
+The [groove trials](results/GROOVE.md) found a missed resonance on
+a flat channel with no curvature to trigger gap sizing. Check final
+exterior triangles by casting outward centroid rays to h/2. Keep
+nearly parallel, opposed hits (direction cosines above 0.98 in
+magnitude). Group the source faces by connectivity through vertices.
+For each patch compare the square root of the area with both four
+times the largest sampled width and a tenth of the vacuum wavelength.
+A patch above both limits earns an alert unless the dedicated groove
+checks apply. See the [screening cases](results/SLOT_SURVEY.md).
+A gap that lies between samples can go undetected.
+
+For a closed PEC body of revolution combine collinear meridian
+segments for recognition. Test a bottom shorter than 0.75 h with
+parallel, perpendicular-to-bottom walls of common extent at least
+four bottom widths and a tenth wavelength. Exclude pole fans.
+Count crossings along increasing radius from midway up the
+channel to distinguish air from a metal fin. Keep the original
+corners and polygon. With standard or fine quality and `gap_refine`,
+insert stations on both sides of each lip. Begin at the larger of
+a quarter width and h/64. Grow steps by 1.8 until a step would
+reach 0.72 h or the distance would reach 1.8 h or 45% of the
+segment. Cap the remaining wall spacing at twice the width
+clamped to [h/3, h]. Retain existing breaks and suppress slivers.
+The usual ring sizing still applies on each interval.
+
+Flag ungraded grooves, widths below h/16, and depths d near an
+odd quarter wavelength (|cos kd| below 0.25). These tests target
+sensitivity. Even a resolved opening can couple to a high-Q mode.
+Compare adjacent frequencies, refine the meridian and check the
+circumferential polygon independently. Smoothing changes the
+geometry and requires an intended circular surface.
+
 After topology repair, compare each retained boundary separately
 against the final discretization. A missing boundary stops the run.
 Compute point-to-triangle distances for centers, vertices and edge

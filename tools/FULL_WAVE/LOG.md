@@ -5473,3 +5473,20 @@ Keep the actual corner/phase sensitivity, avoid declaring a
 universal winner. Next check the frequency sweeps and the
 paired 3-D rocket grids. Windows run 53116896437 passed both
 suites and rebuild including signed projection at `e287b9c`.
+
+## Freeze narrow PEC groove treatment before validation
+
+Use outward centroid probes for connected, opposing exterior
+patches, including flat regions with no vertex inside the gap.
+For a regular PEC meridian test whether air fills the channel.
+Keep every original corner. Grade both sides of each lip and
+subdivide both walls in standard and fine quality. See METHOD
+for the size, sensitivity and warning rules. Bound ring counts
+before allocating long subdivision arrays. Include the helper
+in the standalone archive. Pin the ungraded trials at `08a1ffd`.
+Linux `python -m unittest checks.test_slots checks.test_proximity
+checks.test_cyclic checks.test_modal_regions checks.test_standalone`
+covers the slot, fin rejection, cancellation and distribution.
+Next compare the selected version on the original profiles and
+the unseen radial, twin and stepped cases. Do not select rules
+using the reserved scores. Then evaluate the sparse prism pairs.
