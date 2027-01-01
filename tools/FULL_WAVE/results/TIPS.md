@@ -1,6 +1,6 @@
 # Does the field vanish behind the nose?
 
-Linux x64, AMD EPYC 9V74 80-Core Processor, four-core quota. Each run in a new process. GHOST used one worker and one BLAS thread. Other cases used four native and BLAS workers. Time covers both GHOST resolutions or one remesh and solve with diagnostics. The prototype also records local element sizes. MiB is process peak resident memory. The cone and ogive controls overlapped a low-priority single-worker Bempp check, including compilation. Compare actual fields separately from cancellation inside the body.
+Linux x64, AMD EPYC 9V74 80-Core Processor, four-core quota. Each run in a new process. GHOST used one worker and one BLAS thread. Other cases used four native and BLAS workers. Time covers both GHOST resolutions or one remesh and solve with diagnostics. The prototype also records local element sizes. MiB is process peak resident memory. The cone and ogive controls overlapped a low-priority single-worker Bempp check, including compilation. Rocket tests overlapped low-priority one-worker geometry plans, regression checks, a frozen-sector replay and short prismatic element trials. Compare actual fields separately from cancellation inside the body.
 
 ## Test design
 
@@ -49,6 +49,18 @@ Below −40 dB relative to the joint control peak at each frequency report weak 
 | ogive-2.4-efie | 2,832 | 2.40 | 130.5 | 361 | 97.78% | 1 | 3.1281 | 1 | 0 | 1.1665 | 0.01861 | 4.02e-17 |
 | ogive-2.4-chief | 2,832 | 4.67 | 133.9 | 361 | 97.78% | 1 | 3.1378 | 1 | 0 | 1.1203 | 0.01892 | 1.52e-05 |
 | ogive-2.4-fine | 6,648 | 7.16 | 289.4 | 361 | 99.72% | 0 | 1.0598 | 1 | 0 | 0.4103 | 0.00668 | 3.83e-17 |
+| rocket-3-plain | 44,748 | 47.71 | 1780.7 | 656 | 99.39% | 0 | 1.4818 | 64 | 6 | 5.7462 | 0.002814 | 7.98e-16 |
+| rocket-3-restore | 44,844 | 47.49 | 1826.8 | 656 | 99.70% | 0 | 1.5000 | 64 | 6 | 5.3156 | 0.0028 | 8.22e-16 |
+| rocket-3-long | 46,152 | 50.37 | 1761.3 | 656 | 99.70% | 0 | 1.5122 | 64 | 4 | 5.1219 | 0.002807 | 7.75e-16 |
+| rocket-3-wide | 47,424 | 66.40 | 1881.1 | 656 | 99.70% | 0 | 1.5138 | 64 | 6 | 5.1646 | 0.00276 | 8.17e-16 |
+| rocket-3-thin | 44,748 | 58.41 | 1806.3 | 656 | 99.39% | 0 | 1.5144 | 64 | 4 | 5.8617 | 0.002576 | 7.99e-16 |
+| rocket-3-medium | 44,748 | 54.55 | 1809.6 | 656 | 97.87% | 0 | 1.6242 | 64 | 8 | 6.2516 | 0.005203 | 7.95e-16 |
+| rocket-4-plain | 78,852 | 125.60 | 3393.4 | 514 | 100.00% | 0 | 0.8440 | 206 | 0 | 2.8290 | 0.001499 | 9.91e-16 |
+| rocket-4-restore | 78,900 | 125.64 | 3483.8 | 514 | 100.00% | 0 | 0.6543 | 206 | 0 | 2.8297 | 0.001588 | 9.68e-16 |
+| rocket-4-long | 80,256 | 146.59 | 3546.9 | 514 | 100.00% | 0 | 0.6744 | 206 | 0 | 2.8325 | 0.001434 | 9.64e-16 |
+| rocket-4-wide | 81,732 | 140.13 | 3494.0 | 514 | 100.00% | 0 | 0.7021 | 206 | 0 | 2.8375 | 0.001336 | 1e-15 |
+| rocket-4-thin | 78,852 | 182.29 | 3432.2 | 514 | 100.00% | 0 | 0.6434 | 206 | 2 | 5.3337 | 0.00119 | 9.92e-16 |
+| rocket-4-medium | 78,852 | 154.24 | 3340.6 | 514 | 98.44% | 0 | 1.4811 | 206 | 12 | 8.1929 | 0.003763 | 9.85e-16 |
 
 ## Track interior cancellation on the original 20 probes
 
@@ -76,6 +88,18 @@ Keep the physical locations selected by plain, recheck enclosure and clearance a
 | ogive-2.4-efie | 1 | 256 | 0.7911 | 0.853 | 15 | 0.034043 | 0.056267 | 0.014111 | 2.583e-06 |
 | ogive-2.4-chief | 1 | 256 | 0.7911 | 0.853 | 15 | 0.0025484 | 0.005017 | 0.0014483 | 7.707e-05 |
 | ogive-2.4-fine | 1 | 384 | 0.6097 | 1.201 | 15 | 0.0042039 | 0.0046539 | 0.0014233 | 9.274e-15 |
+| rocket-3-plain | 1 | 320 | 0.6410 | 1.895 | 1 | 0.10857 | 0.10857 | 0.010334 | 5.042e-06 |
+| rocket-3-restore | 1 | 360 | 0.3989 | 1.898 | 1 | 0.10855 | 0.10855 | 0.010324 | 5.05e-06 |
+| rocket-3-long | 1 | 1096 | 0.2559 | 1.896 | 1 | 0.10959 | 0.10959 | 0.01032 | 5.415e-06 |
+| rocket-3-wide | 1 | 1256 | 0.2880 | 1.903 | 1 | 0.10735 | 0.10735 | 0.010325 | 4.62e-06 |
+| rocket-3-thin | 1 | 320 | 0.6410 | 1.895 | 1 | 0.08238 | 0.08238 | 0.012575 | 6.089e-06 |
+| rocket-3-medium | 1 | 320 | 0.6410 | 1.895 | 1 | 0.11949 | 0.11949 | 0.011502 | 4.545e-06 |
+| rocket-4-plain | 1 | 304 | 0.8362 | 1.037 | 3 | 0.23878 | 0.23878 | 0.016039 | 6.338e-06 |
+| rocket-4-restore | 1 | 352 | 0.3991 | 1.037 | 3 | 0.23859 | 0.23859 | 0.016033 | 6.51e-06 |
+| rocket-4-long | 1 | 1080 | 0.2609 | 1.037 | 3 | 0.23942 | 0.23942 | 0.01604 | 6.556e-06 |
+| rocket-4-wide | 1 | 1184 | 0.2974 | 1.037 | 3 | 0.2354 | 0.2354 | 0.015938 | 6.062e-06 |
+| rocket-4-thin | 1 | 304 | 0.8362 | 1.037 | 3 | 0.21172 | 0.21172 | 0.017973 | 7.726e-06 |
+| rocket-4-medium | 1 | 304 | 0.8362 | 1.037 | 3 | 0.19951 | 0.19951 | 0.013832 | 4.758e-06 |
 
 ## Alerts and refusals
 
@@ -83,6 +107,12 @@ Keep the physical locations selected by plain, recheck enclosure and clearance a
 * cone-2.4-chief — The unconstrained field is sensitive to interior modes. Check CHIEF sensitivity, refine or compare with the combined field
 * ogive-2.4-efie — Pure EFIE on a closed conductor can excite spurious interior resonances
 * ogive-2.4-chief — Projected current residual exceeds 5e-5. Tighten the rank tolerance
+* rocket-4-plain — Exterior fields fail to cancel inside the body (maximum 0.239 times the incident field). Check mesh resolution, resonances and material interfaces
+* rocket-4-restore — Exterior fields fail to cancel inside the body (maximum 0.239 times the incident field). Check mesh resolution, resonances and material interfaces
+* rocket-4-long — Exterior fields fail to cancel inside the body (maximum 0.239 times the incident field). Check mesh resolution, resonances and material interfaces
+* rocket-4-wide — Exterior fields fail to cancel inside the body (maximum 0.235 times the incident field). Check mesh resolution, resonances and material interfaces
+* rocket-4-thin — Exterior fields fail to cancel inside the body (maximum 0.212 times the incident field). Check mesh resolution, resonances and material interfaces
+* rocket-4-medium — Exterior fields fail to cancel inside the body (maximum 0.2 times the incident field). Check mesh resolution, resonances and material interfaces
 
 ## Repeat in tools/FULL_WAVE
 
@@ -114,5 +144,19 @@ export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
   python -m checks.tip_trial ogive chief --ghz 2.4 || exit
   python -m checks.tip_trial ogive fine --ghz 2.4 || exit
 ) >results/tip_controls.jsonl
-python -m checks.tip_report --collect results/tip_controls.jsonl
+(
+  python -m checks.tip_trial rocket plain --ghz 3 || exit
+  python -m checks.tip_trial rocket restore --ghz 3 || exit
+  python -m checks.tip_trial rocket long --ghz 3 || exit
+  python -m checks.tip_trial rocket wide --ghz 3 || exit
+  python -m checks.tip_trial rocket thin --ghz 3 || exit
+  python -m checks.tip_trial rocket medium --ghz 3 || exit
+  python -m checks.tip_trial rocket plain --ghz 4 || exit
+  python -m checks.tip_trial rocket restore --ghz 4 || exit
+  python -m checks.tip_trial rocket long --ghz 4 || exit
+  python -m checks.tip_trial rocket wide --ghz 4 || exit
+  python -m checks.tip_trial rocket thin --ghz 4 || exit
+  python -m checks.tip_trial rocket medium --ghz 4 || exit
+) >results/tip_rocket.jsonl
+python -m checks.tip_report --collect results/tip_controls.jsonl results/tip_rocket.jsonl
 ~~~

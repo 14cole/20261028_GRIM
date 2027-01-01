@@ -4669,3 +4669,15 @@ layers and thickness subdivisions with independent controls. This
 is not yet a large-mesh solver. The Windows run for `6f5adcd`
 passed both suites, the resource checks and the two reproducible
 builds. Next archive the finned rocket tip sensitivity.
+
+## Keep the tip grade optional
+
+Archived all twelve 3 and 4 GHz rocket trials in TIPS. The longer
+zone reduced the worst 3 GHz weak discrepancy from 5.746 to 5.122 dB
+against the tighter control. Neither was sufficient. At 4 GHz
+increasing the magnetic share to 0.12 reduced the interior maximum
+but introduced twelve weak discrepancies over 3 dB. Do not tune on
+the cancellation probes alone. `python -m checks.tip_report results/tip_controls.jsonl results/tip_rocket.jsonl`
+rescored the retained amplitudes and the catalog passed. Next run
+the scaled external comparison and add the finer physical termination
+to the layer report.

@@ -103,6 +103,15 @@ setting the triangle remesher uses the shorter sector-local cap
 0.14 h + 0.21 d. The [tip experiment](results/TIPS.md) varies
 these sizes without the added fit motion limit.
 
+On the 100 inch finned body at 3 GHz the longer cap cut six weak
+misses against the tighter control to four. The worst was still
+5.122 dB. At 4 GHz the maximum through the floor decreased from
+0.844 to 0.674 dB. Changing the magnetic share from 0.03 to 0.12
+reduced the 4 GHz interior maximum from 0.239 to 0.200 of incident,
+but the worst weak disagreement rose from 2.829 to 8.193 dB.
+Keep the small magnetic share and offer the longer cap as an
+option. These trials do not establish truth on a finned body.
+
 After topology repair, compare each retained boundary separately
 against the final discretization. A missing boundary stops the run.
 Compute point-to-triangle distances for centers, vertices and edge

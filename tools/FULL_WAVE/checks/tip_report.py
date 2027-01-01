@@ -64,7 +64,9 @@ def write(files,store):
         'Time covers both GHOST resolutions or one remesh and solve with diagnostics. '
         'The prototype also records local element sizes. MiB is process peak resident '
         'memory. The cone and ogive controls overlapped a low-priority single-worker '
-        'Bempp check, including compilation. Compare actual fields separately from '
+        'Bempp check, including compilation. Rocket tests overlapped low-priority '
+        'one-worker geometry plans, regression checks, a frozen-sector replay and '
+        'short prismatic element trials. Compare actual fields separately from '
         'cancellation inside the body.','',
         '## Test design','',
         'Use a 61 mm radius cylinder extending down to −300 mm with a 310 mm straight '
