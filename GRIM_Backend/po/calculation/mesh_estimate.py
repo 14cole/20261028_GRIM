@@ -49,7 +49,7 @@ LIMITS = ("Near the nose and tail of a pointed body the real return can be 5 to 
 LIMITS_WITH_GHOST = ("GHOST solves the round body, and physical optics what the fins and wings add. "
                      "Single looks near the nose can still be about 5 dB off.")
 # In full wave.
-LIMITS_FULL_WAVE = ("On rockets with wings and fins 98 of 100 looks came out within 3 dB of other full-wave "
+LIMITS_FULL_WAVE = ("On rockets with wings and fins 99 of 100 looks came out within 3 dB of other full-wave "
                     "solutions.")
 # And of a body that is coated in part.
 LIMITS_IN_PART = ("Within 10 degrees of a coated nose with bare metal behind it, the real return can "

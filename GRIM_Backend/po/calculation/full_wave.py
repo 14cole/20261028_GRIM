@@ -31,6 +31,12 @@ _SIDE, _FINE, _FEW, _LEAST = 0.22, 0.11, 12000, 2000
 # How far the triangles may leave the skin of the mesh, per side, and the turn that makes an edge.
 _ALLOW, _SHARP_DEG = 0.03, 22.0
 _ROUNDS = 6
+# The currents peak at edges that turn outward by more than this, and at tips and corners, where the angles
+# fall short of a full turn by more than the second number. The sides of a round body drawn with nine or more
+# turn by less.
+_CUT_DEG, _TIP = 42.0, 0.5
+# The triangles there are cut at this part of their height, but no side below the second, per wanted side.
+_CUT, _SHORTEST = 0.33, 0.15
 # The share of the magnetic field equation on bare metal. The electric one alone has false resonances
 # of the closed body, at single frequencies.
 _SHARE = 0.05
@@ -47,8 +53,9 @@ _MEET = 1e-5
 _ALIKE = 0.95
 # So many looks at once, and triangles whose rows are filled at once.
 _LOOKS, _ROWS = 256, 48
-# Triangles for each square of a side on the skin, and for each side along a sharp edge, about.
-_ON_SKIN, _AT_EDGES = 2.6, 10.0
+# Triangles for each square of a side on the skin, and for each side along a sharp edge, about: before they are
+# cut there, which the side goes by, and after it.
+_ON_SKIN, _AT_EDGES, _AT_CUT_EDGES = 2.6, 10.0, 20.0
 # Seconds until the process has started and has its triangles, about.
 _START = 5.0
 # What the process needs besides the matrix and the looks.
@@ -173,8 +180,8 @@ def _refuse_crossing(shape, cancel_check):
 
 
 def even(skin, side, stop=None):
-    """The same skin in even triangles with sides of about this length, as a ``Skin``. ``stop`` is a
-    ``ctypes.c_int`` that ends it when it is set to 1. ValueError if solids are too near for them."""
+    """The same skin in even triangles with sides of about this length, finer at sharp edges, as a ``Skin``.
+    ``stop`` is a ``ctypes.c_int`` that ends it when it is set to 1. ValueError if solids are too near."""
     library = _library()
     stop = ctypes.c_int(0) if stop is None else stop
     # An edge stays where the solid or what covers it changes, too.
@@ -199,7 +206,60 @@ def even(skin, side, stop=None):
     part, coat = np.divmod(number, int(skin.coat.max()) + 1)
     if _touches(found := Skin(points, faces, part, coat), 2.0 * _ALLOW * side):
         raise _joined_needed()
-    return found
+    return _finer_at_edges(found, _SHORTEST * side)
+
+
+def _finer_at_edges(skin, shortest):
+    """The skin with a first row of low triangles along its sharp edges that turn outward and around its tips
+    and corners. It keeps its shape. Sides below ``shortest`` stay whole."""
+    points, faces, corner = skin.points, skin.faces, skin.triangles
+    way = np.roll(corner, -1, axis=1) - corner              # from each corner to the next one
+    normal = np.cross(way[:, 0], way[:, 1])
+    normal /= np.linalg.norm(normal, axis=1)[:, None]
+    way /= np.linalg.norm(way, axis=2)[..., None]
+    angle = np.arccos(np.clip(-(way * np.roll(way, 1, axis=1)).sum(axis=2), -1.0, 1.0))
+    tip = 2.0 * math.pi - np.bincount(faces.ravel(), angle.ravel(), len(points)) > _TIP
+    # The sides: their ends, the number of the one across from each corner, and the two corners across from it.
+    begin, end = np.roll(faces, -1, axis=1).ravel(), np.roll(faces, 1, axis=1).ravel()
+    _, first, number = np.unique(np.minimum(begin, end).astype(np.int64) * len(points) + np.maximum(begin, end),
+                                 return_index=True, return_inverse=True)
+    begin, end, across = begin[first], end[first], np.argsort(number.ravel(), kind="stable").reshape(-1, 2)
+    one, other = normal[across // 3].swapaxes(0, 1)
+    edge = (one * other).sum(axis=1) < math.cos(math.radians(_CUT_DEG))
+    outward = edge & (((points[faces.ravel()[across[:, 1]]] - points[begin]) * one).sum(axis=1) < 0.0)
+    at_edge = np.zeros(len(points), bool)
+    at_edge[begin[outward]] = at_edge[end[outward]] = True
+    # Those that leave a tip are cut near it, even along an edge, and others where they leave an edge.
+    from_tip = tip[begin] | tip[end]
+    from_begin, from_end = np.where(from_tip, (tip[begin], tip[end]), (at_edge[begin], at_edge[end]) & ~edge)
+    cut = (from_begin | from_end) & (np.linalg.norm(points[begin] - points[end], axis=1) > shortest)
+    begin, end = points[begin[cut]], points[end[cut]]
+    at = np.where(from_begin & from_end, 0.5, np.where(from_begin, _CUT, 1.0 - _CUT))[cut, None]
+    new = np.full(len(cut), -1, np.int32)
+    new[cut] = np.arange(len(points), len(points) + len(begin))
+    return _divided(skin._replace(points=np.concatenate([points, begin + at * (end - begin)])),
+                    new[number].reshape(-1, 3))
+
+
+# Into what a triangle is divided, by its corners 0 to 2 and the new points 3 to 5 across from them: with no
+# side cut, only the one across from 0, all but that one, with either diagonal of the rest, and all.
+_PIECES = (((0, 1, 2),), ((0, 1, 3), (0, 3, 2)), ((0, 5, 4), (5, 1, 4), (1, 2, 4)),
+           ((0, 5, 4), (5, 1, 2), (5, 2, 4)), ((0, 5, 4), (1, 3, 5), (2, 4, 3), (3, 4, 5)))
+
+
+def _divided(skin, new):
+    """The skin with some sides cut: ``new`` numbers the point on the side across from each corner, or is -1."""
+    count = (new >= 0).sum(axis=1)
+    turn = ((new < 0) == (count == 2)[:, None]).argmax(axis=1)[:, None] + np.arange(3)
+    corner = np.hstack([np.take_along_axis(each, turn % 3, axis=1) for each in (skin.faces, new)])
+    place = skin.points[corner]
+    longer = np.linalg.norm(place[:, 1] - place[:, 4], axis=1) > np.linalg.norm(place[:, 2] - place[:, 5], axis=1)
+    kind = count + ((count == 3) | (count == 2) & longer)
+    old = [np.repeat(np.flatnonzero(kind == each), len(pieces)) for each, pieces in enumerate(_PIECES)]
+    faces = [corner[kind == each][:, pieces].reshape(-1, 3) for each, pieces in enumerate(_PIECES)]
+    old = np.concatenate(old)
+    order = np.argsort(old, kind="stable")          # neighbors stay together
+    return skin._replace(faces=np.concatenate(faces)[order], part=skin.part[old[order]], coat=skin.coat[old[order]])
 
 
 def _touches(skin, reach):
@@ -354,19 +414,19 @@ class Size(NamedTuple):
 
     @classmethod
     def of(cls, shape, coated=0.0):
-        return cls(float(shape.area.sum()),
-                   float(np.linalg.norm(shape.edges[:, 0] - shape.edges[:, 1], axis=1).sum()), coated)
+        ends = shape.edges[shape.edge_angle > math.pi + math.radians(_CUT_DEG)]
+        return cls(float(shape.area.sum()), float(np.linalg.norm(ends[:, 0] - ends[:, 1], axis=1).sum()), coated)
 
     def side(self, frequency_ghz, finer=1.0, scale=1.0):
         """The side of the triangles, in meters. ``finer`` is as from ``finer_for``, ``scale`` the unit of
         the mesh."""
         wave = C0 / (frequency_ghz * 1e9)
-        count = 1.5 * self._triangles(_SIDE * wave / scale)
+        count = 1.5 * self._triangles(_SIDE * wave / scale, _AT_EDGES)
         return wave * min(_SIDE * max(_FINE / _SIDE, math.sqrt(count / _FEW)),
                           _SIDE * math.sqrt(count / _LEAST), _SIDE / finer)
 
-    def _triangles(self, side):
-        return _ON_SKIN * self.area / side ** 2 + _AT_EDGES * self.edges / side
+    def _triangles(self, side, at_edges=_AT_CUT_EDGES):
+        return _ON_SKIN * self.area / side ** 2 + at_edges * self.edges / side
 
     def triangles(self, side):
         """How many there are with this side, in units of the mesh."""
