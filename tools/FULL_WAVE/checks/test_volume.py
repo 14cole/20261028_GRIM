@@ -76,6 +76,41 @@ class Volume(unittest.TestCase):
                      options=opts,progress=None)
         np.testing.assert_allclose(divided.field, full.field, atol=2.e-12)
 
+    def test_identical_array_laws(self):
+        t, labels, spec = divided_box()
+        names = ('a','b','cut')
+        args = dict(frequencies=[.5],azimuths=[8.,71.],options=dict(volume_cells=7),
+                    transmitter=(41.,29.),progress=None)
+        diag = np.array([2.-.05j,2.3,1.8])
+        z = dict(diagonal=diag)
+        linear = dict(axis='x',at_m=np.array([-.2,.2]),values=np.array([1.9,2.3]))
+        for left,right in [(z,dict(diagonal=diag.copy())),(z,dict(tensor=np.diag(diag))),
+                           (2.,dict(diagonal=np.full(3,2.))),
+                           (linear,dict(axis='x',at_m=[-.2,.2],values=[1.9,2.3]))]:
+            media = dict(left=dict(eps=left),right=dict(eps=right))
+            if left is not z:
+                media['right']['mu'] = 1.
+            divided = solve((t,labels,names),blocks=dict(zip(names,spec)),materials=media,**args)
+            full = solve(t[:-2],blocks={'*':spec[0]},materials={'left':media['left']},**args)
+            np.testing.assert_array_equal(divided.field,full.field)
+            self.assertEqual(divided.diagnostics[0]['alerts'],full.diagnostics[0]['alerts'])
+
+    def test_grid_coordinates(self):
+        p = np.array([[.02,0.,0.]])
+        with TemporaryDirectory() as tmp:
+            fn = Path(tmp)/'bad.npz'
+            for bad in (np.array([-1.,1.j]),['-1','1'],[0.,True]):
+                with self.assertRaisesRegex(ValueError,'coordinates'):
+                    properties(dict(axis='x',at_m=bad,values=[2.,3.]),p,.7,tmp,'eps')
+            for bad in (np.array([-1.,1.j]),['-1','1'],[False,True]):
+                np.savez(fn,x_m=bad,y_m=[-.1,.1],z_m=[-.1,.1],eps=np.ones((2,2,2)))
+                with self.assertRaisesRegex(ValueError,'coordinates'):
+                    properties(dict(grid=fn.name),p,.7,tmp,'eps')
+            np.savez(fn,x_m=[-.1,.1],y_m=[-.1,.1],z_m=[-.1,.1],
+                     eps=np.full((2,2,2),'2.5'))
+            with self.assertRaisesRegex(ValueError,'numeric'):
+                properties(dict(grid=fn.name),p,.7,tmp,'eps')
+
     def test_refuse(self):
         for spec in [{'diagonal':[1.,1.,[2.,.2]]}, {'diagonal':[1.,-1.,2.]},
                      {'tensor':[[2.,1.,0.],[0.,2.,0.],[0.,0.,3.]]}, 20., {'axis':'x'}]:

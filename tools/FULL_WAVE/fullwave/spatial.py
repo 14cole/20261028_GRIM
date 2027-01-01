@@ -9,21 +9,73 @@ from scipy.interpolate import RegularGridInterpolator
 from .materials import value
 
 
+def _sequence(data,n):
+    return ((isinstance(data,(list,tuple)) or isinstance(data,np.ndarray) and data.ndim>0)
+            and len(data)==n)
+
+
 def _constant(spec):
     if isinstance(spec,dict) and set(spec)=={'diagonal'}:
         data = spec['diagonal']
-        if not isinstance(data,(list,tuple,np.ndarray)) or len(data)!=3:
+        if not _sequence(data,3):
             raise ValueError("Use three principal values for a diagonal tensor")
         return np.diag([value(x) for x in data])
     if isinstance(spec,dict) and set(spec)=={'tensor'}:
         data = spec['tensor']
-        if not isinstance(data,(list,tuple,np.ndarray)) or len(data)!=3 or any(
-                not isinstance(row,(list,tuple,np.ndarray)) or len(row)!=3 for row in data):
+        if not _sequence(data,3) or not all(_sequence(row,3) for row in data):
             raise ValueError("Use three rows of three entries for a material tensor")
         return np.array([[value(x) for x in row] for row in data])
     if isinstance(spec,dict):
         raise ValueError("A spatial property needs diagonal, tensor, grid or axis, at_m and values")
     return value(spec)*np.eye(3)
+
+
+def _coordinates(x):
+    a = np.asarray(x)
+    if (a.ndim!=1 or a.dtype.kind not in 'iuf' or
+            isinstance(x,(tuple,list)) and any(isinstance(v,(bool,np.bool_)) for v in x)):
+        raise ValueError("Supply real numeric property coordinates in meters")
+    return np.asarray(a,float)
+
+
+def _gradient(spec):
+    if not isinstance(spec['axis'],str) or spec['axis'] not in ('x','y','z'):
+        raise ValueError("Material gradient axis must be x, y or z")
+    x = _coordinates(spec['at_m'])
+    if len(x)<2 or not np.isfinite(x).all() or not np.all(np.diff(x)>0):
+        raise ValueError("Specify at least two strictly increasing property coordinates in meters")
+    values = spec['values']
+    if not _sequence(values,len(x)):
+        raise ValueError("Supply a material value for each gradient coordinate")
+    return x,np.array([_constant(v) for v in values])
+
+
+def medium_key(spec):
+    """An exact channel-by-channel comparison, including implicit vacuum properties.
+
+    An equal internal cut otherwise affects which interface supplies a
+    volume cell's normal. Do not infer equality from a few sample points.
+    Different grid paths or different callable objects remain distinct.
+    """
+    if not isinstance(spec,dict) or not spec:
+        raise ValueError("Specify volume properties in a dictionary")
+    if set(spec)=={'table'}:
+        return ('table',str(Path(spec['table'])))
+    if set(spec)-{'eps','mu'}:
+        raise ValueError("Volume properties must use eps, mu, or a bulk table")
+
+    def law(v):
+        if callable(v):
+            return ('callable',id(v))
+        if isinstance(v,dict):
+            if set(v)=={'grid'}:
+                return ('grid',str(Path(v['grid'])))
+            if set(v)=={'axis','at_m','values'}:
+                x,y = _gradient(v)
+                return ('gradient',v['axis'],tuple(x),tuple(y.ravel()))
+        return ('constant',tuple(_constant(v).ravel()))
+
+    return tuple(law(spec.get(key,1.)) for key in ('eps','mu'))
 
 
 def _interpolator(axes,values,indices,key):
@@ -50,18 +102,16 @@ def sampler(spec,ghz,root,key):
         def evaluate(p):
             return spec(p.copy(),float(ghz))
     elif isinstance(spec,dict) and set(spec)=={'axis','at_m','values'}:
-        if spec['axis'] not in ('x','y','z'):
-            raise ValueError("Material gradient axis must be x, y or z")
-        x = np.asarray(spec['at_m'],float)
-        if x.ndim!=1 or len(x)<2:
-            raise ValueError("Specify at least two property coordinates in meters")
-        data = np.array([_constant(v) for v in spec['values']])
+        x,data = _gradient(spec)
         evaluate = _interpolator((x,),data,['xyz'.index(spec['axis'])],key)
     elif isinstance(spec,dict) and set(spec)=={'grid'}:
         try:
             with np.load(Path(root)/spec['grid'],allow_pickle=False) as grid:
-                axes = tuple(np.asarray(grid[name],float) for name in ('x_m','y_m','z_m'))
-                evaluate = _interpolator(axes,np.asarray(grid[key],complex),[0,1,2],key)
+                axes = tuple(_coordinates(grid[name]) for name in ('x_m','y_m','z_m'))
+                values = grid[key]
+                if values.dtype.kind not in 'iufc' or not np.isfinite(values).all():
+                    raise ValueError(f"Supply finite numeric grid data for {key}")
+                evaluate = _interpolator(axes,np.asarray(values,complex),[0,1,2],key)
         except (KeyError,TypeError) as exc:
             raise ValueError(f"Expected an NPZ grid with x_m, y_m, z_m and {key}") from exc
     else:

@@ -387,6 +387,13 @@ of shape `(3,3)`. Cover the occupied cell centers. In Python a callable
 per point. A high-contrast or unresolved model can be refused. Inspect
 the field changes before using the extrapolated amplitude.
 
+Use real numeric coordinates and finite numeric arrays for spatial
+grids. Equivalent constant scalar, diagonal and full tensors cancel
+across a redundant internal boundary. Linear gradients must agree
+in axis, breakpoints and all entries. For a cut through one medium,
+use the same material name wherever possible. Separate grid files,
+tables or Python functions need not be recognized as identical.
+
 A bulk medium can also touch or surround a closed PEC. Use a named
 metal interface with `minus` set to `pec` and `plus` set to the adjacent
 medium, or use a layer stack. This selects an experimental coupled

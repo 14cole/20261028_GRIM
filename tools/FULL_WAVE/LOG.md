@@ -4539,3 +4539,17 @@ the entire 4 GHz sector with the original stored operator. Windows
 run 53095220158 passed the new interruption test at `301efd7`.
 Next inspect preflight guard coverage and the material inputs of the
 regional and volume solvers while the default aircraft solves finish.
+
+## Remove equivalent tensor cuts before choosing cell normals
+
+An array comparison could fail when two volume media used NumPy
+inputs. A redundant region with an explicit unit permeability
+could also change the normal selected by a boundary cell. Compare
+normalized tensors, gradients and defaults exactly at the law
+level. Preserve distinct file and callable identities. Reject
+complex, boolean and text coordinates before conversion. The 28
+tests in `checks.test_volume`, `checks.test_trace_law`,
+`checks.test_input` and `checks.test_checkpoint` passed, including
+bitwise-identical complex fields with and without a subdivision.
+The eight volume tests also passed after simplifying array checks.
+Next check table coverage in advance of multi-frequency runs.

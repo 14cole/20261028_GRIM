@@ -16,7 +16,7 @@ from scipy.sparse.linalg import LinearOperator, gmres
 
 from .files import frame, Result
 from .materials import C0, bulk
-from .spatial import sampler
+from .spatial import sampler,medium_key
 from .native import project
 from .regions import incidence_sign, prepare_regions, sides
 from .topology import check, normals, norm, signed_volume
@@ -420,14 +420,11 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
         if pair==('pec','pec'):
             raise ValueError("An interface inside the conductor is not an exposed surface")
     representative = {'air':'air','pec':'pec'}
-    distinct = {}
+    distinct,seen = {},{}
     for name,spec in materials.items():
-        if not isinstance(spec,dict):
-            raise ValueError("Specify volume properties in a dictionary")
-        match = next((key for key,item in distinct.items() if item==spec),None)
-        if match is None:
+        representative[name] = seen.setdefault(medium_key(spec),name)
+        if representative[name]==name:
             distinct[name] = spec
-        representative[name] = name if match is None else match
     pairs = [(representative[a],representative[b]) for a,b in pairs]
     keep = np.array([a!=b or 'sheet' in s for (a,b),s in zip(pairs,specs)])[labels]
     if not keep.any():

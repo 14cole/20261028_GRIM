@@ -998,6 +998,15 @@ Toeplitz embedding at least 2n−1 along each axis and retain only the
 occupied targets. The FFT avoids periodic images. Check the convolution
 against a direct sum independently of the Krylov solve.
 
+Before evaluating fractions, compare constant material tensors entry by
+entry, including the identity when a property is omitted. Compare
+linear laws by axis, all coordinates and all tensor values. Remove
+interfaces with identical laws, preserving current sheets. This also
+avoids changing the closest normal when a single region is subdivided.
+For file and function laws require the same path or callable identity.
+The [split-box tests](checks/test_volume.py) compare both forms of the
+geometry, including NumPy and JSON descriptions.
+
 Four samples per transverse axis and integrated column lengths estimate
 material fractions. At an interface use the closest triangle normal n
 for a local planar laminate. For either relative constitutive tensor B
