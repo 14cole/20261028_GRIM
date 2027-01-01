@@ -90,6 +90,7 @@ GROUPS = [
         'SCATTER':'Current specialization, signed destinations and reciprocal square roots',
         'SELECTION':'Restricting current maps and finding active triangles before integration',
         'ORBITS':'Shared worker dispatch and direct writes to all symmetry sectors',
+        'TWINS':'Reusing nonlocal electric current tests with signed magnetic source maps',
         'PROJECTIONS':'Symmetry projection, sparse maps and gathers',
         'SHARED':'Dispatch through the SciPy BLAS worker pool',
         'POOL':'Cyclic residual and interior products plus mesh floor sensitivity',

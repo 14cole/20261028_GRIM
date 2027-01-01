@@ -4206,3 +4206,23 @@ on every generated mesh and `Options.settings` on each mode.
 The twin gave two tips, the truncation none and all others one.
 The full comparison is queued. The 4 GHz external scale 0.95
 test is running in a separate process.
+
+## Reuse nonlocal test rows of a two-current skin
+
+For identical electric and magnetic maps and equal electric and
+magnetic kernel factors, a magnetic test row is the electric
+test with the source types exchanged and one sign flipped.
+Keep every row sharing a triangle with any requested source.
+Supply any missing partners for sources cut by a strip boundary.
+Alter only the signed gather maps. Preserve the same two-current
+operator, independent verification rows and local impedance terms.
+
+`python -m unittest checks.test_twins -v` passed three tests,
+including a nonuniform wall, random missing twins and rejection
+of unequal metrics and changed maps. A tiny native smoke on the
+skew brick also reproduced every stored entry, including the
+diagonal. The queued `checks.twin_trial` measures each variant
+at full panel size, with `checks.twin_report` checking all sectors.
+Windows runs 53088299605 and 53088815749 passed for ec229a4
+and a523431. Catalog passed. Next check the cost of sharing
+compression across parity sectors and the 4 GHz baseline cut.
