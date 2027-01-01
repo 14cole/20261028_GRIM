@@ -98,6 +98,8 @@ def write(collect):
             n[1+int(row['weak'])] += (abs(float(row['signed_dB']))>3.)
     lines = ['# Tetrahedral fields with an exterior boundary integral','',
         f'Linux x64 on {cpu}. Four-core quota with four native and BLAS workers. '
+        'Brief lower-priority unit tests, a small assembly experiment and report '
+        'generation shared the host during parts of the benchmarks. '
         'Compare the [tetrahedral driver](../checks/edge_fem.py) and the released FFT '
         'volume solver on the [same spatial tensor laws](TENSORS.md), spherical '
         'radius 0.1 m and center (0.037, −0.083, 0.024) m. Integrate a separate pair '

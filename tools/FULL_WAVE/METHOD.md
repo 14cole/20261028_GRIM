@@ -1143,6 +1143,29 @@ surface result should be transposes in the polarization indices.
 reciprocity, transparent air, changes of cell orientation and convergence
 toward the Bessel solution. These tests keep the imposed media passive.
 
+The [equal-threshold runs](results/FEM.md) use a Linux x64 EPYC
+9V74 and four workers. For the high-contrast bistatic problem the
+ordinary Cartesian solver met the band and weak limits in 6.039 s
+at 173.2 MiB. The fastest tetrahedral result meeting the band limit
+took 7.953 s at 131.2 MiB. Including the weak channels required
+127.742 s at 1,343.3 MiB for that method. Both of these tetrahedral
+runs use the known volume of the sphere, two consecutive levels
+and the polarization reaction. For ordinary air the contrast load
+and polarization field vanish exactly. For the coordinate transform
+of air both approaches leave a measurable numerical field, even
+though the exact result is zero. See the individual leakage columns.
+
+Keep the Cartesian scheme in the standalone tool. The tetrahedral
+comparison has favorable storage on the smaller grids and is useful
+for verification. It needs a volume-fitted mesher, and the rapid
+increase in sparse fill makes the finer grids expensive. To separate
+the cost of the equations from sparse elimination, `checks.fronts`
+also partitions cells by centroid and passes dense corrections
+through the remaining shared edges. For block G with coupling C to
+the active edges, store G⁻¹ C, contribute −Cᵀ G⁻¹ C and recover
+interior loads in both tree orders. This assumes reciprocal material
+tensors and uses pivoting only inside each eliminated set.
+
 ### Coupled conductor and variable volume
 
 For a PEC in or near an inhomogeneous medium solve for surface J

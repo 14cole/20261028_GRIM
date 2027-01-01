@@ -4457,3 +4457,18 @@ contents, air and bistatic volume verification. Bundle and catalog
 passed. Next inspect the completed tetrahedral runs together with
 the Cartesian comparisons. Include the restart smoke in the final
 Windows check.
+
+## Compare full finite elements with Cartesian volume currents
+
+Generated [FEM.md](results/FEM.md) using `python -m checks.fem_report
+--collect` and replayed it. The Cartesian solver reached the common
+band and weak targets faster on the four non-air comparisons. The
+tetrahedral experiment needed less memory on some two-level fits
+and had good complex accuracy after extrapolation. On the smooth
+high-contrast case, admitting weaker channels increased its fastest
+qualifying time from 7.953 to 127.742 s. Full cost, memory and
+leakage are in the report. Keep the experiment as a second
+discretization. Separator timings will follow. Windows passed at
+`16e07db` and `94b72c6`. The twelve PRIME aircraft verification
+plans are running. Next audit their maximum memory demand and
+attack cancellation and restart with larger cases.
