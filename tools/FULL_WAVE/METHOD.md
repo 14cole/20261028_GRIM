@@ -900,6 +900,52 @@ necessary link. Orient the closed portion separately from the free
 panels, including after remeshing. Refuse isolated patches that
 cannot represent the required currents.
 
+### At small electrical size
+
+[Low-frequency comparisons](results/LONG_WAVE.md) use a sphere
+with a deliberately coarse surface, fixed incidence and four
+receive channels at 168 directions. At k₀a = 0.00051 all four
+ordinary formulations on the public mesh met the 1 dB goal
+through the floor. The opaque impedance missed a weaker sample
+by 6.8882 dB. The public interface warned about current conditioning.
+These data do not warrant extending the ordinary solve toward DC.
+
+Let D map current coefficients to integrated triangle divergences.
+For ordinary electric fluxes each column is an edge of a graph
+whose nodes are the triangles. Select a spanning tree per connected
+component. For each omitted edge, return along the tree path to
+give one column of L. The remaining coordinate columns form P.
+This gives DL = 0 without a tolerance decision. Constructing cycles
+in the graph includes large loops around holes.
+
+For reference length h and δ = k₀h, write the PEC electric equation
+in free space as Z = δV + S/δ. V contains the vector potential and
+S the tested charge term. Both retain the actual radiating Green
+function. Compute balanced sums V + S and V − S at the same k₀ by
+changing only integration prefactors. Split their sum and difference
+before any inverse electrical scale is applied. With U = [L, δP],
+the stabilized system is
+
+~~~text
+(Uᵀ Z U / δ) y = Uᵀ b / δ,      J = U y,
+Uᵀ Z U / δ = Uᵀ V U + diag(0, Pᵀ S P).
+~~~
+
+Both scalar potential factors vanish against L. The constant term
+in the plane wave also has zero integral against each loop, by
+integration by parts of a linear potential. Evaluate the remainder
+using `expm1` before dividing by δ. Use the same scaled projection
+for radiation, restoring δ in the bilinear reaction.
+
+On a fixed 480-current sphere at k₀a = 2e−8 the ordinary electric
+system had reciprocal condition estimate 4.67e−21 and missed by
+67.54 dB. Projecting **after** the large terms were assembled
+still gave a 31.685 dB error despite a residual of 2.85e−14.
+Separating the potentials gave 0.300 dB through the floor and
+0.308 dB below. The same coarse 120-current trial remained
+over 1 dB through much of the cut. Stable coordinates cannot
+remove faceting error.
+
 ### Graded and directional surface laws
 
 Let U have two rows, a unit tangent and its cross product with n

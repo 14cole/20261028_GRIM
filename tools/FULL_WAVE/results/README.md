@@ -70,6 +70,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Variable anisotropic media with known exterior fields](TENSORS.md) — Interior coordinate transformations with known external scattering.
 * [Spatially varying magnetic and dielectric spheres with clipped cell geometry](FLUX_FIELDS.md) — Repeat transformed dielectric and magnetic tensor tests with clipped cell geometry.
 * [Translating a narrow band through a fixed grid](MOVED.md) — Shifting the same narrow band relative to two volume grids.
+* [Low-frequency surface currents](LONG_WAVE.md) — Charge cancellation and conditioning at small electrical sizes.
 * [Volume polarization iteration](KRYLOV.md) — Volume iteration, memory use and short recurrences.
 * [Volume time forecast](VOLUME_TIME.md) — Forecasting iteration counts before allocating the volume grid.
 * [Stress tests of volume recurrences](RECURRENCE.md) — High contrast and near cancellation in volume iteration.

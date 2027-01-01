@@ -75,6 +75,7 @@ GROUPS = [
         'TENSORS':'Interior coordinate transformations with known external scattering',
         'FLUX_FIELDS':'Repeat transformed dielectric and magnetic tensor tests with clipped cell geometry',
         'MOVED':'Shifting the same narrow band relative to two volume grids',
+        'LONG_WAVE':'Charge cancellation and conditioning at small electrical sizes',
         'KRYLOV':'Volume iteration, memory use and short recurrences',
         'VOLUME_TIME':'Forecasting iteration counts before allocating the volume grid',
         'RECURRENCE':'High contrast and near cancellation in volume iteration',

@@ -6265,3 +6265,19 @@ the memory guard and a dual cube at breakdown. Catalog, audit
 and bundle passed. Full Linux repeat in progress. Next score
 the automatic high-contrast case on all samples and compare
 the independently assembled operators.
+
+## Revisit the lower electrical-size guard
+
+`python -m checks.loop_report` rescored 16 public runs near
+the guard and 56 fixed-mesh runs extending far below it. On the
+480-current polyhedron at k₀a = 2e−8 the electric equation missed
+by 67.54 dB. Simply projecting the assembled matrix into a scaled
+loop and tree basis still missed by 31.685 dB. Splitting the
+potentials before scaling and using expm1 on loop excitation
+and radiation kept the maximum below 0.300 dB through the
+floor and 0.309 dB below. Keep the ordinary limits on impedance
+and transmission. The loaded sphere missed a weak sample by
+6.8882 dB near the present guard. See `results/LONG_WAVE.md`
+for grids, timing and memory. Next integrate the stable dense
+electric solve with budget and residual guards and challenge
+its topology on open or joined metal surfaces.
