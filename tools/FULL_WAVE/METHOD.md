@@ -119,6 +119,20 @@ one-way center test missed completely. This criterion measures the
 size of a path change in air. It has no dependence on loss, local
 refractive index or individual near-null conditioning.
 
+If `geometry_tolerance` is set, let D be its value divided by
+the highest free-space wavenumber sharing this mesh. Retain both
+ends of sampled displacements greater than 0.8 D. Downsample
+candidate positions to at most 65,536 after removing duplicates.
+If any distance exceeds D, make a new mesh from the same prepared
+input. In retry j starting at zero, also limit the target at distance
+d from the nearest retained site to 0.42 h 2⁻ʲ + 0.34 d. Limit the
+surface fit motion there to 0.13 D + 0.025 d. Keep the tighter of
+these bounds, the previous passes and the underlying gap, tip
+and rim controls. Test the new surface in full. A change in rim
+presence or failure to meet the sampled tolerance in four retries
+is a refusal. Refinement can move the worst site and the error can
+increase between attempts.
+
 Use the original index order of the geometrically sorted vertices or
 edges for equal keys in welds, collapse selection and diagonal swaps.
 The previous quicksort broke ties differently between NumPy CPU paths.

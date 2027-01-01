@@ -408,6 +408,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `rank_tolerance`, `leaf_size` | Local hierarchical approximation and subdivision controls. Tighter rank tolerances increase memory demand. The tolerance does not control RCS error. |
 | `symmetry`, `align`, `fit` | Enable or disable symmetry, a stable geometry frame and CAD chord correction. Set `weld_m` for an explicit absolute vertex tolerance in meters. |
 | `gap_refine` | True by default. Look for close facing portions of the outer skin, refine near curved gaps and limit fitting motion. Inspect the optional `clearance` report. Open sheets and regular ring meshes use separate mesh rules. |
+| `geometry_tolerance` | Optional positive limit on sampled remeshing error, in radians at the free-space wavenumber. For example, `0.04` requests local retries where the sample test fails. Refuse the grid if the test still fails. Forces ordinary surface triangles. Omit for a single remesh with geometry warnings. |
 | `tip_refine` | Set true for a longer zone of smaller triangles at isolated tips. The test runs on the whole skin before symmetry cuts, works through local gap and fin grading and limits movement of the tip during the surface fit. Read `tip_refinement`. This selects the ordinary triangle mesher even on a round body. Incompatible with cyclic settings and volume materials. Default false. See [tip trials](results/TIPS.md). |
 | `fin_refine` | Refine creases beside thin closed walls. Automatic on standard bare PEC unless you set `spacing`, `grading` or `minimum`. Choose true to request it at other settings, false to disable it. When a rim is found, cap the automatic bulk spacing at 0.16 wavelengths and the rim size at 42% of that bulk spacing. Explicit `spacing` takes priority over the bulk cap. Inspect `fin_refinement`. Free sheets and regular rotational meshes have separate rules. See [the fin measurements](results/FINS.md) and [independent controls](results/RIMS.md). |
 | `compress_rhs`, `angular_interpolation` | Select independent excitations and check angular interpolation. Disable both for all requested columns apart from symmetry. |
@@ -485,6 +486,20 @@ displacement over 0.08 radians in air or a changed presence of rims
 generates an alert. See [the geometry checks](results/GEOMETRY.md).
 This measures movement from the prepared input. A detail absent
 from the input cannot be detected.
+
+Use `"geometry_tolerance": 0.04` for a job with a small detail or a
+sensitive material seam. The solver first makes the ordinary mesh.
+It can then remesh the prepared input up to four more times with
+shorter target lengths near the missed sites. Each trial repeats the
+full displacement audit. This can increase planning time and the
+current count. A failed target or a change in rim presence stops
+the job. See `geometry_change.refinement.passes` for the measured
+error and triangle count on every attempt. A shared frequency mesh
+uses the highest frequency of its band. Explicit cyclic settings and
+volume materials are incompatible with this option. The limit applies
+to the sampled geometry in air. It cannot bound RCS error, guarantee
+a continuous distance bound or account for a shorter internal
+material wavelength.
 
 With `--verify` or `--strict` the surface plans record `surface_resolution`
 on both grids. Look for `mesh_comparison` on the second grid. Its

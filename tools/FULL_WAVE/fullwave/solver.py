@@ -81,6 +81,7 @@ class Options:
     defer_merges: bool = False
     correction_cache_gb: float | None = None
     tip_refine: bool = False
+    geometry_tolerance: float | None = None
 
     def settings(self):
         # Strings such as "false" are truthy in Python. Catch type mistakes
@@ -105,7 +106,7 @@ class Options:
                 raise ValueError(f"{name} must be an integer")
         for name in ('memory_gb','miter_limit','share','rank_tolerance','scratch_gb',
                      'spacing','grading','frequency_tolerance','near_tolerance','weld_m','bevel_ratio','factor_tolerance',
-                     'correction_cache_gb'):
+                     'correction_cache_gb','geometry_tolerance'):
             value = getattr(self,name)
             if value is None and name not in ('memory_gb','miter_limit','share','rank_tolerance'):
                 continue
@@ -152,8 +153,12 @@ class Options:
             raise ValueError("Use power_check=passive or lossless, or leave it unset")
         if self.power_check and self.frequency_tolerance is not None:
             raise ValueError("Power checks require currents at every frequency. Omit frequency_tolerance")
-        if self.tip_refine and (self.algorithm=='cyclic' or self.smooth_rings or self.mirror_rings):
-            raise ValueError("tip_refine uses ordinary triangle meshes. Remove the cyclic ring settings")
+        if self.geometry_tolerance is not None and self.geometry_tolerance<=0.:
+            raise ValueError("geometry_tolerance must be positive in radians")
+        if (self.tip_refine or self.geometry_tolerance is not None) and (
+                self.algorithm=='cyclic' or self.smooth_rings or self.mirror_rings):
+            name = 'tip_refine' if self.tip_refine else 'geometry_tolerance'
+            raise ValueError(f"{name} uses ordinary triangle meshes. Remove the cyclic ring settings")
         if (self.smooth_rings or self.mirror_rings) and (
                 self.algorithm not in ('auto','cyclic') or not self.symmetry or
                 self.scratch_dir is not None or self.precision=='mixed' or self.volume_cells is not None):
@@ -260,7 +265,8 @@ def _input(mesh, units):
 
 def _symmetries(mesh,kind,options,cancel):
     profile = None
-    if (options.symmetry and not options.tip_refine and options.algorithm in ('auto','cyclic') and
+    if (options.symmetry and not options.tip_refine and options.geometry_tolerance is None and
+            options.algorithm in ('auto','cyclic') and
             options.scratch_dir is None and options.precision!='mixed'):
         from .cyclic import detect_profile
         profile = detect_profile(mesh,cancel,junctions=kind in ('region','sheet'))
@@ -500,6 +506,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         raise ValueError(f"About {guess:,} currents would exceed the surface mesh limit. Check units and frequency")
     sym = scene.symmetry
     key = (h,grading,options.fit,cyclic,options.gap_refine,options.quality,options.tip_refine,
+           (options.geometry_tolerance,mesh_k) if options.geometry_tolerance is not None else None,
            scene.profile.count if cyclic else 0,rim_scan if fin is not None else None,options.mirror_rings)
     reused = mesh_cache is not None and key in mesh_cache
     clearance = None
@@ -532,24 +539,25 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             if len(points):
                 sizing = TipSizing(sizing,points,h)
                 tips.update(target_m=sizing.tip,growth=sizing.growth)
-        kwargs = dict(grading=grading,cancel=cancel,max_faces=max(50000,600000//sym.order),
-                      clearance=sizing)
-        if cyclic:
-            from .cyclic import ring_mesh
-            m = ring_mesh(scene.profile,h,grading,cancel,local=True,kind=scene.kind,
-                          mirror=options.mirror_rings)
-        elif region:
-            m = regions.mesh_regions(scene, h, fit=options.fit, **kwargs)
-        else:
-            m = symmetric_mesh(scene.mesh, sym, h, **kwargs)
-            if options.fit:
-                m = fit_surface(m,scene.mesh,sym,h,cancel,sizing if options.tip_refine else clearance)
-            orient(m, allow_open=scene.kind=='sheet', junctions=scene.kind=='sheet')
-        if len(contacts(m, cancel)):
-            raise ValueError("The remeshed skin intersects itself. Reduce spacing or disable the surface fit")
-        tic = perf_counter()
-        geometry = displacement.compare(scene.mesh,m,cancel)
-        geometry_seconds = perf_counter()-tic
+        def build(bounds):
+            kwargs = dict(grading=grading,cancel=cancel,max_faces=max(50000,600000//sym.order),
+                          clearance=bounds)
+            if cyclic:
+                from .cyclic import ring_mesh
+                candidate = ring_mesh(scene.profile,h,grading,cancel,local=True,kind=scene.kind,
+                                      mirror=options.mirror_rings)
+            elif region:
+                candidate = regions.mesh_regions(scene,h,fit=options.fit,**kwargs)
+            else:
+                candidate = symmetric_mesh(scene.mesh,sym,h,**kwargs)
+                if options.fit:
+                    candidate = fit_surface(candidate,scene.mesh,sym,h,cancel,bounds)
+                orient(candidate,allow_open=scene.kind=='sheet',junctions=scene.kind=='sheet')
+            if len(contacts(candidate,cancel)):
+                raise ValueError("The remeshed skin intersects itself. Reduce spacing or disable the surface fit")
+            return candidate
+        m,geometry,geometry_seconds = displacement.refine(
+            scene.mesh,h,mesh_k,options.geometry_tolerance,sizing,build,cancel,progress)
         if mesh_cache is not None:
             mesh_cache.clear()
             mesh_cache[key] = replace(m,faces=m.faces.copy() if region else m.faces,
@@ -1185,8 +1193,9 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         if policy is not None and not policy.active and progress:
             progress(f"{policy.reason}. Solving all frequencies directly.")
     if volume:
-        if opts.tip_refine:
-            raise ValueError("tip_refine is available only for the triangle surface solver")
+        if opts.tip_refine or opts.geometry_tolerance is not None:
+            name = 'tip_refine' if opts.tip_refine else 'geometry_tolerance'
+            raise ValueError(f"{name} is available only for the triangle surface solver")
         if opts.factor_tolerance is not None:
             raise ValueError("factor_tolerance requires a compressed surface solve")
         if opts.bevel_ratio is not None:

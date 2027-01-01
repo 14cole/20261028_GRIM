@@ -4263,3 +4263,24 @@ The two report commands ending in `results/equal_more.jsonl`
 and catalog checks passed. The operator interpolation runs
 are active. Next report local geometry targeting and explicit
 refusal if it cannot meet the requested displacement.
+
+## Optional sampled geometry target and local retries
+
+Set `geometry_tolerance` to a free-space phase in radians.
+Measure sites in both directions, keep both ends of large
+displacements, limit new edges near the misses and recheck
+the complete site sets. Each attempt starts from the prepared
+input. Keep tighter gap, tip and seam protections. A failed
+limit stops the job with the best measured error. Omit for
+the previous warning-only behavior. The tolerance disables
+automatic ring detection and refuses explicit cyclic settings.
+
+Linux passed fifteen tests with `python -m unittest
+checks.test_geometry_limit checks.test_tips checks.test_displacement
+checks.test_preflight -q`. A first two-frequency test did not
+enter the shared band because the interpolation stencil needs
+a longer grid. The test now checks a qualifying common band.
+The geometry test includes a shallow cap, a failed mesh builder,
+sampling limits and cancellation. Catalog passed. Next compare
+the resulting fields against dense factors on the input triangles.
+Operator and frequency replays are running.
