@@ -667,6 +667,29 @@ angular test, it caught every error above 3 dB on the denser
 input surfaces. On lower resolution input it missed two main
 and two weak samples, including a 6.2152 dB discrepancy.
 
+The optional `smooth_check` uses that displacement as a warning
+on monostatic problems with smooth closed boundaries in air.
+The solver rejects visible creases and material edges before
+assembly and checks local fit conditioning. It uses only vertices
+on the connected patch. On close walls, candidates must also face
+the same way and have the same physical properties. The patch fit
+and current contractions are batched. The count of incident looks
+after symmetry folding determines the size of the extra current
+matrix. Both the memory reserve and the time estimate are in the
+plan. See [the implementation](fullwave/smooth.py).
+
+Unfold the bilinear reaction with both polarizations before
+comparing its absolute value to (1−10^(−3/20)) |F|. The test
+depends on no arbitrary translation of the phase origin. At
+amplitudes no greater than 1e−12 of peak, report a maximum
+absolute change separately. A change there above 0.1% of peak
+also generates an alert. Each direct grid keeps its own Boolean
+flags in `smooth_check.flags_hex`, packed by NumPy with little
+bit order over the C-order azimuth, elevation and channel axes.
+The result and review APIs combine these across verification
+grids. The fit cannot validate the input shape or bound errors
+in the currents themselves.
+
 The later [single-grid tests at 1.5 GHz](results/INTERMEDIATE.md)
 closed the remaining six-metric gaps on these assembly comparisons.
 On both metal controls splitRim met all criteria for both later

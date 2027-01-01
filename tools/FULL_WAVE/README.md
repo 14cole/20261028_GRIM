@@ -893,6 +893,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `rank_tolerance`, `leaf_size` | Local hierarchical approximation and subdivision controls. Tighter rank tolerances increase memory demand. The tolerance does not control RCS error. |
 | `symmetry`, `align`, `fit` | Enable or disable symmetry, a stable geometry frame and CAD chord correction. Set `weld_m` for an explicit absolute vertex tolerance in meters. |
 | `gap_refine` | True by default. Look for close facing portions of the outer skin, refine near curved gaps and limit fitting motion. Inspect the optional `clearance` report. On regular PEC rings, standard and fine also grade the lips and walls of recognized deep rectangular grooves. Open sheets use separate mesh rules. See `opposed_air` and `grooves` for sampled facing patches and groove dimensions. |
+| `smooth_check` | Optional. Evaluate how motion toward a smooth surface fitted through input vertices could change each monostatic channel. Leaves direct results unchanged. See [smooth bodies](#smooth-bodies). |
 | `geometry_tolerance` | Optional positive limit on sampled remeshing error, in radians at the free-space wavenumber. For example, `0.04` requests local retries where the sample test fails. Refuse the grid if the test still fails. Forces ordinary surface triangles. Omit for a single remesh with geometry warnings. |
 | `tip_refine` | Set true for a longer zone of smaller triangles at isolated tips. The test runs on the whole skin before symmetry cuts, works through local gap and fin grading and limits movement of the tip during the surface fit. Read `tip_refinement`. This selects the ordinary triangle mesher even on a round body. Incompatible with cyclic ring settings and volume materials. Default false. See [tip trials](results/TIPS.md). |
 | `fin_refine` | Refine creases beside thin closed walls. Automatic on standard bare PEC unless you set `spacing`, `grading` or `minimum`. Choose true to request it at other settings, false to disable it. When a rim is found, cap the automatic bulk spacing at 0.16 wavelengths and the rim size at 42% of that bulk spacing. Explicit `spacing` takes priority over the bulk cap. Inspect `fin_refinement`. Free sheets and regular rotational meshes have separate rules. See [the fin measurements](results/FINS.md) and [independent controls](results/RIMS.md). |
@@ -932,6 +933,51 @@ separate. Try `"fin_refine": true` and `--verify`. The
 [platform controls](results/RELEASE.md) show a large mesh
 change with a small matrix residual. A missed crease is possible
 when a wall or detail lies between sample rays.
+
+### Smooth bodies
+
+When the input approximates a smooth surface, `--smooth-check`
+adds a warning based on the solved currents and local curvature.
+It fits a quadratic to the vertices around each input face and
+estimates the effect of a small normal displacement. Its accuracy
+depends on the input tessellation. **Use this only for smooth
+closed bodies** separated by air. They may be bare metal, have a
+uniform scalar surface impedance per body, or be filled with a
+homogeneous isotropic material of positive real ε and μ.
+
+~~~text
+python -m fullwave job.json --plan --smooth-check
+python -m fullwave job.json --smooth-check --verify -o smooth.grim
+python -m fullwave.review smooth.grim --motion --csv sensitivity.csv
+~~~
+
+In Python, set `smooth_check=True` in `Options` and use
+`result.smooth_flags()` to get the Boolean mask with the same
+axes as `result.field`. The answer is the direct field, including
+at flagged samples. No estimated correction is added. This option
+uses direct angles and frequencies. Budget space to keep the
+current for each independent look. The command line prints the
+estimate before assembly. Use `--plan` first on a large problem.
+
+A flag means that the magnitude of the estimated complex change
+exceeds the field change needed for a 3 dB reduction. This can
+happen from phase alone. The `smooth_check` diagnostic records
+the maximum estimate, the input fit, and a separate measure at
+numerical zeros. With verification, the mask includes both grids.
+`--motion` exports `smooth_final`, `smooth_coarse`, `smooth_any`
+and `either_flag`. The last also includes the angular test.
+A flag on either grid participates in strict refusal.
+
+The check refuses detected creases, changes of material within
+one surface, junctions, volume grids, layers, spatial wall laws,
+CHIEF, cyclic, low-frequency and air subtraction solves. Use a
+direct triangle method such as `algorithm="dense"` on a small
+body with circular rings. A coarse or irregular input, a poor fit
+or disagreement about the outward normal can also stop the check.
+Some sharp details may evade detection. On [the asymmetric test
+cases](results/STAR_MOTION.md), combining the two warnings still
+missed errors above 3 dB on the lower-resolution input. Compare
+against a better input tessellation and an independent control.
 
 ## Reading results
 

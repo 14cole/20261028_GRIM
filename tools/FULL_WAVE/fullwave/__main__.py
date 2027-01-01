@@ -35,6 +35,7 @@ def main(argv=None):
     p.add_argument("--plan", action="store_true", help="Mesh and report estimates without solving")
     p.add_argument("--quality", choices=('survey', 'standard', 'fine'))
     p.add_argument("--verify", action="store_true", help="Recompute on a finer mesh")
+    p.add_argument("--smooth-check",action="store_true",help="Test curvature sensitivity of smooth closed bodies")
     p.add_argument("--strict", action="store_true", help="Verify and refuse flagged results")
     p.add_argument("--require-agreement",type=Path,metavar="CONTROL.grim",
                    help="Refuse publication if magnitude errors exceed the all-look or 99 percent target")
@@ -75,6 +76,8 @@ def main(argv=None):
             options['verify'] = True
         if args.strict:
             options['strict'] = True
+        if args.smooth_check:
+            options['smooth_check'] = True
         if args.power_check:
             options['power_check'] = args.power_check
         cancel = args.stop_file.exists if args.stop_file else None

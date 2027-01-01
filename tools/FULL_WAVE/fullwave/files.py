@@ -296,6 +296,17 @@ class Result:
             raise ValueError("No complex refinement data. Run with verify enabled")
         return direct_fields(self.field,self.change_field,self.diagnostics)
 
+    def smooth_flags(self):
+        """Per-sample normal displacement flags. Include both meshes when available."""
+        from .smooth import flags
+        result = np.empty(self.field.shape,bool)
+        for i,record in enumerate(self.diagnostics):
+            out = result[:,:,i]
+            out[:] = flags(record,out.shape)
+            if 'coarser' in record:
+                out |= flags(record['coarser'],out.shape)
+        return result
+
     def require_agreement(self, control, cancel=None):
         """Check the stored magnitudes against a separate coherent control."""
         from .agreement import assess

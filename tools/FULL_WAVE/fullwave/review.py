@@ -154,9 +154,11 @@ def sensitivity(axes,test,other,diagnostics,writer=None):
     if not diagnostics or not any('geometry_sensitivity' in r for r in diagnostics):
         raise ValueError("No geometry sensitivity data. Use a direct surface solve from this version")
     result = []
+    smooth = any('smooth_check' in r for r in diagnostics)
+    extra = ['smooth_final','smooth_coarse','smooth_any','either_flag'] if smooth else []
     if writer is not None:
         writer.writerow(['GHz','azimuth_deg','elevation_deg','channel','motion_flag',
-                         'final_m','final_proxy_m','final_flag','coarse_m','coarse_proxy_m','coarse_flag'])
+                         'final_m','final_proxy_m','final_flag','coarse_m','coarse_proxy_m','coarse_flag']+extra)
     for n,g in enumerate(ghz):
         info = diagnostics[n]
         record = info.get('geometry_sensitivity')
@@ -176,13 +178,23 @@ def sensitivity(axes,test,other,diagnostics,writer=None):
                            count=int(flagged.sum()),recorded_count=record['count'],
                            final_count=int(final[2].sum()),
                            coarse_count=None if earlier is None else int(earlier[2].sum())))
+        if smooth:
+            from .smooth import flags
+            sf = flags(info,flagged.shape)
+            sc = None if earlier is None else flags(info['coarser'],flagged.shape)
+            both = sf if sc is None else sf|sc
+            combined = both|flagged
+            result[-1].update(smooth_count=int(both.sum()),either_count=int(combined.sum()),
+                              smooth_recorded=info['smooth_check']['combined_count'])
         if writer is not None:
             for i,j,k in np.ndindex(flagged.shape):
                 def cols(v):
                     if v is None:
                         return ['','','']
                     return [v[0][i,j,k],v[1][i,j,k],int(v[2][i,j,k])]
-                writer.writerow([g,az[i],el[j],pol[k],int(flagged[i,j,k])]+cols(final)+cols(earlier))
+                more = ([int(sf[i,j,k]),'' if sc is None else int(sc[i,j,k]),
+                         int(both[i,j,k]),int(combined[i,j,k])] if smooth else [])
+                writer.writerow([g,az[i],el[j],pol[k],int(flagged[i,j,k])]+cols(final)+cols(earlier)+more)
     return result
 
 

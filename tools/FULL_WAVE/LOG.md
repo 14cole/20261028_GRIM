@@ -7678,3 +7678,15 @@ rule. Their combination still misses four samples above 3 dB
 on the lower CAD resolution. Next publish the diagnostic behind
 an explicit smooth-surface option with fit, crease and memory
 checks and tests of unmodified fields and stored flags.
+
+## Warn about curvature on smooth objects without changing the direct field
+
+Ship `--smooth-check` and store per-sample warnings for review and
+CSV export. This is an optional monostatic sensitivity calculation
+for isolated, uniform smooth bodies. Reject sharp, ambiguous or
+unsupported boundaries. In the portable test the standalone CLI
+ran a mesh and a JSON case, then exported all 48 samples with
+26 marked. The nine smooth and motion tests plus the portable
+and two star-fit tests pass. Next replay the diagnostic on the
+paired spheres and the smooth asymmetric controls, and continue
+the desktop and Windows timing runs.

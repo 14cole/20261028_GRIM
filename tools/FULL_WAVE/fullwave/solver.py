@@ -91,6 +91,7 @@ class Options:
     volume_basis: bool = True
     dual_wall: bool = False
     volume_images: bool = True
+    smooth_check: bool = False
 
     def settings(self):
         if not isinstance(self.volume_iteration,str) or self.volume_iteration not in ('auto','gmres','compact'):
@@ -105,7 +106,7 @@ class Options:
         # here, before a flag can change the geometry or the solution method.
         for name in ('symmetry','align','angular_interpolation','fit','gap_refine',
                      'verify','strict','pack_scratch','smooth_rings','compress_joins','mirror_rings','ring_extrapolate',
-                     'defer_merges','tip_refine','volume_prediction','volume_basis','dual_wall','volume_images'):
+                     'defer_merges','tip_refine','volume_prediction','volume_basis','dual_wall','volume_images','smooth_check'):
             if type(getattr(self,name)) is not bool:
                 raise ValueError(f"{name} must be true or false")
         for name in ('cache_waves','band_mesh','compress_rhs','volume_extrapolate','fin_refine','air_reference'):
@@ -258,6 +259,7 @@ class Prepared:
     probe_count: int = 0
     probe_sign: object = None
     cut: object = None
+    smooth: object = None
 
 
 def _input(mesh,units,cancel=None,limit_bytes=None):
@@ -1001,6 +1003,16 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                       "Resolve the opening and check for resonant fields on a finer mesh")
     count = options.interior_points+options.chief_points if np.any(sign) else 0
     mem_probes = 0
+    smooth_input = None
+    if options.smooth_check:
+        from .smooth import screen as check_cad, estimate as smooth_budget
+        if cyclic or stable or laws is not None or air_reference or not mono:
+            raise ValueError("smooth_check needs a direct, monostatic triangle solve without "
+                             "cyclic modes, spatial wall laws, loop_tree or air_reference")
+        smooth_input = check_cad(scene,values,cancel)
+        extra_bytes,extra_seconds = smooth_budget(len(scene.mesh.faces),len(m.faces),n,looks)
+        mem_probes += extra_bytes
+        seconds += extra_seconds
     power_plan = None
     if air_reference:
         # Two serial factorizations share the mesh and electric/magnetic maps.
@@ -1135,7 +1147,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if cut is not None:
         info['angular_plan'] = angular_plan
         info['notes'].append("Estimates assume the interpolation checks pass. A failure replans the direct grid")
-    return Prepared(m, k, h, operator, a, magnetic, parts, sym, info, alerts,modes,count,sign,cut)
+    if smooth_input is not None:
+        info['smooth_check'] = dict(workspace_bytes=extra_bytes,estimated_seconds=extra_seconds)
+        info['notes'].append("Test input curvature on a smooth surface. The field stays on the solver mesh")
+    return Prepared(m, k, h, operator, a, magnetic, parts, sym, info, alerts,modes,count,sign,cut,smooth_input)
 
 
 def _run(p, r, pol, transmitter, options, cancel, progress=None):
@@ -1200,6 +1215,12 @@ def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,
                 w = waves(p.mesh,p.electric,k,r[sl],pol[sl],**args)[1]
             stats.record('excitation',start)
             return b,w
+        observe = observer.observe if observer is not None else None
+        surface_test = None
+        if p.smooth is not None:
+            from .smooth import Check
+            surface_test = Check(p,len(r),cancel)
+            observe = surface_test.observer(observe)
         from .disk import Files
         files = Files(options.scratch_dir,cancel) if options.scratch_dir is not None else None
         try:
@@ -1207,12 +1228,14 @@ def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,
                              stats=stats, compress_rhs=options.compress_rhs, precision=options.precision,files=files,
                              hierarchy=p.diagnostics['hierarchy'],wave_batch=batch,looks=len(r),
                              constraints=constraints,
-                             observe=observer.observe if observer is not None else None)
+                             observe=observe)
         finally:
             if files is not None:
                 files.close()
         if mono and not options.chief_points:
             z = unfold(z)
+            if surface_test is not None:
+                surface_test.evaluate(z,unfold)
         evaluated = len(r)
         if observer is not None:
             observer.finish()
@@ -1302,7 +1325,7 @@ def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progr
               mesh_ghz=None,joint=False,mesh_index=None,previous=None,sweep=0,defer=False):
     """Budget each surface attempt before allocating matrix storage."""
     grid = None
-    if (choice.angular_interpolation and not (choice.chief_points or choice.verify or choice.strict) and
+    if (choice.angular_interpolation and not (choice.chief_points or choice.verify or choice.strict or choice.smooth_check) and
             (choice.frequency_tolerance is None or joint) and
             not (scene.kind=='pec' and choice.share==0.)):
         grid = az,el,local
@@ -1391,6 +1414,11 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         raise ValueError("Use an Options object or a dictionary for options")
     opts = Options(**options) if isinstance(options, dict) else (options or Options())
     opts.settings()
+    if opts.smooth_check and (transmitter is not None or opts.frequency_tolerance is not None or
+                              opts.chief_points or opts.prism_intervals is not None or
+                              opts.algorithm in ('cyclic','dihedral','loop_tree')):
+        raise ValueError("smooth_check needs a monostatic triangle problem with direct frequencies, "
+                         "without CHIEF or prism layers")
     if opts.solid_order is not None:
         opts = replace(opts,solid_order=tuple(opts.solid_order))
     if opts.ring_extrapolate:
@@ -1537,6 +1565,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                     progress("Weak uniform medium at small electrical size. Using bistatic volume currents.")
             elif progress:
                 progress("Automatic volume grid unavailable or too large. Keeping transmission surfaces.")
+    if volume and opts.smooth_check:
+        raise ValueError("smooth_check needs a surface solve with homogeneous bodies")
     if volume and (opts.projection_looks is not None or opts.defer_merges):
         raise ValueError("projection_looks and defer_merges require compressed surface solves")
 
@@ -1692,6 +1722,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         if opts.ring_extrapolate and (scene is None or scene.kind!='pec' or scene.profile is None):
             raise ValueError("ring_extrapolate needs a closed PEC surface with recognized circular rings")
         if scene is None:
+            if opts.smooth_check:
+                raise ValueError("smooth_check needs a nonempty scattering boundary")
             if opts.chief_points:
                 raise ValueError("CHIEF needs a scattering boundary")
             empty = dict(ghz=float(ghz), dof=0, estimated_bytes=sweep, sweep_bytes=sweep,
@@ -1790,6 +1822,9 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             check_polarization(scene,r,pol,tx_frame,fields[-1],info,cancel)
         record_motion(fields[-1],fields[0] if paired else None,info,(az,el),
                       k*radius,transmitter is None,cancel)
+        if opts.smooth_check:
+            from .smooth import summarize
+            summarize(info,(az,el))
         if opts.ring_extrapolate:
             from .refinement import project_rings
             project_rings(fields[-1],fields[0],info,cancel)
