@@ -173,6 +173,7 @@ GROUPS = [
         'BANDS':'Approximate the distant columns first and handle the near end separately',
         'CHAIN':'Effects of column bands on the parent rank and factor',
         'TREES':'Frozen physical sectors, full residuals and recompression timing',
+        'PRODUCT_TILES':'Complex matrix products inside a physical sector factorization',
         'NESTED':'Symmetric elimination on interpolated exterior currents and full-operator corrections',
         'RESPONSE':'Reduce distant inverse images while constructing a symmetric join',
         'STATIONARY':'Loose inverse, reaction correction and full-row iterative refinement',

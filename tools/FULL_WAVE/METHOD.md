@@ -3773,6 +3773,17 @@ all rows of the frozen strips. These row products include the strip
 compression error in the operator itself. Compare the separate
 projected and unprojected residuals to see the distinction.
 
+[A product profile](results/PRODUCT_TILES.md) on the same loaded
+sector attributes 56.2% of the CPU time in factorization and
+substitution to the explicit matrix product wrappers. The 713
+logical multiplies include subtractions on panels of different
+leading dimensions. The largest single products in this trial
+form the two 1,283 by 1,283 interface matrices across reductions
+of length 4,738 and 4,716. The top of the tree instead has rank
+503 with reductions of length 9,454 and 9,302. Test tile choices
+at both shapes. Changing the reduction order can affect a weak
+reaction even when the residual remains small.
+
 ### Nested elimination on the same physical sector
 
 Use an independent approximate factor to solve for all columns.

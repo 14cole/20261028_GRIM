@@ -6545,3 +6545,17 @@ grid as truth. The report catalog and the extracted distribution
 checks passed on Linux. Next use the saved loaded sector to
 separate product cost from other factor work. The main queue
 continues the repeated 6 GHz sweep comparisons.
+
+## Measure products inside the physical factor
+
+[Product attribution](results/PRODUCT_TILES.md) includes the
+repeat command, hardware, memory and full-row residual for the
+saved 4 GHz loaded sector. Multiplication and updates used
+42.111 of 74.943 CPU seconds. In particular the triangular
+updates matter as much as the visible symmetric joins. Test
+reduction slices as well as square output tiling. Keep a
+separate guarded experiment on reflecting the nominally
+symmetric part of a join. Check strided inputs, offsets,
+both precisions, stop checks and the three-real-product
+identity with `python -m unittest checks.test_product_tiles`.
+Run the variants with the same full-row check next.
