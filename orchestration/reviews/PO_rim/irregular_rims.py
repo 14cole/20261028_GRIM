@@ -201,6 +201,8 @@ CASES = {
     'boat tail 1.5': ('boat tail', 1.5, None, 36), 'boat tail 3': ('boat tail', 3., None, 72), 'flat front 3': ('flat front', 3., None, 72),
     'wide 1.5': ('wide', 1.5, None, 48), 'wide 3': ('wide', 3., None, 96),
     'rocket 1.5, whole': ('rocket', 1.5, None, 36), 'boat tail 1.5, whole': ('boat tail', 1.5, None, 36),
+    'rocket 1, whole': ('rocket', 1., None, 40), 'rocket 3, whole': ('rocket', 3., None, 40),                     # the guide's table, UPD-281
+    'cone and tube 1, whole': ('cone and tube', 1., None, 40), 'cone and tube 3, whole': ('cone and tube', 3., None, 40),
     'rocket 1.5, fins': ('rocket', 1.5, None, 36), 'rocket 3, fins': ('rocket', 3., None, 72)}
 
 
