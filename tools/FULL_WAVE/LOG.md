@@ -4191,3 +4191,18 @@ the packed storage measured separately. Catalog passed.
 Next finish the extra 4 GHz equal-accuracy baseline,
 queue more tip references and profile the large sweeps
 before repeating them.
+
+## Hold out additional pointed and recessed meridians
+
+The fixed follow-up to the tip option is `checks.point_cases`
+and `checks.point_report`. Use the two calibration profiles
+unchanged, two frequency changes, a twin point, a cavity,
+a flared nose, a truncation and two surface impedances.
+Each case uses two GHOST resolutions followed by the public
+defaults and two matched triangle settings. The profiles and
+the grading law are frozen before running this series. A
+Linux geometry smoke check ran `index`, `orient` and `cone_tips`
+on every generated mesh and `Options.settings` on each mode.
+The twin gave two tips, the truncation none and all others one.
+The full comparison is queued. The 4 GHz external scale 0.95
+test is running in a separate process.

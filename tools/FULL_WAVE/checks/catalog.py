@@ -43,6 +43,7 @@ GROUPS = [
         'MESH_LAYER':'Coating sensitivity to resolved corners and independent mesh size changes',
         'EDGES':'Mesh and equation choices, including cases with misleading agreement',
         'TIPS':'Fixed interior probes on graded tips and different combined-field shares',
+        'POINTS':'Automatic, triangular and tip-graded solutions on pointed and recessed profiles',
         'FINS':'Training results for the inward thickness test and crease refinement',
     }),
     ('Materials and independent reference calculations', {
