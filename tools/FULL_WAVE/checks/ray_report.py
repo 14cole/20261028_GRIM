@@ -112,6 +112,11 @@ def run(collect,ship):
         '65 azimuths by five elevations. Both purposely force eight cells '
         'along the longest side and disable angular interpolation. Retain '
         'their discretization misses.','',
+        *([f'Ship is the public solver at `{ship}`. It also uses stride, '
+           'checks the stored FFT responses on the same grid and tries to '
+           'find new pivots when an old set fails. See [the method]'
+           '(../METHOD.md#combining-the-verified-operator-responses) for the '
+           'additional residual checks.',''] if ship else []),
         f'Linux x64, {cpu}. One low-priority worker and BLAS thread per case '
         'on a shared four-core quota with other jobs. A fresh process for '
         'each case. Count the batches with new and with reused pivots, the '

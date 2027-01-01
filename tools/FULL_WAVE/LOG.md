@@ -7340,3 +7340,24 @@ forced a clean rerun and returned the same fields. The storage test
 accounts for the independent fraction of total memory as well as
 the space remaining. The standalone bundle built. Next measure
 the shipped method and the direct alternative on identical batches.
+
+## Check the shipped batches and define the intermediate sweep
+
+Replayed [all angular schedules](results/RAYS.md) on e54d1f9.
+The two-frequency direct tilted test used 332 FFT products, 1.235 s
+and 73.1 MiB peak. The five-elevation grid used 660, 14.473 s and
+73.5 MiB, Linux EPYC 9V74 with one low-priority worker. Relative
+to the first release, maximum changes were 3.545e−6 and 2.051e−5
+dB. Both tests intentionally retain poor spatial resolution, missing
+by up to 10.9662 dB and 5.75876 dB below the floor. Do not generalize
+the timing to a resolved model. The current jobs include 4 GHz
+verification and automatic-grid volume tests.
+
+At 1.5 GHz earlier [metal](results/SHARP.md) and
+[loaded](results/LOADED.md) timing trials left a gap in the
+six-metric comparison. Freeze the additional cases in
+`checks/intermediate.py` before running them. Transfer the loaded
+splitRim prescription to metal. Also test the second verification
+edge targets with standard integration and a separate rim change.
+These are additional development cases. Do not use the held-out
+bodies for selection.
