@@ -4526,3 +4526,16 @@ to ordered sharing was 4.16e-7. This is an algebra check. The four
 Next test whether the approximate inverse can use a more efficient
 range than a prefix of the randomized projections. Full paired
 sweep timings are queued with the combined trials.
+
+## A smaller approximate inverse
+
+Prepared `checks.thinner` and `checks.thinner_report`. Compare
+sorting projection rows and choosing principal directions from the
+right factor, with full, trimmed or sampled training. Both new
+`checks.test_thinner` controls pass. These check coefficient norms
+on an orthonormal example and correction against an independently
+assembled matrix with packed storage. The timing test will replay
+the entire 4 GHz sector with the original stored operator. Windows
+run 53095220158 passed the new interruption test at `301efd7`.
+Next inspect preflight guard coverage and the material inputs of the
+regional and volume solvers while the default aircraft solves finish.
