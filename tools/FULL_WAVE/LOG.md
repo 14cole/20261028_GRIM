@@ -5595,3 +5595,14 @@ commands. Count exact symmetry zeros separately. Next double
 the reference resolution again and compare all channels on four
 3-D mesh choices. Continue the intermediate miter study and cap
 calculations.
+
+## Ridge closure trials
+
+`python -m checks.cap_report --all` rechecks the amplitudes and
+rebuilds CAPS. Two intervals and a cubic tangential lift worked
+well on a 72-sided bicone. The finned target lost its modeled
+bevel on both of the coarsest meshes and missed the residual
+limit on three finer trials. Retain every refusal. Preflight only
+at 3 and 10 GHz. Next retry double precision with tighter rank
+tolerance and no angular reconstruction. Review interior edge
+warnings separately from algebraic residuals.

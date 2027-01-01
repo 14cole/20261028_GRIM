@@ -1598,9 +1598,14 @@ energy. Share g on both sides of every quadrilateral face,
 including the regular neighbor of a collapsed cell. The trace at
 the top is unchanged. The circulation of a nodal gradient around
 each loop remains zero. The [unit cases](checks/test_collapsed.py)
-test the trace, gradient and loss sign. The [first trial](results/CAPS.md)
+test the trace, gradient and loss sign. The [cap trials](results/CAPS.md)
 on a coarse bicone missed ten samples through the floor despite a
-small projected residual. This is experimental.
+small projected residual. Increasing p to three and using two
+depth intervals cut the worst main error on the 72-sided survey
+mesh to 0.6532 dB. The effect did not transfer directly to a
+finned body. Two trial spacings lost the ridge and three graded
+solutions failed the projected residual test. This basis is
+experimental and remains outside the user solver.
 
 ### Coupled conductor and variable volume
 
