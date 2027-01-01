@@ -33,14 +33,14 @@ What you will notice:
 
 Earlier changes: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2027-01-01 02:50 UTC.
+Last updated 2027-01-01 03:27 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-278 | **PO Solver** · PO Solver: "Full wave" makes finer triangles along sharp edges and at pointed tips | [`9809ffae`](https://github.com/14cole/20261028_GRIM/commit/9809ffaeccaa3b6c3f21b8403b8a2e25cdcc5ae8) | Changes requested | Two corrections: a test that fails on Windows, and the cut along the long edges of round bodies drawn with 12 to 16 sides, which takes four to five times the memory for nothing |
-| UPD-279 | **PO Solver** · PO Solver: a smaller share of the magnetic equation in "Full wave" | [`e84b8b46`](https://github.com/14cole/20261028_GRIM/commit/e84b8b4638921963881225dba30fc8de76e9ad83) | In review | Goes into main after UPD-278, on whose first form it stands. Checks with both updates together are running |
+| UPD-278 | **PO Solver** · PO Solver: "Full wave" makes finer triangles along sharp edges and at pointed tips | [`8cb0f662`](https://github.com/14cole/20261028_GRIM/commit/8cb0f6624c2cf52d4e32893e410329366a1c8379) | In review | Both corrections are in. Checks on Linux and Windows, together with UPD-279 |
+| UPD-279 | **PO Solver** · PO Solver: a smaller share of the magnetic equation in "Full wave" | [`e84b8b46`](https://github.com/14cole/20261028_GRIM/commit/e84b8b4638921963881225dba30fc8de76e9ad83) | In review | Checks with UPD-278 are running. Its session names the commit that holds both |
 
 ## Skeptical review of `main`
 
