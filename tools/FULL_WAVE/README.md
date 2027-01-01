@@ -1158,6 +1158,14 @@ hit the surface mesh limit before assembly. Resolving a physical
 layer and applying a surface impedance have different costs and
 different fields.
 
+[Meshing one repeated sector](results/LAYER_CAPACITY.md) at that
+coating's 10 GHz survey spacing gave 2,040,588 currents when
+replicated, before the extra faces at ridges. The cost model
+predicts 95.91 hours and 107.24 GB with the nominal leaf size.
+Smaller leaves reduce the predicted minimum active RAM with disk
+paging. These forecasts extrapolate beyond the completed plans.
+The 10 GHz physical coating remains outside the tested range.
+
 For a closed conductor a reciprocal alternative is
 `{"algorithm":"symmetric","share":0,"chief_points":20}`. This fits
 the interior field on up to 32 points and measures it on a different

@@ -6089,3 +6089,15 @@ against this reference. A 0.012 radian target reduced that to
 19.2263 dB. Pinning input vertices improved some and hurt others.
 Keep geometry_tolerance optional. Next finish the octant checks
 and count a repeated sector beyond the full coating mesh guard.
+
+## Count a physical coating beyond the mesh guard
+
+`python -m checks.layer_capacity_report` uses actual sector meshing
+at 3, 4, 6, 8 and 10 GHz. On the completed plans the count before
+ridge caps was 1.413% and 1.277% low. The 10 GHz survey count is
+2,040,588 before caps. The nominal paging forecast is 49.141 GB
+minimum active RAM, 317.260 GB disk and 95.910 hours on four
+workers. Smaller leaves give a RAM minimum as low as 13.154 GB,
+so this is no proof of a hardware impossibility. The mesh guard
+remains in force and a physical field at this frequency is untested.
+Next finish the complete Fourier replays and port checks.

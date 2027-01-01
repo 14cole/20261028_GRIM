@@ -48,6 +48,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 
 * [10 GHz PEC sweep](LARGE_PEC.md) — Resource use, consistency and cancellation inside the metal.
 * [10 GHz impedance sweep](LARGE_SKIN.md) — Impedance boundary, resource use and comparison with the time goal.
+* [Physical coating beyond the full surface mesh limit](LAYER_CAPACITY.md) — Survey of the physical coating past the full mesh limit.
 * [Desktop plans and complete sweeps](DESKTOP.md) — Measured work and resource limits for the largest current sweeps.
 * [A changing memory budget at 10 GHz](BUDGET.md) — Consistent preflight limits under changing memory pressure.
 * [Compression sensitivity of the two-current surface](RANKS.md) — Effects of block width and local rank thresholds on impedance fields.

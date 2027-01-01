@@ -2605,6 +2605,20 @@ storage even though no current solve is needed. Older archived plans
 predate this allowance. See `checks.test_preflight` and the
 [replay of changing memory ceilings](results/BUDGET.md).
 
+The area screen counts 3.45 times interface area divided by the
+square of the bulk step. It refuses estimates over 450,000 before
+building the full mesh. In [the physical coating study](results/LAYER_CAPACITY.md)
+the screen at 10 GHz gave 1,402,207. Meshing one sector of the
+support gave a count of 2,040,588 after replication and before
+extra faces at the ridges. This second estimate was 1.413% and
+1.277% below the actual capped counts at 3 and 4 GHz. At 10 GHz
+the model projects 49.141 GB for active work at the selected
+leaf size, dropping to 13.154 GB for the smallest leaf tested.
+A forecast with a small resident set does not prove feasibility.
+The total predicted disk use at the selected size exceeds 317 GB,
+and the four-thread forecast exceeds the time target even at a
+coarser spacing. See the study for the procedure and caveats.
+
 The forecast assumes estimated ranks. With a local scratch directory,
 the planner checks the active strip, range-finding and solve workspaces
 separately before considering displacement. It reports the unmodified
