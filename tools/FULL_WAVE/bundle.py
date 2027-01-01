@@ -14,7 +14,7 @@ MODULES = """
 __init__ __main__ agreement alignment angular assembly axial band_laws bevel blocked boundary
 checkpoint classic coordinates correction cuts cyclic dihedral direct disk displacement exodus files forecast frequency grid_data h5mesh hierarchy
 hybrid interior interpolation lowrank materials miter native neighbors power prisms projection proximity
-reciprocal refinement regions remesh review screens sheet_cells shield solver
+reciprocal refinement regions remesh review screens selftest sheet_cells shield solver
 spatial symmetry topology trace_law transparent volume
 """.split()
 EXAMPLES = """
@@ -66,6 +66,7 @@ def content():
         'Extract the whole folder first. Open a terminal here with 64-bit Python 3.11 or later.\n'
         'Read README.md and SUPPORT.md for input conventions, limits and accuracy checks.\n\n'
         'python -m pip install numpy scipy\n'
+        'python -m fullwave.selftest\n'
         'python -m fullwave examples/box.json --plan\n'
         'python -m fullwave examples/box.json -o trial.grim\n\n'
         'The binary libraries are included. Building is optional.\n'

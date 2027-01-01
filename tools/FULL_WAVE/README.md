@@ -30,6 +30,7 @@ run the following in a virtual environment.
 
 ```text
 python -m pip install numpy scipy
+python -m fullwave.selftest
 python -m fullwave examples/box.json --plan
 python -m fullwave examples/box.json
 python -m fullwave examples/sheet.json --verify
@@ -143,6 +144,17 @@ results, developer checks and third-party controls. Use the included
 `SHA256SUMS` for a file-by-file check. You can also rerun the bundler
 after extraction to compare the entire archive. The guides link to
 the public repository for the full measurement and test history.
+
+After moving the folder, run `python -m fullwave.selftest`. This
+checks the platform library against its manifest, solves a translated
+metal sphere and a lossy magnetic sphere, reloads the complex fields
+from temporary `.grim` files and compares both with exact series.
+It prints the software versions, native vector width, relative
+residuals, worst co-polar errors in dB, complex relative errors
+and cross-polar leakage relative to the exact co-polar magnitude.
+It exits with code 2 on failure. The tolerances in
+[the test](fullwave/selftest.py) check this installation on these
+specific cases. Check unfamiliar geometries separately.
 
 ## Python
 

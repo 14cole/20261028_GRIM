@@ -60,6 +60,12 @@ class Standalone(unittest.TestCase):
                 'for m in sys.modules); '
                 'assert fullwave.solve("examples/box.facet",[.9],[0.],plan=True,progress=None)[0]["dof"]>0')
             child(folder,'-c',script)
+            install = json.loads(child(folder,'-m','fullwave.selftest'))
+            self.assertIn(install['lanes'],[2,4,8])
+            self.assertEqual([r['name'] for r in install['checks']],['metal','magnetic'])
+            self.assertTrue(all(r['worst_dB']<.5 for r in install['checks']))
+            self.assertFalse(list(folder.rglob('*.grim')))
+            print('Portable exact checks',json.dumps(install),flush=True)
             job = ('-m','fullwave','examples/box.json','-o','field.grim')
             plan = json.loads(child(folder,*job,'--plan'))
             self.assertEqual(len(plan),2)

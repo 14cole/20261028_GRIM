@@ -4980,3 +4980,16 @@ Windows 53107746612 passed quick, long, archive and reproducible build
 for aa81045. Next finish spectral inverse and shared residual trials,
 then repeat the warning comparisons with the packed resin result and
 the reserved controls.
+
+## Test a portable installation without the development checkout
+
+`python -m fullwave.selftest` checks the loaded library's SHA-256,
+two translated spheres, all channels and both complex archive round
+trips. The exact scattering series is evaluated from spherical Bessel
+functions with an independently computed translation phase. No GRIM
+or reference files needed. `python -m unittest checks.test_standalone`
+passed on the extracted and byte-for-byte repacked distribution.
+Linux metal and lossy dielectric/magnetic co-polar worst errors
+0.06816 and 0.03313 dB, with relative complex errors below 0.018.
+These are installation checks on 12 directions per sphere. They do
+not qualify other shapes. Next compare the compressed inverse trials.
