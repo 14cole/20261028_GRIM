@@ -3125,3 +3125,14 @@ Retain the accurate strips, count their RAM and file lifetimes, and
 check the residual over all assembled rows. Require the original
 projection on directly integrated rows too. Use ordinary direct
 factorization as the control on identical meshes.
+
+## Recheck full preflight with changing RAM
+
+Both fixed-reading replays on the 10 GHz problems now report the
+same ceiling used for working storage. The [budget report](results/BUDGET.md)
+shows the smaller observed amount was used in either order. Run
+`python -m checks.budget_report` to regenerate it. At the time of this
+replay the machine had less free disk than the requested cap. Cleared
+temporary copies of generated strips and trial currents after verifying
+the saved numerical records. Retained the physical sector and its
+reference solution. The higher-frequency aircraft controls are running.

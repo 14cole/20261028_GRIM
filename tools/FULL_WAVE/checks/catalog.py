@@ -29,6 +29,7 @@ GROUPS = [
     ('Largest models and sensitivity to the mesh', {
         'LARGE_PEC':'Resource use, consistency and cancellation inside the metal',
         'LARGE_SKIN':'Impedance boundary, resource use and comparison with the time goal',
+        'BUDGET':'Consistent preflight limits under changing memory pressure',
         'RANKS':'Effects of block width and local rank thresholds on impedance fields',
         'COATING':'Keep the local surface model separate from the resolved dielectric',
         'MITER':'Corner offsets, physical displacement and resource limits',
