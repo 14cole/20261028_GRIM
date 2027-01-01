@@ -3377,3 +3377,21 @@ Short one-thread tests shared the CPU with the first default runs.
 passed the new frequency tests. Next continue analyzing the default
 and alternate PEC sweeps. Keep the projected grouping trial private
 until the disk measurements are available.
+
+## Retest the delivered PEC mesh policy
+
+[CURRENT](results/CURRENT.md) scores a fresh set of stable-order
+measurements against the original frozen controls. On the four-core
+EPYC, default at 3 GHz took 56.66 s and 1,713.3 MiB, 99.38% within
+1 dB through the floor and worst 1.2834 dB. Two weaker samples
+changed by more than 3 dB. At 4 GHz, 113.65 s and 3,245.5 MiB,
+100% within 1 dB through the floor and worst 0.7673 dB. Four
+weaker samples exceeded 3 dB and the peak interior field raised
+an alert. This comparison leaves shared physical bias untested.
+
+`python -m checks.current_report results/current_runs.jsonl`
+restored the archived scores. The index check passed, as did
+[Windows e17a880](https://github.com/14cole/20261028_GRIM/actions/runs/53073438145)
+including both byte comparisons. Next check the beveled assembly.
+Then extend the comparison with independent resolution choices
+for the external solver and a second, finer FULL_WAVE control.

@@ -11,6 +11,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Supplied sphere, can, disk and spindle](FAMILY.md) — Sphere series, round-body controls and the external dense solver.
 * [Austin RCS Benchmark Suite](AUSTIN.md) — Published computations and measured RCS, separated by source.
 * [Aircraft holdouts](PRIME.md) — UT Austin metal, resin and open-duct aircraft holdouts.
+* [Current solver on the 100 inch finned body](CURRENT.md) — Delivered edge ordering, comparison solver and multiple finned-body controls.
 * [Isolated comparison on the finned body](MATCHED.md) — Fresh processes, same host and common finer-mesh controls.
 * [Phase changes that pass a magnitude check](COHERENCE.md) — Local phasor changes even when RCS agrees.
 * [Common finned-body comparison](ROCKET.md) — Earlier timings and the three common rocket controls.
