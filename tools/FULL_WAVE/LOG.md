@@ -3496,3 +3496,24 @@ are in the next serial queue. The link check passed.
 passed. Continue the external resolution trials. Next examine
 the previous large impedance cost profile for avoidable work in
 the factor or the corrected products.
+
+## Profile disk reads under full residual correction
+
+The loaded 10 GHz breakdown in [LARGE_SKIN](results/LARGE_SKIN.md)
+and the multi-product residual checks in [DEFECT](results/DEFECT.md)
+motivate a separate substitution experiment. `checks.warm` retains
+decoded matrix strips within the substitution guard, prioritizes
+triangle reconstruction and packed decoding and releases the
+corresponding file extents. The stack variant uses one GEMM per
+side of an eligible right-factor stack. It changes no matrix rank.
+Keep these experiments out of the public solver pending measurements.
+
+`python -m unittest checks.test_warm -v` passed both groups.
+`python -m checks.warm_trial stack --sector scratch/tinytree.npz --width 14`
+and a small grouped rocket sweep exercised the replay and end-to-end
+paths. The pilots ran with one lower-priority thread during the
+external refinement sweep. The serial queue now includes opposite
+orders of the retention variants, two panel sizes, partial caps and
+both plain and packed scratch. Compare with the reload of every
+original operator row and with the dense fields in INVERSE.
+Next build the independent score and check the large-run plan.
