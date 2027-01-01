@@ -5089,3 +5089,14 @@ for 4 GHz error, work and memory by trio. Retain the prefix in the
 An unrelated counterexample on a thin spatial profile gave zero
 on both grids without an alert. Next fix that failure before the
 final holdout suite.
+
+## Finer repeated noncircular solids and sheet
+
+`python -m checks.lobe_report --all` verified 21 more solves. Linux
+EPYC 9V74 with four threads and a shared four-core quota. For the
+2,400-current loaded eightfold problem dense used 8.056 s and
+274.6 MiB. Cyclic used 1.036 s, 122.0 MiB, 3.03e−11 dB worst weak
+difference from dense. Paired used 0.984 s, 117.9 MiB, 4.37e−11 dB
+worst weak difference. These are same-mesh comparisons. Sharing the
+LU factors did not always save wall time. See results/LOBES.md. The
+physical row benchmarks and a separate volume alias trial follow.

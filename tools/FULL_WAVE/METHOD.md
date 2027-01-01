@@ -1646,6 +1646,13 @@ samples the isometry and can miss localized assembly errors. The
 [public API tests](checks/test_lobes.py) cover tilt, a fixed
 transmitter, surface loads, and the transparent companion solve.
 
+On the finer [eightfold loaded example](results/LOBES.md) the
+retained LU arrays fell from 92.170 MB for the full system to
+11.530 MB after rotation and to 7.206 MB for the paired modes.
+Sharing factors does not always reduce elapsed time. For the
+twelvefold PEC model the paired path took longer than the cyclic
+path even though the LU arrays were smaller. Keep it opt-in.
+
 #### Oblique four-channel holdouts
 
 For an independent monostatic control on a tilted round body, express

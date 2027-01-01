@@ -29,7 +29,8 @@ def write(complete):
     lines = ['# Rotations on noncircular bodies','',
         f'Linux x64 on {cpu}, four-core quota. Each trial has a fresh process. '
         'The 36 mm cases ran on one lower-priority worker during a separate benchmark. '
-        'The 17 mm tests use four native and BLAS workers. Time covers mesh discovery, '
+        'The 17 mm tests use four native and BLAS workers and shared the quota with '
+        'lower-priority inputs and checks. Time covers mesh discovery, '
         'replication, incident testing, matrix, factors, substitution, residuals and far fields. '
         'Peak process MiB also includes control I/O and any extra covariance test.','',
         'Tilt and displace a [polygon with repeated teeth](../checks/lobes.py). The '
