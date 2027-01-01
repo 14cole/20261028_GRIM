@@ -4653,3 +4653,19 @@ and column-selection tests. Queue both tolerances and reversed
 orders, with the existing correction as a control. Nine of twelve
 rocket tip tests have finished. Next review the sharp-tip choice
 and compare more approaches to the material solve.
+
+## Couple prism fields in a physical coating to exterior currents
+
+The independent prototype in `checks.prisms` restores all eliminated
+edges, checks actual wedge volumes, verifies the full residual and
+uses a sparse interior and dense exterior. All four tests in
+`checks.test_prisms` passed. A one-worker smoke calculation
+(`python -m checks.prism_cases can 1 prism --fit --threads 1`) had
+a worst 0.3765 dB deviation from GHOST over 146 co-polar samples.
+The offset was a consequence of geometry as well as fields. Direct
+two-angle probes of the dip case motivated a sweep on inscribed
+and volume-preserving meshes. Queue matched polyhedra, multiple
+layers and thickness subdivisions with independent controls. This
+is not yet a large-mesh solver. The Windows run for `6f5adcd`
+passed both suites, the resource checks and the two reproducible
+builds. Next archive the finned rocket tip sensitivity.

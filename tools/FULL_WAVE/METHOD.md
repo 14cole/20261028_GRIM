@@ -1185,6 +1185,39 @@ the active edges, store G⁻¹ C, contribute −Cᵀ G⁻¹ C and recover
 interior loads in both tree orders. This assumes reciprocal material
 tensors and uses pivoting only inside each eliminated set.
 
+### Prisms for metal-backed layers
+
+[This experiment](checks/prisms.py) uses a common triangular
+connectivity from a PEC core to the air exterior. One prism maps
+a reference triangle times 0 ≤ w ≤ 1 by barycentric interpolation
+within each end triangle and linear interpolation between them.
+Let λᵢ be triangle barycentric coordinates. For each oriented
+triangle edge ij, multiply λᵢ ∇λⱼ − λⱼ ∇λᵢ by 1−w and w to obtain
+the two tangential traces. The other three shape functions are
+λᵢ ∇w on the transverse edges. Carry these nine fields by the
+covariant Piola map. With Jacobian columns ∂x/∂u, ∂x/∂v, ∂x/∂w,
+the fields transform by J⁻ᵀ and the curls by J/det J.
+
+Across each shared face the tangential traces agree. Drop tangential
+coefficients at the PEC. Use the same Maxwell bilinear form and
+radiating coupled matrix as in the tetrahedral experiment. Interior
+traces and transverse coefficients are eliminated with sparse LU.
+Apply the Schur complement to the exterior magnetic-current block.
+Recover private coefficients and reevaluate all rows, including
+eliminated ones. There is no plane-wave or normal-incidence assumption
+in the layer. The dense exterior and explicit Schur complement limit
+this version to small examples.
+
+The determinant is affine in the triangle coordinates and at most
+quadratic in w at a fixed barycentric position. Check its minimum
+on all three vertical edges including stationary points. A twisted
+prism can have two positive end determinants and a singular interior.
+Independently compare integrated volume with the difference of the
+signed enclosed volumes. Local checks cannot rule out a distant
+self-intersection. Use only a known matched pair of embedded surfaces.
+See [element tests](checks/test_prisms.py) for a constant gradient,
+assembled curl nullspace, loss sign and an inverted map.
+
 ### Coupled conductor and variable volume
 
 For a PEC in or near an inhomogeneous medium solve for surface J
