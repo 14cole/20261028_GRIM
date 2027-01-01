@@ -39,6 +39,7 @@ GROUPS = [
         'MERIDIANS':'GHOST checks on a duct, thin disk, coatings and material junctions',
         'GAPS':'Independent vector multipole translations between two spheres',
         'GROOVE':'Quarter-wave resonance and reference sensitivity in a narrow annular slot',
+        'SLOTS':'Automatic groove meshing on the pilot and three reserved profiles',
         'SLOT_SURVEY':'Opposed air patch detection in grooves, assemblies and thin solids',
         'RIMS':'Rim sizing against meridian and rectangular plate controls',
         'COMPETE':'Independent PEC and impedance controls at matching accuracy targets',

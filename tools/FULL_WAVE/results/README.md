@@ -30,6 +30,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Independent meridian controls](MERIDIANS.md) — GHOST checks on a duct, thin disk, coatings and material junctions.
 * [Narrow gaps with four polarizations](GAPS.md) — Independent vector multipole translations between two spheres.
 * [Narrow rectangular groove in a metal cylinder](GROOVE.md) — Quarter-wave resonance and reference sensitivity in a narrow annular slot.
+* [Automatic PEC groove refinement](SLOTS.md) — Automatic groove meshing on the pilot and three reserved profiles.
 * [Finding wide facing patches across narrow air gaps](SLOT_SURVEY.md) — Opposed air patch detection in grooves, assemblies and thin solids.
 * [General triangular mesh near thin rims](RIMS.md) — Rim sizing against meridian and rectangular plate controls.
 * [Independent thin-wall comparisons with the external solver](COMPETE.md) — Independent PEC and impedance controls at matching accuracy targets.

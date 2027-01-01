@@ -5511,3 +5511,18 @@ in the continuum. At slope 10 the 4 GHz normal error reached
 against the cost and accuracy of simply dividing the elements.
 Linux catalog checks passed. Windows run 53118668962 passed
 both suites and byte reproduction on `2dc346e`.
+
+## Blind checks of the frozen groove rule
+
+`python -m checks.slot_report`. Against the highest GHOST
+resolutions, the worst in the reserved set moved from 4.77289
+to 1.32799 dB using standard grading and to 0.457113 dB on the
+fine circular grids. All seven cases passed 3 dB in band.
+Standard put 99.6487% of 854 co-polar samples within 1 dB.
+No weak co-polar samples here. Between the last two settings
+the reference changed by at most 0.031228 dB. The largest
+standard error was on the step at 1.16 GHz, 21° VV. Linux EPYC
+9V74, one low-priority worker, shared quota, 8.114 s and 422.1 MiB
+cumulative RSS. Read the independent convergence, shifts and
+messages in `results/SLOTS.md`. Continue with the slanted prism
+and the four-channel controls on the original fixture directions.

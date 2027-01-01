@@ -191,6 +191,16 @@ Compare adjacent frequencies, refine the meridian and check the
 circumferential polygon independently. Smoothing changes the
 geometry and requires an intended circular surface.
 
+On the [reserved radial, double and stepped grooves](results/SLOTS.md)
+the standard meshes put 99.649% of 854 VV and HH samples within
+1 dB and all within 1.328 dB of GHOST. The worst ungraded
+difference was 4.773 dB. Fine with circular resampling reduced
+the maximum to 0.4572 dB. Between the last two reference
+resolutions the largest change was 0.03123 dB. None of the
+co-polar reference samples was below the floor. The cross
+channels should vanish and are reported as absolute leakage
+relative to peak.
+
 After topology repair, compare each retained boundary separately
 against the final discretization. A missing boundary stops the run.
 Compute point-to-triangle distances for centers, vertices and edge
