@@ -4226,3 +4226,23 @@ at full panel size, with `checks.twin_report` checking all sectors.
 Windows runs 53088299605 and 53088815749 passed for ec229a4
 and a523431. Catalog passed. Next check the cost of sharing
 compression across parity sectors and the 4 GHz baseline cut.
+
+## Check a second use of the signed electric and magnetic rotation
+
+On paired sector cuts, identify the signed permutation by
+testing every coefficient of each sparse lift. Try one range
+for opposite sectors or transform a repeated sector into two
+opposite-parity rectangles. Compute the parity defect using all
+entries. Exclude large local terms from the compression and
+embed them back with exact coordinate columns. Verify every
+entry of both stored matrices against the directly assembled
+inputs in double precision. An unsuccessful trial includes the
+cost of the ordinary fallback.
+
+`python -m unittest checks.test_sector_parity -v` passed three
+Linux tests. A tiny complete projected strip in `checks.parity_trial`
+also took the expected dense fallbacks. The real strip cases
+are queued with `checks.parity_report`. Both parity trials remain
+separate from the shipped code until tested end to end. The
+large dense comparison still runs without an out-of-memory
+event. Next repeat both external scores when it completes.

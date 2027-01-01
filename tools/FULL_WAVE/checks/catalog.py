@@ -99,6 +99,7 @@ GROUPS = [
     ('Compression, joins and storage', {
         'COORDINATES':'Full sweeps with shortened far columns and different native work partitions',
         'PANELS':'Worker assignments and compressing exact and interpolated columns together',
+        'PARITY':'Reusing paired sectors and transforming the repeated two-current block',
         'SPLIT':'Separate the far part of an interval before integration',
         'FOLD':'Share a spatial basis across sectors',
         'COMPACT':'Recompress a projected basis after symmetry reduction',

@@ -18,9 +18,11 @@ from .tiling_trial import compare
 METHODS = ['current','orbit','cluster','pair','ordered']
 
 
-def prepare(op,blocks,count,which,interval,threads=4):
+def prepare(op,blocks,count,which,interval,threads=4,*,layout=None):
     """A fresh set of rectangular targets with the same row and column maps."""
-    raw,cuts,parts,_,sources,ends = axial._layout(op,blocks,count,True)
+    if layout is None:
+        layout = axial._layout(op,blocks,count,True)
+    raw,cuts,parts,_,sources,ends = layout
     i = which
     a,b = interval
     if not 0<=i<count or not 0<=a<b<=count:
