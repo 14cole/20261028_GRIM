@@ -593,9 +593,9 @@ solution at 361 looks from nose to tail:
 
 | Frequency | Unknowns | Average difference, VV / HH | Largest, VV / HH | Looks within 1 dB |
 | --- | --- | --- | --- | --- |
-| 1.5 GHz | 4,650 | 0.04 / 0.06 dB | 0.1 / 0.8 dB | 100% |
-| 3 GHz | 12,801 | 0.03 / 0.05 dB | 0.3 / 0.4 dB | 100% |
-| 5 GHz | 13,326 | 0.08 / 0.10 dB | 0.8 / 0.7 dB | 100% |
+| 1.5 GHz | 4,467 | 0.04 / 0.06 dB | 0.1 / 0.8 dB | 100% |
+| 3 GHz | 12,621 | 0.03 / 0.05 dB | 0.3 / 0.4 dB | 100% |
+| 5 GHz | 13,116 | 0.08 / 0.10 dB | 0.8 / 0.6 dB | 100% |
 
 Most looks that are over 1 dB off lie in nulls. The table under "Full wave" in the [guide](PO_SOLVER.md) has four vehicles
 with fins. Their references have sides of 0.11 wavelengths at 1.5 GHz and 0.16 at 3 GHz, cut twice at the edges,
@@ -612,13 +612,13 @@ GHOST again, with the coatings of the example rocket, in ohm:
 
 | Coating | Frequency | Unknowns | Average difference, VV / HH | Looks within 1 dB | Within 3 dB |
 | --- | --- | --- | --- | --- | --- |
-| Magnetic, 15+89j, all over | 1.5 GHz | 9,300 | 0.07 / 0.14 dB | 99.6% | 100% |
-| Dielectric, 0+31j, all over | 1.5 GHz | 9,300 | 0.04 / 0.07 dB | 99.9% | 100% |
-| Magnetic on the front half | 1.5 GHz | 7,239 | 0.07 / 0.14 dB | 99.6% | 99.9% |
-| Magnetic in front, dielectric behind | 1.5 GHz | 9,258 | 0.06 / 0.11 dB | 99.2% | 100% |
-| Magnetic, 59+169j, all over | 3 GHz | 25,602 | 0.17 / 0.17 dB | 97.2% | 99.0% |
-| Magnetic on the front half | 3 GHz | 17,731 | 0.16 / 0.07 dB | 98.9% | 99.7% |
-| Magnetic in front, dielectric behind | 3 GHz | 22,728 | 0.12 / 0.11 dB | 99.3% | 99.7% |
+| Magnetic, 15+89j, all over | 1.5 GHz | 8,934 | 0.07 / 0.15 dB | 99.6% | 100% |
+| Dielectric, 0+31j, all over | 1.5 GHz | 8,934 | 0.04 / 0.07 dB | 99.9% | 100% |
+| Magnetic on the front half | 1.5 GHz | 6,873 | 0.07 / 0.15 dB | 99.4% | 99.9% |
+| Magnetic in front, dielectric behind | 1.5 GHz | 8,892 | 0.06 / 0.12 dB | 99.2% | 100% |
+| Magnetic, 59+169j, all over | 3 GHz | 25,242 | 0.17 / 0.18 dB | 97.1% | 99.2% |
+| Magnetic on the front half | 3 GHz | 19,809 | 0.15 / 0.07 dB | 99.0% | 99.7% |
+| Magnetic in front, dielectric behind | 3 GHz | 25,254 | 0.13 / 0.11 dB | 99.0% | 99.7% |
 
 A disk 2 wavelengths wide and 0.02 thick, as thin as a fin, was coated all over, on both faces or on one: 99.5
 to 100% of the looks were within 3 dB of GHOST. With 5-150j ohm, which absorbs next to nothing, 84% were. Such a wave
