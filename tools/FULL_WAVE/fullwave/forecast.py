@@ -68,3 +68,36 @@ def surface_seconds(size,rows,sizes,looks,threads,high,algorithm='dense',precisi
     # does not assume a successful illumination rank reduction.
     reads = 2*looks*(8.e-11*entries+2.35e-7*size)
     return (1.+integration+factors+reads)*4/min(threads,4)
+
+
+def sweep_bytes(shape, refined):
+    """Reserve the result and live direction data separately from each frequency's matrix.
+
+    A verified grid keeps the direct complex difference and signed dB
+    change. Folding needs copies of the look frames, permutations and
+    output panels. A two-grid comparison additionally holds both field
+    slices and the masks, changes and magnitudes from compare_samples().
+    Allow for per-frequency diagnostics even for a very small angular cut.
+    """
+    az, el, frequencies, channels = shape
+    looks = az * el
+    stored = looks * frequencies * channels * (36 if refined else 16)
+    directions = looks * (896 if refined else 512)
+    records = frequencies * (65536 if refined else 32768)
+    return stored + directions + records
+
+
+def plan_summary(records):
+    """Summarize solve(..., plan=True). Each grid releases its factors before the next."""
+    from math import fsum
+    if not records:
+        raise ValueError("Expected at least one frequency plan")
+    peak = max(records, key=lambda d:d['estimated_bytes'])
+    return dict(frequencies=len({d['ghz'] for d in records}), grids=len(records),
+                estimated_seconds=fsum(d['estimated_seconds'] for d in records),
+                mesh_seconds=fsum(d.get('mesh_seconds',0.) for d in records),
+                estimated_bytes=peak['estimated_bytes'], peak_ghz=peak['ghz'],
+                sweep_bytes=max(d.get('sweep_bytes',0) for d in records),
+                estimated_disk_bytes=max(d.get('estimated_disk_bytes',0) for d in records),
+                over_budget=any(d['estimated_bytes']>d.get('budget_bytes',float('inf')) for d in records),
+                alerts=sum(len(d.get('alerts',())) for d in records))

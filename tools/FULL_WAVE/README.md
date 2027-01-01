@@ -43,6 +43,18 @@ The solver prints these and geometry warnings before assembly.
 It refuses to begin assembly when the estimated working set exceeds
 the available budget. For expensive jobs, start with one frequency.
 
+The final plan line on standard error sums solve time over every
+planned grid, including both grids for verification. It gives peak
+RAM and scratch, since factors are released between grids. Standard
+output stays a JSON array. In Python use
+`fullwave.plan_summary(fullwave.solve(..., plan=True))`. Solve time
+excludes the measured surface mesh preparation (see `mesh_seconds`).
+A checked interpolation can skip some planned solves. Failed
+interpolation can cost extra. RAM includes a `sweep_bytes` allowance
+for the complex output, direction workspace, diagnostics and any
+per-look refinement arrays while the current system is live.
+`over_budget` tests RAM. Check the alerts for disk shortages too.
+
 The x64 libraries in `fullwave/lib` require only baseline x86-64
 instructions. They check the CPU and operating system before using
 optional AVX2 or AVX-512 instructions for well-separated triangles.

@@ -39,10 +39,10 @@ def write():
         assert t['source']==i and r['case']=='plan' and t['case']=='guard'
         assert t['pre']==o['budget_bytes']
         assert t['post']==o['hierarchy']['allocate']+o['hierarchy']['reserve']
-        assert p['dof']==o['dof'] and p['budget_bytes']==h['allocate']+h['reserve']==limit
+        assert p['dof']==o['dof'] and p['budget_bytes']==h['allocate']+h['reserve']+p.get('sweep_bytes',0)==limit
         assert p['estimated_bytes']<=limit
         vals = (t['pre'],t['post'],o['estimated_bytes'],limit,p['estimated_bytes'],
-                h['minimum_with_disk'],p['estimated_disk_bytes'],h['forecast_disk'])
+                h['minimum_with_disk']+p.get('sweep_bytes',0),p['estimated_disk_bytes'],h['forecast_disk'])
         out.append(f"| {names[i]} | {p['dof']:,} | "+' | '.join(f'{v/1.e9:.6f}' for v in vals)+' |')
     out += ['','The minimum assumes that completed factors can move to disk. A dense '
             'fallback, a larger rank or a full disk can still stop the job. The time '

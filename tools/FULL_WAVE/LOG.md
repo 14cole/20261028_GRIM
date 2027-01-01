@@ -4418,3 +4418,21 @@ reuse. The short one-worker smoke shared the host with the air FEM
 run. All three archived sweep controls reload. Next examine
 asymptotic costs of the largest wall calculation and prepare a
 robust order for the long runs. The FEM sweep is still active.
+
+## Account for a full requested grid while factors are live
+
+The initial guard previously checked grid size separately. Include
+the retained sweep in both the system budget and the reported peak.
+Honor the initial reading throughout the surface sweep. Warn on a
+volume RAM shortage during a plan. Sum time over all planned
+frequencies and refinements and use separate peak RAM and scratch.
+`--plan` keeps its JSON output and prints the total to standard error.
+Added `plan_summary` to the Python API.
+
+Linux passed eleven tests with `python -m unittest checks.test_preflight
+checks.test_api.API.test_cli checks.test_forecast -q` and the CLI plan
+for `examples/box.json`. The first volume shortage test failed its
+thin-direction spatial check before reaching the memory guard. Used a
+cube to test the intended failure. The older changing-budget report
+still scores. Next finish the FEM comparison and assess robustness of
+the larger scratch jobs before starting them.

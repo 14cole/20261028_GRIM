@@ -391,7 +391,7 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
 
 
 def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, transmitter,
-                 plan, progress, cancel, budget, compare):
+                 plan, progress, cancel, budget, compare, *, sweep=0):
     if not isinstance(blocks,dict) or set(blocks)-set(names)-{'*'}:
         raise ValueError("Map every volume block to two explicitly named media")
     specs = [blocks.get(name,blocks.get('*')) for name in names]
@@ -522,7 +522,7 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 raise ValueError(f"Material {thin!r} has a mean thickness below half a volume cell. "
                                  "Increase volume_cells or use homogeneous transmission surfaces")
             padded = math.prod(next_fast_len(2*n-1) for n in shape)
-            mem = int(120e6+16*(padded*32+math.prod(shape)*300))
+            mem = sweep+int(120e6+16*(padded*32+math.prod(shape)*300))
             illuminations = len(r) if transmitter is None else 1
             sampling = None
             if (opts.angular_interpolation and transmitter is None and
@@ -556,7 +556,7 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 if hybrid:
                     seconds += power_plan['samples']*wall.current.shape[1]*3.8e-7*4/min(opts.threads,4)
             info = dict(ghz=float(ghz),method='hybrid' if hybrid else 'volume',cell_m=d,shape=shape,estimated_bytes=mem,
-                        estimated_seconds=seconds, budget_bytes=budget, alerts=[], notes=[])
+                        estimated_seconds=seconds, budget_bytes=budget, sweep_bytes=sweep, alerts=[], notes=[])
             if power_plan is not None:
                 info['power_plan'] = power_plan
             if shield is not None:
@@ -590,10 +590,16 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 info['notes'].append("Time estimate assumes the angular holdout and Fourier tail pass")
             if progress:
                 progress(f"{ghz:g} GHz, volume grid {shape}. Estimated {mem/1e9:.2f} GB and {seconds:.1f} s.")
+            if mem>budget:
+                message = (f"FFT and sweep workspace need approximately {mem/1e9:.2f} GB, "
+                           f"over the memory budget of {budget/1e9:.2f} GB")
+                if not plan:
+                    raise ValueError(message)
+                info['alerts'].append(message)
+                if progress:
+                    progress(f"Warning at {ghz:g} GHz. {message}")
             if plan:
                 continue
-            if mem>budget:
-                raise ValueError(f"FFT workspace needs approximately {mem/1e9:.2f} GB, over the memory budget")
             lower = center-.5*d*np.array(shape)
             active,points,chi = _grid(mesh,pairs,distinct,ghz,root,shape,d,lower,4, cancel)
             principal = np.max(np.linalg.norm(chi+np.eye(3),ord=2,axis=(2,3)),axis=0)

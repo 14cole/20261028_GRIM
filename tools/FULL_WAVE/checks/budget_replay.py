@@ -31,7 +31,7 @@ def run(index):
                    options=old['options'],**old['model'])
     assert d['dof']==original['dof']
     h = d['hierarchy']
-    assert h['allocate']+h['reserve']==d['budget_bytes']==min(start,end)
+    assert h['allocate']+h['reserve']+d['sweep_bytes']==d['budget_bytes']==min(start,end)
     assert d['estimated_bytes']<=d['budget_bytes']
     report('guard',begin,source=index,pre=start,post=end,ghz=10.,details=d)
 

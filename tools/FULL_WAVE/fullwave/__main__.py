@@ -6,6 +6,7 @@ import sys
 import numpy as np
 
 from .solver import solve
+from .forecast import plan_summary
 
 
 def _object(pairs):
@@ -75,6 +76,15 @@ def main(argv=None):
         cancel = args.stop_file.exists if args.stop_file else None
         result = solve(**job, plan=args.plan, root=root, cancel=cancel)
         if args.plan:
+            total = plan_summary(result)
+            message = (f"Plan for {total['frequencies']:,} frequencies, {total['grids']:,} grids. "
+                       f"Estimated solve time {total['estimated_seconds']:.1f} s, "
+                       f"peak RAM {total['estimated_bytes']/1e9:.3f} GB at {total['peak_ghz']:g} GHz, "
+                       f"peak scratch {total['estimated_disk_bytes']/1e9:.3f} GB. "
+                       f"{total['alerts']} alerts.")
+            if total['over_budget']:
+                message += " One or more grids exceed the RAM budget."
+            print(message, file=sys.stderr)
             print(json.dumps(result, indent=2, allow_nan=False))
         else:
             result.save(output, cancel=cancel)

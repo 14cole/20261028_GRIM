@@ -422,7 +422,7 @@ def _exterior_sign(scene,mesh):
 
 
 def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache=None,angular_grid=None,
-               requested=None,rim_scan=None,mesh_ghz=None,mesh_index=None,*,memory_limit=None):
+               requested=None,rim_scan=None,mesh_ghz=None,mesh_index=None,*,memory_limit=None,sweep=0):
     start = perf_counter()
     k = 2*np.pi*1.e9*ghz/C0
     mesh_k = k if mesh_ghz is None else 2*np.pi*1.e9*mesh_ghz/C0
@@ -704,6 +704,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     budget = _memory_budget(options)
     if memory_limit is not None:
         budget = min(budget,memory_limit)
+    if budget<=sweep:
+        raise ValueError("Remaining memory cannot hold the sweep. Split frequencies or directions")
+    budget -= sweep
     requested_factor = options.algorithm
     if (not cyclic and not disk and requested_factor=='auto' and scene.kind=='pec' and
             options.precision=='auto' and options.share and options.rank_tolerance<=1.e-5):
@@ -854,9 +857,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         if optional and mem<=budget:
             mem = hierarchy['estimate'] = min(budget,mem+optional)
     info = dict(ghz=float(ghz), target_m=h, algorithm=algorithm, hierarchy=hierarchy, dof=n, rows=rows,
-                budget_bytes=budget,
+                budget_bytes=budget+sweep, sweep_bytes=sweep,
                 sectors=scene.profile.count if cyclic else sym.order, sizes=sizes,
-                estimated_bytes=mem, estimated_seconds=seconds, estimated_disk_bytes=disk, max_centroid_error_m=dev,
+                estimated_bytes=mem+sweep, estimated_seconds=seconds, estimated_disk_bytes=disk,
+                max_centroid_error_m=dev,
                 geometry_change=geometry,
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
     if h>survey_h*(1.+1.e-12):
@@ -1059,7 +1063,7 @@ def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,
 
 
 def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progress,cancel,rim_scan=None,
-              mesh_ghz=None,joint=False,mesh_index=None,previous=None):
+              mesh_ghz=None,joint=False,mesh_index=None,previous=None,sweep=0):
     """Budget each surface attempt before allocating matrix storage."""
     grid = None
     if (choice.angular_interpolation and not (choice.chief_points or choice.verify or choice.strict) and
@@ -1069,7 +1073,7 @@ def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progr
     failed = None
     while True:
         p = _preflight(scene,ghz,looks,choice,cancel,progress,tx is None,cache,grid,len(r),
-                       rim_scan,mesh_ghz,mesh_index,memory_limit=limit)
+                       rim_scan,mesh_ghz,mesh_index,memory_limit=limit,sweep=sweep)
         info = p.diagnostics
         if choice.verify or choice.strict:
             info['surface_resolution'] = surface_resolution(p.mesh,cancel)
@@ -1180,9 +1184,12 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         extra = opts.volume_cells is None and opts.quality!='survey'
     # Verification keeps the fine field, complex difference and dB change.
     # Conservatively budget two grids when automatic extrapolation is possible.
-    sample_bytes = 36 if opts.verify or opts.strict or (volume and extra) else 20
-    if math.prod(shape)*sample_bytes>_memory_budget(opts)//3:
-        raise ValueError("The output grid alone exceeds the memory budget. Split the sweep")
+    from .forecast import sweep_bytes
+    sweep = sweep_bytes(shape,opts.verify or opts.strict or (volume and extra))
+    initial_limit = _memory_budget(opts)
+    if sweep>initial_limit//3:
+        raise ValueError(f"The output grid and sweep workspace need about {sweep/1e9:.3g} GB, "
+                         "over a third of the memory budget. Split frequencies or directions")
     t, labels, names = _input(mesh, units)
     policy = None
     if opts.frequency_tolerance is not None or opts.band_mesh:
@@ -1208,7 +1215,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         if opts.chief_points:
             raise ValueError("CHIEF requires a closed PEC or opaque impedance skin")
         return solve_volume(t, labels, names, blocks, materials or {}, root, opts, freq, az, el, transmitter,
-                            plan, progress, cancel, _memory_budget(opts), _compare)
+                            plan, progress, cancel, min(initial_limit,_memory_budget(opts)), _compare, sweep=sweep)
     from .alignment import align
     if isinstance(blocks,dict) and spatial(blocks.values()):
         opts = replace(opts,align=False)
@@ -1253,7 +1260,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         if scene is None:
             if opts.chief_points:
                 raise ValueError("CHIEF needs a scattering boundary")
-            empty = dict(ghz=float(ghz), dof=0, estimated_bytes=0, estimated_seconds=0.,
+            empty = dict(ghz=float(ghz), dof=0, estimated_bytes=sweep, sweep_bytes=sweep,
+                         budget_bytes=initial_limit, estimated_seconds=0.,
                          notes=["All interfaces vanish in air"], alerts=[])
             if plan:
                 diagnostics.append(empty)
@@ -1282,10 +1290,10 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                 choice = replace(choice,fin_refine=True,spacing=finer)
             joint = eligible is not None and eligible[i]
             value,info,k = _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx_frame,
-                                     _memory_budget(opts),plan,progress,cancel,rim_scan,
+                                     min(initial_limit,_memory_budget(opts)),plan,progress,cancel,rim_scan,
                                      sizing[i] if joint else None,joint=joint,
                                      mesh_index=policy.index if joint and policy is not None else None,
-                                     previous=records[0] if records else None)
+                                     previous=records[0] if records else None,sweep=sweep)
             records.append(info)
             if not plan:
                 if local is not None:

@@ -1656,6 +1656,21 @@ Check disk free space independently. A dry run can report both
 shortages in one response. The resource checks and geometry warnings
 are emitted before assembling the first matrix block.
 
+Reserve the persistent sweep before that calculation, including
+for a single frequency. `forecast.sweep_bytes` counts the complex
+output, change fields and dB changes, with additional estimates for
+working direction frames, comparisons and per-frequency metadata.
+These are allowances, not bounds on Python object sizes. Subtract
+this reserve from the limit used by the hierarchy and add it once
+to the reported per-grid estimate. The outer guard rejects a sweep
+requiring over one third of the initial ceiling by itself. Surface
+and volume plans use the same accounting. For the full plan,
+`forecast.plan_summary` sums the solve times and reports the two
+separate maxima for RAM and scratch. An air-only grid has output
+storage even though no current solve is needed. Older archived plans
+predate this allowance. See `checks.test_preflight` and the
+[replay of changing memory ceilings](results/BUDGET.md).
+
 The forecast assumes estimated ranks. With a local scratch directory,
 the planner checks the active strip, range-finding and solve workspaces
 separately before considering displacement. It reports the unmodified
