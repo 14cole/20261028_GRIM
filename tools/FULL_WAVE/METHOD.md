@@ -1287,6 +1287,35 @@ including slower cases. The maximum change in any of the six
 complete packaged sweeps was 3.075e−15 of the original peak. This
 tests the algorithm change independently of the volume resolution.
 
+The [single-octant implementation](results/OCTANT.md) stores the
+operator at Fourier indices from zero through floor(n/2) on each
+padded axis. First keep only nonnegative spatial offsets reached by
+a source and target in the physical box. Reflect one dimension at a
+time for the FFT. The diagonal terms are even, each off-diagonal
+term is odd in the two corresponding axes, and each curl component
+is odd along its own axis. The transformed entries have the same
+parities, with no complex conjugation. Enforce zero at the fixed
+points of an odd reflection. The product reads the negative half
+of each row in reverse order and applies the signs before combining
+the components. This works with asymmetric materials and sources.
+
+On the prototype with a 50 by 52 by 47 grid and both electric and
+magnetic currents, Fourier operator storage fell from 137.04 to 17.832
+MiB. Across the paired grids the maximum relative product change
+was 4.709e−16, the median CPU ratio was 0.8945 and setup used
+1.9867 CPU seconds in total. Substituting type-I trigonometric
+transforms for even padded lengths took 2.2477 CPU seconds to set
+up. The release uses reflections throughout. The padded working
+vectors and the Krylov basis still require full storage.
+
+In the separate release comparison, setup took 1.7409 versus
+7.6248 CPU seconds. The median ratio for the products was 0.9706,
+with individual regressions up to 1.4363. On the 32-cell radial
+case peak process memory was 179.3 versus 209.2 MiB. The largest
+field change over all release sweeps was 3.136e−15 of peak. Keep
+the reduced storage and faster setup. The product speed varies
+with shape and cache behavior.
+
 The [pulse Galerkin trial](results/PULSE.md) also averages the
 receiver over a cube. At separation n measured in cell widths
 this replaces the point Green function G by its convolution A

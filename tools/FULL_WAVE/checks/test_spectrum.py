@@ -35,15 +35,42 @@ class Products(unittest.TestCase):
         with self.assertRaises(ValueError):
             multiply_spectrum(s,v)
 
+    def test_reflection(self):
+        rng = np.random.default_rng(11)
+        for shape in [(1,1,1),(1,3,8),(11,4,5),(4,6,10),(11,22,27)]:
+            h = tuple(n//2+1 for n in shape)
+            coords = np.indices(shape).reshape(3,-1)
+            side = np.array(shape)[:,None]
+            src = tuple(np.minimum(coords,side-coords))
+            x,y,z = np.where(coords<=side//2,1.,-1.)
+            parity = np.array([x*x,y*y,z*z,x*y,y*z,z*x,x,y,z])
+            for c in (3,6):
+                def values(size):
+                    return rng.normal(size=size)+1j*rng.normal(size=size)
+                a = values((c+3,*h))
+                v = values((c,*shape))
+                full = (a[(slice(None),*src)]*parity[:c+3]).reshape(c+3,*shape)
+                expected = mixed(full,v)
+                multiply_spectrum(a,v,octant=True)
+                np.testing.assert_allclose(v,expected,rtol=2.e-15,atol=3.e-14)
+                if shape!=(1,1,1):
+                    with self.assertRaises(ValueError):
+                        multiply_spectrum(a,v)
+                    with self.assertRaises(ValueError):
+                        multiply_spectrum(np.ascontiguousarray(full),v,octant=True)
+
     def test_sparse(self):
         rng = np.random.default_rng(25)
-        for shape in [(1,2,3),(5,6,7),(8,14,4),(11,15,12)]:
+        for shape in [(1,1,1),(1,2,3),(5,6,7),(8,14,4),(11,15,12),(12,17,23)]:
             active = np.argwhere(rng.uniform(size=shape)>.55)
+            if not len(active):
+                active = np.zeros((1,3),int)
             active = active[rng.permutation(len(active))]
             for mag in (False,True):
                 with self.subTest(shape=shape,magnetic=mag):
                     old = Control(shape,.38,active,mag)
                     new = Convolution(shape,.38,active,mag)
+                    self.assertEqual(new.spectrum.shape,(new.components+3,*(n//2+1 for n in new.shape)))
                     original = new.spectrum.copy()
                     v = (rng.normal(size=(len(active),old.components))+
                          1j*rng.uniform(size=(len(active),old.components)))
@@ -60,3 +87,14 @@ class Products(unittest.TestCase):
         stop = True
         with self.assertRaises(InterruptedError):
             op.apply(np.ones((1,3)))
+
+    def test_spectrum_budget(self):
+        from fullwave import solve
+        from .volume_orbits import job
+        for name in ('cube','sphere'):
+            args = job(name,2,6,.7)
+            plan = solve(**args,plan=True)[0]
+            row = solve(**args).diagnostics[0]
+            self.assertEqual(row['spectrum_bytes'],plan['estimated_spectrum_bytes'])
+            self.assertEqual(row['fft_shape'],plan['fft_shape'])
+            self.assertLess(row['spectrum_bytes'],16*2*np.prod(row['fft_shape']))

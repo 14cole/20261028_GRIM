@@ -48,6 +48,8 @@ def library():
     lib.fw_cells.restype = I
     lib.fw_spectrum.argtypes = [I,I,P,P]
     lib.fw_spectrum.restype = I
+    lib.fw_octant.argtypes = [I,I,I,I,P,P]
+    lib.fw_octant.restype = I
     lib.fw_clearance.argtypes = [I, P, I, P, P, D, P, P, P]
     lib.fw_clearance.restype = I
     lib.fw_independent.argtypes = [I, I, P, P, P, P]
@@ -55,20 +57,25 @@ def library():
     return lib
 
 
-def multiply_spectrum(operator,data):
+def multiply_spectrum(operator,data,*,octant=False):
     """In-place product of a padded 3-D Fourier grid and its Green dyad."""
     if (not isinstance(data,np.ndarray) or not isinstance(operator,np.ndarray) or
             data.ndim!=4 or data.shape[0] not in (3,6) or
-            operator.shape!=(data.shape[0]+3,*data.shape[1:]) or
             data.dtype!=np.complex128 or operator.dtype!=np.complex128 or
             not data.flags.writeable or not data.flags.aligned or not operator.flags.aligned or
             not data.flags.c_contiguous or not operator.flags.c_contiguous or
             np.shares_memory(operator,data)):
         raise ValueError("The Fourier dyad needs independent contiguous complex double arrays")
+    shape = data.shape[1:]
+    required = tuple(n//2+1 for n in shape) if octant else shape
+    if operator.shape!=(data.shape[0]+3,*required):
+        raise ValueError("Fourier dyad storage does not match the padded grid")
     cells = data.size//data.shape[0]
     if not 0<cells<2**31:
         raise ValueError("Invalid size of Fourier grid")
-    if library().fw_spectrum(cells,data.shape[0],operator.ctypes.data,data.ctypes.data):
+    args = data.shape[0],operator.ctypes.data,data.ctypes.data
+    error = library().fw_octant(*shape,*args) if octant else library().fw_spectrum(cells,*args)
+    if error:
         raise ValueError("Unable to apply the volume Green operator")
 
 

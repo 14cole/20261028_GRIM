@@ -657,7 +657,11 @@ have a poor current approximation.
 The volume solver skips empty padding during the Cartesian FFTs and
 applies the electric and magnetic Green tensors in the native library.
 See [performance and field checks](results/FFT.md) for the repeated
-products and full runs at the same resolution.
+products and full runs at the same resolution. The library stores
+[one octant of the Fourier tensor](results/OCTANT.md) and reflects
+its entries as needed. The plan includes `fft_shape` for the padded
+grid and `estimated_spectrum_bytes` for the operator alone. After
+a solve, `spectrum_bytes` gives the actual operator size.
 
 A bulk medium can also touch or surround a closed PEC. Use a named
 metal interface with `minus` set to `pec` and `plus` set to the adjacent

@@ -10,6 +10,7 @@ from fullwave import solve
 from orchestration.checks.full_wave.bodies import ball_mesh
 from .galerkin import product_kernel
 from .metrics import report
+from . import octant_control
 from .tensor_cases import directions,compare
 from .tensor_reference import R,CENTER,Profile,PROFILES,material,C0,coefficients,pattern
 
@@ -57,7 +58,8 @@ def run(name,ka,resolution,method,order,subdivision):
                 reference_change_m=change)
     start = perf_counter()
     t = process_time()
-    with patch('fullwave.volume.kernel',partial(product_kernel,**params)):
+    with patch('fullwave.volume.Convolution',octant_control.Convolution), \
+         patch.object(octant_control,'kernel',partial(product_kernel,**params)):
         try:
             result = solve(**job)
         except ValueError as exc:

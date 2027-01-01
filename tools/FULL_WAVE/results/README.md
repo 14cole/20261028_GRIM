@@ -70,6 +70,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Translating a narrow band through a fixed grid](MOVED.md) — Shifting the same narrow band relative to two volume grids.
 * [Volume pulse integration and energy balance](PULSE.md) — Double cube integration and the gap between energy balance and field accuracy.
 * [Volume look symmetries and checked sampling](VOLUME_ORBITS.md) — Reflections and axis permutations verified cell by cell for both material tensors.
+* [One octant of the volume spectrum](OCTANT.md) — Storing one octant of the Green tensor.
 * [Profiling and pruning the volume FFT](FFT.md) — Pruned Cartesian transforms and fused dyads on electric and magnetic polarizations.
 * [Fractions of Cartesian cells occupied by each material](CELL_FLUX.md) — Exact signed cell volumes for sloping faces, holes and shared interfaces.
 * [A spatial profile between all sampled cell centers](SUBCELL.md) — When two volume grids miss the same thin material band.

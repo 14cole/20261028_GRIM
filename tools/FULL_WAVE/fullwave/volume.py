@@ -12,7 +12,7 @@ import math
 from time import perf_counter
 
 import numpy as np
-from scipy.fft import fft, ifft, fftn, next_fast_len
+from scipy.fft import fft, ifft, next_fast_len
 from scipy.sparse.linalg import LinearOperator, gmres
 
 from .files import frame, Result
@@ -134,23 +134,8 @@ class Convolution:
         self.index = tuple(np.asarray(active).T)
         self.cancel = cancel
         self.grid = tuple(shape)
-        coords = [np.rint(np.fft.fftfreq(s)*s) for s in self.shape]
-        n = math.prod(self.shape)
-        self.spectrum = np.empty((9 if magnetic else 6,n),complex)
-        for start in range(0, n, 50000):
-            check(cancel)
-            end = min(n, start+50000)
-            indices = np.unravel_index(np.arange(start,end),self.shape)
-            x = np.column_stack([c[index] for c,index in zip(coords,indices)])
-            t,c = kernel(x,kd)
-            if start==0:
-                self.self_term = t[0,0,0]
-            spec = self.spectrum[:,start:end]
-            spec[:6] = t[:,(0,1,2,0,1,2),(0,1,2,1,2,0)].T
-            if magnetic:
-                spec[6:] = c.T
-        a = self.spectrum.reshape((-1,*self.shape))
-        self.spectrum = np.ascontiguousarray(fftn(a,axes=(1,2,3),overwrite_x=True))
+        from .octant import spectrum
+        self.spectrum,self.self_term = spectrum(self.shape,self.grid,kd,magnetic,cancel,kernel)
 
     def apply(self, u):
         # Only the unpadded y and z ranges are occupied when transforming
@@ -164,7 +149,7 @@ class Convolution:
             check(self.cancel)
             block[:] = fft(block,axis=axis,overwrite_x=True)
         check(self.cancel)
-        multiply_spectrum(self.spectrum,data)
+        multiply_spectrum(self.spectrum,data,octant=True)
         for block,axis in ((data,3),(data[:,:,:,:z],2),(data[:,:,:y,:z],1)):
             check(self.cancel)
             block[:] = ifft(block,axis=axis,overwrite_x=True)
@@ -549,8 +534,16 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             if depths[thin]<.5*d:
                 raise ValueError(f"Material {thin!r} has a mean thickness below half a volume cell. "
                                  "Increase volume_cells or use homogeneous transmission surfaces")
-            padded = math.prod(next_fast_len(2*n-1) for n in shape)
-            mem = sweep+int(120e6+16*(padded*32+math.prod(shape)*300))
+            embedding = tuple(next_fast_len(2*n-1) for n in shape)
+            padded = math.prod(embedding)
+            octants = math.prod(n//2+1 for n in embedding)
+            if padded>=2**31:
+                raise ValueError("Padded Fourier grid exceeds the native index limit. Reduce the volume grid")
+            magnetic = any('mu' in item or 'table' in item for item in distinct.values())
+            kernel_bytes = 16*(9 if magnetic else 6)*octants
+            # Allow two six-component work arrays and two extra planes
+            # on the padded grid. A one-axis reflection fits this space.
+            mem = sweep+int(120e6+16*(padded*14+math.prod(shape)*300))+kernel_bytes
             if can_fold:
                 mem += 768*len(r)
             illuminations = len(r) if transmitter is None else 1
@@ -566,7 +559,6 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 if sampling is not None:
                     mem += 16*4*len(r)*12+16*256*sampling.count
                     illuminations = sampling.cost
-            magnetic = any('mu' in item or 'table' in item for item in distinct.values())
             step = .00065+padded*math.log2(padded)*1.45e-8
             seconds = 1.+2*illuminations*20*step*(1.85 if magnetic else 1.)
             if hybrid:
@@ -587,6 +579,7 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                     seconds += power_plan['samples']*wall.current.shape[1]*3.8e-7*4/min(opts.threads,4)
             info = dict(ghz=float(ghz),method='hybrid' if hybrid else 'volume',cell_m=d,shape=shape,estimated_bytes=mem,
                         estimated_seconds=seconds, budget_bytes=budget, sweep_bytes=sweep, alerts=[], notes=[])
+            info.update(fft_shape=embedding,estimated_spectrum_bytes=kernel_bytes)
             if power_plan is not None:
                 info['power_plan'] = power_plan
             if shield is not None:
@@ -669,6 +662,7 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 from .hybrid import Coupled
                 conductor = Coupled(wall,points,d,chi.shape[1]*3,choice,info,cancel)
             conv = Convolution(shape,k*d,active,chi.shape[1]==2,cancel)
+            info['spectrum_bytes'] = conv.spectrum.nbytes
             group = None
             if can_fold:
                 from .grid_symmetry import detect,fields as reduce_looks

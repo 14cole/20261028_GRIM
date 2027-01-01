@@ -44,7 +44,9 @@ def run(name,size,count,ka,method,threads,turn):
     if method=='original':
         mod,cls = fft_control,fft_control.Convolution
     elif method=='release':
-        mod,cls = volume,volume.Convolution
+        # Preserve the full spectrum release of the pruning experiment.
+        from . import octant_control
+        mod,cls = octant_control,octant_control.Convolution
     else:
         from . import fft_ops
         mod,cls = fft_ops,fft_ops.variant(method,threads,extra)

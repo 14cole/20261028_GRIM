@@ -34,7 +34,8 @@ def main():
         "cell volumes of the inclined tetrahedron from [CELL_FLUX](CELL_FLUX.md) on "
         "an 11 by 11 by 11 grid. Give maximum absolute error in the fraction of one cell. "
         "For random electric and magnetic polarizations on a partially occupied "
-        "5 by 6 by 7 grid, compare the [pruned FFT](FFT.md) to a complete padded "
+        "5 by 6 by 7 grid, compare the [pruned FFT](FFT.md) with the [single octant](OCTANT.md) "
+        "of the Fourier tensor to a complete padded "
         "convolution in the relative Euclidean norm.",'',
         '| CPU profile | Selected lanes | Wall s | MiB | Matrix difference | Residual | Field change / peak | Cell error | FFT error |',
         '|:---|---:|---:|---:|---:|---:|---:|---:|---:|']

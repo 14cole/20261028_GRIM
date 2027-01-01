@@ -6101,3 +6101,21 @@ workers. Smaller leaves give a RAM minimum as low as 13.154 GB,
 so this is no proof of a hardware impossibility. The mesh guard
 remains in force and a physical field at this frequency is untested.
 Next finish the complete Fourier replays and port checks.
+
+## Retain only one octant of the Fourier operator
+
+`python -m checks.octant_report --release` compares the full
+operator, two prototypes and both shipped kernels' shared source.
+On 18 paired release trials setup took 1.7409 versus 7.6248 CPU
+seconds, with a median product ratio of 0.9706 and a worst ratio
+of 1.4363. Keep the reflection method for its storage benefit.
+All six packaged solves agreed with the complete spectrum to
+3.136e−15 of peak. On the 32-cell radial case RSS fell from
+209.2 to 179.3 MiB. The volume plan includes FFT shape and spectrum
+size. Linux passed 53 focused tests and six tests with the older
+NumPy and SciPy pair. `python -m checks.portable_report` covers
+the native processor and three QEMU CPU profiles, with relative
+Fourier product discrepancies below 4e−16 under emulation. Rebuilt
+both libraries twice using Zig. Catalog, bundle and offline audit
+passed. Next close the overlap controls and test internal wavelength
+selection for volume materials.
