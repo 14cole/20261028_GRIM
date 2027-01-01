@@ -284,6 +284,14 @@ one-way center test missed completely. This criterion measures the
 size of a path change in air. It has no dependence on loss, local
 refractive index or individual near-null conditioning.
 
+A [field replay](results/GEOMETRY.md#field-sensitivity) used four
+resistive sheets. With a very light mesh the warning caught the bump,
+beads and seam. On the crease it missed 44 in-band discrepancies
+above 3 dB relative to a finer solution. Standard settings kept
+the worst changes through the cutoff to 1.733 dB or less. The
+crease still shifted by 7.062 dB in a weaker return. This sample
+test cannot certify the currents or an individual look.
+
 If `geometry_tolerance` is set, let D be its value divided by
 the highest free-space wavenumber sharing this mesh. Retain both
 ends of sampled displacements greater than 0.8 D. Downsample

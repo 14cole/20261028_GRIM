@@ -6039,3 +6039,13 @@ are no stored cross terms for those rows. Disabled abbreviation
 and queued independent full-field repeats for ordinary, Gram and
 sketch methods. Next finish the volume integration comparison and
 the ordered material, shape and tip controls.
+
+## Test geometry warnings on complete sweeps
+
+`python -m checks.displacement_report --full --collect`. All four
+resistive sheets at standard settings stayed within 1.733 dB of
+their fine controls through the cutoff, but one weak return on
+the crease moved 7.062 dB. The geometry alarm missed 44 in-band
+errors above 3 dB on the light crease mesh. Even exact agreement of
+the shape samples would not settle current resolution. The next
+check solves on all input triangles and measures local retries.
