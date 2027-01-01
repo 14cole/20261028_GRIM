@@ -7710,3 +7710,24 @@ the same host. Allow 768 MiB of additional free headroom and retain
 the total runner reserve. Preserve both earlier commands and guard
 checks. Both runner-only tests pass. Wait for this separate timing and
 the normal Windows verification, then review each control.
+
+## Finish request supersedes the exploratory work
+
+Freeze solver, options and materials at `e1b9fb5`. The user requests
+only the four review drawings against all available finer references,
+one fin removed with two mesh sizes at three frequencies bare and
+coated, a genuine dielectric layer at 3 GHz on two meshes, then a
+review handoff and stop. Canceled the unneeded 10 GHz repeat and
+pivot trial without publishing partial files. No production changes.
+
+Read this block after any interruption. [The new inputs](https://github.com/14cole/20261028_GRIM/tree/3a24b0fa18d9957d63466f554bdc97f2c4ed7163/orchestration/reviews/accuracy_goal)
+are pinned in `checks.vehicles`. Use `python -m checks.vehicles fetch`
+then `python -m checks.vehicle_runs review`. The reference maker uses
+CAD coordinates (y,z,x) in the tab and decreasing azimuth from +90.
+Leave all four drawings intact. The twelve references include all eight
+PEC cases and four coated cases at 1.5 GHz. From the supplied files
+11,539 bare and 5,790 coated co-polar samples meet the new absolute
+−40 dBsm threshold. Compare each such look within 3 dB and require all
+weaker looks to stay below threshold. No peak-relative cutoff here.
+First Linux test in progress. Run Windows reference tests together
+with preparation of the asymmetric and layer grids.

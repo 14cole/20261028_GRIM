@@ -91,3 +91,39 @@ jobs:
       - name: Time the three 4 GHz runs on one runner
         if: contains(github.event.head_commit.message, '[windows four]')
         run: python -m checks.windows_sweeps --four
+
+
+  vehicle-controls:
+    if: contains(github.event.head_commit.message, '[vehicle references]')
+    runs-on: windows-2022
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        cases:
+          - canards-pec-1.5 canards-pec-3
+          - codex-pec-1.5 codex-pec-3
+          - cruise-pec-1.5 cruise-pec-3
+          - cruciform-pec-1.5 cruciform-pec-3
+          - canards-body-1.5 canards-all-1.5
+          - cruise-body-1.5 cruise-all-1.5
+    defaults:
+      run:
+        working-directory: tools/FULL_WAVE
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install runtime dependencies
+        run: python -m pip install numpy scipy
+      - name: Retrieve the selected drawings and finer controls
+        run: python -m checks.vehicles fetch
+      - name: Solve with the Windows library and load each GRIM archive
+        run: python -m checks.vehicle_runs ${{ matrix.cases }}
