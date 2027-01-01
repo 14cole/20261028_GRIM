@@ -5554,3 +5554,17 @@ released shape functions. Linux `python -m unittest checks.test_prism_api
 checks.test_gradient checks.test_prism_sparse checks.test_prisms
 checks.test_stacks` passed 21 tests. Compare the sharp points
 and the air-filled diagnostic next.
+
+## Check the actual sharp rim with both material and air
+
+`python -m checks.gradient_body_report`. In 25 bicone tests
+none of the three additions brought the long miter within 3 dB.
+On the fine single interval the gradient choice brought the worst
+in-band error from 24.359 to 16.410 dB. Another 24 tests
+included matched meshes with air introduced at assembly.
+This exposed a 6.7533 dB miss with no alert on a slope of 0.4,
+despite an equation residual of 1.441e−14. The corresponding
+air transmission solve missed by 3.6433 dB. A slope of 1 gave
+0.0694 dB with the same ordinary prism formulation. Keep these
+prototypes outside the package. Next test the intermediate
+profile with real material, then evaluate the acute-edge warning.

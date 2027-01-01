@@ -63,6 +63,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Keeping the transverse edges in the system](SPARSE_PRISMS.md) — Symmetric sparse prism loads on matched shells, including a finned body.
 * [Public prism option on physical spherical layers](PRISM_API.md) — Public prism and ordinary surface options against exact layered spheres.
 * [Extra electric field variation through a slanted layer](GRADIENT.md) — Normal and curl-free additions and quadratic bases in slanted periodic layers.
+* [Through-thickness enrichment on a sharp point](GRADIENT_BODY.md) — Dense bicone solutions with enriched layer fields and an air-only check.
 * [Effect of tilted prism edges on the reflection of a flat layer](SHEAR.md) — A slanted physical element can distort phase at fixed normal thickness.
 * [Phase and magnitude in a physical backed layer](PLANE.md) — Periodic prism pairs, oblique transfer, depth and angular resolution.
 * [Physical coatings with a prism interior](PRISMS.md) — Physical coating shells with a conforming prism interior and a radiating exterior.

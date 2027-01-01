@@ -73,6 +73,7 @@ GROUPS = [
         'SPARSE_PRISMS':'Symmetric sparse prism loads on matched shells, including a finned body',
         'PRISM_API':'Public prism and ordinary surface options against exact layered spheres',
         'GRADIENT':'Normal and curl-free additions and quadratic bases in slanted periodic layers',
+        'GRADIENT_BODY':'Dense bicone solutions with enriched layer fields and an air-only check',
         'SHEAR':'A slanted physical element can distort phase at fixed normal thickness',
         'PLANE':'Periodic prism pairs, oblique transfer, depth and angular resolution',
         'PRISMS':'Physical coating shells with a conforming prism interior and a radiating exterior',

@@ -1551,6 +1551,17 @@ criteria. Four quadratic intervals and eight linear intervals have
 the same number of unknowns and passed the same 30 of 50 cases.
 Do not infer adequate resolution from the normal check alone.
 
+The [full sharp bicone test](results/GRADIENT_BODY.md) rejected
+all three additions for general use. On the fine mesh with
+the 2 mm dielectric a gradient reduced the worst in-band error
+from 24.36 to 16.41 dB with one interval. Replacing the dielectric
+with air during assembly also exposed large errors. On the
+intermediate slope 0.4, keeping the same two surfaces with only
+air between them gave errors of 6.75 dB for a single regular
+interval and 3.64 dB for transmission. Neither solve issued an
+alert. A normal job removes such an air boundary before assembly.
+This diagnostic isolates the behavior of the discrete equations.
+
 #### Metal ridge at the base of a bevel
 
 A flat cap adds triangles to the outer surface. On each of these
