@@ -32,6 +32,47 @@ fine,fine-canards-body-1.5,"Geometry sensitivity at 41 samples near larger retur
 fine,fine-canards-all-1.5,"Geometry sensitivity at 47 samples near larger returns. Check VV at az 3, el 20 degrees and inspect fullwave.review --motion"
 fine,fine-cruise-body-1.5,"Geometry sensitivity at 70 samples near larger returns. Check VV at az -3, el 30 degrees and inspect fullwave.review --motion"
 fine,fine-cruise-all-1.5,"Geometry sensitivity at 66 samples near larger returns. Check VV at az 4, el 10 degrees and inspect fullwave.review --motion"
+pairs,seven-pec-3-A,Sampled geometry error exceeds 0.08 radians. Refine the mesh
+pairs,seven-pec-3-A,Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. Try fin_refine=true and compare a finer mesh
+pairs,seven-pec-3-A,Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes
+pairs,seven-pec-3-A,"Exterior fields fail to cancel inside the body (maximum 0.169 times the incident field). Check mesh resolution, resonances and material interfaces"
+pairs,seven-pec-3-A,"Geometry sensitivity at 370 samples near larger returns. Check VV at az -1, el 10 degrees and inspect fullwave.review --motion"
+pairs,seven-pec-3-B,Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. Try fin_refine=true and compare a finer mesh
+pairs,seven-pec-3-B,"Geometry sensitivity at 231 samples near larger returns. Check VV at az -1, el 10 degrees and inspect fullwave.review --motion"
+pairs,seven-pec-6-A,Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. Try fin_refine=true and compare a finer mesh
+pairs,seven-pec-6-A,Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes
+pairs,seven-pec-6-A,"Exterior fields fail to cancel inside the body (maximum 0.335 times the incident field). Check mesh resolution, resonances and material interfaces"
+pairs,seven-pec-6-A,"Geometry sensitivity at 75 samples near larger returns. Check VV at az -1, el 10 degrees and inspect fullwave.review --motion"
+pairs,seven-pec-6-B,Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. Try fin_refine=true and compare a finer mesh
+pairs,seven-pec-6-B,"Exterior fields fail to cancel inside the body (maximum 0.17 times the incident field). Check mesh resolution, resonances and material interfaces"
+pairs,seven-pec-6-B,"Geometry sensitivity at 63 samples near larger returns. Check VV at az -1, el 10 degrees and inspect fullwave.review --motion"
+pairs,seven-pec-10-A,Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. Try fin_refine=true and compare a finer mesh
+pairs,seven-pec-10-A,Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes
+pairs,seven-pec-10-A,"Exterior fields fail to cancel inside the body (maximum 0.639 times the incident field). Check mesh resolution, resonances and material interfaces"
+pairs,seven-pec-10-B,Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. Try fin_refine=true and compare a finer mesh
+pairs,seven-pec-10-B,"Exterior fields fail to cancel inside the body (maximum 0.294 times the incident field). Check mesh resolution, resonances and material interfaces"
+pairs,seven-all-3-A,Sampled geometry error exceeds 0.08 radians. Refine the mesh
+pairs,seven-all-3-A,Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. Try fin_refine=true and compare a finer mesh
+pairs,seven-all-3-A,Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes
+pairs,seven-all-3-A,"Exterior fields fail to cancel inside the body (maximum 0.38 times the incident field). Check mesh resolution, resonances and material interfaces"
+pairs,seven-all-3-A,"Geometry sensitivity at 564 samples near larger returns. Check VV at az 1, el 10 degrees and inspect fullwave.review --motion"
+pairs,seven-all-3-B,Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. Try fin_refine=true and compare a finer mesh
+pairs,seven-all-3-B,"Exterior fields fail to cancel inside the body (maximum 0.29 times the incident field). Check mesh resolution, resonances and material interfaces"
+pairs,seven-all-3-B,"Geometry sensitivity at 336 samples near larger returns. Check VV at az 1, el 10 degrees and inspect fullwave.review --motion"
+pairs,seven-all-6-A,Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. Try fin_refine=true and compare a finer mesh
+pairs,seven-all-6-A,Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes
+pairs,seven-all-6-A,"Exterior fields fail to cancel inside the body (maximum 0.905 times the incident field). Check mesh resolution, resonances and material interfaces"
+pairs,seven-all-6-A,"Geometry sensitivity at 124 samples near larger returns. Check VV at az 1, el 30 degrees and inspect fullwave.review --motion"
+pairs,seven-all-6-B,Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. Try fin_refine=true and compare a finer mesh
+pairs,seven-all-6-B,"Exterior fields fail to cancel inside the body (maximum 0.425 times the incident field). Check mesh resolution, resonances and material interfaces"
+pairs,seven-all-6-B,"Geometry sensitivity at 66 samples near larger returns. Check VV at az 1, el 30 degrees and inspect fullwave.review --motion"
+pairs,seven-all-10-A,Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. Try fin_refine=true and compare a finer mesh
+pairs,seven-all-10-A,Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes
+pairs,seven-all-10-A,"Exterior fields fail to cancel inside the body (maximum 0.685 times the incident field). Check mesh resolution, resonances and material interfaces"
+pairs,seven-all-10-B,Scratch cap below 38.45 GB forecast. Compressed blocks may exceed available storage
+pairs,seven-all-10-B,Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. Try fin_refine=true and compare a finer mesh
+pairs,seven-all-10-B,The estimated factors exceed RAM. Completed blocks can move to disk. Large ranks or dense fallback can still exceed the working budget
+pairs,seven-all-10-B,"Exterior fields fail to cancel inside the body (maximum 0.53 times the incident field). Check mesh resolution, resonances and material interfaces"
 layer,layer-3-A,Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh
 layer,layer-3-A,An acute material edge opens to 11.5 degrees. Refine near the edge and check against a different mesh or independent solution
 layer,layer-3-A,Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes

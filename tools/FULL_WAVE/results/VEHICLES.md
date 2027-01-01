@@ -138,6 +138,47 @@ Every entry has its own process. Different jobs can have different host CPUs.
 | All Coated | supplied | 5,790 | 99.119 | 1 | 3.3433 | 2 | 1 | 2 | 0.010048 |
 | All cases | supplied | 17,329 | 99.048 | 3 | 3.7631 | 47 | 6 | 9 | 0.010048 |
 
+## One missing fin at three frequencies
+
+[Actions run 53197012577](https://github.com/14cole/20261028_GRIM/actions/runs/53197012577) at `0ed9adf4cb24221e88957b5b6c4530ef4c7ab6fc`.
+Every entry has its own process. Different jobs can have different host CPUs.
+
+[Records](vehicle_pairs.jsonl) and [all complex fields](vehicle_pairs.npz).
+
+| Test | Host | Currents | Sectors | Wall s | CPU s | Peak MiB | Scratch GB | Residual | Inside | Alerts |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| seven-pec-3-A | H2 | 9,357 | 2 | 18.60 | 46.91 | 334.7 | 0.337 | 9.355e-06 | 0.1692 | 5 |
+| seven-pec-3-B | H2 | 13,017 | 2 | 30.31 | 73.41 | 450.2 | 0.671 | 1.085e-05 | 0.09601 | 2 |
+| seven-pec-6-A | H2 | 36,144 | 2 | 121.66 | 334.88 | 1490.3 | 2.299 | 1.649e-05 | 0.3353 | 4 |
+| seven-pec-6-B | H2 | 50,094 | 2 | 215.56 | 614.16 | 2148.8 | 3.340 | 1.726e-05 | 0.1702 | 3 |
+| seven-pec-10-A | H2 | 96,012 | 2 | 875.00 | 2634.55 | 5373.4 | 7.748 | 2.2e-05 | 0.639 | 3 |
+| seven-pec-10-B | H2 | 129,510 | 2 | 1426.30 | 4281.20 | 7877.6 | 11.264 | 2.37e-05 | 0.2935 | 2 |
+| seven-all-3-A | H2 | 19,230 | 2 | 46.65 | 131.16 | 544.1 | 0.578 | 1.323e-05 | 0.3801 | 5 |
+| seven-all-3-B | H2 | 27,102 | 2 | 75.38 | 213.83 | 735.8 | 0.844 | 1.599e-05 | 0.2896 | 3 |
+| seven-all-6-A | H5 | 74,028 | 2 | 446.68 | 1392.20 | 3361.1 | 2.936 | 1.849e-05 | 0.9047 | 4 |
+| seven-all-6-B | H5 | 103,212 | 2 | 815.85 | 2600.28 | 5000.8 | 4.386 | 2.428e-05 | 0.4248 | 3 |
+| seven-all-10-A | H3 | 197,544 | 2 | 3360.99 | 9239.66 | 9486.4 | 13.290 | 2.021e-05 | 0.6848 | 3 |
+| seven-all-10-B | H5 | 267,912 | 2 | 8806.31 | 23132.02 | 9330.0 | 26.420 | 2.431e-05 | 0.5296 | 4 |
+
+### Mesh differences
+
+B is the finer comparison mesh. No truth field is available. The two-channel row is a subset of the four-channel row. The CSV counts each sample once.
+
+| Test | Control | ≥−40 | ≤1 dB % | >3 dB | Worst dB | Below −40 | Crossed −40 | Total misses | Complex |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| seven-pec-3-A all | seven-pec-3-B | 2,829 | 90.385 | 19 | 6.3554 | 67 | 17 | 36 | 0.0060566 |
+| seven-pec-3-A VV HH | seven-pec-3-B | 1,442 | 94.730 | 5 | 4.9497 | 6 | 3 | 8 | 0.0060566 |
+| seven-pec-6-A all | seven-pec-6-B | 2,741 | 87.523 | 33 | 12.34 | 155 | 17 | 50 | 0.002821 |
+| seven-pec-6-A VV HH | seven-pec-6-B | 1,439 | 94.024 | 9 | 12.34 | 9 | 1 | 10 | 0.002821 |
+| seven-pec-10-A all | seven-pec-10-B | 2,648 | 84.026 | 49 | 10.416 | 248 | 42 | 91 | 0.0072446 |
+| seven-pec-10-A VV HH | seven-pec-10-B | 1,442 | 89.043 | 18 | 10.416 | 6 | 4 | 22 | 0.0072446 |
+| seven-all-3-A all | seven-all-3-B | 2,848 | 87.956 | 41 | 12.443 | 48 | 9 | 50 | 0.0094664 |
+| seven-all-3-A VV HH | seven-all-3-B | 1,446 | 88.174 | 19 | 12.443 | 2 | 1 | 20 | 0.0094664 |
+| seven-all-6-A all | seven-all-6-B | 2,797 | 79.192 | 93 | 18.585 | 99 | 21 | 114 | 0.0082443 |
+| seven-all-6-A VV HH | seven-all-6-B | 1,444 | 86.911 | 22 | 7.6748 | 4 | 3 | 25 | 0.0082443 |
+| seven-all-10-A all | seven-all-10-B | 2,725 | 73.688 | 124 | 26.934 | 171 | 40 | 164 | 0.0079502 |
+| seven-all-10-A VV HH | seven-all-10-B | 1,443 | 82.467 | 36 | 14.968 | 5 | 4 | 40 | 0.0079502 |
+
 ## Explicit dielectric layer at 3 GHz
 
 [Actions run 53197012577](https://github.com/14cole/20261028_GRIM/actions/runs/53197012577) at `0ed9adf4cb24221e88957b5b6c4530ef4c7ab6fc`.
@@ -171,6 +212,8 @@ Linux against Windows, all channels. Mesh counts can agree even if coordinates o
 | Test | Control | ≥−40 | ≤1 dB % | >3 dB | Worst dB | Below −40 | Crossed −40 | Total misses | Complex |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | cruise-pec-1.5 | review | 2,515 | 100.000 | 0 | 0.00073364 | 381 | 0 | 0 | 8.3781e-07 |
+| seven-pec-3-A | pairs | 2,836 | 100.000 | 0 | 0.00099098 | 60 | 0 | 0 | 4.8822e-07 |
+| seven-pec-3-B | pairs | 2,829 | 100.000 | 0 | 0.0011275 | 67 | 0 | 0 | 6.4927e-07 |
 
 ## Repeat
 
@@ -194,5 +237,6 @@ To import CI measurements, save each timing-step log including all `FW_VEH` line
 ~~~sh
 python -m checks.vehicle_archive review 164733678927 164733678931 164733678933 164733678992 164733679026 164733679085
 python -m checks.vehicle_archive fine 164736731554 164736731569 164736731743 164736731753 164736731759 164736731808
+python -m checks.vehicle_archive pairs 164735234321 164735234415 164735234461 164735234474 164735234517 164735234612 164735234710
 python -m checks.vehicle_archive layer 164735234511
 ~~~

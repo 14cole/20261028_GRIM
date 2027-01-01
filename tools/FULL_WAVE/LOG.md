@@ -7832,3 +7832,18 @@ more than 3 dB between grids and one weaker sample crossed it. Worst
 above-floor difference 10.045 dB. Three co-polar disagreements. No
 external control. All missing-fin Windows cases except the two
 10 GHz coated grids have also completed. Await those results.
+
+## Complete both meshes of the one-mirror vehicle
+
+All twelve Windows jobs for the seven-fin geometry returned complete
+grids and passed GRIM reload. Reproduce with the `seven-` commands
+in [VEHICLES](results/VEHICLES.md). At 10 GHz the finer impedance
+run used 9,330.0 MiB, 26.420 GB of scratch and 8,806.31 s. It
+exceeds an hour. Across both meshes there are 40 co-polar disagreements
+and 164 across all channels at that frequency and coverage. The worst
+above-floor difference is 26.934 dB. The two meshes do not certify
+the high-frequency fields. See [all misses](results/vehicle_misses.csv)
+and [warnings](results/vehicle_alerts.csv). After verification I
+interrupted the redundant Linux copy of that job. It released its
+scratch and left no grid. No partial timing is in the tables.
+Next write the final review handoff and stop.
