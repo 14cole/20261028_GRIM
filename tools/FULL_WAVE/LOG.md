@@ -5969,3 +5969,16 @@ dropping to 0.76852 dB on fine. Mapped air still has measurable
 leakage. GitHub Windows at bb5cee9, run 53131209875, passed 522 quick,
 11 long, 57 older-dependency tests, archives and both binary checks.
 Next verify the pruned FFT and finish the aircraft geometry replay.
+
+## Isolate input and fitted shapes on the Austin aircraft
+
+`python -m checks.airframe_report --check` validated all twelve
+field sweeps and the eight geometry controls. Compare the 7 GHz
+resin body at fixed connectivity. Changing only the projection
+surface reduced the worst in-band error from 4.0836 to 1.7731 dB.
+The weak HH return at 36.5° still missed by 24.81054 dB and
+remeshing the fine source separately left 15.3344 dB. The closed
+metal shape got worse, from 5.6706 to 16.1205 dB worst through
+the cutoff. `results/AIRFRAME.md` and `results/air_exceptions.csv`
+give the complete record. Next separate tangent and crease changes,
+and finish testing the pruned transform on full volume solves.

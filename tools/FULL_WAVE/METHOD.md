@@ -3385,3 +3385,18 @@ uses the same input geometry. At 5.12 GHz, changing the supplied
 tessellation from AA to AB reduced the fine-grid worst through-floor
 resin discrepancy from 3.391 to 1.163 dB. This also changed the
 solver mesh. The comparison alone cannot separate these effects.
+
+[Repeat with fixed triangle connectivity](results/AIRFRAME.md).
+Change the surface used in the final normal-offset fit from AA to
+CC. At 7 GHz the IVB resin case retains 21,294 unknowns. Its worst
+error through the cutoff falls from 4.0836 to 1.7731 dB. At 36.5°
+the weak HH miss drops from 32.18645 to 24.81054 dB. Starting over
+from CC with automatic remeshing leaves 15.3344 dB at that angle.
+The open-duct IVC model at 10.24 GHz went from 18 misses above
+3 dB in the top 40 dB to five with a refit and zero on CC. On
+the closed-duct PEC model at 7 GHz the same procedures increased
+the worst in-band error from 5.6706 to 12.3881 and 16.1205 dB.
+Geometry changes clearly matter even without a new triangulation.
+The finer source alone cannot guarantee the field error. Check
+both the transfer of the shape to the solver mesh and the
+resolution of the induced currents.
