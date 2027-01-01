@@ -16,11 +16,42 @@ from orchestration.checks.full_wave.bodies import box,ball_mesh
 from .metrics import report
 
 
+def projected():
+    from types import SimpleNamespace
+    from scipy.sparse import csr_matrix
+    from fullwave import orbits
+    # Test both special lengths and the fallback, negative gains,
+    # disjoint destination slots and the full-precision check rows.
+    n = 15
+    q = np.arange(n)
+    mapped = np.repeat(np.arange(4),[1,2,4,8])
+    p = csr_matrix(((-1.)**q,(q,mapped)),shape=(n,4))
+    rows = (q*7)%n
+    dest = (q*4)%n
+    gains = ((-1.)**q)*(1+q%3)
+    out = np.empty((n,4),np.complex64)
+    probe = np.where(q%2==0,q//2,-1)
+    target = SimpleNamespace(data=out,transforms=[(dest,rows,gains,probe,None)],
+                             projections=[p],cfg=SimpleNamespace(symmetric=False))
+    views,tests = orbits.prepare([target],n,n)
+    z = np.ascontiguousarray((q[:,None]+1)*.12345+1j*(q[None,:]+.77)**2)
+    for i in (0,5,10):
+        orbits.evaluate(views,n,n,z[i:i+5],i,3,1,None)
+    expected = gains[:,None]*(z[rows]@p)
+    np.testing.assert_array_equal(out[dest],expected.astype(np.complex64))
+    (owner,active,exact), = tests
+    assert owner is target
+    np.testing.assert_array_equal(active,dest[probe>=0])
+    np.testing.assert_array_equal(exact,expected[probe>=0])
+    return int(out.size),int(exact.size)
+
+
 def check(model,expect,reference):
     start = perf_counter()
     lanes = library().fw_lanes()
     if expect and lanes!=expect:
         raise RuntimeError(f'Expected {expect} lanes, API returned {lanes}')
+    entries,checks = projected()
     # Eight or more consecutive sources outside the near region.
     t = box([0.,0.,0.],[.012,.009,.016])
     m = prepare_pec(np.concatenate([t,t+[.135,.08,.13],t+[.26,-.2,.007]]))
@@ -58,7 +89,7 @@ def check(model,expect,reference):
         raise ValueError(f'Dispatch changed the full field by {change:.5g} times peak')
     report('portable',start,model=model,lanes=lanes,python='.'.join(map(str,sys.version_info[:3])),
            dof=out.diagnostics[0]['dof'],native_threads=1,relative_frobenius=cases,
-           relative_residual=residual,field_change=change)
+           relative_residual=residual,field_change=change,entries=entries,checks=checks)
 
 
 if __name__=='__main__':

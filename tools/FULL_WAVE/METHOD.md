@@ -2240,6 +2240,56 @@ parts of a complex value fit in one baseline SSE2 register. The
 [layout comparison](results/PROJECTIONS.md) includes the slower
 intermediate variant and checks every projected entry.
 
+#### Projecting several symmetry sectors from a single panel
+
+The [combined trials](results/COMBINED.md) time end-to-end sweeps
+and retain a run with each major change disabled. Treat small
+differences in elapsed time cautiously. Even the unchanged
+factorization varied between runs. Use the same process for the
+[selector](results/SELECTION.md), [row window](results/WINDOWS_MAPS.md),
+[sector](results/ORBITS.md) and [paired current](results/TWINS.md)
+measurements. These isolate the work that changed.
+
+For a large physical submatrix keep a column-compressed copy
+of the immutable RWG map. Retain the latest source restriction
+while the test rows advance. For a short test slice, sort the
+selected half functions by triangle and local index. Write the
+four CSR starts of every active face, repeating the starts for
+magnetic currents when present. The integration kernel visits
+only those faces. A cache key is a copy of the indices. Reusing
+the Python array and modifying its contents must invalidate a hit.
+
+For a single-precision axial factor, let Z be the double-precision
+physical slab, P the sparse signed column lift, g the signed row
+multiplier including any reciprocal weight, and i the physical
+representative of reduced row a. The stored entry is
+
+~~~text
+A[a,b] = round_single( g[a] sum_{j in support P[:,b]} P[j,b] Z[i,j] ).
+~~~
+
+Keep increasing physical column order within this sum. One native
+call handles all real signed lifts. Each physical row has a unique
+destination within a lift. Check the disjoint destinations, strides,
+dimensions, signed coefficients and index bounds before writing.
+Keep the independent witness rows in double precision before the
+single precision conversion. For small matrices and double
+factors, keep the original separate reduction. See the
+[processor checks](results/PORTABLE.md).
+
+A reciprocal wall with identical complete electric and magnetic
+maps has an additional symmetry. Away from panels supporting local
+terms its normalized two-current kernel has blocks [T K] and
+[K −T]. Thus a retained electric test row gives a magnetic one
+by swapping its electric and magnetic source columns and negating
+the latter output. Integrate any missing partner columns. Never
+copy a row that shares a source triangle. Require matched material
+kernels, no CFIE contribution and no adaptive near tally. Apply
+this reduction only if at least a fifth of all physical entries
+are saved after the extra columns are charged. Otherwise integrate
+all test rows. Region operators and incomplete maps cannot take
+this shortcut.
+
 ### Interpreting checks
 
 #### A second local indicator

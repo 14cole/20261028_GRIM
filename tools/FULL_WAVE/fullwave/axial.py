@@ -15,6 +15,7 @@ import numpy as np
 from scipy.linalg import interpolative,qr
 
 from .assembly import reduce_rows
+from . import orbits
 from .direct import row_plan,support_points,slab_rows
 from .disk import Spool
 from .lowrank import block_norm
@@ -114,6 +115,7 @@ def _relative(diff,actual,axis):
 class Interactions:
     def __init__(self,op,rows,samples,threads,cfg,stats,info,rng):
         self.op,self.rows,self.samples = op,rows,samples
+        self.pairs = None
         self.threads,self.cfg,self.stats,self.info,self.rng = threads,cfg,stats,info,rng
         self.split = None
 
@@ -367,6 +369,13 @@ class Target:
 
 
 def _reduce_exact(interactions,targets,cols,a,b):
+    if (interactions.cfg.dtype==np.complex64 and interactions.op.size>=8192
+            and len(interactions.rows)*len(cols)>=512*512):
+        return orbits.reduce(interactions,targets,cols,a,b,tile=0)
+    _reduce_separate(interactions,targets,cols,a,b)
+
+
+def _reduce_separate(interactions,targets,cols,a,b):
     start = perf_counter()
     for target in targets:
         target.direct(cols,a,b)
@@ -512,6 +521,7 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
                              compacted=0,compact_input_bytes=0,compact_output_bytes=0,compact_remainder=0.,
                              maximum_row_check=0.,interpolated_entries=0,integrated_entries=0,
                              full_entries=len(raw)*operator.size,control_rows=int(witness.sum()),strips=count)
+    pair_map = orbits.pairs(operator) if symmetric and operator.size>=8192 else None
     pos = x[raw]
     intervals = pos[cuts[:-1]],pos[cuts[1:]-1]
     minimum = config.get('split_minimum',32000)
@@ -523,6 +533,7 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
         check(cancel)
         samples = np.flatnonzero(witness[lo:hi])
         interactions = Interactions(operator,raw[lo:hi],samples,threads,cfg,stats,info,rng)
+        interactions.pairs = pair_map
         if minimum and pos[-1]-pos[0]>=2.5:
             interactions.split = (minimum,i,ends,(1,2,3),intervals)
         targets = [Target(p,i,count,cuts,samples,stats,threads) for p in parts]

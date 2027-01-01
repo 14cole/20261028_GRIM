@@ -5397,3 +5397,21 @@ identical input. Keep the original far kernel, no sector parity
 compression by default. Next install the exact map, projection
 and paired-row shortcuts for large panels with fallback, measure
 the same blocks both ways. Comparator branch still at `852b41e`.
+
+## Ship exact signed projection and sparse map reuse
+
+Promote the single-precision panel path. Integrate all witnesses in
+double, require compatible operators and a net saving before deriving
+a magnetic row. Keep the smaller fallback and original far moments.
+`python native/build.py --install` followed by `python native/build.py`
+and byte comparison with the staged test build passed. A new smoke
+check compares 60 complex64 entries and 32 complex128 witnesses
+exactly against SciPy. `python -m checks.portable_report` records
+the Linux EPYC 9V74 emulation checks, one worker and shared
+four-core quota. Nehalem took 13.95 s excluding imports, peak
+162.3 MiB and field change 2.065e−16 of peak. Staged Linux tests
+passed 49 cases, then 20 each under older and newer wheels. After
+installation 13 package, projection and checkpoint tests passed.
+`f5abe78` passed Windows run 53115972988. Next run
+`checks.paired_cpu` in the four-core queue. Continue the blind
+groove study separately. GHOST resolution matters near resonance.

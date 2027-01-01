@@ -36,6 +36,8 @@ def library():
     lib.fw_grouped.restype = I
     lib.fw_forward.argtypes = [I, I, I, P, P, P, P, I, I, P, P]
     lib.fw_forward.restype = I
+    lib.fw_orbits.argtypes = [I,I,I,I,P,I,P,I,P]
+    lib.fw_orbits.restype = I
     lib.fw_pack24.argtypes = [I,P,P]
     lib.fw_pack24.restype = D
     lib.fw_unpack24.argtypes = [I,P,P]
