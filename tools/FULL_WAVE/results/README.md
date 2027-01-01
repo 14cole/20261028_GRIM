@@ -8,6 +8,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 
 ## External controls and the comparison solver
 
+* [Four original drawings, one missing fin and one physical layer](VEHICLES.md) — Four review drawings, missing-fin grids and physical dielectric layer at an absolute floor.
 * [Windows reverse order trial](WINDOWS_REPEAT.md) — Repeat four-core Windows assembly benchmark in reverse order.
 * [Windows comparison on a single runner](WINDOWS.md) — Same-runner Windows wall time, process peak and retained cross-platform fields.
 * [Retiming the public settings after optimization](DELIVERY.md) — Final public solver and all three external defaults at matched accuracy.

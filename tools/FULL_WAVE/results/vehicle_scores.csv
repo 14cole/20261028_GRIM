@@ -1,0 +1,4 @@
+group,test,control,channels,samples,strong,weak,close,strong_errors,weak_errors,worst_dB,errors,complex_peak
+linux,cruise-pec-1.5,cruise-pec-1.5,VV HH,1448,1447,1,1438,0,0,2.1966642404821286,0,0.005694792563472873
+linux,seven-pec-3-A,seven-pec-3-B,all,2896,2829,67,2557,19,17,6.355774510001744,36,0.006056678604649071
+linux,seven-pec-3-A,seven-pec-3-B,VV HH,1448,1442,6,1366,5,3,4.949632778212113,8,0.006056678604649071

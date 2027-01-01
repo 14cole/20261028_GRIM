@@ -1,0 +1,9 @@
+group,test,message
+linux,cruise-pec-1.5,"Geometry sensitivity at 189 samples near larger returns. Check VV at az -3, el 30 degrees and inspect fullwave.review --motion"
+linux,seven-pec-3-A,Sampled geometry error exceeds 0.08 radians. Refine the mesh
+linux,seven-pec-3-A,Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. Try fin_refine=true and compare a finer mesh
+linux,seven-pec-3-A,Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes
+linux,seven-pec-3-A,"Exterior fields fail to cancel inside the body (maximum 0.169 times the incident field). Check mesh resolution, resonances and material interfaces"
+linux,seven-pec-3-A,"Geometry sensitivity at 370 samples near larger returns. Check VV at az -1, el 10 degrees and inspect fullwave.review --motion"
+linux,seven-pec-3-B,Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. Try fin_refine=true and compare a finer mesh
+linux,seven-pec-3-B,"Geometry sensitivity at 231 samples near larger returns. Check VV at az -1, el 10 degrees and inspect fullwave.review --motion"

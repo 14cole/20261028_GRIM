@@ -7762,3 +7762,18 @@ at 1.5 and 3 GHz. Use each complete sweep unmodified. Retain every
 miss on both resolutions. These are benchmark cases only, no changes
 to the solver or its inputs. Next verify archival loads, definitions
 and masks and collect the three sets of Windows results.
+
+## Absolute floor, Linux grids and initial archive
+
+[VEHICLES](results/VEHICLES.md) reports the measurements. Reproduce
+these three Linux runs with `python -m checks.vehicle_runs cruise-pec-1.5 seven-pec-3-A seven-pec-3-B`.
+The original cruise control at 1.5 GHz had no misses. For the missing
+fin at 3 GHz, VV and HH alone have five A vs B differences greater
+than 3 dB and three crossings from below. Across all four channels
+there are 19 and 17 respectively. These are grid differences, not
+independent errors. Confirmed every GRIM archive with RcsGrid.load.
+The direct dB test and an independent linear-field test agree.
+Local reproduction and offline scoring agree. The catalog check
+passes. The 10 GHz coated B job has started on Linux. Continue the
+Windows runs. Archive original, fine and paired cases as each
+completes, then supply HANDOFF.md and stop.
