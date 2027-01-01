@@ -3451,3 +3451,19 @@ plans, finer external run, frequency prototypes, seam trials, extra
 GHOST meridians, FEM, aircraft, fixed-probe assembly and a third
 flat-cap mesh. Check `scratch/jobs5b.sh` and `scratch/jobs6a.sh`
 before starting other large runs.
+
+## Predetermine sweep scoring
+
+`checks.operator_report` compares each acceleration to fresh double
+precision on the same mesh, then checks both metallic and impedance
+spheres against their series. Require 0.1 dB outside zeros including
+weak looks and 1e−4 relative complex error before comparing the
+fastest qualifying runs. The six small box records passed the
+collect and rescore paths in a temporary directory. The grouped
+panel report `checks.sector_report` also uses a separate dense
+control and full residuals when correction is active. Its archived
+dense control has 360 rows with four channels.
+
+[Windows 30f74a4](https://github.com/14cole/20261028_GRIM/actions/runs/53074575602)
+passed. Keep the timed scaled comparison isolated from additional
+solves. Next prepare the nonmatching seam and edge FEM tables.

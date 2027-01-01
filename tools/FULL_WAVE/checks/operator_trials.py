@@ -9,6 +9,7 @@ import numpy as np
 from fullwave import solve
 from orchestration.checks.full_wave import bodies
 from .spectrum import physical,SOURCES,errors
+from .band_models import series
 from .metrics import report
 from .operator_band import Sweep
 
@@ -46,8 +47,9 @@ def run(name,method,count,nfreq,minimum,nodes,threads,threshold):
     control = field if save==common else np.load(common)
     results = errors(field,control,f,az,el)
     exact = None
-    if name in ('pole','wide'):
-        truth = np.array([bodies.ball_field(.1,g) for g in f])
+    if name in ('pole','wide','wall'):
+        truth = (series(name,f) if name=='wall' else
+                 np.array([bodies.ball_field(.1,g) for g in f]))
         exact = errors(field,truth[:,None]*np.array([1.,1.,0.,0.]),f,az,el)
     solved = [d for d in out.diagnostics if d['algorithm']!='interpolated']
     timings = Counter()
