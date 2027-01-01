@@ -7389,3 +7389,17 @@ sphere still had absolute leakage at the analytic zero. Keep
 the optional load and the existing default. Next inspect the
 cost of final polarization products, then the single-grid fin
 study and large desktop cases.
+
+## Evaluate a signed remeshing correction on closed conductors
+
+The first [normal motion controls](results/NORMAL_MOTION.md)
+compare two integration orders, projection onto a local plane and
+an extra smooth-surface control. Across the small meshes the
+twelve-site nearest-surface correction removed ten in-band misses
+above 3 dB but caused five more. Its complex change missed nine
+original outliers as a diagnostic. For the 2 GHz can, Linux EPYC
+9V74 with one shared low-priority worker, 20.45 s and 157.2 MiB,
+the worst discrepancy rose from 3.9694 to 5.4825 dB. Do not
+install the correction. Continue the two other mesh sizes and
+test the exact translation identity for consistency. The second
+4 GHz verification solve is in assembly.

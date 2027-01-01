@@ -865,6 +865,28 @@ worst in-band error from 3.925 dB on the restricted space to
 10.337 dB. The geometry is fixed throughout each test. Do not
 use these corrections to approve a result or replace remeshing.
 
+### Moving a PEC surface at fixed solved currents
+
+The [normal motion trials](results/NORMAL_MOTION.md) treat the
+material derivative separately from enrichment on fixed faces.
+Let h measure normal displacement from the solved surface to the
+original mesh. On a smooth conductor, receive direction b and
+source direction a have the first variation
+
+~~~text
+δFᵦₐ = ∫ h [k² Jᵦ · Jₐ − div Jᵦ div Jₐ] dS / (4π).
+~~~
+
+Here J is the normalized electric surface current and the
+divergences are surface divergences. Check the sign with a rigid
+translation and the scale with the exact sphere derivative. Build
+the local quadratic forms with three and twelve integration sites.
+On the coarse 1 GHz sphere the twelve-site projection reduced the
+worst in-band error from 0.581 to 0.075 dB. On the coarse 2 GHz
+can the maximum grew from 3.969 to 5.483 dB. Keep the motion
+experiment out of the returned fields. The smooth derivative
+does not handle a change in edge topology.
+
 ### Nonmatching sheet trial
 
 [The disk experiment](checks/discontinuous.py) cuts an open conducting

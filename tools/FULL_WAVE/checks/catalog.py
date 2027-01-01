@@ -12,6 +12,7 @@ INDEX = DATA/'README.md'
 GROUPS = [
     ('External controls and the comparison solver', {
         'DELIVERY':'Final public solver and all three external defaults at matched accuracy',
+        'INTERMEDIATE':'Single-grid edge and grading changes on bare and loaded fins at 1.5 GHz',
         'ACCEPTANCE':'Rescore the main comparisons offline from retained complex amplitudes',
         'BLIND':'Held-out shape and material tests with independent controls',
         'ANNULUS':'An off-axis magnetic ring by auxiliary dipoles and a modal Müller equation',
@@ -102,6 +103,7 @@ GROUPS = [
         'CYCLE_FIELDS':'Automatic recheck of weak dipole minima and current heating',
         'VOLUME_SERIES':'Direct volume sweeps with repeated grids, phase shifts and current prediction',
         'IMAGES':'Independent tests of FFT residuals assembled from solved responses',
+        'PIVOT_PRODUCTS':'Pivot tolerances and the last product in a volume iteration',
         'RAYS':'Reuse across direct and interpolated volume batches with an independent field check',
         'MOMENTS':'Predict compact volume currents from independent incident directions',
         'VOLUME_CUTS':'Repeated monostatic directions across frequencies with sphere and ellipsoid controls',
@@ -141,6 +143,7 @@ GROUPS = [
     }),
     ('Model decisions and numerical checks', {
         'ENRICHMENT':'Larger current spaces on fixed faces and warnings against independent fields',
+        'NORMAL_MOTION':'Surface shape derivatives with full currents and signed remeshing distances',
         'INVESTIGATION':'Initial equation, basis, quadrature and linear algebra choices',
         'PROBES':'False resonances, hard skins and limits of interior point tests',
         'CHIEF':'Interior least squares with separate validation points',
