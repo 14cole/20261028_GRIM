@@ -116,7 +116,38 @@ def phase(f,other,peak):
     return np.where(np.minimum(abs(f),abs(other))>1.e-15*peak,angle,np.nan)
 
 
-def compare(f,other,info,*,out=None):
+def _locations(sample,f,other,diff,visible,extra,axes,info,progress):
+    """Name the largest changes in input coordinates, including near nulls."""
+    az,el = axes
+    if f.size!=len(az)*len(el)*4:
+        raise ValueError("Verification needs four channels for each requested direction")
+    locations = info['check_worst'] = {}
+    prefix = f"{info['ghz']:g} GHz grid change, fine minus coarse"
+    for key,label,mask,value in (
+            ('main','through -40 dB',sample.main,diff),
+            ('weak','-40 to -80 dB',visible,diff),
+            ('deep','below -80 dB',~(sample.main|visible),diff),
+            ('phase','extra complex flags',extra,sample.relative)):
+        if not mask.any():
+            continue
+        idx = int(np.where(mask,value,-1.).argmax())
+        direction,ch = divmod(idx,4)
+        i,j = divmod(direction,len(el))
+        signed = float(sample.db.flat[idx])
+        delta = float(abs(sample.delta.flat[idx]))
+        angle = float(phase(f.flat[idx],other.flat[idx],sample.peak))
+        name = ('VV','HH','VH','HV')[ch]
+        locations[key] = dict(azimuth_deg=float(az[i]),elevation_deg=float(el[j]),channel=name,
+                              signed_dB=signed,absolute_error_m=delta,
+                              relative_to_larger=float(sample.relative.flat[idx]),
+                              phase_deg=angle if np.isfinite(angle) else None)
+        if progress and (key=='main' or key=='phase' or abs(signed)>3.):
+            rotation = '' if key!='phase' else f", phase {angle:+.4g} deg"
+            progress(f"{prefix} {label}. {name} at az {az[i]:g}, el {el[j]:g} deg "
+                     f"changed {signed:+.5g} dB{rotation} (complex difference {delta:.4g} m)")
+
+
+def compare(f,other,info,*,out=None,axes=None,progress=None):
     """Report signed fine-minus-coarse changes. Keep even the weakest returns."""
     sample = compare_samples(f,other)
     peak,change,mask = sample.peak,sample.db,sample.main
@@ -131,6 +162,8 @@ def compare(f,other,info,*,out=None):
     complex_main = mask & (sample.relative>MAIN)
     complex_weak = ~mask & (sample.relative>WEAK)
     extra = (complex_main & ~uncertain) | (visible & complex_weak & ~weak)
+    if axes is not None:
+        _locations(sample,f,other,diff,visible,extra,axes,info,progress)
 
     def examples(flag):
         # Full changes live in the archive. Avoid a large JSON copy.

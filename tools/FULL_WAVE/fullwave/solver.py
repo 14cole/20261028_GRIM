@@ -1234,7 +1234,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         info = records[-1]
         if len(fields)==2:
             info['coarser'] = records[0]
-            delta = _compare(fields[-1],fields[0],info,out=difference[:,:,i])
+            delta = _compare(fields[-1],fields[0],info,out=difference[:,:,i],
+                             axes=(az,el),progress=progress)
             changes[:,:,i] = delta.reshape(len(az),len(el),4)
         else:
             info['notes'].append("Single discretization. Accuracy against truth is unverified")
@@ -1261,4 +1262,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             if progress:
                 progress("Warning. "+message)
     check(cancel)
+    if not plan and progress and changes is None and any(d['dof'] for d in diagnostics):
+        how = "Omit frequency_tolerance and use" if opts.frequency_tolerance is not None else "Use"
+        progress(f"Single grid. Discretization error is unknown. {how} --verify to check every requested look")
     return diagnostics if plan else Result(az, el, freq, data, diagnostics, transmitter, changes, difference)

@@ -3991,3 +3991,18 @@ Keep testing at both widths and multiple worker counts. This
 low-priority developer work overlapped the revised 4 GHz timing.
 Catalog passed. Next inspect verification and whether the changes
 to signed entry evaluation should go into the public build.
+
+## Identify the specific look in the verification output
+
+Add `check_worst` with the original azimuth, elevation, channel,
+signed dB, phase and absolute field difference. Separate the
+−40 and −80 dB classes and the additional coherent flags. The
+magnitudes and warning decisions are unchanged. Print the largest
+main change and weak changes over 3 dB before a strict refusal,
+including the deeper returns that can be dominated by roundoff.
+Print one notice after an unchecked surface run. Volume examples
+use the direct grids before extrapolation. `python -m unittest
+checks.test_review -q` passed all eight Linux checks, including
+unsorted axes, mathematical zeros, phase reversal and volume
+extrapolation. Check the same paths on Windows. Next finish the
+revised comparison once the 4 GHz run completes.

@@ -17,6 +17,42 @@ from orchestration.checks.full_wave.bodies import box
 
 
 class Coherence(unittest.TestCase):
+    def test_directions_in_grid_check(self):
+        axes = np.array([90.,-5.,8.]),np.array([22.,-20.])
+        fine = np.zeros((3,2,4),complex)
+        fine[0,0,0] = 1.
+        fine[2,0,1] = .7
+        fine[2,1,2] = .004
+        fine[0,1,3] = 5.e-6
+        fine[1,1,1] = -.6
+        coarse = fine.copy()
+        coarse[2,0,1] *= 2.
+        coarse[2,1,2] /= 2.
+        coarse[0,1,3] = 0.
+        coarse[1,1,1] *= -1.
+        messages = []
+        info = dict(ghz=1.8,alerts=[])
+        compare(fine.reshape(-1,4),coarse.reshape(-1,4),info,axes=axes,progress=messages.append)
+        samples = info['check_worst']
+        self.assertEqual(set(samples),{'main','weak','deep','phase'})
+        self.assertEqual(len(messages),4)
+        self.assertIn('HH at az 8, el 22',messages[0])
+        self.assertAlmostEqual(samples['main']['signed_dB'],-20*np.log10(2))
+        self.assertIn('VH at az 8, el -20',messages[1])
+        self.assertAlmostEqual(samples['weak']['signed_dB'],20*np.log10(2))
+        self.assertIn('HV at az 90, el -20',messages[2])
+        self.assertIsNone(samples['deep']['phase_deg'])
+        self.assertIn('HH at az -5, el -20',messages[3])
+        self.assertAlmostEqual(samples['phase']['absolute_error_m'],1.2)
+        self.assertAlmostEqual(abs(samples['phase']['phase_deg']),180.)
+        json.dumps(info,allow_nan=False)
+        # Printing examples does not change which comparisons fail.
+        old = dict(ghz=1.8,alerts=[])
+        compare(fine.reshape(-1,4),coarse.reshape(-1,4),old)
+        self.assertEqual({k:v for k,v in info.items() if k!='check_worst'},old)
+        with self.assertRaisesRegex(ValueError,'four channels'):
+            compare(fine,coarse,info,axes=(axes[0],axes[1][:1]))
+
     def test_panel_scale(self):
         from fullwave.topology import index
         # Two right triangles with hypotenuses sqrt(2) and sqrt(8).
@@ -86,7 +122,9 @@ class Coherence(unittest.TestCase):
         kw = dict(mesh=t,frequencies=[.5,.68],azimuths=[11.,45.],
                   elevations=[-8.,22.],progress=None)
         opts = dict(minimum=120)
-        coarse = solve(**kw,options=opts)
+        messages = []
+        coarse = solve(**dict(kw,progress=messages.append),options=opts)
+        self.assertEqual(sum('Discretization error is unknown' in s for s in messages),1)
         r = solve(**kw,options=dict(**opts,verify=True))
         fine,earlier = r.comparison()
         np.testing.assert_array_equal(fine,r.field)
@@ -95,6 +133,7 @@ class Coherence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'verify'):
             coarse.comparison()
         for i,d in enumerate(r.diagnostics):
+            self.assertIn('main',d['check_worst'])
             self.assertLess(d['mesh_comparison']['target_ratio'],1.)
             self.assertIn('surface_resolution',d['coarser'])
             self.assertEqual(d['check_main_samples']+d['check_weak_samples'],16)
@@ -105,6 +144,7 @@ class Coherence(unittest.TestCase):
         kw = dict(mesh=box([-.1]*3,[.1]*3),frequencies=[.4],azimuths=[45.,90.],
                   blocks={'*':dict(minus='a',plus='air')},materials={'a':dict(eps=1.4)},progress=None)
         r = solve(**kw,options=dict(volume_cells=6,volume_extrapolate=True))
+        self.assertIn('main',r.diagnostics[0]['check_worst'])
         self.assertGreater(r.diagnostics[0]['extrapolation_scale'],0.)
         fine,earlier = r.comparison()
         for n,x in [(6,earlier),(10,fine)]:

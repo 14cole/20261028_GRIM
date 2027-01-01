@@ -645,7 +645,9 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 changes = np.zeros(result.shape,np.float32)
                 difference = np.zeros_like(result)
             info['coarser'] = records[0]
-            changes[:,:,i] = compare(fields[-1],fields[0],info,out=difference[:,:,i]).reshape(len(az),len(el),4)
+            change = compare(fields[-1],fields[0],info,out=difference[:,:,i],
+                             axes=(az,el),progress=progress)
+            changes[:,:,i] = change.reshape(len(az),len(el),4)
             if project_grid:
                 # A cut-cell boundary has a leading O(d) shape error. This
                 # acceleration is heuristic. Report changes before applying it.

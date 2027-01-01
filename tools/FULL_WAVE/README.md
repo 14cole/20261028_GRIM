@@ -482,6 +482,21 @@ generates an alert. In that case compare separate runs with different
 `minimum` and `spacing` settings. A reduction in both lengths cannot
 guarantee that a particular detail improved.
 
+With verification, read `check_worst` in each diagnostic for the
+largest absolute dB changes. Each entry names the original azimuth,
+elevation and channel. `main` goes down to −40 dB, `weak` from
+below −40 dB through −80 dB, and `deep` below −80 dB, using the larger
+of the two local amplitudes and the fine-grid peak. These two
+weaker groups together make up `check_weak_samples`. An absent group
+had no samples. For magnitude changes under the warning threshold,
+`phase` identifies the largest additional flagged complex change
+relative to the larger amplitude. An undefined phase is null.
+The terminal shows the worst main case, changes over 3 dB in the
+two weaker groups, and any additional phase flag before a strict
+refusal. Changes below −80 dB can be numerical noise and do not
+trigger refusal on their own. For volume extrapolation these
+comparisons use the direct fields.
+
 ### Review every sample
 
 Run the following from this folder. The second command prints a JSON
