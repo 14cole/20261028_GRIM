@@ -4053,3 +4053,26 @@ symmetry. The catalog check passed. Windows passed the preceding
 worst-look report at 8670820. Next compare cached source strips
 for repeated current corrections and check independent 3-D fields
 with Bempp-cl.
+
+## Measure displacement from both surfaces and their seams
+
+First check four [deliberately light meshes](results/GEOMETRY.md).
+The old new-centroid-to-input check missed a seam shift of 0.12893
+radians and a vertex change of 0.10973 radians on the bump. Both
+were over the existing 0.08 criterion. On the four 2 GHz plans
+the longer check itself cost 0.0149–0.0510 s. Total planning times
+1.26–2.16 s, RSS 76.5–79.4 MiB on EPYC 9V74, one shared low-priority
+worker. These are geometric errors. The full field sensitivity test
+and comparison to the rocket controls are queued.
+
+Now test input vertices, edge midpoints and centers against the
+remesh as well as the reverse direction. Project only to the same
+prepared boundary. Check the rims and junctions as curves too.
+Refuse a missing interface. Report the two points in original axes
+with lengths in meters. Preserve directions across cache hits. Do
+not adjust held-out solver settings. Linux passed all thirteen
+tests from `python -m unittest checks.test_displacement
+checks.test_preflight checks.test_alignment checks.test_standalone
+-q`. Catalog passed. Windows passed commit e5149fc including
+the new batch tests and native reproduction. Next measure more
+geometries and whether the decoded cache helps on an entire sweep.

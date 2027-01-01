@@ -89,6 +89,22 @@ reduce jumps across thin sections. A large angle deficit protects a cone
 tip and reduces target spacing nearby. Projection and the symmetry check
 are sampled numerical safeguards. They do not establish a Hausdorff bound.
 
+After topology repair, compare each retained boundary separately
+against the final discretization. A missing boundary stops the run.
+Compute point-to-triangle distances for centers, vertices and edge
+midpoints in **both** directions. Within each boundary, edges with
+incidence other than two also define a set of segments. Compute
+point-to-segment distances for the endpoints and midpoints of these
+edges. A whole rim set on only one side triggers an alert. Keep the
+worst displacement and both locations. Transform these locations
+back to the input axes, including on a cache hit. Use k₀ times
+the maximum distance for the existing 0.08-radian warning.
+The [shallow features and material seam](results/GEOMETRY.md)
+include a tangential shift of 0.12893 radians that the earlier
+one-way center test missed completely. This criterion measures the
+size of a path change in air. It has no dependence on loss, local
+refractive index or individual near-null conditioning.
+
 Use the original index order of the geometrically sorted vertices or
 edges for equal keys in welds, collapse selection and diagonal swaps.
 The previous quicksort broke ties differently between NumPy CPU paths.

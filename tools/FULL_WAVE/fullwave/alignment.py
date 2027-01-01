@@ -115,6 +115,12 @@ class LocalFrame:
         record['working_origin_m'] = self.origin.tolist()
         record['working_axes'] = self.axes.tolist()
         record['coordinate_rounding_m'] = self.quantization
+        geometry = record.get('geometry_change')
+        if geometry:
+            for direction in ('input_to_mesh','mesh_to_input'):
+                row = geometry[direction]
+                for key in ('source_m','closest_m'):
+                    row[key] = (self.axes@row[key]+self.origin).tolist()
         power = record.get('power_check')
         if power is not None:
             power['direction'] = (self.axes@power['direction']).tolist()

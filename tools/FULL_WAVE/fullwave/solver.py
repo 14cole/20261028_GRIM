@@ -18,7 +18,7 @@ from .boundary import surface_system, boundary_values, wave_factor, mixed_surfac
 from .direct import Stats, solve_blocks, row_plan, slab_rows
 from .files import Result, axis, frame, read_surface_blocks
 from .materials import C0, SCALES
-from .native import project
+from . import displacement
 from .remesh import fit_surface
 from .refinement import (COARSE_TARGET, THIN_WALL, compare as _compare,
                          compare_surfaces, surface_resolution)
@@ -494,11 +494,12 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
            scene.profile.count if cyclic else 0,rim_scan if fin is not None else None,options.mirror_rings)
     reused = mesh_cache is not None and key in mesh_cache
     clearance = None
+    geometry_seconds = 0.
     if progress:
         action = "Reusing mesh for" if reused else "Meshing"
         progress(f"{ghz:g} GHz, targeting {h:g} m edges. {action} about {guess:,} currents.")
     if reused:
-        original,dev,clearance = mesh_cache[key]
+        original,geometry,clearance = mesh_cache[key]
         # Regional orientation can reverse faces in place. Diagnostics
         # also append notes specific to the operator at this frequency.
         m = replace(original,faces=original.faces.copy() if region else original.faces,
@@ -527,23 +528,16 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             orient(m, allow_open=scene.kind=='sheet', junctions=scene.kind=='sheet')
         if len(contacts(m, cancel)):
             raise ValueError("The remeshed skin intersects itself. Reduce spacing or disable the surface fit")
-        centers = m.triangles.mean(1)
-        # A nearby layer can be closer than the actual supporting surface.
-        # Keep block labels in the geometry error diagnostic.
-        if region and len(scene.boundaries)>1:
-            dev = 0.
-            original = scene.mesh.triangles
-            for tag in np.unique(m.block):
-                check(cancel)
-                target = centers[m.block==tag]
-                mapped = project(original[scene.mesh.block==tag],target)[0]
-                dev = max(dev,float(norm(mapped-target).max()))
-        else:
-            dev = float(norm(project(scene.mesh.triangles, centers)[0]-centers).max())
+        tic = perf_counter()
+        geometry = displacement.compare(scene.mesh,m,cancel)
+        geometry_seconds = perf_counter()-tic
         if mesh_cache is not None:
             mesh_cache.clear()
             mesh_cache[key] = replace(m,faces=m.faces.copy() if region else m.faces,
-                                      notes=m.notes.copy()),dev,clearance
+                                      notes=m.notes.copy()),geometry,clearance
+    geometry = displacement.describe(geometry,k)
+    geometry['seconds'] = geometry_seconds
+    dev = geometry['mesh_to_input']['center_m']
     if attached:
         orient_skin(m,free)
     def system(sym):
@@ -626,8 +620,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         alerts.append("Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh")
     if scene.coating is not None and norm(scene.coating.delta).max()>5.:
         alerts.append("Long coating miter at a sharp edge. Check the modeled tip against the physical part")
-    if dev*k>.08:
-        alerts.append("Sampled geometry error exceeds 0.08 radians. Refine the mesh")
+    displacement.warnings(geometry,alerts)
     if not options.chief_points and ((scene.kind=='pec' and options.share==0) or
                                      (scene.kind=='opaque' and magnetic is None and not operator.share) or
                                      (attached and magnetic is None)):
@@ -831,6 +824,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 budget_bytes=budget,
                 sectors=scene.profile.count if cyclic else sym.order, sizes=sizes,
                 estimated_bytes=mem, estimated_seconds=seconds, estimated_disk_bytes=disk, max_centroid_error_m=dev,
+                geometry_change=geometry,
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
     if h>survey_h*(1.+1.e-12):
         info['survey_target_m'] = survey_h

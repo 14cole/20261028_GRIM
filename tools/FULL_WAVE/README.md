@@ -472,6 +472,18 @@ inspect the absolute complex field as well. Monostatic cross-polar
 reciprocity, interior cancellation, linear residuals and mesh comparisons
 diagnose different errors. No single indicator is sufficient.
 
+Read `geometry_change` in the surface plan to find a detail moved
+by remeshing. The `input_to_mesh` and `mesh_to_input` entries give
+the worst sample in each direction. `source_m` and `closest_m` are
+points in the original coordinate frame in meters. `kind` identifies
+a vertex, midpoint or triangle center. The `boundary` index is internal
+after geometry repair and merging of equivalent media. A rim test also
+checks material seams and junctions within each boundary. A sampled
+displacement over 0.08 radians in air or a changed presence of rims
+generates an alert. See [the geometry checks](results/GEOMETRY.md).
+This measures movement from the prepared input. A detail absent
+from the input cannot be detected.
+
 With `--verify` or `--strict` the surface plans record `surface_resolution`
 on both grids. Look for `mesh_comparison` on the second grid. Its
 `panel_ratio`, `edge_ratio` and `target_ratio` are the panel count,

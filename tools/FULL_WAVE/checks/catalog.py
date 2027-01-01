@@ -12,6 +12,7 @@ INDEX = DATA/'README.md'
 GROUPS = [
     ('External controls and the comparison solver', {
         'FAMILY':'Sphere series, round-body controls and the external dense solver',
+        'BEMPP':'Independent 3-D quadrature on folded sheets and nonmagnetic or magnetic bricks',
         'AUSTIN':'Published computations and measured RCS, separated by source',
         'PRIME_AUDIT':'How often the two-grid check catches aircraft errors point by point',
         'PRIME':'UT Austin metal, resin and open-duct aircraft holdouts',
@@ -22,6 +23,7 @@ GROUPS = [
         'COHERENCE':'Local phasor changes even when RCS agrees',
         'EQUAL':'Baseline mesh sensitivity and the fastest runs at common error targets',
         'ROCKET':'Earlier timings and the three common rocket controls',
+        'GEOMETRY':'Distances in both directions and misplaced seams on remeshed surfaces',
         'CHALLENGE':'Awkward input meshes, independent exteriors, orientation and refusals',
         'MERIDIANS':'GHOST checks on a duct, thin disk, coatings and material junctions',
         'GAPS':'Independent vector multipole translations between two spheres',
@@ -98,6 +100,7 @@ GROUPS = [
         'SPLIT':'Separate the far part of an interval before integration',
         'FOLD':'Share a spatial basis across sectors',
         'COMPACT':'Recompress a projected basis after symmetry reduction',
+        'STRIPS':'Compression profiles and basis choices on individual physical rectangles',
         'STACKS':'Physical matrix stacks, alternative range finders and row selection',
         'BANDS':'Approximate the distant columns first and handle the near end separately',
         'CHAIN':'Effects of column bands on the parent rank and factor',

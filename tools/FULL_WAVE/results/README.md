@@ -17,6 +17,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Phase changes that pass a magnitude check](COHERENCE.md) — Local phasor changes even when RCS agrees.
 * [Letting the external solver choose shorter or longer edges](EQUAL.md) — Baseline mesh sensitivity and the fastest runs at common error targets.
 * [Common finned-body comparison](ROCKET.md) — Earlier timings and the three common rocket controls.
+* [Geometry changes between input and solution mesh](GEOMETRY.md) — Distances in both directions and misplaced seams on remeshed surfaces.
 * [Geometry challenge](CHALLENGE.md) — Awkward input meshes, independent exteriors, orientation and refusals.
 * [Independent meridian controls](MERIDIANS.md) — GHOST checks on a duct, thin disk, coatings and material junctions.
 * [Narrow gaps with four polarizations](GAPS.md) — Independent vector multipole translations between two spheres.
