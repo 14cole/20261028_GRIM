@@ -7777,3 +7777,15 @@ Local reproduction and offline scoring agree. The catalog check
 passes. The 10 GHz coated B job has started on Linux. Continue the
 Windows runs. Archive original, fine and paired cases as each
 completes, then supply HANDOFF.md and stop.
+
+## Archive all twelve initial reference sweeps
+
+All six Windows jobs at `4cb270d` returned both grids. [The results](results/VEHICLES.md)
+include every co-polar miss. PEC totals are 12 above 3 dB in 11,539
+samples down to −40 dBsm, plus 8 of 45 below it crossing the threshold.
+The coated cases have 3 misses in 5,790 and one crossing among two weak
+samples. Cruise at 1.5 GHz differs from Linux by at most 0.000734 dB
+at and above the floor. All GRIM archive loads, field digests, two
+independent threshold checks and the evidence index pass. Run 53196513217
+also passed the Windows native job. Still collecting the prescribed
+finer and paired grids. No solver changes.
