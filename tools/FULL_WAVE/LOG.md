@@ -5168,3 +5168,15 @@ still missed the entire layer, 0.129 s at 71.4 MiB, three alerts.
 32 tests passed with `python -m unittest checks.test_subcell checks.test_volume checks.test_hybrid checks.test_grid_data checks.test_sheet_cells`.
 Next probe the interior of callable cells and challenge the
 reliability of the local response with shifted features.
+
+## Move the band relative to the sampling planes
+
+Use `checks/move_slab.py` with c00134f, `call`, each `mm`
+value from results/moved_center.jsonl and `--verify`. The
+translated complex reference follows the monostatic phase law.
+On a shared Linux EPYC 9V74, one low-priority worker, at
+4.75 mm the earlier callable used 1.9969 s including scoring,
+72.3 MiB, worst 7.19912 dB. Four offsets gave no return and
+six overfilled a sampled cell. All 320 co-polar samples were
+off by over 3 dB, with alerts in every case. Compare to
+adaptive probes and the tabulated input next.
