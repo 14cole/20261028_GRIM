@@ -1,0 +1,51 @@
+diff --git a/GRIM_Backend/po/calculation/round_body.py b/GRIM_Backend/po/calculation/round_body.py
+index 9fb0551a0..28c2fef61 100644
+--- a/GRIM_Backend/po/calculation/round_body.py
++++ b/GRIM_Backend/po/calculation/round_body.py
+@@ -20,9 +20,9 @@ _ON_THE_BODY = 1e-3
+ # How much farther a piece of its skin may, in depths of the flat sides of the mesh. A flat that the body
+ # really has lies deeper.
+ _FLATS_DEEP = 2.0
+-# The cosine of the largest angle between such a piece and the skin there. At a pointed tip few triangles meet,
+-# and they lean a lot.
+-_LEANS = 0.5
++# How much more than the skin turns over it a piece may lean from the skin, in radians. At a pointed tip few
++# triangles meet, and both are large.
++_LEANS = math.radians(5.0)
+ # What share of the round body the mesh must show; the feet of fins and wings hide the rest.
+ _LEAST_SHOWN = 0.6
+ # Triangles that the search looks at; a finer mesh is thinned out for it.
+@@ -869,7 +869,10 @@ def _leveled(line, off):
+ 
+ 
+ def pieces_of(body, triangles):
+-    """Which of these triangles (..., 3, 3) are pieces of the round skin: on it, and facing as it does there."""
++    """Which of these triangles (..., 3, 3) are pieces of the round skin: on it, and facing as it does there.
++
++    A triangle of the skin itself leans from it by less than the skin turns from corner to corner.
++    """
+     size = float(np.ptp(body.outline, axis=0).max())
+     flat = body.outline[:, 0].max() / size * (1.0 - math.cos(math.pi / body.sides))
+     # The corners, and last the middle, which lies deepest.
+@@ -880,13 +883,15 @@ def pieces_of(body, triangles):
+     away, piece = (each.reshape(height.shape) for each in _nearest_piece(
+         body.outline / size, np.stack([radius, height], axis=-1).reshape(-1, 2) / size))
+     near = (away < _ON_THE_BODY + _FLATS_DEEP * flat).all(axis=-1)
+-    # Which way the skin faces there. The outline runs from the top down.
+-    down = np.diff(body.outline, axis=0)[piece[..., -1]]
+-    out = out[..., -1, :] / np.maximum(radius[..., -1:], 1e-300)
+-    skin = down[..., :1] * body.axis - down[..., 1:] * out
++    # Which way the skin faces at each of them. The outline runs from the top down.
++    down = np.diff(body.outline, axis=0)[piece]
++    skin = down[..., :1] * body.axis - down[..., 1:] * out / np.maximum(radius[..., None], 1e-300)
++    skin /= np.linalg.norm(skin, axis=-1, keepdims=True)
+     own = np.cross(triangles[..., 1, :] - triangles[..., 0, :], triangles[..., 2, :] - triangles[..., 0, :])
+-    return near & (np.einsum("...i,...i->...", skin, own)
+-                   > _LEANS * np.linalg.norm(skin, axis=-1) * np.linalg.norm(own, axis=-1))
++    own /= np.maximum(np.linalg.norm(own, axis=-1, keepdims=True), 1e-300)
++    leans = np.arccos(np.clip(np.einsum("...i,...i->...", skin[..., -1, :], own), -1.0, 1.0))
++    turns = np.arccos(np.clip(np.einsum("...ij,...ij->...i", skin[..., [0, 1, 2], :], skin[..., [1, 2, 0], :]), -1.0, 1.0))
++    return near & (leans < turns.max(axis=-1) + _LEANS)
+ 
+ 
+ def mesh_of(body, away):

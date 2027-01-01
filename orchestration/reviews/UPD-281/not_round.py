@@ -118,7 +118,7 @@ def solve(tree, folder, case, ghz, way):
     said = estimate_body_from_mesh(str(work / "a.stl"), units="inches", output_grim=str(work / "a.grim"), frequencies_ghz=[ghz],
                                    azimuths_deg=list(AZ), elevations_deg=[0.0, 20.0], **{way: True})
     np.save(folder / f"{tree.name}_{case}_{ghz:g}_{way}.npy",
-            20 * np.log10(np.maximum(np.asarray(RcsGrid.load(said["output"]).rcs)[:, :, 0, :2], 1e-30)))
+            20 * np.log10(np.maximum(np.abs(np.asarray(RcsGrid.load(said["output"]).rcs)[:, :, 0, :2]), 1e-30)))
 
 
 def looks(before, after, folder, ghz, bodies):

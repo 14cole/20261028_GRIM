@@ -3,8 +3,9 @@ cover.py looks BEFORE AFTER FOLDER [CASE,...]
 
 The limit that UPD-281 names: a low cover along the tube whose sides are beveled by 45 degrees can lose its edges,
 because its sides face as the skin does and lie close to it. How much does that change? The body of the finned rocket,
-96 in long and 8 in wide, with a cover 60 in long and 2 in wide, in irregular triangles by the mesh table. "looks"
-solves it with "Solve the round body with GHOST" in two checkouts, 361 azimuths at elevation 0 and at 20 degrees.
+96 in long and 8 in wide, with a cover 60 in long and half an inch wide on top, in irregular triangles by the mesh table. "looks"
+solves it with "Solve the round body with GHOST" in two checkouts, 361 azimuths at elevation 0 and at 20 degrees, and up
+to 1 GHz with GRIM's Full wave besides, which says which of the two is closer.
 """
 import json
 import math
@@ -18,6 +19,7 @@ import numpy as np
 ROWS = {"1": (23, 1.25, 0.3), "3": (40, 0.8, 0.2), "10": (72, 0.45, 0.1)}
 CASES = {f"{high:g}_{row}": (high, row) for row in ROWS for high in (0.05, 0.09, 0.15, 0.3)}
 AZ = np.arange(-90.0, 90.01, 0.5)
+HALF = 0.25                                # half the width of its top
 
 
 def mesh(folder, case):
@@ -36,7 +38,7 @@ def mesh(folder, case):
     body = g.revolve([(2, g.addPlaneSurface([g.addCurveLoop(around)]))], 0, 0, 0, 0, 0, 1, 2 * math.pi)
     # its top at the height above the tube, its sides down at 45 degrees into the tube
     deep = high + 0.3
-    flat = [(wide + high, -1.0), (wide + high, 1.0), (wide + high - deep, 1.0 + deep), (wide + high - deep, -1.0 - deep)]
+    flat = [(wide + high, -HALF), (wide + high, HALF), (wide + high - deep, HALF + deep), (wide + high - deep, -HALF - deep)]
     q = [g.addPoint(x, y, 11.0) for x, y in flat]
     made = g.extrude([(2, g.addPlaneSurface([g.addCurveLoop([g.addLine(q[i], q[(i + 1) % 4]) for i in range(4)])]))], 0, 0, 60.0)
     g.fuse([each for each in body if each[0] == 3], [each for each in made if each[0] == 3])
@@ -57,8 +59,8 @@ def mesh(folder, case):
     gmsh.finalize()
 
 
-def one(tree, folder, case):
-    """Levels of one mesh in one checkout, and the cover's edges that count."""
+def one(tree, folder, case, way):
+    """Levels of one mesh in one checkout, and how much edge along the body counts."""
     sys.path[:0] = [str(tree), str(tree / "tools/GHOST")]
     import struct
     import tempfile
@@ -72,27 +74,34 @@ def one(tree, folder, case):
     rows["v"] = t
     (work / "a.stl").write_bytes(b"\0" * 80 + struct.pack("<I", len(t)) + rows.tobytes())
     said = m.estimate_body_from_mesh(str(work / "a.stl"), units="inches", output_grim=str(work / "a.grim"),
-                                     frequencies_ghz=[float(row)], azimuths_deg=list(AZ), elevations_deg=[0.0, 20.0], round_body=True)
+                                     frequencies_ghz=[float(row)], azimuths_deg=list(AZ), elevations_deg=[0.0, 20.0], **{way: True})
     shape = m.MeshShape(m.to_axis_frame(t * 0.0254))
     edges, body = m.MeshBody(shape, bounces=1).edges_at([float(row)]), find_round_body(shape.triangles, shape.skin)
     if hasattr(m, "_real_edges"):
         edges = m._real_edges(edges, body, shape.triangles)
     lengthwise = edges.length[np.abs(edges.along @ body.axis) > 0.99].sum() / 0.0254
-    rcs = np.asarray(RcsGrid.load(said["output"]).rcs)[:, :, 0, :2]
-    np.savez(folder / f"{tree.name}_{case}.npz", level=20 * np.log10(np.maximum(rcs, 1e-30)), lengthwise=lengthwise)
+    rcs = np.abs(np.asarray(RcsGrid.load(said["output"]).rcs)[:, :, 0, :2])
+    np.savez(folder / f"{tree.name}_{case}_{way}.npz", level=20 * np.log10(np.maximum(rcs, 1e-30)), lengthwise=lengthwise)
 
 
 def looks(before, after, folder, cases):
     for case in cases:
-        for tree in (before, after):
-            subprocess.run([sys.executable, "-W", "ignore", __file__, "one", str(tree), str(folder), case], check=True)
-        old, new = (np.load(folder / f"{tree.name}_{case}.npz") for tree in (before, after))
+        high, row = CASES[case]
+        runs = [(before, "round_body"), (after, "round_body")] + [(after, "full_wave")] * (float(row) <= 1)
+        for tree, way in runs:
+            subprocess.run([sys.executable, "-W", "ignore", __file__, "one", str(tree), str(folder), case, way], check=True)
+        old, new, *right = (np.load(folder / f"{tree.name}_{case}_{way}.npz") for tree, way in runs)
         seen = np.maximum(old["level"], new["level"]) > -40
         apart = np.abs(new["level"] - old["level"])[seen]
-        high, row = CASES[case]
-        print(f"{high:g} in high, {row} GHz: edges along the body {old['lengthwise']:.0f} -> {new['lengthwise']:.0f} in; {seen.sum()} looks "
-              f"above -40 dBsm change by {apart.max():.2f} dB at most, {np.median(apart):.2f} in the middle, "
-              f"{100 * np.mean(apart > 1):.1f}% by more than 1 dB", flush=True)
+        told = ""
+        for full in right:
+            seen = full["level"] > -40
+            told = "; against Full wave within 3 dB (1 dB) " + " -> ".join(
+                f"{100 * np.mean(off < 3):.1f} ({100 * np.mean(off < 1):.1f})%, most {off.max():.1f} dB"
+                for off in (np.abs(each["level"] - full["level"])[seen] for each in (old, new)))
+        print(f"{high:g} in high, {row} GHz: edges along the body {old['lengthwise']:.0f} -> {new['lengthwise']:.0f} in; looks above -40 dBsm "
+              f"change by {apart.max():.2f} dB at most, {np.median(apart):.2f} in the middle, {100 * np.mean(apart > 1):.1f}% by more than "
+              f"1 dB{told}", flush=True)
 
 
 if __name__ == "__main__":
@@ -103,7 +112,7 @@ if __name__ == "__main__":
             for each in CASES:
                 subprocess.run([sys.executable, __file__, "mesh", sys.argv[2], each], timeout=200)
     elif sys.argv[1] == "one":
-        one(pathlib.Path(sys.argv[2]).resolve(), pathlib.Path(sys.argv[3]), sys.argv[4])
+        one(pathlib.Path(sys.argv[2]).resolve(), pathlib.Path(sys.argv[3]), sys.argv[4], sys.argv[5])
     else:
         looks(*(pathlib.Path(each).resolve() for each in sys.argv[2:4]), pathlib.Path(sys.argv[4]),
               sys.argv[5].split(",") if len(sys.argv) > 5 else list(CASES))
