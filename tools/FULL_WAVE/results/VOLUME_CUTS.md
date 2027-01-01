@@ -22,10 +22,13 @@ Linux x64, AMD EPYC 9V74 80-Core Processor, four-core quota, one worker with sin
 |---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | sphere | cold | 34,560 | 48,52,56 | 2,384 | 2,384 | 0/0 | 76,431 | 1.000 | 167.625 | 133.109 | 74.1 | 1.99e-08 | 9.76e-09 | 0 | 0/0 | 24 |
 | sphere | trial | 34,560 | 48,52,56 | 2,384 | 2,384 | 2,762/0 | 56,753 | 0.743 | 181.105 | 107.388 | 87.0 | 1.98e-08 | 6.87e-12 | 0 | 0/0 | 24 |
+| sphere | release | 34,560 | 48,52,56 | 2,384 | 2,384 | 2,762/0 | 56,753 | 0.743 | 311.859 | 124.149 | 87.0 | 1.98e-08 | 6.87e-12 | 0 | 0/0 | 24 |
 | mapped | cold | 17,280 | 40,44,48 | 1,719 | 1,719 | 0/0 | 49,651 | 1.000 | 263.727 | 168.118 | 74.0 | 2e-08 | 4.89e-09 | 0 | 0/0 | 24 |
 | mapped | trial | 17,280 | 40,44,48 | 1,719 | 1,719 | 2,442/0 | 34,649 | 0.698 | 192.350 | 96.702 | 97.0 | 2e-08 | 3.46e-09 | 0 | 0/0 | 24 |
+| mapped | release | 17,280 | 40,44,48 | 1,719 | 1,719 | 2,442/0 | 34,649 | 0.698 | 451.711 | 149.207 | 96.8 | 2e-08 | 3.46e-09 | 0 | 0/0 | 24 |
 | tilted | cold | 8,640 | 28 | 984 | 984 | 0/0 | 27,648 | 1.000 | 161.062 | 113.327 | 74.2 | 7.34e-09 | 1.76e-10 | 0 | 192/144 | 24 |
 | tilted | trial | 8,640 | 28 | 984 | 984 | 1,886/0 | 4,924 | 0.178 | 53.261 | 24.956 | 93.2 | 7.65e-09 | 1.76e-10 | 0 | 192/144 | 24 |
+| tilted | release | 8,640 | 28 | 984 | 984 | 1,886/0 | 4,924 | 0.178 | 119.425 | 31.773 | 93.2 | 7.65e-09 | 1.76e-10 | 0 | 192/144 | 24 |
 
 ## All complex samples
 
@@ -35,10 +38,16 @@ Use a separate reference peak for each frequency. Main includes returns down to 
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | sphere | cold | 69,120 | 0 | 99.85 | 1.0026/– | 0/0 | 7.12e-05 | 0.2623 | 0/– | 0 |
 | sphere | trial | 69,120 | 0 | 99.85 | 1.0026/– | 0/0 | 7.12e-05 | 0.2623 | 2.3048e-07/– | 6.039e-08 |
+| sphere | release | 69,120 | 0 | 99.85 | 1.0026/– | 0/0 | 7.12e-05 | 0.2623 | 2.3048e-07/– | 6.039e-08 |
 | mapped | cold | 34,560 | 0 | 100.00 | 0.22821/– | 0/0 | 9.66e-05 | 0.02701 | 0/– | 0 |
 | mapped | trial | 34,560 | 0 | 100.00 | 0.22821/– | 0/0 | 9.66e-05 | 0.02701 | 7.2092e-08/– | 2.67e-08 |
+| mapped | release | 34,560 | 0 | 100.00 | 0.22821/– | 0/0 | 9.66e-05 | 0.02701 | 7.2092e-08/– | 2.67e-08 |
 | tilted | cold | 34,416 | 144 | 97.77 | 6.6872/9.1623 | 192/144 | 0 | 0.008842 | 0/0 | 0 |
 | tilted | trial | 34,416 | 144 | 97.77 | 6.6872/9.1623 | 192/144 | 0 | 0.008842 | 2.9115e-10/3.889e-10 | 1.484e-11 |
+| tilted | release | 34,416 | 144 | 97.77 | 6.6872/9.1623 | 192/144 | 0 | 0.008842 | 2.9115e-10/3.889e-10 | 1.484e-11 |
+
+Release is the predictor installed at `bbf9f6a`, before the [geometry changes](TIES.md). The full complex arrays were exactly equal to the pilot for sphere, mapped, tilted. Strong agreement here checks the implementation. The forced small grid on the tilted case still fails the physical test even though the iterative and angular residuals are small.
+
 
 ## Repeat from the tool directory
 
@@ -55,6 +64,12 @@ done >results/v_cuts_cold.jsonl
 for c in sphere mapped tilted; do
   nice -n 18 python -P -m checks.volume_cuts "$c" trial || exit
 done >results/v_cuts_trial.jsonl
+mkdir -p scratch/cut_release
+git archive bbf9f6a -- fullwave | tar -xf - -C scratch/cut_release
+export PYTHONPATH="$PWD/scratch/cut_release:$PWD"
+for c in sphere mapped tilted; do
+  nice -n 18 python -P -m checks.volume_cuts "$c" release || exit
+done >results/v_cuts_release.jsonl
 unset PYTHONPATH
-python -m checks.volume_cuts_report --collect
+python -m checks.volume_cuts_report --collect --release
 ```

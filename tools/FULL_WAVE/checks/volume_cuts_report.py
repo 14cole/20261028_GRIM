@@ -124,6 +124,7 @@ def run(collect,release):
         'products | ratio | wall s | CPU s | MiB | residual | holdout | fallback | >3 dB | alerts |',
         '|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     detail = []
+    identical = []
     with np.load(ARCHIVE,allow_pickle=False) as data, \
             (ROOT/'volume_cuts.csv').open('w',encoding='utf-8',newline='') as f:
         sink = csv.writer(f,lineterminator='\n')
@@ -139,6 +140,8 @@ def run(collect,release):
                 assert row['mode']==mode
                 x = data[tag(row)]
                 assert x.shape==y.shape and np.isfinite(x).all()
+                if mode=='release' and np.array_equal(x,data[tag(sets['trial'][i])]):
+                    identical.append(name)
                 text.append(measurement(row,cold,y,x))
                 detail.append(samples(x,y,z,row,sink))
     text += [
@@ -154,6 +157,15 @@ def run(collect,release):
         '| body | method | main | weak | main % in 1 dB | worst dB main/weak | >3 dB | '
         'leak m | ΔF | change dB main/weak | ΔF vs cold |',
         '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|',*detail,
+    ]
+    if release:
+        text += ['','Release is the predictor installed at `bbf9f6a`, before the '
+                 '[geometry changes](TIES.md). The full complex arrays were exactly '
+                 'equal to the pilot for '+(', '.join(identical) or 'none of these cases')+'. '
+                 'Strong agreement here checks the implementation. The forced small '
+                 'grid on the tilted case still fails the physical test even though '
+                 'the iterative and angular residuals are small.','']
+    text += [
         '','## Repeat from the tool directory','',
         'Omit `--collect` to rescore the stored fields.','',
         '```bash','export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1',
@@ -161,10 +173,11 @@ def run(collect,release):
         'export PYTHONPATH="$PWD/scratch/cut_control:$PWD"']
     for mode in modes:
         if mode=='release':
-            text.append('unset PYTHONPATH')
-        flag = '-P ' if mode!='release' else ''
+            text += ['mkdir -p scratch/cut_release',
+                     'git archive bbf9f6a -- fullwave | tar -xf - -C scratch/cut_release',
+                     'export PYTHONPATH="$PWD/scratch/cut_release:$PWD"']
         text += [f"for c in {' '.join(CASES)}; do",
-                 f'  nice -n 18 python {flag}-m checks.volume_cuts "$c" {mode} || exit',
+                 f'  nice -n 18 python -P -m checks.volume_cuts "$c" {mode} || exit',
                  f'done >results/v_cuts_{mode}.jsonl']
     text += ['unset PYTHONPATH','python -m checks.volume_cuts_report --collect'+
              (' --release' if release else ''),'```','']

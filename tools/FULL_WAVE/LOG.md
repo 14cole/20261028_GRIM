@@ -7090,3 +7090,18 @@ Measured 16.020 s wall, 6.714 CPU seconds, peak RSS 74.6 MiB,
 worst co-polarized error 1.0316 dB against the sphere series.
 The comparator branch still points to 966524b. Continue the third
 pin timing and the repeat of the volume cuts.
+
+## Verify the released angular predictor
+
+Repeated the [three long volume cuts](results/VOLUME_CUTS.md)
+with bbf9f6a, before the geometric changes. All four complex
+channels at every frequency matched the pilot bit for bit.
+For Linux x64 EPYC 9V74 one worker on a shared four-core quota
+the three repeats took 311.859, 451.711 and 119.425 wall seconds,
+124.149, 149.207 and 31.773 CPU seconds and peaked at 87.0, 96.8
+and 93.2 MiB. The counts of convolution products agree with the
+pilot despite the different timing. Worst co-polarized sphere
+errors were 1.0026 and 0.22821 dB. The explicitly coarse tilted
+grid still missed by 6.6872 dB above the floor and 9.1623 dB
+below. The automatic comparison and independent ray study
+continue using the pinned version as their comparator.
