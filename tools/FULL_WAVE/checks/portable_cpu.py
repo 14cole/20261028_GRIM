@@ -57,6 +57,17 @@ def check(model,expect,reference):
     cell_error = float(np.max(abs(evaluate(tri,shape,0)-truth)))
     if not cell_error<2.e-12:
         raise ValueError('Cell integration on an inclined tetrahedron failed')
+    from fullwave.volume import Convolution
+    from .fft_control import Convolution as Control
+    size = (5,6,7)
+    rng = np.random.default_rng(313)
+    points = np.argwhere(rng.random(size)>.45)
+    p = rng.normal(size=(len(points),6))+1j*rng.normal(size=(len(points),6))
+    v = Control(size,.38,points,True).apply(p)
+    w = Convolution(size,.38,points,True).apply(p)
+    fft_error = float(np.linalg.norm(v-w)/np.linalg.norm(v))
+    if not fft_error<3.e-13:
+        raise ValueError('The electric and magnetic FFT products failed')
     # Eight or more consecutive sources outside the near region.
     t = box([0.,0.,0.],[.012,.009,.016])
     m = prepare_pec(np.concatenate([t,t+[.135,.08,.13],t+[.26,-.2,.007]]))
@@ -95,7 +106,7 @@ def check(model,expect,reference):
     report('portable',start,model=model,lanes=lanes,python='.'.join(map(str,sys.version_info[:3])),
            dof=out.diagnostics[0]['dof'],native_threads=1,relative_frobenius=cases,
            relative_residual=residual,field_change=change,entries=entries,checks=checks,
-           cell_error=cell_error)
+           cell_error=cell_error,fft_error=fft_error)
 
 
 if __name__=='__main__':

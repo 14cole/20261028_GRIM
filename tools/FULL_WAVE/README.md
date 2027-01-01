@@ -654,6 +654,11 @@ You still need enough cells for local field variation, material
 gradients and close interfaces. A perfectly integrated sliver may
 have a poor current approximation.
 
+The volume solver skips empty padding during the Cartesian FFTs and
+applies the electric and magnetic Green tensors in the native library.
+See [performance and field checks](results/FFT.md) for the repeated
+products and full runs at the same resolution.
+
 A bulk medium can also touch or surround a closed PEC. Use a named
 metal interface with `minus` set to `pec` and `plus` set to the adjacent
 medium, or use a layer stack. This selects an experimental coupled

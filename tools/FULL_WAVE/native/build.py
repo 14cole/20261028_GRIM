@@ -15,7 +15,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parent/'fullwave/lib'
 TARGETS = {'linux': ('x86_64-linux-gnu.2.28', 'wave.so'), 'windows': ('x86_64-windows-gnu', 'wave.dll')}
-EXPORTS = ['fw_cells', 'fw_project', 'fw_clearance', 'fw_independent', 'fw_assemble', 'fw_waves',
+EXPORTS = ['fw_spectrum', 'fw_cells', 'fw_project', 'fw_clearance', 'fw_independent', 'fw_assemble', 'fw_waves',
            'fw_reduce', 'fw_grouped', 'fw_forward', 'fw_probe', 'fw_panels', 'fw_lanes',
            'fw_pack24','fw_unpack24','fw_orbits']
 

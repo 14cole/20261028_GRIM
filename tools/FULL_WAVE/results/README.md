@@ -66,6 +66,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Variable anisotropic media with known exterior fields](TENSORS.md) — Interior coordinate transformations with known external scattering.
 * [Spatially varying magnetic and dielectric spheres with clipped cell geometry](FLUX_FIELDS.md) — Repeat transformed dielectric and magnetic tensor tests with clipped cell geometry.
 * [Translating a narrow band through a fixed grid](MOVED.md) — Shifting the same narrow band relative to two volume grids.
+* [Profiling and pruning the volume FFT](FFT.md) — Pruned Cartesian transforms and fused dyads on electric and magnetic polarizations.
 * [Fractions of Cartesian cells occupied by each material](CELL_FLUX.md) — Exact signed cell volumes for sloping faces, holes and shared interfaces.
 * [A spatial profile between all sampled cell centers](SUBCELL.md) — When two volume grids miss the same thin material band.
 * [Passive materials with a nonpositive real coefficient](NEGATIVE.md) — Lossy sign-changing scalar solids, layers and interface waves.

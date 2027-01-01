@@ -46,11 +46,30 @@ def library():
     lib.fw_project.restype = I
     lib.fw_cells.argtypes = [I,P,I,I,I,P]
     lib.fw_cells.restype = I
+    lib.fw_spectrum.argtypes = [I,I,P,P]
+    lib.fw_spectrum.restype = I
     lib.fw_clearance.argtypes = [I, P, I, P, P, D, P, P, P]
     lib.fw_clearance.restype = I
     lib.fw_independent.argtypes = [I, I, P, P, P, P]
     lib.fw_independent.restype = I
     return lib
+
+
+def multiply_spectrum(operator,data):
+    """In-place product of a padded 3-D Fourier grid and its Green dyad."""
+    if (not isinstance(data,np.ndarray) or not isinstance(operator,np.ndarray) or
+            data.ndim!=4 or data.shape[0] not in (3,6) or
+            operator.shape!=(data.shape[0]+3,*data.shape[1:]) or
+            data.dtype!=np.complex128 or operator.dtype!=np.complex128 or
+            not data.flags.writeable or not data.flags.aligned or not operator.flags.aligned or
+            not data.flags.c_contiguous or not operator.flags.c_contiguous or
+            np.shares_memory(operator,data)):
+        raise ValueError("The Fourier dyad needs independent contiguous complex double arrays")
+    cells = data.size//data.shape[0]
+    if not 0<cells<2**31:
+        raise ValueError("Invalid size of Fourier grid")
+    if library().fw_spectrum(cells,data.shape[0],operator.ctypes.data,data.ctypes.data):
+        raise ValueError("Unable to apply the volume Green operator")
 
 
 def cell_flux(t,shape,cancel):

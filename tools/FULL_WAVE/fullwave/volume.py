@@ -12,14 +12,14 @@ import math
 from time import perf_counter
 
 import numpy as np
-from scipy.fft import fftn, ifftn, next_fast_len
+from scipy.fft import fft, ifft, fftn, next_fast_len
 from scipy.sparse.linalg import LinearOperator, gmres
 
 from .files import frame, Result
 from .materials import C0, bulk
 from . import subcell
 from .spatial import sampler,medium_key
-from .native import project
+from .native import project,multiply_spectrum
 from .regions import incidence_sign, prepare_regions, sides
 from .topology import check, normals, norm, signed_volume
 
@@ -132,6 +132,8 @@ class Convolution:
         self.shape = tuple(next_fast_len(2*s-1) for s in shape)
         self.components = 6 if magnetic else 3
         self.index = tuple(np.asarray(active).T)
+        self.cancel = cancel
+        self.grid = tuple(shape)
         coords = [np.rint(np.fft.fftfreq(s)*s) for s in self.shape]
         n = math.prod(self.shape)
         self.spectrum = np.empty((9 if magnetic else 6,n),complex)
@@ -148,23 +150,25 @@ class Convolution:
             if magnetic:
                 spec[6:] = c.T
         a = self.spectrum.reshape((-1,*self.shape))
-        self.spectrum = fftn(a,axes=(1,2,3),overwrite_x=True)
+        self.spectrum = np.ascontiguousarray(fftn(a,axes=(1,2,3),overwrite_x=True))
 
     def apply(self, u):
+        # Only the unpadded y and z ranges are occupied when transforming
+        # x. After the y transform all z padding is still zero. Reverse
+        # this order to avoid producing values outside the requested box.
+        check(self.cancel)
+        _,y,z = self.grid
         data = np.zeros((self.components,*self.shape),complex)
         data[(slice(None),*self.index)] = u.T
-        freq = fftn(data,axes=(1,2,3),overwrite_x=True)
-        out = np.empty_like(freq)
-        s = self.spectrum
-        for base in range(0,self.components,3):
-            for i in range(3):
-                j,k = (i+1)%3,(i+2)%3
-                a = s[i]*freq[base+i]+s[3+i]*freq[base+j]+s[3+k]*freq[base+k]
-                if self.components==6:
-                    a += (1 if base==0 else -1)*(s[6+j]*freq[3-base+k]-s[6+k]*freq[3-base+j])
-                out[base+i] = a
-        out = ifftn(out,axes=(1,2,3),overwrite_x=True)
-        return out[(slice(None),*self.index)].T
+        for block,axis in ((data[:,:,:y,:z],1),(data[:,:,:,:z],2),(data,3)):
+            check(self.cancel)
+            block[:] = fft(block,axis=axis,overwrite_x=True)
+        check(self.cancel)
+        multiply_spectrum(self.spectrum,data)
+        for block,axis in ((data,3),(data[:,:,:,:z],2),(data[:,:,:y,:z],1)):
+            check(self.cancel)
+            block[:] = ifft(block,axis=axis,overwrite_x=True)
+        return data[(slice(None),*self.index)].T
 
 
 def _exterior(mesh,pairs,combined,shape,lower,d,samples,cancel):

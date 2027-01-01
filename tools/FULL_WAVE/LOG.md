@@ -5982,3 +5982,22 @@ metal shape got worse, from 5.6706 to 16.1205 dB worst through
 the cutoff. `results/AIRFRAME.md` and `results/air_exceptions.csv`
 give the complete record. Next separate tangent and crease changes,
 and finish testing the pruned transform on full volume solves.
+
+## Skip zero FFT rows and fuse the Green tensor products
+
+`python -m checks.fft_report --release` compares the historical
+volume operator, repeated products and full solves. Across the
+paired grids, the x-first product used 0.5099 times the original
+CPU at the median. The second trial with blocked variants confirmed
+the choice. The six packaged solves changed at most 3.075e−15 of
+peak from the original implementation. Contention dominated some
+wall times and complete solves did not consistently improve.
+See `results/FFT.md` for the error at each grid and every command.
+
+The focused spectrum and volume suite passed 37 tests. Both Zig
+binaries reproduced byte for byte, the bundle built, and offline
+checks passed. `python -m checks.portable_report` now includes
+the magnetic and electric Fourier product under QEMU. The largest
+relative discrepancy was 2.07e−16 including the native host.
+Next test discrete volume symmetries on off-center and directional
+targets and finish the ordered materials control.

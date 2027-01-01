@@ -1247,6 +1247,26 @@ Toeplitz embedding at least 2n−1 along each axis and retain only the
 occupied targets. The FFT avoids periodic images. Check the convolution
 against a direct sum independently of the Krylov solve.
 
+The [FFT profile and paired trials](results/FFT.md) isolate the cost
+of applying this propagator. On the forward pass transform x only
+for occupied y and z ranges, y only for the physical z range, then z
+everywhere. Each Fourier sample uses a common complex symmetric
+dyad D and a curl vector c. For electric and magnetic polarizations
+p and q overwrite the two triples with Dp + c × q and Dq − c × p.
+Reverse the transform order and restrict the output after each axis.
+This uses one work array, skips zero rows exactly and preserves the
+same Fourier kernel, including its self integral.
+
+Across the paired grids the median CPU ratios to full padded products
+were 0.8647 for the fused loop alone and 0.5099 after pruning. Starting
+with z instead gave 0.5570. Growing the work array one axis at a time
+gave 0.5818. On repeating the comparison with tiled products, the
+untiled x-first method won five grids and had the lowest median ratio.
+Keep it for both systems. Individual solves vary with contention,
+including slower cases. The maximum change in any of the six
+complete packaged sweeps was 3.075e−15 of the original peak. This
+tests the algorithm change independently of the volume resolution.
+
 For NPZ laws read the coordinate and property headers before
 allocating any field. Require the payload size to match the product
 of dimensions and item size. Reserve real double coordinates and
