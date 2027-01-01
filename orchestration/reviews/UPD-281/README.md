@@ -1,8 +1,8 @@
 # UPD-281, PO Solver: "Solve the round body with GHOST" without false edges on the round skin
 
-It comes under the owner's go-ahead for confirmed faults. The fault, its cause and my trial of the remedy stand on the page [false creases](../false_creases/README.md). The first commit, `9d50044c` on `main` at `7ddeb487`, does what it should, but it also takes real edges away where the triangles beside them are small. So it went back once.
+It comes under the owner's go-ahead for confirmed faults. The fault, its cause and my trial of the remedy stand on the page [false creases](../false_creases/README.md). The first commit, `9d50044c` on `main` at `7ddeb487`, does what it should, but it also takes real edges away where the triangles beside them are small. So it went back once. The second commit, `34b804e7`, corrects that.
 
-**State: changes requested.**
+**State: in review.** Everything that can be checked without the complete test run is right.
 
 ## What it does
 
@@ -38,6 +38,15 @@ Meshers such as Cubit and gmsh lay irregular triangles. Some of their sides take
 | 1 GHz | 99.6 (94.3)%, 6.7 dB | 100 (100)%, 0.8 dB |
 | 3 GHz | 97.2 (84.5)%, 9.4 dB | 100 (97.1)%, 2.8 dB |
 
+- **With a flare or a step of 0.3 in** the gain is smaller than on a plain round body. Meshes by the next finer row, as the guide asks for from 6 GHz on, Delaunay / MeshAdapt, against GHOST's exact solution:
+
+| Body | Frequency | Before | With the closer limit |
+|---|---|---|---|
+| Flare | 6 GHz | 97.3 (77.8) / 97.4 (76.8)% | 98.6 (85.6) / 99.0 (86.9)% |
+| Step | 6 GHz | 98.3 (81.8) / 98.3 (85.7)% | 98.5 (86.8) / 99.0 (88.9)% |
+| Flare | 10 GHz | 95.6 (78.3) / 96.6 (79.1)% | 96.3 (83.8) / 97.3 (87.2)% |
+| Step | 10 GHz | not run | 96.2 (80.5) / 95.5 (77.7)% |
+
 - **Tests:** on Windows 115 of 115 test files, 14 of 14 checks of the running window, 3,904 random actions without an error. Nine of 12 deliberate faults are noticed by its three new tests; the other three only move a limit ([`mutants.py`](mutants.py)).
 - **Cost:** 3 ms on a mesh of 24,034 triangles.
 
@@ -51,7 +60,7 @@ A triangle counted as round skin if it lay within 1/1000 of the body's length of
 | The same | Row for 18 GHz | 48.3 in | 60 in |
 | The same | Row for 10 GHz, but 0.15 in along the edges | 2.4 in | 60 in |
 | The same | Row for 3 GHz, but 0.15 in along the edges | 1.6 in | 60 in |
-| 3 in wide, edges turn by 22 degrees | Row for 10 GHz, but 0.15 in along the edges | 0.2 in | 60 in |
+| 3 in wide, edges turn by 22 degrees | Row for 10 GHz, but 0.15 in along the edges | 0.2 of 73 in of pieces that PO takes there | 73 in |
 
 So a finer mesh made the result worse. How much, on bodies by the row for 3 GHz with 0.15 in along the flat's edges, 181 azimuths at elevations 0, 30 and 60, looks above -40 dBsm within 3 dB (within 1 dB) of GRIM's own **Full wave** ([`versions.py`](versions.py)):
 
@@ -76,3 +85,14 @@ Single looks moved by up to 3.3, 4.5, 13.2 and 0.6 dB. Where the commit and the 
 | 0.3 in high, 2 in wide | 91.7 (65.7)% | 97.8 (82.7)% | 97.8 (82.7)% |
 
 Where the commit takes the edges of such a low cover away, it comes a little closer still, because PO makes the edges of so low a step too strong. That is a limit of PO and holds without the check box, too.
+
+In the mesh by the row for 10 GHz the first commit kept nothing of the 120 in of long edges of the lowest, narrow cover, the closer limit all of it. The guide's first sentence on that, "no look by more than 0.9 dB at 10 GHz", didn't hold there either, and the second commit takes it out.
+
+## The second commit, `34b804e7`
+
+It takes the closer limit, written its own way. Only the rule in `round_body.py`, its tests and the paragraph on it in `PO_SOLVER_METHOD.md` changed.
+
+- **The same edges as with my trial**, to the last piece, on 49 meshes: seven round bodies, the plain one, the four finned vehicles, five tubes with a flat, and four bodies that are round only in part ([`same_as_trial.py`](same_as_trial.py)). So all numbers above that were measured with the closer limit hold for it.
+- **Real flats** of 2 to 4 in drawn in even rows: all edges kept ([`real_flats.py`](../false_creases/real_flats.py)).
+- **Nothing else changes:** GRIM's example rocket and a box give the same files as `main`, to the last bit, in nine kinds of run, two of them with the check box, and in three with **Full wave** ([`same_files.py`](../UPD-274/same_files.py)).
+- **The guide's new sentences** are right: the cover 0.5 in wide and 0.09 in high goes from 95.8 to 99.7% at 1 GHz, and by the row for 10 GHz it keeps its edges.
