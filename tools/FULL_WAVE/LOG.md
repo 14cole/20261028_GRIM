@@ -5415,3 +5415,15 @@ installation 13 package, projection and checkpoint tests passed.
 `f5abe78` passed Windows run 53115972988. Next run
 `checks.paired_cpu` in the four-core queue. Continue the blind
 groove study separately. GHOST resolution matters near resonance.
+
+## Establish the narrow annular groove comparator
+
+`python -m checks.groove_report` from 36 GHOST calls. Use a
+blind groove 60 mm deep with adjustable width. At 1.2 GHz for
+2 mm the largest change of P=18 from P=288 was 12.2286 dB.
+P=216 to 288 changed 0.0162197 dB and 0.00033237 of peak
+in complex amplitude. The finest groove versus plain calculation
+moved 8.37818 dB. Linux EPYC 9V74, one low-priority worker on
+a shared four-core quota, 51.545 s and 1333 MiB at P=288 for
+the groove. Next score the original solver and compare local
+meridian changes against different angular and magnetic settings.

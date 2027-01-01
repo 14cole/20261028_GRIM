@@ -29,6 +29,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Geometry challenge](CHALLENGE.md) — Awkward input meshes, independent exteriors, orientation and refusals.
 * [Independent meridian controls](MERIDIANS.md) — GHOST checks on a duct, thin disk, coatings and material junctions.
 * [Narrow gaps with four polarizations](GAPS.md) — Independent vector multipole translations between two spheres.
+* [Narrow rectangular groove in a metal cylinder](GROOVE.md) — Quarter-wave resonance and reference sensitivity in a narrow annular slot.
 * [General triangular mesh near thin rims](RIMS.md) — Rim sizing against meridian and rectangular plate controls.
 * [Independent thin-wall comparisons with the external solver](COMPETE.md) — Independent PEC and impedance controls at matching accuracy targets.
 * [Finned body with uniform impedance on both solvers](LOADED.md) — Two-current surface comparison with the external impedance solver.

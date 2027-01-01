@@ -38,6 +38,7 @@ GROUPS = [
         'CHALLENGE':'Awkward input meshes, independent exteriors, orientation and refusals',
         'MERIDIANS':'GHOST checks on a duct, thin disk, coatings and material junctions',
         'GAPS':'Independent vector multipole translations between two spheres',
+        'GROOVE':'Quarter-wave resonance and reference sensitivity in a narrow annular slot',
         'RIMS':'Rim sizing against meridian and rectangular plate controls',
         'COMPETE':'Independent PEC and impedance controls at matching accuracy targets',
         'LOADED':'Two-current surface comparison with the external impedance solver',
