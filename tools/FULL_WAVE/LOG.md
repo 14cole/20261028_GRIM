@@ -4403,3 +4403,18 @@ ordering and leaf choices on the constant material and the default
 on all other fine cases to the queue. Use `python -m
 checks.front_report --collect` after `checks.fem_report`. Catalog
 passed. Next inspect the large sweep profiles and preflight estimates.
+
+## Stack the CPU alternatives in one solve
+
+Windows passed the quick and long checks, catalog, amplitude audit
+and Zig comparison at `2e6c501`. Add `checks.combined` and its
+report to time combined sparse selection, orbital reduction,
+signed reuse, specialized quadrature and shorter coordinates
+through a full sweep. The only runtime edit extracts the existing
+map selection as a method with unchanged behavior. A small skew
+impedance brick matched the original field exactly after applying
+the alternate projection on 48 rectangles, 32 of them using signed
+reuse. The short one-worker smoke shared the host with the air FEM
+run. All three archived sweep controls reload. Next examine
+asymptotic costs of the largest wall calculation and prepare a
+robust order for the long runs. The FEM sweep is still active.

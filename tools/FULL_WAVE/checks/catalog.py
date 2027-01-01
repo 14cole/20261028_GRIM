@@ -92,6 +92,7 @@ GROUPS = [
         'DAMPED':'Absorbing media and evanescent factors',
         'SIX':'Higher-order integration at different SIMD widths',
         'MATERIAL_KERNEL':'Avoiding repeated operations for coupled currents',
+        'COMBINED':'Complete sweeps combining CPU optimizations on the same meshes',
         'SCATTER':'Current specialization, signed destinations and reciprocal square roots',
         'SELECTION':'Restricting current maps and finding active triangles before integration',
         'ORBITS':'Shared worker dispatch and direct writes to all symmetry sectors',

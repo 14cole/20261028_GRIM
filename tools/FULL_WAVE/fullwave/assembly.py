@@ -242,13 +242,17 @@ class Operator:
                     maximum_change=float(worst),pair=[int(a),int(b)],
                     largest_order=round(np.sqrt(n/3)),partitioned=int(splits),points=int(points))
 
+    def _select(self, index, source):
+        """Extract one signed half-function map and exactly its active faces."""
+        part = _Map(self.map[:, index])
+        return part, active_indices(part.a, self.nt)
+
     def submatrix(self, rows, columns=None, *, threads=1, cancel=None):
         """Requested global row and column indices, one writer per row."""
         rows = np.asarray(rows, int)
         c, cols = self.cm, self.cols
         if columns is not None:
-            c = _Map(self.map[:, columns])
-            cols = active_indices(c.a, self.nt)
+            c, cols = self._select(columns, True)
         width = c.a.shape[1]
         result = np.zeros((len(rows), width), complex)
         check(cancel)
@@ -270,8 +274,7 @@ class Operator:
                 counts[0] = self.near_tolerance
                 records.append(counts)
                 info = counts.ctypes.data
-            r = _Map(self.map[:, rows[i:j]])
-            tris = active_indices(r.a, self.nt)
+            r, tris = self._select(rows[i:j], False)
             status = self.native.fw_assemble(self.nt, self.t.ctypes.data, len(tris), tris.ctypes.data,
                 len(cols), cols.ctypes.data, ct.byref(r), ct.byref(c), width, result[i:j].ctypes.data,
                 self.par.ctypes.data, self.rules, None if self.sheet is None else self.sheet.ctypes.data,
