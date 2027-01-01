@@ -109,3 +109,44 @@ class FrequencyStarts(TestCase):
         starts.plan([c],100_000_001)
         self.assertFalse(starts.grids)
         self.assertNotIn('volume_prediction',c)
+
+    def test_matched_directions(self):
+        from .volume_orbits import job as cube
+        args = cube('cube',120,4,.72)
+        args['frequencies'] = np.linspace(1.,1.06,4)*args['frequencies'][0]
+        result = solve(**args)
+        d = result.diagnostics[-1]
+        self.assertFalse(d['angular']['fallback'])
+        state = d['volume_prediction']
+        self.assertEqual(state['column_limit'],2*d['angular_plan']['estimated_looks'])
+        self.assertLess(state['column_limit'],2*len(args['azimuths']))
+        self.assertGreater(state['predicted'],0)
+        self.assertEqual(state['cold_retries'],0)
+        self.assertLessEqual(d['relative_residual'],2.1e-8)
+        args['options'].update(volume_prediction=False)
+        cold = solve(**args)
+        self.assertLess(abs(result.field-cold.field).max(),2.e-7*abs(cold.field).max())
+
+    def test_training_width_and_repeated_abscissa(self):
+        s = volume_reuse.Starts(np.arange(5),600)
+        def plan(n):
+            r = dict(shape=(12,12,12),cell_m=.02,volume_iteration=dict(first='gmres'),
+                     estimated_bytes=100_000_000,volume_resolution=dict(interface_normal='nearest_facet'))
+            if n:
+                r['angular_plan'] = dict(estimated_looks=n)
+            s.plan([r],10**10)
+            return r
+        def get(r,k,i):
+            return s.column(r,k,[1.,0.,0.],[0.,np.cos(i),np.sin(i)],(4,3))
+        r = plan(1)
+        h = get(r,1.,0.)
+        h.append((1.,np.ones((4,3))))
+        self.assertIsNone(get(r,1.,0.))
+        self.assertIs(get(r,1.01,0.),h)
+        self.assertFalse(get(r,1.,1.))
+        self.assertIsNone(get(r,1.,2.))
+        b = plan(2)
+        self.assertIsNot(get(b,1.01,0.),h)
+        self.assertEqual(b['volume_prediction']['column_limit'],4)
+        self.assertEqual(plan(None)['volume_prediction']['column_limit'],600)
+        self.assertEqual(s.columns,600)

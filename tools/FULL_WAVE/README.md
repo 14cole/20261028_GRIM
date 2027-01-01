@@ -773,8 +773,11 @@ GMRES can start from previously solved currents. Each new frequency
 still has its own matrix and final residual check. See
 `volume_prediction` in the plan and results. A failed prediction
 gets a retry from zero. Set `"volume_prediction": false` for an
-independent comparison. Jobs with a conductor, a sheet, checked
-angular interpolation, `verify`, `strict` or a resume directory
+independent comparison. For long [angular cuts](results/VOLUME_CUTS.md)
+only identical incident rays and polarizations can reuse a saved
+solution. Changing the sample count resets those histories. The
+extra directions at nulls or after failed checks can use any slots
+left over. Jobs with a conductor, a sheet, `verify`, `strict` or a resume directory
 omit the prediction, as do primary short-recurrence solves and
 jobs without room for previous solutions. See the
 [frequency tests](results/VOLUME_SERIES.md).

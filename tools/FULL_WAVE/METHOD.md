@@ -2115,6 +2115,18 @@ used 1,229 products and 50.468 CPU seconds, with a maximum
 process peak of 133.1 MiB. The improvement was uneven.
 Some individual sweeps took longer with prediction.
 
+On a [long monostatic cut](results/VOLUME_CUTS.md) reserve two
+columns per training and check direction, before symmetry. Use the
+larger estimate across the active grids for each and clear both
+histories if that count changes. A direction from a fallback or
+an extra solve near a minimum can fill an unused slot. Neither
+can expand the reservation. Require identical incident direction
+and polarization coordinates for reuse. If the same ray is needed
+again at the same frequency, solve the check from zero and keep a
+single sample at that abscissa. The residual controls iteration
+error only. The forced ten-cell grid on the tilted case missed
+the 3 dB target 192 times above the floor with either starting rule.
+
 ### Short recurrences for volume polarizations
 
 [Six volume iterations](results/KRYLOV.md) reuse the same field

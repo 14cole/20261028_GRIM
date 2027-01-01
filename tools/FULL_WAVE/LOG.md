@@ -7024,3 +7024,13 @@ errors are 6.6872 and 9.1623 dB with all frequencies flagged.
 Next install the bounded history, repeat and check automatic
 resolution on that cut. Also isolate the loss of symmetry when
 the nearest triangle is tied at an edge.
+
+## Allow bounded reuse at matching angular samples
+
+Budget training and validation rays on both grids, with a fixed
+cap even after extra null or fallback decisions. Match exact
+directions and polarization vectors. If a second sample at one
+frequency coincides with a training ray, keep only one copy in
+the history and solve that check cold. The 14 local prediction
+and geometry-reuse tests passed. Repeat the complete sweeps with
+the installed predictor. Preserve both coarse and fine counterexamples.

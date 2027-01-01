@@ -105,16 +105,22 @@ class Starts:
     """Direct solves only. Never translate a polarization onto a different grid."""
     def __init__(self,freq,columns):
         self.length = min(5,len(freq)-1)
-        self.columns = columns
+        self.requested = self.columns = columns
         self.grids = {}
         self.limit = None
 
     def plan(self,records,budget):
-        if any('angular_plan' in r or r['volume_iteration']['first']!='gmres' for r in records):
+        if any(r['volume_iteration']['first']!='gmres' for r in records):
             self.grids.clear()
             return
-        # Two polarizations per unique source, budgeting every requested
-        # direction, even when it turns out to be a symmetry image.
+        # Budget both polarizations of every expected direction before
+        # symmetry. For angular cuts this includes training and checks.
+        # A null or fallback may fill a free slot but cannot grow the cache.
+        width = max(2*r['angular_plan']['estimated_looks'] if 'angular_plan' in r
+                    else self.requested for r in records)
+        if width!=self.columns:
+            self.columns = width
+            self.grids.clear()
         # Include transient prediction and phase work in both estimates.
         n = sum(math.prod(r['shape']) for r in records)
         space = min(MAX_BYTES,budget//12,budget-max(r['estimated_bytes'] for r in records))
@@ -132,6 +138,7 @@ class Starts:
         for r in records:
             r['estimated_bytes'] += reserve
             r['volume_prediction'] = dict(history_limit=count,reserved_bytes=reserve,
+                column_limit=self.columns,
                 columns=0,predicted=0,maximum_gain=0.,max_history=0,wide_steps=0,
                 rejected=0,cold_retries=0)
 
@@ -148,6 +155,10 @@ class Starts:
         history = grid[tag]
         if history:
             previous,u = history[-1]
+            # A requested ray can coincide with an angular training ray.
+            # Solve the check cold and do not insert a duplicate abscissa.
+            if k==previous:
+                return
             # Changes to the active component count or very wide steps
             # need a fresh start. Keep even the most recent extrapolation
             # local to the incident phase scale.
