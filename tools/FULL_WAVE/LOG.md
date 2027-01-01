@@ -5077,3 +5077,15 @@ at 86.0 MiB. No field computation. See results/INPUT.md.
 passed 27 tests. Windows run 53108938197 includes the portable smoke
 test and passed. Paired inverse batches are underway. Next check
 the effect of paired order and begin the sector dispatch review.
+
+## Retain prefix after all paired orders
+
+`python -m checks.inverse_repeat_report` rescored all 18 repeat
+records. Neither candidate passed the stated gate. Order and leading
+each won on both timers in only two of six trios. Median paired wall
+time rose 1.43% and 16.29% respectively. See results/REPEATED.md
+for 4 GHz error, work and memory by trio. Retain the prefix in the
+10 GHz plan. The main queue reached the noncircular wedge runs.
+An unrelated counterexample on a thin spatial profile gave zero
+on both grids without an alert. Next fix that failure before the
+final holdout suite.

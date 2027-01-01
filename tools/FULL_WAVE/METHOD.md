@@ -1943,6 +1943,12 @@ with 1,185.0 MiB peak and 0.001685 dB worst weak change, Linux EPYC
 larger runs need stable timing evidence to justify retaining private
 rotated strips until the inverse consumes them.
 
+For a [paired comparison](results/REPEATED.md), run one process per
+trio and use all six execution orders. Both candidates won on elapsed
+and CPU time in only two trios. Median paired wall time increased
+1.43% with sorting and 16.29% with leading rotation. Keep the
+ordinary prefix. The initial timing gains did not survive alternation.
+
 If the shortened inverse needs a contiguous leading part of a block,
 read only that prefix. The last partial group of a packed prefix
 keeps its original scale. Keep the current write order and measure

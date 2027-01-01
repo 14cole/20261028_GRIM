@@ -118,6 +118,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Combining projected wave panels before substitution](SECTORS.md) — Projecting and solving multiple panels together with disk factors.
 * [What fits before merging the strips](FOOTPRINT.md) — Temporary storage with the same ranks before and after strip merging.
 * [Do nearby illuminations share a smaller correction space?](RESIDUAL_BASIS.md) — Shared correction directions with a final all-row check on every illumination.
+* [Does the smaller inverse help when the time measurements alternate?](REPEATED.md) — Paired inverse trials with each possible order.
 * [Selecting the subspace for a cheaper inverse](THINNER.md) — Residual-corrected factors using smaller spectral subspaces in the inverse.
 * [Reading shortened inverse blocks](PREFIX.md) — Reading only the parts of the compressed blocks used by inverse factors.
 * [Disk transfers during defect correction](WARM.md) — Memory, scratch reads and substitution time with decoded residual blocks.
