@@ -5116,3 +5116,14 @@ two 10 nm transitions. See results/SUBCELL.md for all comparisons.
 Next treat sampled one-dimensional profiles with a normal and
 tangential effective tensor, check NPZ and callable inputs, and
 expose erased contrast even when two grids agree.
+
+## Measure all-sector projection at the largest physical widths
+
+`python -m checks.orbit_report results/orbit_mini.jsonl results/orbit_sweeps.jsonl`
+covers small and large rectangles. On the Linux EPYC 9V74 with four
+threads and a shared quota, the 10 GHz loaded panel with 949 by
+117,800 entries needed 2.2536 s median for ordinary projection and
+0.6509 s for one dispatch, 4156.2 MiB process peak including saved
+input panels. No matrix entry differences. CPU work improved 2.173×.
+This excludes physical quadrature. Keep the general path until
+end-to-end measurements. Volume pilot results are now in b4f9ec2.

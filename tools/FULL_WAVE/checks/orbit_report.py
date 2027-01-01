@@ -27,7 +27,8 @@ def produce(files):
         'separately. No currents are solved here.','',
         'Linux x64 on a four-core quota. The one-worker processes run at low priority '
         'during the [revised](../METHOD.md) 4 GHz timing. They isolate CPU work only. '
-        'Other trials use the same thread count for the BLAS and native kernels.']
+        'Other trials use the same thread count for the BLAS and native kernels. '
+        'Short checks and one lower-priority volume study shared the host.']
     commands = []
     count = 0
     for file in files:
