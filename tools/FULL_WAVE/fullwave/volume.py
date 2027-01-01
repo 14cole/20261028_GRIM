@@ -795,6 +795,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                     fields[-1] += correction
                     info['notes'].append("Used linear extrapolation in volume cell width")
                     info['extrapolation_scale'] = scale
+                    from .refinement import inherit_alerts
+                    inherit_alerts(info)
                     if opts.power_check:
                         info['notes'].append("Power checks refer to the direct grids before extrapolation")
         else:

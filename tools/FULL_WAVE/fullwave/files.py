@@ -242,7 +242,7 @@ def frame(azimuth, elevation):
     return r, np.stack([np.cross(h, r), h], axis=1)
 
 
-def direct_fields(value,delta,diagnostics):
+def restore_fine(value,delta,diagnostics):
     """Undo the per-frequency linear extrapolation, where applied."""
     if (value.shape!=delta.shape or value.ndim!=4 or len(diagnostics)!=value.shape[2] or
             not np.iscomplexobj(delta) or not np.isfinite(delta).all()):
@@ -254,6 +254,12 @@ def direct_fields(value,delta,diagnostics):
             raise ValueError("Invalid extrapolation coefficient")
         if scale:
             fine[:,:,i] -= scale*delta[:,:,i]
+    return fine
+
+
+def direct_fields(value,delta,diagnostics):
+    """Reconstruct both fields before any extrapolation."""
+    fine = restore_fine(value,delta,diagnostics)
     return fine,fine-delta
 
 

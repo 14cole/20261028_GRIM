@@ -32,6 +32,7 @@ GROUPS = [
         'SHARP':'Third external pin with changed convex crease settings',
         'REVISED':'Updated comparison solver with independent edge settings on both controls',
         'MATCHED':'Fresh processes, same host and common finer-mesh controls',
+        'EXTRAPOLATION':'Per-sample effect of the extrapolation applied to a direct field',
         'COHERENCE':'Local phasor changes even when RCS agrees',
         'EQUAL':'Baseline mesh sensitivity and the fastest runs at common error targets',
         'ROCKET':'Earlier timings and the three common rocket controls',

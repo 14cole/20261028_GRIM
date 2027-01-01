@@ -246,6 +246,15 @@ def compare(f,other,info,*,out=None,axes=None,progress=None,electrical_radius=No
     return change
 
 
+def inherit_alerts(info):
+    """Keep warnings from both fields whenever extrapolation uses both."""
+    if info.get('extrapolation_scale',0.)>0.:
+        for message in info['coarser'].get('alerts',[]):
+            warning = "Coarse grid used for extrapolation. "+message
+            if message not in info['alerts'] and warning not in info['alerts']:
+                info['alerts'].append(warning)
+
+
 def project_rings(fine,coarse,info,cancel=None):
     """Try a leading h² term on smooth PEC ring meshes. Keep both direct grids recoverable."""
     first = info['coarser']
@@ -284,6 +293,7 @@ def project_rings(fine,coarse,info,cancel=None):
     check(cancel)
     fine[:] = predicted
     info['extrapolation_scale'] = factor
+    inherit_alerts(info)
     info['notes'].append('Applied experimental second-order extrapolation to smooth metal rings. '
                          'Refinement, mirror and power checks refer to the direct fields')
 

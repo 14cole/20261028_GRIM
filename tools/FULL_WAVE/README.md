@@ -880,6 +880,17 @@ in Python. The archive keeps `full_wave_change_complex` in meters and
 The review command undoes that extrapolation to recover the direct
 grids to roundoff. It holds both fields in RAM.
 
+To see how much extrapolation alone moved the delivered field,
+run `python -m fullwave.review output.grim --correction --csv correction.csv`.
+This reports the returned field minus the direct fine field. It
+uses the fine field to set the peak and classify weak returns. The
+CSV contains both phasors and the signed magnitude and phase changes.
+The command requires an applied correction at one or more frequencies.
+Other frequencies have a zero scale and unchanged fields. Review
+separately from `--motion` or `--reference`. Warnings on either
+contributing grid count for `strict` when extrapolation is applied.
+See the [comparison with exact fields](results/EXTRAPOLATION.md).
+
 On a verified surface run, `point_flag` marks a magnitude or complex
 change that exceeds the local threshold at a visible return. A return
 is visible here if either grid reaches −80 dB of the fine peak.

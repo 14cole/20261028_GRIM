@@ -13,7 +13,7 @@ from zipfile import BadZipFile
 
 import numpy as np
 
-from .files import direct_fields
+from .files import direct_fields,restore_fine
 from .refinement import angular_change,compare_samples,phase,motion_values,MAIN,WEAK
 
 
@@ -87,11 +87,14 @@ def align(grid,other):
     return other.field[np.ix_(*order)]
 
 
-def evaluate(axes,test,other,*,reference=False,writer=None,diagnostics=None):
+def evaluate(axes,test,other,*,reference=False,writer=None,diagnostics=None,correction=False):
     """Fields are ordered as fine, coarse or as prediction, external control."""
     az,el,ghz,pol = axes
+    reference = reference or correction
     if writer is not None:
         first,second = ('test','control') if reference else ('fine','coarse')
+        if correction:
+            first,second = 'returned','fine'
         writer.writerow(['GHz','azimuth_deg','elevation_deg','channel','band',
             first+'_real_m',first+'_imag_m',second+'_real_m',second+'_imag_m',
             'signed_dB','phase_deg','absolute_error_m','relative_to_larger','complex_flag',
@@ -127,6 +130,8 @@ def evaluate(axes,test,other,*,reference=False,writer=None,diagnostics=None):
         result.append(dict(GHz=float(g),peak_m=float(abs(y if reference else f).max()),
                            worst_absolute_error_m=float(absolute.max()),through_floor=band(s.main),
                            weak=band(~s.main)))
+        if correction:
+            result[-1]['extrapolation_scale'] = float(diagnostics[n].get('extrapolation_scale',0.))
         if nearby is not None:
             point,extra,change = nearby
             result[-1]['check_angular'] = dict(point_count=int(point.sum()),extra_count=int(extra.sum()),
@@ -181,7 +186,9 @@ def sensitivity(axes,test,other,diagnostics,writer=None):
     return result
 
 
-def review(path,reference=None,csv_path=None,*,motion=False):
+def review(path,reference=None,csv_path=None,*,motion=False,correction=False):
+    if correction and (motion or reference is not None):
+        raise ValueError("Use --correction alone, without --motion or --reference")
     if motion and reference is not None:
         raise ValueError("Use --motion with the surface output alone")
     grid = read(path,refined=None if motion else reference is None)
@@ -189,6 +196,13 @@ def review(path,reference=None,csv_path=None,*,motion=False):
         test,other = ((grid.field,None) if grid.delta is None else
                       direct_fields(grid.field,grid.delta,grid.diagnostics))
         desc = 'geometry sensitivity of direct fields, before extrapolation'
+        control = []
+    elif correction:
+        other = restore_fine(grid.field,grid.delta,grid.diagnostics)
+        if not any(float(d.get('extrapolation_scale',0.)) for d in grid.diagnostics):
+            raise ValueError("No extrapolation was applied. Review the direct grids without --correction")
+        test = grid.field
+        desc = 'returned field minus direct fine field, relative to the fine peak'
         control = []
     elif reference is None:
         test,other = direct_fields(grid.field,grid.delta,grid.diagnostics)
@@ -202,11 +216,14 @@ def review(path,reference=None,csv_path=None,*,motion=False):
     def alerts(records):
         return [dict(GHz=d.get('ghz'),alerts=d['alerts']) for d in records if d.get('alerts')]
     out = dict(comparison=desc,alerts=alerts(grid.diagnostics),control_alerts=alerts(control))
+    if correction:
+        out['coarser_alerts'] = alerts([d['coarser'] for d in grid.diagnostics
+                                         if isinstance(d.get('coarser'),dict)])
     def produce(writer=None):
         if motion:
             return sensitivity(grid.axes,test,other,grid.diagnostics,writer)
         return evaluate(grid.axes,test,other,reference=reference is not None,
-                        writer=writer,diagnostics=grid.diagnostics)
+                        writer=writer,diagnostics=grid.diagnostics,correction=correction)
     if csv_path is None:
         out['frequencies'] = produce()
         return out
@@ -235,6 +252,7 @@ def main(argv=None):
     p.add_argument('path',type=Path,help='FULL_WAVE .grim archive')
     p.add_argument('--reference',type=Path,help='Compare against a second compatible .grim file')
     p.add_argument('--motion',action='store_true',help='Inspect geometry sensitivity on one or both grids')
+    p.add_argument('--correction',action='store_true',help='Inspect the change from the direct fine field')
     p.add_argument('--csv',dest='csv_path',type=Path,help='Write every sample to a CSV file')
     try:
         print(json.dumps(review(**vars(p.parse_args(argv))),allow_nan=False,indent=2))

@@ -1531,6 +1531,16 @@ the two direct grids before extrapolation. Set
 `python -m unittest checks.test_volume`, `python -m checks.volume_runs`
 and `python -m checks.volume_convergence` with one BLAS thread.
 
+[Separating the extrapolation effect](results/EXTRAPOLATION.md)
+compares a returned phasor with the direct fine result at every
+sample. Use the fine peak, treating the direct result as reference.
+A second local warning on this difference would add 1,297 flags
+on the first 20 volume trials. Two of these extra samples missed
+1 dB against the series and none missed 3 dB. Expose the comparison
+through `fullwave.review --correction`. Keep the original two-grid
+test for detecting sensitivity. When the correction is applied,
+warnings on either participating grid count for strict refusal.
+
 ### Independent tensor controls
 
 [The anisotropy experiment](results/TENSORS.md) has a known exterior

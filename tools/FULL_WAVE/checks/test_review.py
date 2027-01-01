@@ -194,6 +194,54 @@ class Coherence(unittest.TestCase):
             single = solve(**kw,options=dict(volume_cells=n,volume_extrapolate=False))
             np.testing.assert_allclose(single.field,x,rtol=1.e-10,atol=1.e-13)
 
+    def test_correction_only(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/'data.grim'
+            csv_path = path.with_suffix('.csv')
+            fine = np.ones((1,1,2,4),complex)
+            fine[0,0,0,2] = .001j
+            delta = np.ones(fine.shape,complex)*.15j
+            final = fine.copy()
+            final[:,:,0] += delta[:,:,0]*2.
+            info = [dict(ghz=1.,alerts=[],coarser=dict(ghz=1.,alerts=['test']),
+                         extrapolation_scale=2.),dict(ghz=2.,alerts=[])]
+            answer = Result(np.array([33.]),np.array([5.]),np.array([1.,2.]),final,
+                            info,change_db=np.zeros(fine.shape),change_field=delta)
+            answer.save(path)
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(main([str(path),'--correction','--csv',str(csv_path)]),0)
+            data = json.loads(out.getvalue())
+            self.assertEqual(data['coarser_alerts'][0]['alerts'],['test'])
+            a,b = data['frequencies']
+            self.assertEqual(a['weak']['over_3dB'],1)
+            self.assertEqual(a['weak']['worst_dB']['channel'],'VH')
+            self.assertEqual(a['extrapolation_scale'],2.)
+            self.assertEqual(b['extrapolation_scale'],0.)
+            self.assertEqual(b['worst_absolute_error_m'],0.)
+            with csv_path.open(encoding='utf8') as file:
+                rows = list(csv.DictReader(file))
+            self.assertEqual(len(rows),8)
+            self.assertAlmostEqual(float(rows[0]['returned_imag_m']),.3)
+            self.assertAlmostEqual(float(rows[0]['fine_imag_m']),0.)
+            self.assertAlmostEqual(float(rows[0]['phase_deg']),np.degrees(np.arctan(.3)))
+            for extra in [dict(reference=path),dict(motion=True)]:
+                with self.assertRaisesRegex(ValueError,'correction alone'):
+                    review(path,correction=True,**extra)
+            del info[0]['extrapolation_scale']
+            answer.save(path)
+            with self.assertRaisesRegex(ValueError,'No extrapolation'):
+                review(path,correction=True)
+
+    def test_inherited_warnings(self):
+        from fullwave.refinement import inherit_alerts
+        d = dict(alerts=['a'],coarser=dict(alerts=['a','b','b']))
+        inherit_alerts(d)
+        self.assertEqual(d['alerts'],['a'])
+        d['extrapolation_scale'] = 1.
+        inherit_alerts(d)
+        inherit_alerts(d)
+        self.assertEqual(d['alerts'],['a','Coarse grid used for extrapolation. b'])
+
     def test_archive_and_csv(self):
         with TemporaryDirectory() as tmp:
             base = Path(tmp)

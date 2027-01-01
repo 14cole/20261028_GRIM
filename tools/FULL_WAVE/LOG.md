@@ -6190,3 +6190,18 @@ The focused Linux volume and input checks passed, including
 eight new wavelength tests. Next score the same automatic policy
 on five reserved materials and test shorter recurrences against
 the measured operator and iteration costs.
+
+## Distinguish returned fields from both direct grids
+
+`python -m fullwave.review output.grim --correction --csv change.csv`
+compares the output with the direct fine grid alone. Recover it
+using the actual scale and complex difference. A scale of zero
+means no change there. When extrapolation uses the coarse field
+include its warnings in strict refusal. In `python -m
+checks.extrapolation_review` every component of the returned and
+fine fields round-tripped on 25 inputs. An additional warning
+based on the change to the delivered value added 1,297 flags and
+no new misses over 3 dB on the first 20 cases. Retain a separate
+review. All 33 focused checks, catalog, audit and bundle passed.
+Next measure short-recurrence memory and convergence, including
+situations where an indefinite bilinear reaction can vanish.
