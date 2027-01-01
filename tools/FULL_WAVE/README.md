@@ -1031,6 +1031,16 @@ precision, ring extrapolation or frequency interpolation. Other
 surface laws still have the original lower limit. DC is outside
 the solver's range.
 
+An input [coordinate symmetry](results/AXIS_CYCLE.md) can protect
+a deep minimum. For free scalar sheets in air, `auto` can also
+use the stabilized method up to k₀D = 0.5 when cycling x, y, z
+preserves every labeled input triangle but fails on the generated
+mesh. The plan then shows `axis_cycle.frames`. One factorization
+serves the three rotated illuminations. The solver restores the
+origin phase before averaging, and warns about large changes.
+Set `symmetry=false` to opt out. This does not correct general
+mesh errors or label mismatches.
+
 A small `relative_residual` in the scaled system does not measure
 surface or edge resolution. With `power_check` enabled, see
 `dipole_check` for the leading electric and magnetic contributions
@@ -1083,7 +1093,7 @@ compatibility check, use a fresh Python 3.11 or 3.12 environment.
 ~~~text
 python -m pip install numpy==1.26.4 scipy==1.11.4
 python -m fullwave.selftest
-python -m unittest checks.test_blocked checks.test_volume checks.test_spectrum checks.test_grid_symmetry checks.test_grid_data checks.test_projected checks.test_bonds checks.test_subcell checks.test_hybrid checks.test_sheet_cells checks.test_recurrence checks.test_homogeneous checks.test_loop_tree checks.test_grid_waves checks.test_resistive_loops -v
+python -m unittest checks.test_blocked checks.test_volume checks.test_spectrum checks.test_grid_symmetry checks.test_grid_data checks.test_projected checks.test_bonds checks.test_subcell checks.test_hybrid checks.test_sheet_cells checks.test_recurrence checks.test_homogeneous checks.test_loop_tree checks.test_grid_waves checks.test_resistive_loops checks.test_axis_cycle -v
 ~~~
 
 To check the main comparison tables without a numerical solve, run

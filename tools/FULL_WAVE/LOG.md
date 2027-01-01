@@ -6480,3 +6480,24 @@ phase. Compare identity, three axis cycles, the twelve proper
 cyclic signed permutations and all twenty-four. Use timings, weak
 errors, absolute leakage at true nulls, and the warning sensitivity
 in `checks.cycle_sweeps_report` to decide on a correction.
+
+## Restore cyclic coordinate symmetry lost during sheet remeshing
+
+[Orientation comparisons](results/AXIS_CYCLE.md) found that the
+three axis cycles are enough to bring the worst weak error below
+0.228 dB on the seven selected coarse grids. Including 12 or 24
+orientations bought little. Implement the order-three average only
+on scalar free sheets in air within the stabilized range. Require a
+bijective rotation of all vertices and labeled faces of the input
+and a failed match on the generated mesh. Put the three incident
+states through one LU and preserve phase even away from the
+working origin. Use the same averaging for far fields, power and
+current checks. Record large changes and raise an alert.
+
+`python -m unittest checks.test_axis_cycle` passed four focused
+tests on Linux. Windows run on `bcd43fa` completed 585 quick,
+11 long and 110 compatibility tests. Repeat the full production
+sheet grid with `checks.sheet_charges --release --ordinary`.
+The uncorrected series remains reproducible through the original
+commands. Continue the 6 GHz cost experiment and external grid
+refinement.

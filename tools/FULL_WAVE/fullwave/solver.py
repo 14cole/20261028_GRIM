@@ -650,6 +650,15 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     dev = geometry['mesh_to_input']['center_m']
     if attached:
         orient_skin(m,free)
+    cycle_center = None
+    if (options.symmetry and scene.kind=='sheet' and free.all() and low_support and
+            electrical<=.5 and not cyclic and not options.smooth_rings and not options.mirror_rings and
+            (stable or options.algorithm=='auto' and loop_tree.compatible(options))):
+        from .axis_cycle import lost
+        cycle_center = lost(scene.mesh,m,cancel)
+        if cycle_center is not None:
+            stable = True
+    frames = 3 if cycle_center is not None else 1
     if stable:
         # Keep the remeshing and the original exterior tests. A tree
         # need not transform into itself under a mirror or rotation.
@@ -856,7 +865,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                            f"{effective_size(sizes):,.0f}")
     if stable:
         algorithm = 'loop_tree'
-        mem = loop_tree.storage(n,looks,options.threads)
+        # For a fixed transmitter the receive frames are streamed.
+        source_looks = frames*looks if mono else frames
+        mem = loop_tree.storage(n,looks+source_looks-(looks if mono else 1),options.threads)
         m.notes.append("Dense low-frequency electric equation in a loop and tree basis. "
                        "Used double precision and direct incident columns without symmetry reduction")
         if operator.sheet is not None:
@@ -916,9 +927,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         seconds = surface_seconds(n,rows,sizes,looks,options.threads,options.quality=='fine',
                                   algorithm,options.precision,len(scene.materials) if region and not prism else 1)
         if stable:
-            seconds = surface_seconds(n,n,[n],looks,options.threads,options.quality=='fine',
+            seconds = surface_seconds(n,n,[n],source_looks,options.threads,options.quality=='fine',
                                       'dense','double',2)
-            seconds += 8.e-8*n*n+3.e-6*n*looks
+            seconds += 8.e-8*n*n+3.e-6*n*looks*frames
         if (not disk and not stable and scene.kind=='pec' and options.share and options.quality=='standard' and
                 options.precision=='auto' and options.rank_tolerance==1.e-5 and mono):
             spans = sorted(np.ptp(m.points,axis=0))
@@ -984,7 +995,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         from .power import plan as power_grid
         power_plan = power_grid(k,np.ptp(m.points,axis=0),options.power_check,n,fit=options.chief_points)
         mem_probes += power_plan['workspace_bytes']
-        seconds += power_plan['samples']*n*1.9e-7*4/min(options.threads,4)
+        seconds += frames*power_plan['samples']*n*1.9e-7*4/min(options.threads,4)
     if count:
         mem_probes += 3*count*16*(n*(3 if cyclic else 1)+max(sizes)+2*looks)
         if options.chief_points:
@@ -1034,6 +1045,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
     if stable:
         info['loop_tree'] = dict(electrical_size=electrical,resistive_sheet=operator.sheet is not None)
+        if cycle_center is not None:
+            info['axis_cycle'] = dict(frames=frames,working_center_m=cycle_center.tolist())
+            info['notes'].append("The new sheet mesh lost a labeled axis symmetry. "
+                                 "Averaging three rotated reactions with one factorization")
     if acute is not None:
         info['acute_wedges'] = acute
     if prism is not None:

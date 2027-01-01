@@ -1059,6 +1059,50 @@ Even a small directional bias in the numerical mesh can dominate
 the remaining radiation. Such a change may have very little
 effect on a total power measurement.
 
+### Cyclic coordinate symmetry of an electrically small sheet
+
+The [orientation pilot](results/AXIS_CYCLE.md) compared groups of
+order 1, 3, 12 and 24, reusing one factorization. The last two
+include signed axis permutations. Cycling the three axes alone
+reduced every weak error larger than 3 dB in the seven selected
+coarse cases to less than 0.228 dB. Additional sign changes gave
+no appreciable gain. The two selected standard grids already
+met the angular target.
+
+Use a proper rotation Q that takes (x,y,z) to (z,x,y) about the
+center c of the input box. For a free scalar sheet in air the
+exact solution is covariant under this rotation if it preserves
+the labeled geometry. Match vertices bijectively to within 256
+machine epsilons times the maximum span. Also match every labeled
+triangle, disregarding winding because both hosts are air. Only
+apply the correction when the input passes this test and the new
+mesh fails it. It requires no hypothesis about the curvature of
+the surface. The test refers to the solver's working coordinates.
+
+For each power q = I, Q, Q², rotate **both** polarization bases
+along with source and receive directions s and r. The same LU
+handles all three illuminations. If A(q) is the reaction matrix
+in the rotated bases, restore the origin phase and return
+
+~~~text
+F = (1/3) Σq A(q) exp[ik₀ (s + r − q(s + r)) · c].
+~~~
+
+Use the same formula in the optical and angular power checks.
+Undo the source phase and rotation on the dipole vectors before
+averaging them. Compare the inferred absorption with mean heating
+over the three currents. Averaging radiation amplitudes removes
+the frame variance from radiated power, so a discrepancy can
+reflect broken symmetry, in addition to integration error. Keep
+a warning if the averaged complex return differs appreciably
+from the first orientation.
+
+The automatic switch applies only within the low-frequency range,
+with symmetry enabled, for eligible free sheets and in-memory
+settings compatible with the loop and tree method. Ordinary
+explicit algorithms remain unchanged. Arbitrary off-axis rotations
+and other approximate symmetries do not trigger this test.
+
 ### Graded and directional surface laws
 
 Let U have two rows, a unit tangent and its cross product with n

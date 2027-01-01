@@ -18,6 +18,11 @@ from .direct import contract,factor_and_solve
 from .topology import check,norm
 
 
+def compatible(options):
+    return (options.scratch_dir is None and options.precision!='mixed' and not options.chief_points
+            and options.frequency_tolerance is None and not options.ring_extrapolate)
+
+
 def select(options,electrical,supported):
     chosen = options.algorithm=='loop_tree'
     if not chosen and electrical>=1.e-3:
@@ -29,8 +34,7 @@ def select(options,electrical,supported):
     if not 1.e-10<=electrical<=.5:
         raise ValueError("The stabilized electric solve covers k times the largest box side from 1e-10 "
                          "through 0.5. Check units or choose the ordinary surface solver at larger sizes")
-    if (options.scratch_dir is not None or options.precision=='mixed' or options.chief_points or
-            options.frequency_tolerance is not None or options.ring_extrapolate):
+    if not compatible(options):
         raise ValueError("The stabilized loop and tree solve needs in-memory double precision and "
                          "direct frequencies without CHIEF or ring extrapolation")
     return True
@@ -221,7 +225,13 @@ def physical(loops,tree,scale,x):
 def sheet_power(mass,current,diagnostic):
     """Check the full dissipative form for both coherent incident polarizations."""
     from .power import _matrix
-    loss = current.conj().T@(mass.real@current)
+    # Each consecutive column pair is one frame of the same
+    # experiment. Average dissipated power, never the currents.
+    loss = np.zeros((2,2),complex)
+    for j in range(0,current.shape[1],2):
+        a = current[:,j:j+2]
+        loss += a.conj().T@(mass.real@a)
+    loss /= current.shape[1]//2
     optical = diagnostic['absorbed_m2']
     a,b = optical['diagonal']
     c = complex(*optical['cross'])
@@ -260,7 +270,7 @@ def projection(mesh,mapping,k,r,basis,loops,tree,h,cancel):
     return out
 
 
-def dipoles(mesh,mapping,loops,tree,h,k,x,scattered):
+def dipoles(mesh,mapping,loops,tree,h,k,x,scattered,*,phases=None):
     """Two leading radiation moments, independent of exponential quadrature.
 
     Use only tree coefficients for the integrated current. The
@@ -275,6 +285,13 @@ def dipoles(mesh,mapping,loops,tree,h,k,x,scattered):
     electric = (mapping.T@integral.reshape(-1,3))[tree].T@x[len(x)-len(tree):]
     moment = .5*np.cross(centroid,integral)
     magnetic = (mapping.T@moment.reshape(-1,3)).T@(loops@x[:loops.shape[1]])/h
+    if phases is not None:
+        # Every axis cycle is proper, so polar and axial vectors
+        # transform alike. Restore the source translation phase.
+        def mean(a):
+            return sum(phase*np.roll(a[:,2*i:2*i+2],-i,axis=0)
+                       for i,phase in enumerate(phases))/len(phases)
+        electric,magnetic = mean(electric),mean(magnetic)
     factor = k**2*(k*h)**2/(6.*np.pi)
     pe = factor*(electric.conj().T@electric)
     pm = factor*(magnetic.conj().T@magnetic)
@@ -319,7 +336,17 @@ def solve(p,r,pol,transmitter,options,stats,probes,cancel):
         return projection(p.mesh,p.electric,p.k,d,e,loops,tree,h,cancel)
 
     start = perf_counter()
-    b = waves(*inc)
+    from . import axis_cycle
+    cycle = info.get('axis_cycle')
+    width = len(inc[0])*2
+    if cycle:
+        center = np.array(cycle['working_center_m'])
+        count = cycle['frames']
+        b = np.empty((len(z),width*count),complex,order='F')
+        for i in range(count):
+            b[:,i*width:(i+1)*width] = waves(*(axis_cycle.turn(a,i) for a in inc))
+    else:
+        b = waves(*inc)
     stats.record('excitation',start)
     stats.incident_columns = b.shape[1]
     x = factor_and_solve(z,b,stats,cancel,'double')
@@ -328,13 +355,31 @@ def solve(p,r,pol,transmitter,options,stats,probes,cancel):
     del z
     start = perf_counter()
     factor = -1j*p.k*scale/(4*np.pi)
-    result = factor*contract(b if mono else waves(r,pol),x,mono)
+    def response(d,e,paired,first=False):
+        if not cycle:
+            return factor*contract(b if paired else waves(d,e),x[:,:2] if first else x,paired)
+        def evaluate(i):
+            start = i*width
+            receive = (b[:,start:start+width] if paired else
+                       waves(axis_cycle.turn(d,i),axis_cycle.turn(e,i)))
+            currents = x[:,start:start+(2 if first else width)]
+            return factor*contract(receive,currents,paired)
+        original = evaluate(0)
+        look = d+(inc[0][:1] if first else inc[0])
+        total = original.copy()
+        for i in range(1,count):
+            total += evaluate(i)*axis_cycle.phase(look,i,center,p.k)[:,None,None]
+        total /= count
+        if not first:
+            axis_cycle.describe(original,total,cycle,p.alerts)
+        return total
+    result = response(r,pol,mono)
     stats.record('far_field',start)
     if probes is not None:
         # Interior probes operate on the original fluxes. Form them
         # independently from the small far-field projection above.
         probes.incident(*inc)
-        original = physical(loops,tree,scale,x)
+        original = physical(loops,tree,scale,x[:,:width])
         probes.observe(slice(0,len(inc[0])))(eye(len(x),format='csr'),original)
         probes.finish()
         del original
@@ -342,12 +387,17 @@ def solve(p,r,pol,transmitter,options,stats,probes,cancel):
         from .power import evaluate
         start = perf_counter()
         def radiate(d,e):
-            return factor*contract(waves(d,e),x[:,:2],False)
+            return response(d,e,False,first=True)
         scattered = evaluate(info['power_plan'],p.k,inc[0][0],inc[1][0],radiate,info,cancel)
-        moments = dipoles(p.mesh,p.electric,loops,tree,h,p.k,x[:,:2],scattered)
+        if cycle:
+            phases = [axis_cycle.phase(inc[0][0],i,center,p.k) for i in range(count)]
+            incident = np.hstack([x[:,i*width:i*width+2] for i in range(count)])
+        else:
+            phases,incident = None,x[:,:2]
+        moments = dipoles(p.mesh,p.electric,loops,tree,h,p.k,incident,scattered,phases=phases)
         info['dipole_check'] = moments
         if sheet is not None:
-            current = physical(loops,tree,scale,x[:,:2])
+            current = physical(loops,tree,scale,incident)
             if sheet_power(mass,current,info['power_check'])>.01:
                 p.alerts.append("Current loss and optical absorption disagree by over 1% of total power. "
                                 "Check numerical precision, rim refinement and the sheet model")
