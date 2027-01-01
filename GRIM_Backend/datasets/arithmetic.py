@@ -126,7 +126,7 @@ class GridArithmeticMixin:
                 the channels that both have, in the order of this grid.
             metadata_attested: Record a user attestation when supplied.
                 Missing or conflicting conventions are advisory, except opposite
-                declared time conventions, which are refused.
+                declared time conventions or range-phase signs, which are refused.
 
         Returns:
             New RcsGrid with rcs = self.rcs + other.rcs.
@@ -137,7 +137,7 @@ class GridArithmeticMixin:
             coherent_metadata_attested=metadata_attested,
             _scan_phase_samples=False,
         )
-        self._assert_coherent_time_conventions_agree(
+        self._assert_coherent_phase_conventions_agree(
             other, operation="coherent addition"
         )
         inputs = matched_inputs((self, other))
@@ -193,7 +193,7 @@ class GridArithmeticMixin:
                 result has the channels that all have, in the order of this grid.
             metadata_attested: Record a user attestation when supplied.
                 Missing or conflicting conventions are advisory, except opposite
-                declared time conventions, which are refused.
+                declared time conventions or range-phase signs, which are refused.
 
         Returns:
             New RcsGrid with rcs = self.rcs + sum(grid.rcs).
@@ -207,7 +207,7 @@ class GridArithmeticMixin:
                 coherent_metadata_attested=metadata_attested,
                 _scan_phase_samples=False,
             )
-        self._assert_coherent_time_conventions_agree(
+        self._assert_coherent_phase_conventions_agree(
             *grids, operation="coherent addition"
         )
         inputs = matched_inputs((self, *grids))
@@ -269,7 +269,7 @@ class GridArithmeticMixin:
                 the channels that both have, in the order of this grid.
             metadata_attested: Record a user attestation when supplied.
                 Missing or conflicting conventions are advisory, except opposite
-                declared time conventions, which are refused.
+                declared time conventions or range-phase signs, which are refused.
             maximum_working_bytes: Optional cap for the newly retained result
                 arrays plus bounded arithmetic/QA scratch. By default GRIM uses
                 half of currently available physical memory (or the reviewed
@@ -285,7 +285,7 @@ class GridArithmeticMixin:
             coherent_metadata_attested=metadata_attested,
             _scan_phase_samples=False,
         )
-        self._assert_coherent_time_conventions_agree(
+        self._assert_coherent_phase_conventions_agree(
             other,
             operation="coherent subtraction",
             labels=("minuend", "subtrahend"),

@@ -572,7 +572,7 @@ def coherent_divide(
         coherent_metadata_attested=metadata_attested,
         _scan_phase_samples=False,
     )
-    numerator._assert_coherent_time_conventions_agree(
+    numerator._assert_coherent_phase_conventions_agree(
         denominator,
         operation="coherent division",
         labels=("numerator", "denominator"),

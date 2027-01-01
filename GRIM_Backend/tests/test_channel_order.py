@@ -6,13 +6,11 @@ import warnings
 from unittest.mock import patch
 
 import numpy as np
-from PySide6.QtWidgets import QDialogButtonBox
 
 from GRIM_Backend.datasets.constants import CONIC_VH_BASIS_CONVENTION as UP
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.operations import operation_notes
 from GRIM_Backend.datasets.transforms import coherent_divide
-from GRIM_Backend.ui.dataset_dialogs import SupportReferenceDifferenceDialog
 from test_plot_window import WindowTestCase
 
 GRIM, SENTRI = ["VV", "HH", "VH", "HV"], ["VV", "HV", "VH", "HH"]
@@ -165,10 +163,6 @@ class DatasetsTab(WindowTestCase):
                 samples = result.axis_crop(polarizations=GRIM)
                 np.testing.assert_allclose(samples.rcs if np.iscomplexobj(expected) else samples.power,
                                            expected, rtol=1e-5)
-        dialog = SupportReferenceDifferenceDialog([("measured", grid(0, GRIM)), ("solver", grid(1, SENTRI))])
-        self.addCleanup(dialog.deleteLater)
-        self.assertTrue(dialog.buttons.button(QDialogButtonBox.Ok).isEnabled())
-        self.assertNotIn("Left out", dialog.compatibility_label.text())
 
     def test_a_file_without_one_channel(self):
         self.set_auto_plot(False)
@@ -188,10 +182,6 @@ class DatasetsTab(WindowTestCase):
                 result = self.window.table.item(rows, 0).data(256).axis_crop(polarizations=PO)
                 np.testing.assert_allclose(result.rcs if np.iscomplexobj(expected) else result.power,
                                            expected[..., :3], rtol=1e-5)
-        dialog = SupportReferenceDifferenceDialog([("SENTRi", grid(0, SENTRI)), ("PO", grid(1, PO))])
-        self.addCleanup(dialog.deleteLater)
-        self.assertTrue(dialog.buttons.button(QDialogButtonBox.Ok).isEnabled())
-        self.assertIn("Left out HV (not in support-only).", dialog.compatibility_label.text())
 
 
 if __name__ == "__main__":

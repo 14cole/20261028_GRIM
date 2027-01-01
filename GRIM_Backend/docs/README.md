@@ -1050,9 +1050,9 @@ Input order is significant for the priority policies:
   contributors.
 - `coherent-mean` averages usable complex fields. Samples with finite power but
   missing phase are masked individually and counted. Files that declare opposite
-  time conventions are refused, as by **Coherent +**. Other missing or conflicting
-  phase-reference and time-convention annotations are recorded as advisories
-  without changing the supplied samples.
+  time conventions or range-phase signs are refused, as by **Coherent +**. Other
+  missing or conflicting phase-reference and time-convention annotations are
+  recorded as advisories without changing the supplied samples.
 
 Azimuths one turn apart, such as 350 and -10 degrees, are one direction. A file
 from 0 to 355 and one from -180 to 175 give one circle, in which each direction
@@ -1292,6 +1292,9 @@ Opposite declared time conventions (`exp(+jωt)` vs `exp(-jωt)`) stop a coheren
 subtraction, division, or mean (`coherent-mean` of **Join / Merge**). The convention
 counts in `time_convention`, `phase_reference` and `amplitude_convention`, with `i` or
 `j`, `ω` or `2πf`, and `exp(...)` or `e^{...}`. All tools read it the same way.
+Opposite signs of the two-way range phase (`S~exp(-j*2*k*R)` vs `S~exp(+j*2*k*R)`)
+stop the same operations. They count in `range_phase_convention`, `phase_law`,
+`amplitude_convention` and `phase_reference`, and only if both files declare one.
 
 GHOST 2-D `amplitude_version` is provenance, not an eligibility requirement.
 Subtraction uses the supplied complex samples even with mixed or absent
@@ -1850,11 +1853,12 @@ A_difference = A_target_plus_support - A_support_only
 
 Angles, frequencies, and units must be identical; nothing is interpolated. Signs of
 VH/HV, moved phase centers, and channels are treated alike, too. The script call
-also refuses files whose declared setups contradict each other, such as opposite
-two-way range-phase signs (`range_phase_convention` or `phase_law`); **Coherent -**
-subtracts them. Missing declarations are recorded as assumptions. The result of the
-script call stores the two roles, content hashes of both inputs and the result, the
-finite coverage, the energy before and after, and the coherence of the two inputs.
+also refuses files whose declared setups contradict each other, such as different
+measurement geometries or calibration IDs; **Coherent -** subtracts them. Both refuse
+opposite time conventions and opposite two-way range-phase signs. Missing
+declarations are recorded as assumptions. The result of the script call stores the
+two roles, content hashes of both inputs and the result, the finite coverage, the
+energy before and after, and the coherence of the two inputs.
 `GRIM_COHERENT_WORKING_SET_MB` limits the memory of both, and a script can pass
 `maximum_working_bytes`.
 
@@ -1882,11 +1886,10 @@ the line-expansion placement workflow. When inputs do not declare a phase
 center, time convention, or polarization basis, coherent work uses the
 available complex samples, masks unusable cells, and records missing facts
 without fabricating values. The channels are matched by name, so their order may
-differ. Opposite declared time conventions are refused. Other conflicting
-convention annotations are also advisory; the arithmetic applies no inferred
-field conversion. Only a declared
-V direction opposite to the first input's changes samples: the sign of VH and HV
-(see **Join / Merge**).
+differ. Opposite declared time conventions or range-phase signs are refused. Other
+conflicting convention annotations are also advisory; the arithmetic applies no
+inferred field conversion. Only a declared V direction opposite to the first
+input's changes samples: the sign of VH and HV (see **Join / Merge**).
 `--attest-coherent-metadata` can record a stronger user statement but is not
 required for normal operations.
 

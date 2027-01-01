@@ -317,7 +317,7 @@ class GridCombineMixin:
             ref._assert_coherent_metadata_compatible(
                 *grids[1:], metadata_attested=bool(metadata_attested)
             )
-            ref._assert_coherent_time_conventions_agree(*grids[1:], operation="coherent overlap merge")
+            ref._assert_coherent_phase_conventions_agree(*grids[1:], operation="coherent overlap merge")
 
         expected_shapes = []
         coherent_missing_phase_count = 0

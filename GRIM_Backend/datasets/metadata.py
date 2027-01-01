@@ -283,17 +283,20 @@ class GridMetadataMixin:
                 )
         return issues
 
-    def _assert_coherent_time_conventions_agree(
+    def _assert_coherent_phase_conventions_agree(
         self, *others, operation="coherent operation", labels=None
     ):
-        """Refuse coherent arithmetic across opposite declared time conventions.
+        """Refuse coherent arithmetic across opposite declared time conventions or range-phase signs.
 
         exp(+jwt) and exp(-jwt) phasors of one field are complex conjugates, so
         adding or differencing them as supplied is wrong rather than merely
-        unlabeled.  Every field that can name the convention counts.  Inputs
+        unlabeled.  So are samples whose phase falls and rises with the two-way
+        range.  Every field that can name the convention counts.  Inputs
         without a declaration, or whose own declarations contradict each other,
-        cannot be compared and stay advisory.
+        cannot be compared and stay advisory.  A time convention is not compared
+        with a range-phase sign.
         """
+        from GRIM_Backend.datasets.phase_conventions import declared_range_phase_sign
 
         inputs = (self, *others)
         if labels is None:
@@ -317,6 +320,21 @@ class GridMetadataMixin:
                 + "). Samples in opposite conventions are complex conjugates; "
                 "conjugate one response (or correct its time_convention label) "
                 "before combining them coherently."
+            )
+        laws = []
+        for label, grid in zip(labels, inputs):
+            try:
+                sign = declared_range_phase_sign(grid)
+            except ValueError:      # It contradicts itself.
+                continue
+            if sign is not None:
+                laws.append((label, f"S~exp({'-' if sign < 0 else '+'}j*2*k*R)"))
+        if len({law for _label, law in laws}) > 1:
+            raise ValueError(
+                f"{operation} refused: contributors declare opposite two-way range-phase signs ("
+                + ", ".join(f"{label}: {law}" for label, law in laws)
+                + "). Samples with opposite signs are complex conjugates; conjugate one "
+                "response and correct its declaration before combining them coherently."
             )
 
     def _assert_acquisition_metadata_compatible(
