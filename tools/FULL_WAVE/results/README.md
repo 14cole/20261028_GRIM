@@ -99,6 +99,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Automatic low-frequency solution with an axis symmetry check](CYCLE_FIELDS.md) — Automatic recheck of weak dipole minima and current heating.
 * [Repeated work in direct volume frequency sweeps](VOLUME_SERIES.md) — Direct volume sweeps with repeated grids, phase shifts and current prediction.
 * [Reusing a checked volume response](IMAGES.md) — Independent tests of FFT residuals assembled from solved responses.
+* [Inspect the last polarization product](PIVOT_PRODUCTS.md) — Pivot tolerances and the last product in a volume iteration.
 * [Bounded batches of volume incident waves](RAYS.md) — Reuse across direct and interpolated volume batches with an independent field check.
 * [Independent volume illuminations on an angular cut](MOMENTS.md) — Predict compact volume currents from independent incident directions.
 * [New frequency, repeated monostatic direction](VOLUME_CUTS.md) — Repeated monostatic directions across frequencies with sphere and ellipsoid controls.

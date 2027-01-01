@@ -7435,3 +7435,17 @@ rules. The audit replayed 177 comparisons including 134 checks
 against numeric timing records. Prepare for the intermediate grid
 test. Corrected the automatic FFT case description to tilted
 ellipsoid. Next score the pivot trials and the reserved test set.
+
+## Compare four pivot changes before editing the volume iteration
+
+[Retained pilots](results/PIVOT_PRODUCTS.md) at e54d1f9. A tighter
+tolerance at every anchor on turn cost 2,616 rather than 2,272
+products. The adaptive rule with a saved last product reduced them
+to 2,072. It used 1,279 vs 1,783 on the automatic ellipsoid, 316.790
+vs 487.857 s, 272.4 vs 273.9 MiB. Linux EPYC 9V74 with competing
+work, one low-priority worker. Maximum automatic errors 0.28516
+and 0.50998 dB on main and weak respectively, maximum change on
+the returned grids 5.1391e−6 dB. The two terminal variants paired
+against their uncached equivalents met the complex limit on every
+grid. Implement the adaptive version with bounded storage and a
+fallback to the original tolerance. Score the completed shape runs.
