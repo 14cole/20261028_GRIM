@@ -36,6 +36,7 @@ def write():
     assert all(r['threads']==4 and r['system']=='linux' for r in rows)
     lines = ['# Do nearby illuminations share a smaller correction space?','',
         f'Linux x64, {cpu}, four native workers and four BLAS threads on a four-core quota. '
+        'Lower-priority checks and input trials shared the machine. '
         'Use the 18,756-current reciprocal impedance sector at 4 GHz from [TREES](TREES.md). '
         'The control is the same sector with its full factor. This test measures the '
         'numerical error in that sector, without an estimate of the physical mesh error. '

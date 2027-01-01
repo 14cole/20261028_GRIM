@@ -5047,3 +5047,16 @@ boundaries. For `checks.input_trial` with tag poll, ASCII STL fell
 to 74.0 MiB from 176.6 MiB with identical arrays. Next check packed
 point records and per-coordinate reductions, then compare all times.
 The residual experiments have finished, paired inverse repeats started.
+
+## Keep every residual column in the production solver
+
+`python -m checks.residual_report` scored 20 variants and repeats of
+the loaded 4 GHz sector. Linux EPYC 9V74, four workers, shared with
+low-priority checks. At 0.03 inverse tolerance the first standard
+pass took 11.409 s, 1186.8 MiB and gave 0.001144 dB worst weak
+reaction difference. The residual eigenbasis took 11.557 s and
+1270.9 MiB with 0.000875 dB worst weak difference. Both required
+three full operator products. Skipping individual small columns kept
+all 256. The minimum-residual variant required four products. See
+results/RESIDUAL_BASIS.md for both passes and tighter trials. Next
+finish the input measurements and paired inverse comparisons.

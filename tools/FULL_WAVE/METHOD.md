@@ -1921,6 +1921,16 @@ The [sweep study](results/DEFECT.md) found speedups in memory at 3
 and 4 GHz. With packed disk storage, repeated operator reads could
 cost more than the saved factorization work.
 
+[Sharing residual directions](results/RESIDUAL_BASIS.md) at inverse
+tolerance 0.03 saved 22 of 256 correction columns for 128 right-hand
+sides at 4 GHz. Test the tail of the Gram spectrum against each
+column of the scaled residual. Even with this test the full operator
+must be reapplied. The eigenbasis used 1,270.9 MiB peak instead of
+1,186.8 MiB and was slower on both passes. Worst weak sector
+changes were 0.000875 and 0.001144 dB respectively. Skipping small
+individual residuals saved no columns. An additional minimum-residual
+fit added an operator product. Retain all columns during correction.
+
 [Subspace trials](results/THINNER.md) compared sorting by row
 energy with rotations from the eigenvectors of VVᴴ on the 4 GHz
 loaded sector. For factor tolerance 0.03, first assigning 4% of the
