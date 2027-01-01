@@ -2097,6 +2097,24 @@ levels in the memory estimate. In the [cells trial](results/VOLUME_SERIES.md)
 the grid cost fell to 3.884 CPU seconds and all output fields
 agreed bit for bit. Whole-sweep timings varied with load.
 
+In the installed version use up to five saved columns per
+source polarization on a strictly monotone sweep with at
+least four frequencies. Keep a separate history keyed by
+grid, direction and incident polarization. Reduce the
+polynomial order for storage or excessive weight gain.
+The predictor has its own 256 MiB and one-twelfth budget
+limits. Drop the history on a component count change or
+a step with |Δk|D above 0.25, D the longest grid side.
+Reject a start with norm above four times the norm of
+the new right-hand side. Check the actual polarization
+residual, retry from zero on failure and retain the usual
+short recurrence fallback. Omit prediction for compact
+iteration, verification, resumed jobs and coupled surface
+systems. The installed [warm run](results/VOLUME_SERIES.md)
+used 1,229 products and 50.468 CPU seconds, with a maximum
+process peak of 133.1 MiB. The improvement was uneven.
+Some individual sweeps took longer with prediction.
+
 ### Short recurrences for volume polarizations
 
 [Six volume iterations](results/KRYLOV.md) reuse the same field

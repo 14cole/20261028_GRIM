@@ -431,7 +431,7 @@ def _wavelength_index(mesh,pairs,media,depths,ghz,root,cancel,*,read_grids=False
 
 
 def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, progress=None,
-            conductor=None,info=None):
+            conductor=None,info=None,*,starts=None):
     """Solve and check the polarization equation for each independent RHS."""
     k = kd/d
     n, count = len(points), chi.shape[1]*3
@@ -452,15 +452,24 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
     if scheme is None:
         scheme,_ = recurrence.plan('gmres',conductor is not None,0,0,0)
     response = None
-    def iterate(field,rhs,steps):
+    def iterate(field,rhs,steps,history,carrier):
         nonlocal response
         norm_rhs = np.linalg.norm(rhs)
         residual = None
-        for i,method in enumerate((scheme['first'],scheme['backup'])):
+        seed = None
+        if history:
+            from .volume_reuse import initial
+            seed = initial(history,k,carrier,norm_rhs,info)
+        attempts = [(scheme['first'],None),(scheme['backup'],None)]
+        if seed is not None:
+            attempts.insert(0,('gmres',seed))
+        for i,(method,x0) in enumerate(attempts):
             if method is None:
                 break
             check(cancel)
-            if i:
+            if i==1 and seed is not None:
+                info['volume_prediction']['cold_retries'] += 1
+            elif i:
                 key = 'gmres_fallbacks' if method=='gmres' else 'recurrence_fallbacks'
                 scheme[key] += 1
             if method=='cocr':
@@ -471,9 +480,11 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
                     response = None
             else:
                 restart = scheme['restart']
+                params = {_GMRES_RELATIVE:tolerance}
+                if x0 is not None:
+                    params['x0'] = x0
                 u,status = gmres(a,rhs,M=m,atol=0.,restart=restart,maxiter=300//restart,
-                                 callback=steps.append,callback_type='pr_norm',
-                                 **{_GMRES_RELATIVE:tolerance})
+                                 callback=steps.append,callback_type='pr_norm',**params)
                 reason = 'GMRES failed to converge' if status else None
             if u is not None:
                 residual = float(np.linalg.norm(matvec(u)-rhs)/max(norm_rhs,1.e-100))
@@ -513,7 +524,8 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
     stats = Stats(progress=progress)
     for l,(direction,basis) in enumerate(zip(send,polar)):
         # Average the plane wave over a Cartesian cell, using NumPy's normalized sinc.
-        phase = np.exp(1j*k*(points@direction))*np.prod(np.sinc(kd*direction/(2*np.pi)))
+        carrier = np.exp(1j*k*(points@direction))
+        phase = carrier*np.prod(np.sinc(kd*direction/(2*np.pi)))
         if conductor is not None:
             illumination = conductor.incidence(direction,basis)
             conductor.replace_phase(phase,direction)
@@ -525,7 +537,10 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
                 field += conductor.feedback(illumination[:,j])
             rhs = _apply(chi,field).ravel()
             steps = []
-            u,residual = iterate(field,rhs,steps)
+            history = None if starts is None else starts.column(info,k,direction,e,(n,count))
+            u,residual = iterate(field,rhs,steps,history,carrier)
+            if history is not None:
+                history.append((k,u.reshape(n,count)*carrier.conj()[:,None]))
             worst = max(worst,residual)
             iterations.append(len(steps))
             stats.notify('Solved volume excitations',len(iterations),len(send)*2)
@@ -552,7 +567,7 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
 
 
 def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, transmitter,
-                 plan, progress, cancel, budget, compare, *, sweep=0, checkpoints=None):
+                 plan, progress, cancel, budget, compare, *, sweep=0, checkpoints=None,allow_prediction=True):
     if not isinstance(blocks,dict) or set(blocks)-set(names)-{'*'}:
         raise ValueError("Map every volume block to two explicitly named media")
     specs = [blocks.get(name,blocks.get('*')) for name in names]
@@ -649,8 +664,13 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
     center = (domain.min(0)+domain.max(0))/2
     depths = _depths(mesh,pairs,distinct)
     mean_cache = {}
-    from .volume_reuse import Cells
+    from .volume_reuse import Cells,Starts
     cache = Cells() if not hybrid and len(freq)>1 else None
+    starts = None
+    if (not hybrid and allow_prediction and checkpoints is None and len(freq)>=4
+            and opts.volume_prediction and not (opts.verify or opts.strict)
+            and (np.all(np.diff(freq)>0.) or np.all(np.diff(freq)<0.))):
+        starts = Starts(freq,2 if transmitter is not None else 2*len(r))
     thin = min(depths,key=depths.get)
     if depths[thin]<=0:
         raise ValueError(f"No enclosed positive volume for material {thin!r}")
@@ -837,6 +857,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             pending.append([wall,choice,d,shape,info,sampling,perf_counter()-start])
         if cache is not None:
             cache.plan(distinct,records,budget)
+        if starts is not None:
+            starts.plan(records,budget)
         for info in records:
             mem,seconds = info['estimated_bytes'],info['estimated_seconds']
             if progress:
@@ -904,8 +926,9 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             if static:
                 tolerance = min(tolerance,static['tolerance'])
             def direct(directions,polarization):
+                startup = dict(starts=starts) if 'volume_prediction' in info else {}
                 return _fields(points,chi,k*d,d,conv,directions,polarization,transmitter,
-                               tolerance,cancel,progress,conductor,info)
+                               tolerance,cancel,progress,conductor,info,**startup)
             def execute(directions,polarization):
                 if group is None or len(group)==1:
                     return direct(directions,polarization)

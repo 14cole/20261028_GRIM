@@ -26,6 +26,10 @@ Start each column of GMRES from the last solved polarization (carry) or a Lagran
 
 Cells keeps the original starting values. Keep the full polarization tensors for uniform, nondispersive properties. For the table, mapped and graded cases keep only the geometry and resample the material. The clipping kernel ran once on each distinct grid in this experiment. The reporter requires every complex value to equal the original one.
 
+## Installed current prediction
+
+Warm combines the clipped-grid cache with up to five earlier solutions, per-cell phase removal and the public guards. All columns after the first frequency obtained a prediction. The independent linear residual test accepted all of them without a cold retry. Peak memory includes all retained polarizations. The prototype uses division by the phase, the installed solver multiplication by its complex conjugate.
+
 ## Whole sweeps
 
 Grid and product CPU seconds are subsets of the total. Nearest-facet projection is part of grid time. The maximum residual covers both resolutions. Separate the samples through −40 dB from each frequency peak and those below. Give the percentage of the former within 1 dB. The leak column gives the largest returned amplitude in meters at reference zeros (at most 1e−12 of peak), which are excluded from dB errors. A zero weak maximum can indicate no finite weak samples. ΔF and Δcold are maximum complex differences relative to peak against the independent reference and before respectively. Alerts count all messages on the returned grids. See [samples](volume_series.csv) for reference zeros, discrepancies over 1 dB and changes over 0.05 dB from the original fields.
@@ -74,19 +78,27 @@ Grid and product CPU seconds are subsets of the total. Nearest-facet projection 
 | graded | cells | 158 | 1.000 | 5.143 | 4.009 | 0.343 | 0.050 | 1.884 | 83.5 | 1.66e-07 | 100.00 | 0.96097/1.48 | 0/0 | 3.68e-05 | 0.007058 | 0 | 12 |
 | weak | cells | 120 | 1.000 | 15.247 | 12.101 | 1.028 | 0.000 | 6.102 | 112.3 | 4.68e-15 | 100.00 | 0.075065/0.21391 | 0/0 | 7e-17 | 0.008605 | 0 | 0 |
 | mono | cells | 528 | 1.000 | 4.898 | 3.967 | 0.074 | 0.034 | 1.608 | 80.6 | 9.37e-08 | 100.00 | 0.057575/0 | 0/0 | 1.63e-06 | 0.006615 | 0 | 6 |
+| glass | warm | 208 | 0.722 | 20.554 | 16.340 | 0.500 | 0.273 | 9.828 | 121.2 | 1.86e-07 | 100.00 | 0.07759/0.088722 | 0/0 | 1.37e-06 | 0.001627 | 9.282e-08 | 6 |
+| ferrite | warm | 92 | 0.719 | 5.970 | 4.704 | 0.160 | 0.094 | 2.678 | 100.7 | 1.78e-07 | 100.00 | 0.13988/0.18479 | 0/0 | 3.04e-06 | 0.004272 | 4.894e-08 | 6 |
+| table | warm | 108 | 0.730 | 2.829 | 2.241 | 0.172 | 0.025 | 0.937 | 84.9 | 1.85e-07 | 100.00 | 0.21502/0.21895 | 0/0 | 6.98e-06 | 0.005268 | 2.911e-08 | 6 |
+| mapped | warm | 233 | 0.726 | 26.465 | 14.181 | 1.753 | 0.127 | 8.491 | 133.1 | 1.82e-07 | 100.00 | 0.090936/0 | 0/0 | 3.77e-06 | 0.001368 | 6.094e-08 | 16 |
+| graded | warm | 112 | 0.709 | 2.935 | 2.325 | 0.236 | 0.022 | 0.895 | 84.6 | 1.89e-07 | 100.00 | 0.96097/1.48 | 0/0 | 3.68e-05 | 0.007058 | 4.98e-08 | 12 |
+| weak | warm | 100 | 0.833 | 8.548 | 6.663 | 0.488 | 0.000 | 2.856 | 117.6 | 1.41e-11 | 100.00 | 0.075065/0.21391 | 0/0 | 7e-17 | 0.008605 | 6.955e-12 | 0 |
+| mono | warm | 376 | 0.712 | 5.328 | 4.013 | 0.040 | 0.019 | 1.856 | 80.3 | 1.83e-07 | 100.00 | 0.057575/0 | 0/0 | 1.63e-06 | 0.006615 | 4.978e-08 | 6 |
 
 ## Totals across the seven sweeps
 
-Report the highest memory in any process. For predictions the final column is the largest sum of retained solution bytes in the experiment. The before and after fields can differ even when both pass the same linear residual test.
+Report the highest memory in any process. For predictions the final column is the largest sum of retained solution bytes in the prototypes. The public solver instead reports the memory it reserved, including temporary work. The before and after fields can differ even when both pass the same linear residual test.
 
 | mode | products | change, % | grid CPU s | field CPU s | wall s | CPU s | CPU change, % | peak MiB | saved columns MiB |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| before | 1,691 | +0.00 | 10.592 | 46.877 | 109.746 | 66.523 | +0.00 | 122.9 | 0.00 |
+| before | 1,691 | +0.00 | 10.592 | 46.877 | 109.746 | 66.523 | +0.00 | 122.9 | – |
 | quadratic | 1,331 | -21.29 | 9.151 | 37.109 | 72.114 | 57.083 | -14.19 | 129.4 | 5.17 |
 | rotate | 1,286 | -23.95 | 8.523 | 36.079 | 80.353 | 55.794 | -16.13 | 132.1 | 5.17 |
 | carry | 1,568 | -7.27 | 9.831 | 39.235 | 83.060 | 57.879 | -12.99 | 124.6 | 1.72 |
 | quartic | 1,229 | -27.32 | 9.165 | 30.618 | 91.476 | 48.518 | -27.07 | 135.0 | 8.61 |
-| cells | 1,691 | +0.00 | 3.884 | 47.156 | 83.262 | 60.170 | -9.55 | 121.3 | 0.00 |
+| cells | 1,691 | +0.00 | 3.884 | 47.156 | 83.262 | 60.170 | -9.55 | 121.3 | – |
+| warm | 1,229 | -27.32 | 3.350 | 38.358 | 72.628 | 50.468 | -24.14 | 133.1 | – |
 
 ## Repeat from the tool directory
 
@@ -113,8 +125,15 @@ for c in glass ferrite table mapped graded weak mono; do
   nice -n 18 python -P -m checks.volume_start "$c" quartic || exit
 done >results/v_series_quartic.jsonl
 unset PYTHONPATH
+mkdir -p scratch/series_cells
+git archive de96a2f -- fullwave | tar -xf - -C scratch/series_cells
+export PYTHONPATH="$PWD/scratch/series_cells:$PWD"
 for c in glass ferrite table mapped graded weak mono; do
-  nice -n 17 python -m checks.volume_series "$c" cells || exit
+  nice -n 17 python -P -m checks.volume_series "$c" cells || exit
 done >results/v_series_cells.jsonl
-python -m checks.volume_series_report quadratic rotate carry quartic cells
+unset PYTHONPATH
+for c in glass ferrite table mapped graded weak mono; do
+  nice -n 17 python -m checks.volume_series "$c" warm || exit
+done >results/v_series_warm.jsonl
+python -m checks.volume_series_report quadratic rotate carry quartic cells warm
 ```

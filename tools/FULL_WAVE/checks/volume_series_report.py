@@ -63,6 +63,12 @@ def record(r,base,y,sink):
         assert r['profile']['fraction']['calls']==1+(name in COMPARE)
         for d in grids(r):
             assert d['volume_reuse']['reused']==(d['ghz']!=r['details'][0]['ghz'])
+    if r['label']=='warm':
+        assert r['profile']['fraction']['calls']==1+(name in COMPARE)
+        for d in grids(r):
+            state = d['volume_prediction']
+            assert state['predicted']==(0 if d['ghz']==r['details'][0]['ghz'] else state['columns'])
+            assert state['maximum_gain']<=32. and not state['cold_retries']
     az,el,_ = directions(name=='mono')
     levels,sizes = samples(name)
     a,b = error(x,y),error(x,z)
@@ -146,6 +152,14 @@ def run(labels):
                  'and graded cases keep only the geometry and resample the material. '
                  'The clipping kernel ran once on each distinct grid in this experiment. '
                  'The reporter requires every complex value to equal the original one.']
+    if 'warm' in labels:
+        text += ['','## Installed current prediction','',
+                 'Warm combines the clipped-grid cache with up to five earlier solutions, '
+                 'per-cell phase removal and the public guards. All columns after the '
+                 'first frequency obtained a prediction. The independent linear residual '
+                 'test accepted all of them without a cold retry. Peak memory includes '
+                 'all retained polarizations. The prototype uses division by the phase, '
+                 'the installed solver multiplication by its complex conjugate.']
     text += [
         '','## Whole sweeps','',
         'Grid and product CPU seconds are subsets of the total. Nearest-facet projection '
@@ -179,7 +193,8 @@ def run(labels):
 def summarize(text,sets):
     text += ['','## Totals across the seven sweeps','',
              'Report the highest memory in any process. For predictions the final '
-             'column is the largest sum of retained solution bytes in the experiment. '
+             'column is the largest sum of retained solution bytes in the prototypes. '
+             'The public solver instead reports the memory it reserved, including temporary work. '
              'The before and after fields can differ even when both pass the same '
              'linear residual test.','',
              '| mode | products | change, % | grid CPU s | field CPU s | wall s | CPU s | '
@@ -195,10 +210,11 @@ def summarize(text,sets):
         rss = max(r['peak_MiB'] for r in group)
         retained = max((v['retained'] for r in group for d in grids(r)
                         for v in d.get('starting_values',[])),default=0)/2**20
+        history = f'{retained:.2f}' if label in STARTS else '–'
         if label==BASE:
             ref,time = n,cpu
         text.append(f'| {label} | {n:,} | {100.*(n/ref-1.):+.2f} | {grid:.3f} | {fields:.3f} | '
-                    f'{elapsed:.3f} | {cpu:.3f} | {100.*(cpu/time-1.):+.2f} | {rss:.1f} | {retained:.2f} |')
+                    f'{elapsed:.3f} | {cpu:.3f} | {100.*(cpu/time-1.):+.2f} | {rss:.1f} | {history} |')
 
 
 def repeat(text,labels):
@@ -217,8 +233,15 @@ def repeat(text,labels):
                  f'  nice -n {priority} python -P -m checks.{program} "$c" {k} || exit',
                  f'done >results/v_series_{k}.jsonl']
     text.append('unset PYTHONPATH')
+    if 'cells' in labels:
+        text += ['mkdir -p scratch/series_cells',
+                 'git archive de96a2f -- fullwave | tar -xf - -C scratch/series_cells',
+                 'export PYTHONPATH="$PWD/scratch/series_cells:$PWD"',
+                 f"for c in {' '.join(CASES)}; do",
+                 '  nice -n 17 python -P -m checks.volume_series "$c" cells || exit',
+                 'done >results/v_series_cells.jsonl','unset PYTHONPATH']
     for k in labels:
-        if k not in STARTS:
+        if k not in STARTS and k!='cells':
             text += [f"for c in {' '.join(CASES)}; do",
                      f'  nice -n 17 python -m checks.volume_series "$c" {k} || exit',
                      f'done >results/v_series_{k}.jsonl']

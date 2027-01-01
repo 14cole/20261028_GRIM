@@ -33,7 +33,7 @@ def candidate(t,blocks,materials,root,opts,freq):
     # volume controls. In particular preserve a user-specified air solve,
     # surface mesh, alignment or surface formulation.
     allowed = ('quality','threads','memory_gb','symmetry','angular_interpolation',
-               'verify','strict','weld_m','power_check','volume_extrapolate','volume_iteration')
+               'verify','strict','weld_m','power_check','volume_extrapolate','volume_iteration','volume_prediction')
     if opts!=type(opts)(**{k:getattr(opts,k) for k in allowed}):
         return False
     name,spec = next(iter(materials.items()))

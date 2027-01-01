@@ -6967,3 +6967,17 @@ time changed from 10.592 to 3.884 seconds. Six new reuse tests
 and 58 neighboring Linux tests passed. Rebuilt the portable
 archive. Next add a separate guarded warm start for GMRES and
 pin the cells-only replay to this commit.
+
+## Start direct volume GMRES from earlier currents
+
+Installed the phase-adjusted initial guess and storage guards.
+A new true residual must pass. The tests include an intentionally
+wrong GMRES success, a discontinuous material, falling frequency,
+component and budget changes and the cold retry. All 34 focused
+checks and a standalone bundle build passed on Linux. The installed
+[sweep study](results/VOLUME_SERIES.md) used 1,229 products,
+50.468 CPU seconds and up to 133.1 MiB per process. The worst
+main and weak errors against independent controls remained
+0.96097 dB and 1.48 dB. The prediction currently skips angular
+sampling. Next test long monostatic cuts at dozens of frequencies
+and measure the consequences of reusing only repeated columns.

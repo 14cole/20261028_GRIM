@@ -1,14 +1,19 @@
 """Reuse clipped domains locally in direct volume sweeps."""
 from __future__ import annotations
 
+from collections import deque
 from copy import deepcopy
 import math
+
+import numpy as np
 
 from .spatial import medium_key
 from .topology import check
 
 
 MAX_BYTES = 256*1024**2
+MAX_STEP = .25
+MAX_GAIN = 32.
 
 
 def fixed(media):
@@ -78,3 +83,95 @@ class Cells:
         lost = info['volume_resolution'].get('ambiguous_normals')
         a,b = self.counts
         self.entries[key(info)] = value,data,lost,info['alerts'][a:],info['notes'][b:]
+
+
+def weights(history,k):
+    """Trim older nodes if extrapolation would amplify solved errors too much."""
+    prior = [v[0] for v in history]
+    for i in range(len(prior)):
+        x = np.asarray(prior[i:])
+        delta = x[:,None]-x[None,:]
+        np.fill_diagonal(delta,1.)
+        with np.errstate(over='ignore',divide='ignore',invalid='ignore'):
+            f = (k-x[None,:])/delta
+            np.fill_diagonal(f,1.)
+            w = np.prod(f,axis=1)
+        if np.isfinite(w).all() and abs(w).sum()<=MAX_GAIN:
+            return w
+    return np.empty(0)
+
+
+class Starts:
+    """Direct solves only. Never translate a polarization onto a different grid."""
+    def __init__(self,freq,columns):
+        self.length = min(5,len(freq)-1)
+        self.columns = columns
+        self.grids = {}
+        self.limit = None
+
+    def plan(self,records,budget):
+        if any('angular_plan' in r or r['volume_iteration']['first']!='gmres' for r in records):
+            self.grids.clear()
+            return
+        # Two polarizations per unique source, budgeting every requested
+        # direction, even when it turns out to be a symmetry image.
+        # Include transient prediction and phase work in both estimates.
+        n = sum(math.prod(r['shape']) for r in records)
+        space = min(MAX_BYTES,budget//12,budget-max(r['estimated_bytes'] for r in records))
+        for count in range(self.length,1,-1):
+            reserve = 96*n*(self.columns*count+4)+len(records)*self.columns*4096
+            if reserve<=space:
+                break
+        else:
+            self.grids.clear()
+            return
+        if count!=self.limit:
+            self.grids.clear()
+            self.limit = count
+        self.grids = {key(r):self.grids.get(key(r),{}) for r in records}
+        for r in records:
+            r['estimated_bytes'] += reserve
+            r['volume_prediction'] = dict(history_limit=count,reserved_bytes=reserve,
+                columns=0,predicted=0,maximum_gain=0.,max_history=0,wide_steps=0,
+                rejected=0,cold_retries=0)
+
+    def column(self,info,k,direction,polarization,components):
+        row = info['volume_prediction']
+        row['columns'] += 1
+        grid = self.grids[key(info)]
+        tag = (*direction,*polarization)
+        if tag not in grid and len(grid)>=self.columns:
+            return
+        count = row['history_limit']
+        if tag not in grid or grid[tag].maxlen!=count:
+            grid[tag] = deque(maxlen=count)
+        history = grid[tag]
+        if history:
+            previous,u = history[-1]
+            # Changes to the active component count or very wide steps
+            # need a fresh start. Keep even the most recent extrapolation
+            # local to the incident phase scale.
+            if u.shape!=components or abs(k-previous)*max(info['shape'])*info['cell_m']>MAX_STEP:
+                row['wide_steps'] += 1
+                history.clear()
+        return history
+
+
+def initial(history,k,carrier,norm,info):
+    """Restore the current incident phase after predicting each cell amplitude."""
+    if not history or norm==0.:
+        return
+    row = info['volume_prediction']
+    w = weights(history,k)
+    x = np.zeros_like(history[-1][1])
+    for c,(_,y) in zip(w,list(history)[-len(w):]):
+        x += c*y
+    x *= carrier[:,None]
+    size = np.linalg.norm(x)
+    if not 0.<size<=4*norm:
+        row['rejected'] += 1
+        return
+    row['predicted'] += 1
+    row['maximum_gain'] = max(row['maximum_gain'],float(abs(w).sum()))
+    row['max_history'] = max(row['max_history'],len(w))
+    return x.ravel()

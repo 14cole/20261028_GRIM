@@ -87,6 +87,7 @@ class Options:
     ring_extrapolate: bool = False
     solid_order: tuple[str,...] | list[str] | None = None
     volume_iteration: str = 'auto'
+    volume_prediction: bool = True
 
     def settings(self):
         if not isinstance(self.volume_iteration,str) or self.volume_iteration not in ('auto','gmres','compact'):
@@ -101,7 +102,7 @@ class Options:
         # here, before a flag can change the geometry or the solution method.
         for name in ('symmetry','align','angular_interpolation','fit','gap_refine',
                      'verify','strict','pack_scratch','smooth_rings','compress_joins','mirror_rings','ring_extrapolate',
-                     'defer_merges','tip_refine'):
+                     'defer_merges','tip_refine','volume_prediction'):
             if type(getattr(self,name)) is not bool:
                 raise ValueError(f"{name} must be true or false")
         for name in ('cache_waves','band_mesh','compress_rhs','volume_extrapolate','fin_refine','air_reference'):
@@ -1586,7 +1587,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             raise ValueError("CHIEF requires a closed PEC or opaque impedance skin")
         result = solve_volume(t, labels, names, blocks, materials or {}, root, opts, freq, az, el, transmitter,
                               plan, progress, cancel, min(initial_limit,_memory_budget(opts)), _compare,
-                              sweep=sweep, checkpoints=checkpoints)
+                              sweep=sweep, checkpoints=checkpoints, allow_prediction=resume_dir is None)
         return include_grids(result)
     from .alignment import align
     if isinstance(blocks,dict) and spatial(blocks.values()):

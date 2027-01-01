@@ -768,6 +768,17 @@ there is room. The time estimate assumes a fresh grid.
 [All seven test sweeps](results/VOLUME_SERIES.md) gave identical
 complex fields with and without grid reuse.
 
+For at least four strictly increasing or decreasing frequencies,
+GMRES can start from previously solved currents. Each new frequency
+still has its own matrix and final residual check. See
+`volume_prediction` in the plan and results. A failed prediction
+gets a retry from zero. Set `"volume_prediction": false` for an
+independent comparison. Jobs with a conductor, a sheet, checked
+angular interpolation, `verify`, `strict` or a resume directory
+omit the prediction, as do primary short-recurrence solves and
+jobs without room for previous solutions. See the
+[frequency tests](results/VOLUME_SERIES.md).
+
 The volume solver checks the residual of the original polarization
 equation after every solve. With `volume_iteration` set to `"auto"`,
 the default, it normally starts with GMRES. When the estimated
@@ -863,6 +874,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `power_check` | Optional. Use `lossless` to check energy conservation or `passive` to test for apparent gain with any input polarization. Requires solved currents at each frequency. |
 | `chief_points` | Add interior electric field equations on a closed PEC or impedance skin. Defaults to zero. See the reciprocal surface option below. |
 | `volume_iteration` | Choose `"auto"`, `"gmres"` or `"compact"` for volume solves. This setting does not select a discretization. |
+| `volume_prediction` | Start eligible direct volume solves from previous frequencies. Default true. No frequencies are skipped. |
 | `volume_cells`, `volume_extrapolate` | Select a volume grid by count across the longest side and choose whether to extrapolate. Allow at least twelve cells per free-space wavelength. An explicit count overrides automatic material sizing. |
 | `air_reference` | Automatic on transmission surfaces when every non-air medium has abs(εr − 1) + abs(μr − 1) below 0.1. Choose true to force or false to disable. Requires double-precision dense, cyclic or low-frequency loop and tree factors without conductors, walls or sheets. Disk-backed dense factors are allowed. |
 
