@@ -138,6 +138,32 @@ Every entry has its own process. Different jobs can have different host CPUs.
 | All Coated | supplied | 5,790 | 99.119 | 1 | 3.3433 | 2 | 1 | 2 | 0.010048 |
 | All cases | supplied | 17,329 | 99.048 | 3 | 3.7631 | 47 | 6 | 9 | 0.010048 |
 
+## Explicit dielectric layer at 3 GHz
+
+[Actions run 53197012577](https://github.com/14cole/20261028_GRIM/actions/runs/53197012577) at `0ed9adf4cb24221e88957b5b6c4530ef4c7ab6fc`.
+Every entry has its own process. Different jobs can have different host CPUs.
+
+[Records](vehicle_layer.jsonl) and [all complex fields](vehicle_layer.npz).
+
+| Test | Host | Currents | Sectors | Wall s | CPU s | Peak MiB | Scratch GB | Residual | Inside | Alerts |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| layer-3-A | H2 | 130,632 | 8 | 409.51 | 1277.73 | 3888.2 | 4.879 | 2.439e-05 | 0.007288 | 4 |
+| layer-3-B | H2 | 182,364 | 8 | 732.14 | 2323.20 | 5954.1 | 7.291 | 2.944e-05 | 0.006943 | 3 |
+
+### Mesh differences
+
+B is the finer comparison mesh. No truth field is available. The two-channel row is a subset of the four-channel row. The CSV counts each sample once.
+
+| Test | Control | ≥−40 | ≤1 dB % | >3 dB | Worst dB | Below −40 | Crossed −40 | Total misses | Complex |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| layer-3-A all | layer-3-B | 2,516 | 95.747 | 12 | 10.045 | 380 | 1 | 13 | 0.0067342 |
+| layer-3-A VV HH | layer-3-B | 1,442 | 97.295 | 2 | 10.045 | 6 | 1 | 3 | 0.0067342 |
+
+The coating depth is nominal. At a sharp corner the beveled mesh cannot keep an exact 2 mm normal offset everywhere. The solver recorded the following geometry checks on the remeshed supports.
+
+* layer-3-A — Beveled 256 convex edges at 264 ridge vertices. Maximum offset 2.9211 times depth. Normal advance 0.94892 to 1.0956 times depth.
+* layer-3-B — Beveled 256 convex edges at 264 ridge vertices. Maximum offset 2.9268 times depth. Normal advance 0.95063 to 1.0925 times depth.
+
 ## Same input on both platforms
 
 Linux against Windows, all channels. Mesh counts can agree even if coordinates or current ordering differ. This tests repeatability, independent of truth.
@@ -168,4 +194,5 @@ To import CI measurements, save each timing-step log including all `FW_VEH` line
 ~~~sh
 python -m checks.vehicle_archive review 164733678927 164733678931 164733678933 164733678992 164733679026 164733679085
 python -m checks.vehicle_archive fine 164736731554 164736731569 164736731743 164736731753 164736731759 164736731808
+python -m checks.vehicle_archive layer 164735234511
 ~~~

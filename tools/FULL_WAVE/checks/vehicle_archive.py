@@ -18,7 +18,8 @@ ARCHIVE = OUT/'vehicle_controls.npz'
 METADATA = OUT/'vehicle_inputs.json'
 LINUX = ('cruise-pec-1.5','seven-pec-3-A','seven-pec-3-B')
 SIZES = tuple(CUTS)+tuple(LAYERS)
-SETS = dict(linux=LINUX,review=tuple(CONTROLS),fine=tuple(FINE),pairs=SIZES)
+SETS = dict(linux=LINUX,review=tuple(CONTROLS),fine=tuple(FINE),pairs=tuple(CUTS),
+            layer=tuple(LAYERS))
 # Timing versions refer to the commit containing the test harness.
 # The solver, native libraries and numerical options have not changed.
 RUNS = {
@@ -26,6 +27,7 @@ RUNS = {
     'pairs':(53197012577,'0ed9adf4cb24221e88957b5b6c4530ef4c7ab6fc'),
     'fine':(53197482537,'97533964922ec9a12d8dd38c6a9c18ac2ccd3e64'),
 }
+RUNS['layer'] = RUNS['pairs']
 
 
 def require(test,msg):
@@ -179,4 +181,4 @@ if __name__=='__main__':
     elif cmd=='local':
         write('local',(local(k) for k in args),WORK)
     else:
-        raise SystemExit('Use controls, linux, review, fine, pairs or local followed by run identifiers')
+        raise SystemExit('Use controls, linux, review, fine, pairs, layer or local followed by run identifiers')

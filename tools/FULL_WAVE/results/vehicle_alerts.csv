@@ -32,3 +32,10 @@ fine,fine-canards-body-1.5,"Geometry sensitivity at 41 samples near larger retur
 fine,fine-canards-all-1.5,"Geometry sensitivity at 47 samples near larger returns. Check VV at az 3, el 20 degrees and inspect fullwave.review --motion"
 fine,fine-cruise-body-1.5,"Geometry sensitivity at 70 samples near larger returns. Check VV at az -3, el 30 degrees and inspect fullwave.review --motion"
 fine,fine-cruise-all-1.5,"Geometry sensitivity at 66 samples near larger returns. Check VV at az 4, el 10 degrees and inspect fullwave.review --motion"
+layer,layer-3-A,Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh
+layer,layer-3-A,An acute material edge opens to 11.5 degrees. Refine near the edge and check against a different mesh or independent solution
+layer,layer-3-A,Custom bulk edge target is coarser than survey. Weak returns can be wrong by tens of dB even with good power balance. Check standard and finer meshes
+layer,layer-3-A,"Geometry sensitivity at 134 samples near larger returns. Check HH at az -1, el 20 degrees and inspect fullwave.review --motion"
+layer,layer-3-B,Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh
+layer,layer-3-B,An acute material edge opens to 11.3 degrees. Refine near the edge and check against a different mesh or independent solution
+layer,layer-3-B,"Geometry sensitivity at 102 samples near larger returns. Check HH at az -1, el 20 degrees and inspect fullwave.review --motion"

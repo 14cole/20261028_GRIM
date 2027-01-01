@@ -15,7 +15,8 @@ TITLES = {
     'linux':'Linux repeat of complete cases',
     'review':'Windows, original drawings',
     'fine':'Windows, original drawings at finer resolution',
-    'pairs':'One missing fin and the explicit dielectric layer',
+    'pairs':'One missing fin at three frequencies',
+    'layer':'Explicit dielectric layer at 3 GHz',
     'local':'Local reproduction',
 }
 TABLE = [
@@ -135,6 +136,16 @@ def report_group(group,rows,data,ref,hosts,alerts,misses,scores):
                  'B is the finer comparison mesh. No truth field is available. '
                  'The two-channel row is a subset of the four-channel row. The CSV counts each sample once.',
                  '',*TABLE,*pairs,'']
+    if any(t in LAYERS for t in data):
+        text += ['The coating depth is nominal. At a sharp corner the beveled mesh cannot keep '
+                 'an exact 2 mm normal offset everywhere. The solver recorded the following '
+                 'geometry checks on the remeshed supports.','']
+        for t in LAYERS:
+            if t in data:
+                notes = [a for a in rows[t]['details']['notes'] if a.startswith('Beveled ')]
+                if notes:
+                    text.append(f'* {t} — {notes[-1]}.')
+        text.append('')
     return text
 
 

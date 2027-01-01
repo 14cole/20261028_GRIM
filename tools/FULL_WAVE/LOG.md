@@ -7817,3 +7817,18 @@ samples cross the floor from below. Total 9 in 17,376 compared
 with 24 initially. Finer discretization does not certify every look.
 All controls, digest checks and RcsGrid reads pass. The asymmetric
 and physical layer grids stay separate from these counts.
+
+## Physical dielectric layer at 3 GHz
+
+Both Windows layer grids completed and loaded through GRIM. Archive
+the results separately from the missing-fin jobs. Use
+`python -m checks.vehicle_runs layer-3-A layer-3-B`. The 100 in
+assembly rocket on a perfect conductor has separate coat boundaries,
+relative ε = 2.72 − 0.08j, μ = 1 and nominal depth 2 mm. The
+[measured geometry checks](results/VEHICLES.md) show how a flat cap
+at an acute edge changes the normal advance. Across four channels
+at 724 directions, twelve samples above or at the floor changed by
+more than 3 dB between grids and one weaker sample crossed it. Worst
+above-floor difference 10.045 dB. Three co-polar disagreements. No
+external control. All missing-fin Windows cases except the two
+10 GHz coated grids have also completed. Await those results.
