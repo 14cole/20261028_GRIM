@@ -6836,3 +6836,18 @@ cells the worst was 2.7554 dB. On the flat case the surface
 minimum of 500 gave 0.7247 dB and 32 volume cells gave 6.6081.
 Next evaluate uniform-polarization integral corrections, keeping
 these fields and times as controls.
+
+## Isolate the static polarization term
+
+Windows [run 53163554570](https://github.com/14cole/20261028_GRIM/actions/runs/53163554570)
+on 1059fb6 passed 614 quick, 11 long and 125 older-stack checks,
+the recorded comparisons and both Zig binary comparisons.
+For a single region a uniform polarization gives a surface
+charge n·P. Evaluate the static potential of this charge in a
+[separate scalar prototype](results/STATIC_CHARGE.md). On
+14 shapes the level 1 tensor differed from level 3 by at most
+3.86e−6 after normalization. The maximum absolute trace error
+at level 1 was 0.000488. The experiment includes independent
+prism integrals and a foil with a 0.003 thickness ratio. Next
+measure the effect on the actual antenna response and test
+weak transmission on nonellipsoids.

@@ -80,6 +80,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Weak polarization on a volume grid](INTERFACE.md) — Six local material normal rules near a weak polarization zero.
 * [Tilted ellipsoids in the static limit](ELLIPSOIDS.md) — Triaxial checks against independent electrostatic and magnetostatic limits.
 * [Normal choice at finite electrical size](CUT_WAVELENGTH.md) — Interface normals in four finite-frequency spatial material problems.
+* [Energy of a uniformly polarized body](STATIC_CHARGE.md) — Surface estimates of static depolarization on prisms, foils and curved solids.
 * [Resolving the shortest dimension of a volume](CELL_DEPTH.md) — Mean thickness selection and the local grid-change test on triaxial bodies.
 * [Accuracy of the reference near a polarization zero](RADIAL_PRECISION.md) — Extended-precision radial and Cartesian angular checks at polarization zeros.
 * [Charge and curl cancellation at low frequency](COUPLED_LIMIT.md) — Separating charge and curl leakage on an electrically small material sphere.
