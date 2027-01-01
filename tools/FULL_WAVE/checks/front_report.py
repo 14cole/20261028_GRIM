@@ -51,7 +51,9 @@ def render(rows, original):
         f'Linux x64 on {cpu}, four-core quota with four native and BLAS workers. '
         'Each new run uses a fresh process. See [FEM-BI](FEM.md) for the original '
         'level sequence, exact tensor controls, tetrahedra and meaning of each solution. '
-        'Short checks shared the host. Wall seconds include the mesh, interior and exterior '
+        'Low-priority round-body, geometry and test processes shared the four-core quota. '
+        'The repeated solves were not interleaved with the original timings. '
+        'Wall seconds include the mesh, interior and exterior '
         'matrices, factorization, solutions, full residuals and radiation. MiB is peak '
         'process RSS. Condense covers the interior elimination and its stored factors.', '',
         'Keep the same tetrahedra and the same sparse finite element matrix. Recursively '

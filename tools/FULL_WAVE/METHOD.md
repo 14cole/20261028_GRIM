@@ -1391,6 +1391,16 @@ the active edges, store G⁻¹ C, contribute −Cᵀ G⁻¹ C and recover
 interior loads in both tree orders. This assumes reciprocal material
 tensors and uses pivoting only inside each eliminated set.
 
+In [eleven separator trials](results/FRONTS.md) at 14,856
+unknowns, the largest change in any field was below 3e−15 m.
+On the constant tensor, interior condensation dropped from
+92.288 to 9.573 s and peak process memory from 1,343.2 to
+968.5 MiB. The new and old timings were on a shared host at
+different times. Errors against the physical control did not
+improve. The rescaled transformed high-contrast sphere still
+missed a weak polarization return by 3.848 dB. Keep this method
+as an independent check for a conforming tetrahedral mesh.
+
 ### Prisms for metal-backed layers
 
 [The prism formulation](fullwave/prisms.py) uses a common triangular

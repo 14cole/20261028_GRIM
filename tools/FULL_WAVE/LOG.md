@@ -5650,3 +5650,16 @@ different aircraft inputs using the finer CC mesh, then
 use each as a target for the same AA current mesh. Do not
 change the connected faces. Continue the extra reference
 resolution and FEM separator comparisons.
+
+## Cost of tetrahedral elimination
+
+`python -m checks.front_report --collect` verified all four
+polarizations for two solutions and two field representations,
+including coordinate transforms of air. On the same matrices
+the largest field change stayed below 3e−15 m. The 11 new
+runs reduced memory and wall time compared with the sparse
+panel method. See FRONTS for each cost, physical error and the
+separate timings of the shared host. The method still needs a
+conforming fitted volume mesh. Continue the aircraft audit and
+test spatial tensor sampling in matched prism layers. Those give
+a fitted thin volume without a general tetrahedron generator.
