@@ -15,12 +15,23 @@ from checks.test_twins import fixture
 
 class Projection(unittest.TestCase):
     def test_separate_storage_matches_full(self):
-        op = Synthetic(221)
         for sym in (False,True):
+            op = Synthetic(221)
             count,i,a,b = 8,2,4,8
             raw,cuts,parts,_,sources,ends = axial._layout(op,op.blocks,count,sym)
             rows = raw[cuts[i]:cuts[i+1]]
             cols = sources[ends[a]:ends[b]]
+            # Compare projections on the very same physical panel. Evaluating
+            # the synthetic ZGEMM in slabs can change its rounding, especially
+            # when opposite signed terms cancel in the projected element.
+            panel = op.submatrix(rows,cols)
+            ir = np.full(op.size,len(rows))
+            ic = np.full(op.size,len(cols))
+            ir[rows] = np.arange(len(rows))
+            ic[cols] = np.arange(len(cols))
+            def frozen(r,c,**kw):
+                return panel[np.ix_(ir[r],ic[c])]
+            op.submatrix = frozen
             cfg = Settings(np.dtype('complex64'),1.e-5,128,96,Budget(9000000),None,symmetric=sym)
             samples = np.arange(1,len(rows),3)
             witness = np.zeros(len(raw),bool)

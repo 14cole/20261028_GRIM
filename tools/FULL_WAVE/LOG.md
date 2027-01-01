@@ -5758,3 +5758,16 @@ Doubling the depth count alone did little. The finer grid
 still had up to 2.8865 dB on weak nonzero fields across
 the cases. Catalog and link checks passed. Next finish
 the end-to-end surface mesher runs and ring verification.
+
+## Separate projection rounding from input generation on Windows
+
+At `c20fc67` run 53125254237 passed 497 quick and 11 long
+checks, the catalog, the audit and the library rebuild. The
+older-wheel run failed in `test_separate_storage_matches_full`.
+The synthetic product in `Synthetic.submatrix` goes through BLAS.
+Comparing the complete panel and successive row slabs before
+projection can already show differences on Linux with the older
+wheels and `OPENBLAS_CORETYPE=Haswell`. Freeze the input panel
+for both paths, including the smaller slabs. Keep bitwise
+equality for stored entries and the original tight tolerance for
+the higher precision sketches. Next check the Windows rerun.
