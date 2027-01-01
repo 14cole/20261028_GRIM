@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from time import perf_counter
+from time import perf_counter,process_time
 
 import numpy as np
 
@@ -39,14 +39,14 @@ def main():
     e, ie = np.unique(el,return_inverse=True)
     data = dict(name=args.name,ghz=args.ghz,options=args.options,model=args.model,
                 comparison=comparison,save=args.save)
-    tic = perf_counter()
+    tic,started = perf_counter(),process_time()
     try:
         result = solve(t,[args.ghz],a,e,options=args.options,plan=args.plan,**args.model)
     except ValueError as exc:
-        report('refused',tic,**data,reason=str(exc))
+        report('refused',tic,**data,reason=str(exc),process_s=process_time()-started)
         return
     if args.plan:
-        report('plan',tic,**data,plans=result)
+        report('plan',tic,**data,plans=result,process_s=process_time()-started)
         return
     field = result.field[ia.ravel(),ie.ravel(),0,:]
     detail = result.diagnostics[0]
@@ -60,7 +60,7 @@ def main():
                           channel=['VV','HH'][channel])
     if args.grid:
         data['grid'] = str(args.grid)
-    report('production',tic,**data,details=detail,**scores)
+    report('production',tic,**data,details=detail,**scores,process_s=process_time()-started)
     if args.save:
         np.save(args.save,field)
     if args.grid:

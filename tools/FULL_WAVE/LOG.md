@@ -7078,3 +7078,15 @@ path within the documented limits, independently of look reduction.
 Save the projection diagnostic alongside the cached geometry.
 All 25 local geometry, symmetry, reuse and fraction checks passed.
 Repeat the analytic comparisons and check Windows.
+
+## Separate process and wall time on desktop repeats
+
+Add process_s to new generic surface timings and show both wall
+and aggregate CPU seconds on the desktop repeats. Compare to an
+hour using elapsed time without adjusting it for host load. Smoke
+test on Linux EPYC 9V74 with four native and BLAS workers, while
+running the external solve, using `nice -n 13 python -m checks.measure ball 1 --options '{"threads":4,"minimum":180}'`.
+Measured 16.020 s wall, 6.714 CPU seconds, peak RSS 74.6 MiB,
+worst co-polarized error 1.0316 dB against the sphere series.
+The comparator branch still points to 966524b. Continue the third
+pin timing and the repeat of the volume cuts.

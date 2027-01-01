@@ -107,18 +107,21 @@ def progress(lines,live):
     lines += ['','## Complete sweeps','',
           'Time includes meshing, all currents, fields and diagnostic checks. '
           'Disk is the peak scratch file, subject to the allowed cap. '
-          'Process RSS excludes the operating system file cache. The last three '
+          'CPU seconds sum process time over all threads. Use elapsed wall time '
+          'for comparison with an hour. Process RSS excludes the operating '
+          'system file cache. The last three '
           'columns check the integrated-row projection, reciprocity relative to '
           'the peak field and the largest sampled electric field inside the target '
           'relative to incidence. These cannot bound the error in RCS.','',
-          '| Run and GHz | Currents | Wall s | × one hour | MiB | Scratch GB | Read GB | Write GB | Projection | Reciprocity | Inside |',
-          '|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+          '| Run and GHz | Currents | Wall s | CPU s | × one hour | MiB | Scratch GB | Read GB | Write GB | Projection | Reciprocity | Inside |',
+          '|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     for r in live:
         d = r['details']
         io = d['hierarchy']['scratch_io']
         assert io['live_bytes']==0
         assert io['peak_bytes']<=d['estimated_disk_bytes']
-        lines.append(f"| {title(r)} | {d['dof']:,} | {r['seconds']:.2f} | {r['seconds']/3600:.4f} | "
+        lines.append(f"| {title(r)} | {d['dof']:,} | {r['seconds']:.2f} | {r['process_s']:.2f} | "
+                     f"{r['seconds']/3600:.4f} | "
                      f"{r['peak_MiB']:.1f} | {io['peak_bytes']/1.e9:.3f} | {io['read_bytes']/1.e9:.3f} | "
                      f"{io['written_bytes']/1.e9:.3f} | {d['relative_residual']:.4g} | "
                      f"{d['reciprocity_relative_peak']:.4g} | {d['interior']['max_field']:.4g} |")
