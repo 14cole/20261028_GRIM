@@ -94,20 +94,29 @@ jobs:
 
 
   vehicle-controls:
-    if: contains(github.event.head_commit.message, '[vehicle references]')
+    if: contains(github.event.head_commit.message, '[vehicle references]') || contains(github.event.head_commit.message, '[vehicle pairs]')
     runs-on: windows-2022
-    timeout-minutes: 200
+    timeout-minutes: 355
     strategy:
       fail-fast: false
       max-parallel: 4
       matrix:
-        cases:
-          - canards-pec-1.5 canards-pec-3
-          - codex-pec-1.5 codex-pec-3
-          - cruise-pec-1.5 cruise-pec-3
-          - cruciform-pec-1.5 cruciform-pec-3
-          - canards-body-1.5 canards-all-1.5
-          - cruise-body-1.5 cruise-all-1.5
+        cases: >-
+          ${{ fromJSON(contains(github.event.head_commit.message, '[vehicle pairs]') &&
+          '["seven-all-10-A",
+          "seven-all-10-B",
+          "seven-pec-10-A",
+          "seven-pec-10-B",
+          "seven-all-6-A seven-all-6-B",
+          "layer-3-A layer-3-B",
+          "seven-pec-6-A seven-pec-6-B",
+          "seven-pec-3-A seven-pec-3-B seven-all-3-A seven-all-3-B"]' ||
+          '["canards-pec-1.5 canards-pec-3",
+          "codex-pec-1.5 codex-pec-3",
+          "cruise-pec-1.5 cruise-pec-3",
+          "cruciform-pec-1.5 cruciform-pec-3",
+          "canards-body-1.5 canards-all-1.5",
+          "cruise-body-1.5 cruise-all-1.5"]') }}
     defaults:
       run:
         working-directory: tools/FULL_WAVE
@@ -126,4 +135,6 @@ jobs:
       - name: Retrieve the selected drawings and finer controls
         run: python -m checks.vehicles fetch
       - name: Solve with the Windows library and load each GRIM archive
-        run: python -m checks.vehicle_runs ${{ matrix.cases }}
+        run: |
+          Get-PSDrive -PSProvider FileSystem | Select-Object Name,Free,Used
+          python -m checks.vehicle_runs ${{ matrix.cases }}

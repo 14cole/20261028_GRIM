@@ -7731,3 +7731,21 @@ PEC cases and four coated cases at 1.5 GHz. From the supplied files
 weaker looks to stay below threshold. No peak-relative cutoff here.
 First Linux test in progress. Run Windows reference tests together
 with preparation of the asymmetric and layer grids.
+
+## Prepare the paired grids and verify the missing fin
+
+Use the 84 in canards drawing. In original CAD coordinates remove
+the +x aft fin, close its footprint on the two polygonal barrel
+flats and replicate the +y half so only y = 0 is a mirror. The check
+`python -c "from checks.vehicle_sizes import geometry_summary; print(geometry_summary())"`
+finds one closed component, 2,120 faces, one plane, and 0.12693 mm
+maximum sampled departure on the intact mirrored skin. Leave this
+correction out of all reference comparisons. On the modified target
+use PEC and full coverage at 1.4 + 65j Ω on each of two spacings
+at 3, 6 and 10 GHz. Use the separate 100 in finned GRIM rocket for a
+physical 2 mm nonmagnetic dielectric, relative ε = 2.72 − 0.08j.
+All use the 724 review directions and four channels. No new solver
+capabilities. The two 10 GHz coated plans report 197,544 and 267,912
+unknowns and the larger forecast exceeds the local disk cap. Try
+both, keep actual peaks and record every refusal. Run the paired
+Windows tests while the Linux solver is busy.
