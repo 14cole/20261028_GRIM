@@ -1004,6 +1004,51 @@ can be smaller than the leading field by order (k₀D)³. Roundoff or
 even tiny nonreciprocity in quadrature can mask it. Retain the
 warning and label extinction uncertain below k₀D = 0.001.
 
+### Choosing current paths on a resistive sheet
+
+For a sheet in air, add the local tangential mass matrix B
+weighted by ζ = Z/η₀ to the electric operator. Form the additional
+term Uᵀ B U / δ **after** separating the two potentials. A loop that
+crosses a resistive surface now carries a term of order |ζ|/δ.
+Simply scaling each ordinary loop is insufficient. A linear
+combination can cancel its loaded currents and recover a PEC loop
+at an entirely different scale.
+
+At every junction pair the least loaded half with each remaining
+half. This ensures that the subspace on any subset of panels with
+|ζ| ≤ w has a basis of arcs supported entirely in that subset.
+Assign each arc the larger |ζ| of its incident panels. Add arcs in
+order of nondecreasing weight while rejecting cycles, as in
+Kruskal's minimum spanning forest. For equal weights a breadth-first
+tree also suffices. An omitted arc of weight w has a return path of
+weight at most w on every segment. Thus the cycles generated through
+weight w span all flux loops on those panels. The w = 0 group spans
+all PEC loops with **exact** zeros on the dissipative panels.
+Multiply each loop by (1 + w/δ)⁻¹ᐟ², using that same column for the
+incident field, reaction and physical current. Keep the tree
+coordinates scaled by δ.
+
+The [fixed-panel comparison](results/SHEET_LIMIT.md) includes
+a fully resistive sphere, a half-PEC sphere and a drum with a
+resistive fin. At k₀a = 2e−10 on the fin the weighted tree alone
+left 31 cycles with load. Choosing the least loaded junction half
+reduced this to 16, equal to the rank of the restricted current
+space. The reciprocal condition estimate rose from 4.81e−18
+to 0.000118. Across the three bodies and all sizes this combination
+agreed to 5.931e−13 of peak amplitude with the dense singular-value
+control on the same panel space. The sphere series still gave up
+to 0.299 dB through the floor and 0.433 dB in weaker returns.
+
+Limit this path to blockwise scalar Z, with Re Z ≥ 0.1 |Z|. The
+factor bounds the magnitude by ten times its dissipative part.
+The experiment does not establish uniform conditioning for an
+almost reactive sheet or for a sheet inside a second medium.
+Power checks on this path compare the Hermitian form Jᴴ Re(B) J
+for the two incident columns with extinction minus scattered
+power. Currents here are normalized by η₀. Report the mismatch
+in spectral norm relative to the larger of the total-power scale
+and the load loss. Retain a warning when it exceeds one percent.
+
 ### Graded and directional surface laws
 
 Let U have two rows, a unit tangent and its cross product with n

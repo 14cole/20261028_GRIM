@@ -1015,8 +1015,12 @@ alone misses. See [these phase examples](results/COHERENCE.md).
 
 Let D be the longest side of the input body's bounding box in the
 working frame and k₀ = 2π divided by free-space wavelength. Below
-k₀D = 0.001, `auto` switches bare conductors and zero-ohm sheets
-in air to the [loop and tree electric equation](results/LONG_WAVE.md).
+k₀D = 0.001, `auto` switches bare conductors and scalar resistive
+sheets in air to the [loop and tree electric equation](results/LONG_WAVE.md).
+Each [sheet load](results/SHEET_LIMIT.md) can be zero, a constant
+or a table. Require R ≥ 0.1 |Z| at each frequency on this path.
+A free sheet may attach to bare metal. An opaque impedance wall
+needs the ordinary equations.
 For 1e−10 ≤ k₀D ≤ 0.5 you can also select
 `"algorithm": "loop_tree"`. It solves the full mesh in memory,
 in double precision. Check the forecast first. The method uses
@@ -1035,7 +1039,9 @@ in the forward wave can spoil the extinction estimate. The code
 keeps the power warning and marks `extinction_uncertain`. Compare
 the dipole prediction with integrated radiation using
 `dipole_check.relative_change`. Small differences test the radiation
-calculation only. Near the upper end of the range, physical higher
+calculation only. For a resistive sheet, `power_check.sheet_loss_m2`
+gives heating from the currents and `relative_sheet_mismatch` compares
+it with optical absorption relative to total power. Near the upper end of the range, physical higher
 moments can make the difference appreciable.
 
 ### Energy balance
@@ -1077,7 +1083,7 @@ compatibility check, use a fresh Python 3.11 or 3.12 environment.
 ~~~text
 python -m pip install numpy==1.26.4 scipy==1.11.4
 python -m fullwave.selftest
-python -m unittest checks.test_blocked checks.test_volume checks.test_spectrum checks.test_grid_symmetry checks.test_grid_data checks.test_projected checks.test_bonds checks.test_subcell checks.test_hybrid checks.test_sheet_cells checks.test_recurrence checks.test_homogeneous checks.test_loop_tree checks.test_grid_waves -v
+python -m unittest checks.test_blocked checks.test_volume checks.test_spectrum checks.test_grid_symmetry checks.test_grid_data checks.test_projected checks.test_bonds checks.test_subcell checks.test_hybrid checks.test_sheet_cells checks.test_recurrence checks.test_homogeneous checks.test_loop_tree checks.test_grid_waves checks.test_resistive_loops -v
 ~~~
 
 To check the main comparison tables without a numerical solve, run

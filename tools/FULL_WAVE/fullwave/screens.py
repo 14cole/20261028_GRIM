@@ -106,6 +106,11 @@ def fluxes(mesh,pairs,sheet,cancel,*,wall=None):
 def loading(mesh,sheet,jump,magnetic,cancel,*,free=None):
     """Two trace loads at a material interface or one free sheet load."""
     value = np.array([z or 0. for z in sheet],complex)[mesh.block]
+    return panel_loading(mesh,value,jump,magnetic,cancel,free=free)
+
+
+def panel_loading(mesh,value,jump,magnetic,cancel,*,free=None):
+    """Assemble the exact local mass term from panel impedances in units of eta0."""
     ids = np.flatnonzero(value!=0.)
     size = jump.shape[1]
     if not len(ids):

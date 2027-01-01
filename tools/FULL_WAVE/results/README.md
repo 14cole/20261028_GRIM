@@ -73,6 +73,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Translating a narrow band through a fixed grid](MOVED.md) — Shifting the same narrow band relative to two volume grids.
 * [A high-contrast sphere after linear convergence](HIGH_CONTRAST.md) — The volume grid against both sphere theory and surface transmission.
 * [Low-frequency surface currents](LONG_WAVE.md) — Charge cancellation and conditioning at small electrical sizes.
+* [Low-frequency pilot with free sheet resistance](SHEET_LIMIT.md) — Comparing loaded cycle bases on sheets and a three-way conductor edge.
 * [Volume polarization iteration](KRYLOV.md) — Volume iteration, memory use and short recurrences.
 * [Volume time forecast](VOLUME_TIME.md) — Forecasting iteration counts before allocating the volume grid.
 * [Stress tests of volume recurrences](RECURRENCE.md) — High contrast and near cancellation in volume iteration.

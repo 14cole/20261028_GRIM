@@ -574,7 +574,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             h = bulk
     from . import loop_tree
     electrical = scene.mesh.size*k
-    stable = loop_tree.select(options,electrical,not region and laws is None and not np.any(values))
+    low_support = (not region and laws is None and not np.any(values[~free]) and
+                   np.all(values[free].real>=.1*abs(values[free])))
+    stable = loop_tree.select(options,electrical,low_support)
     guess = int(3.45*scene.area/h**2)
     if guess>450000:
         raise ValueError(f"About {guess:,} currents would exceed the surface mesh limit. Check units and frequency")
@@ -653,6 +655,13 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         # need not transform into itself under a mirror or rotation.
         sym = Symmetry(np.zeros(3))
         cyclic = False
+        if np.any(values):
+            # A junction flux pairs the first incident half with every
+            # other one. Make that shared half the least loaded. Then no
+            # cancellation on a resistive panel is needed to express a
+            # PEC-only current. Protect meshes reused at other frequencies.
+            order = np.argsort(abs(values[m.block]),kind='stable')
+            m = replace(m,faces=m.faces[order],block=m.block[order],notes=m.notes.copy())
         if requested is not None:
             looks = requested
         angular_grid = None
@@ -660,7 +669,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     def system(sym):
         nonlocal prism
         if stable:
-            return surface_system(m,sym,k,'pec',np.zeros_like(values),0.,options.quality=='fine')
+            kind = 'sheet' if np.any(values[m.block]) else 'pec'
+            return surface_system(m,sym,k,kind,values,0.,options.quality=='fine')
         if options.prism_intervals is not None:
             from .prisms import load_system
             allowance = _memory_budget(options)
@@ -847,8 +857,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if stable:
         algorithm = 'loop_tree'
         mem = loop_tree.storage(n,looks,options.threads)
-        m.notes.append("Dense low-frequency PEC electric equation in a loop and tree basis. "
+        m.notes.append("Dense low-frequency electric equation in a loop and tree basis. "
                        "Used double precision and direct incident columns without symmetry reduction")
+        if operator.sheet is not None:
+            m.notes.append("Sheet loading applied separately with resistance-weighted current loops")
     elif cyclic:
         algorithm = 'dihedral' if lobed else 'cyclic'
     elif requested_factor in ('hierarchical','axial','symmetric') or (requested_factor=='auto' and not disk and
@@ -1021,7 +1033,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 geometry_change=geometry,
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
     if stable:
-        info['loop_tree'] = dict(electrical_size=electrical)
+        info['loop_tree'] = dict(electrical_size=electrical,resistive_sheet=operator.sheet is not None)
     if acute is not None:
         info['acute_wedges'] = acute
     if prism is not None:

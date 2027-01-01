@@ -85,6 +85,8 @@ def report():
         f'at zero load from the PEC reference is {limit:.4g}. The difference',
         f'from the separate radial jump determinant on monostatic returns is {jump:.4g}.',
         'Run `check_series` in this script for the test frequencies and loads.','',
+        'The raw prototype stores the two-by-two reaction matrix in row order',
+        '(VV, VH, HV, HH). Reorder to VV, HH, VH, HV before scoring the sphere.',
         'The first group includes nonzero amplitudes within 40 dB of the peak.',
         'Weak includes all smaller amplitudes down to 1e−12 of peak. The last',
         'column reports absolute leakage at the remaining analytic zeros.','',
@@ -92,7 +94,9 @@ def report():
         '|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     for x in SIZES:
         r = controls['sphere',x]
-        score = compare(field(r),truth(x,RESISTANCE),False)
+        # Stored directly from contract in row-major receive/transmit order.
+        score = compare(field(r)[:,[0,3,1,2]],truth(x,RESISTANCE),False)
+        assert score['all_complex_peak']<.15
         lines.append(f'| {x} | {r["n"]} | {score["pct_1dB"]:.3f} | {score["worst_dB"]:.4g} | '
                      f'{score["weak_worst_dB"]:.4g} | {score["over_3dB"]} | {score["weak_over_3dB"]} | '
                      f'{score["all_complex_peak"]:.4g} | {score["max_leakage_m"]:.4g} |')

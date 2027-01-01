@@ -6433,3 +6433,30 @@ impedance-aware tree construction with and without reordering
 incident halves and compare to a dense SVD that isolates the
 loaded currents. Retain every complex field. No production change
 yet. Continue the main sweep, the folded sheet and Windows tests.
+
+## Stabilize dissipative sheets at small electrical size
+
+The [five-basis pilot](results/SHEET_LIMIT.md) measured a relative
+field change as large as 0.00565 after ordinary loop scaling against
+the SVD control on the same panels. A minimum-weight forest left
+a 0.0009004 change on a drum with a fin. Prioritizing the least
+loaded junction half as well brought the maximum over all cases
+to 5.931e−13. See the report for all CPU, time, memory and error
+columns. In the first draft of the sphere score I compared row-order
+raw matrices with channel-order fields. Reordering VV, VH, HV, HH
+to VV, HH, VH, HV brought the worst error on the 480-current
+control to 0.299 dB above the floor and 0.433 dB below. Added an
+assertion on normalized complex error. The solver already returned
+the correct order.
+
+Use the weighted cycles for scalar sheets in air with R ≥ 0.1 |Z|.
+Keep their local mass separate from the scalar and vector potentials,
+preserve exact cancellation on the PEC subgraph and use the same
+scaling on excitation and reception. Compare heating from both
+current columns with optical absorption on power checks.
+`python -m unittest checks.test_resistive_loops` passed seven
+tests including the three-way contact, a CSV crossing zero and
+a complex passive load. The Windows job on `22b923f` passed
+578 quick, 11 long and 103 compatibility tests. The production
+sphere sweeps in `checks.sheet_charges` are running on Linux.
+Revisit mixed returns and their alerts before final acceptance.

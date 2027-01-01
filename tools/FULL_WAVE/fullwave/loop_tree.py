@@ -11,22 +11,23 @@ from copy import copy
 from time import perf_counter
 
 import numpy as np
-from scipy.sparse import csc_matrix,eye
+from scipy.sparse import csc_matrix,eye,hstack
 
 from .assembly import quadrature
 from .direct import contract,factor_and_solve
 from .topology import check,norm
 
 
-def select(options,electrical,bare):
+def select(options,electrical,supported):
     chosen = options.algorithm=='loop_tree'
     if not chosen and electrical>=1.e-3:
         return False
-    if not bare or options.algorithm not in ('auto','loop_tree'):
-        raise ValueError("Loop and tree stabilization requires bare PEC bodies or zero-ohm "
-                         "sheets in air. The requested unscaled equations are unsafe at very small sizes")
+    if not supported or options.algorithm not in ('auto','loop_tree'):
+        raise ValueError("Use auto or loop_tree for very small sizes. This stabilization handles PEC "
+                         "bodies and scalar resistive sheets in air with R at least 0.1 times |Z|. "
+                         "The unscaled equations are unsafe at these sizes")
     if not 1.e-10<=electrical<=.5:
-        raise ValueError("The stabilized PEC solve covers k times the largest box side from 1e-10 "
+        raise ValueError("The stabilized electric solve covers k times the largest box side from 1e-10 "
                          "through 0.5. Check units or choose the ordinary surface solver at larger sizes")
     if (options.scratch_dir is not None or options.precision=='mixed' or options.chief_points or
             options.frequency_tolerance is not None or options.ring_extrapolate):
@@ -42,7 +43,36 @@ def storage(n,looks,threads):
     return int(140.e6+16*(6*n*n+24*looks*n)+n*(4800+600*threads))
 
 
-def cycles(mapping,cancel=None):
+def forest(count,arcs,weight,cancel):
+    """Kruskal forest. No return path costs more than its omitted arc.
+
+    Zero-weight paths close on the PEC subgraph alone. When adding
+    resistance to a subset of the panels this preserves the complete
+    subspace of loops with exactly zero sheet loss.
+    """
+    keep = np.zeros(len(arcs),bool)
+    parent = list(range(count))
+    size = [1]*count
+    def find(i):
+        while parent[i]!=i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for i,j in enumerate(np.argsort(weight,kind='stable')):
+        if not i%1024:
+            check(cancel)
+        a,b = arcs[j]
+        a,b = find(int(a)),find(int(b))
+        if a!=b:
+            if size[a]>size[b]:
+                a,b = b,a
+            parent[a] = b
+            size[b] += size[a]
+            keep[j] = True
+    return keep
+
+
+def cycles(mapping,cancel=None,*,sheet=None,scale=None):
     """L has exactly zero integrated charge on every triangle.
 
     Use the graph of the face divergences, with one arc per current.
@@ -57,8 +87,16 @@ def cycles(mapping,cancel=None):
             not np.all(div.data[::2]==-div.data[1::2]) or
             not np.all(abs(div.data)==1.)):
         raise ValueError("A loop basis requires an opposite pair of unit fluxes per current")
+    arcs = div.indices.reshape(-1,2)
+    keep = None
+    if sheet is not None:
+        weight = abs(sheet)[arcs].max(axis=1)
+        if np.ptp(weight):
+            keep = forest(count,arcs,weight,cancel)
     links = [[] for _ in range(count)]
-    for j,((a,b),s) in enumerate(zip(div.indices.reshape(-1,2),div.data[::2])):
+    for j,((a,b),s) in enumerate(zip(arcs,div.data[::2])):
+        if keep is not None and not keep[j]:
+            continue
         links[a].append((b,j,s))
         links[b].append((a,j,-s))
     seen = np.zeros(count,bool)
@@ -104,14 +142,25 @@ def cycles(mapping,cancel=None):
                         np.asarray(indptr,np.int32)),shape=(n,len(rest)))
     if (div@loops).nnz:
         raise ValueError("A current loop failed its exact charge test")
+    if sheet is not None:
+        # Kruskal guarantees the maximum is attained on the omitted
+        # arc. Give every entry in the same loop exactly the same scale.
+        factors = 1./np.sqrt(1.+weight[rest]/scale)
+        for i in range(0,len(rest),128):
+            check(cancel)
+            high = min(len(rest),i+128)
+            ptr = loops.indptr[i:high+1]
+            loops.data[ptr[0]:ptr[-1]] *= np.repeat(factors[i:high],np.diff(ptr))
     return loops,np.flatnonzero(tree)
 
 
 def potentials(operator,h,threads,cancel):
     """Two balanced quadratures V+S and V−S with the same radiating kernel."""
-    if operator.both or operator.share or operator.sheet is not None:
-        raise ValueError("Only the unloaded electric operator has this potential split")
+    if operator.both or operator.share:
+        raise ValueError("Only the electric equation has this potential split")
     trial = copy(operator)
+    # Add any local sheet mass separately in the transformed basis.
+    trial.sheet = None
     trial.par = operator.par.copy()
     # par[1:3] is the unchanged wave number. The other parameters
     # below affect only the multipliers of the two electric integrals.
@@ -148,6 +197,41 @@ def transform(v,s,loops,tree,scale,cancel):
         index = np.ix_(ids,tree)
         out[sl,m:] = s[index]+scale**2*v[index]
     return out
+
+
+def add_sheet(z,mass,loops,tree,scale,cancel):
+    """Add U.T B U / scale without a dense change of coordinates."""
+    n = z.shape[0]
+    t = csc_matrix((np.full(len(tree),scale),tree,np.arange(len(tree)+1)),shape=(n,len(tree)))
+    basis = hstack([loops,t],format='csc')
+    for i in range(0,n,128):
+        check(cancel)
+        rows = slice(i,i+128)
+        local = basis.T[rows]@mass
+        z[rows] += (local@basis).toarray()/scale
+
+
+def physical(loops,tree,scale,x):
+    n = loops.shape[1]
+    original = loops@x[:n]
+    original[tree] += scale*x[n:]
+    return original
+
+
+def sheet_power(mass,current,diagnostic):
+    """Check the full dissipative form for both coherent incident polarizations."""
+    from .power import _matrix
+    loss = current.conj().T@(mass.real@current)
+    optical = diagnostic['absorbed_m2']
+    a,b = optical['diagonal']
+    c = complex(*optical['cross'])
+    absorbed = np.array([[a,c],[c.conjugate(),b]])
+    scale = max(diagnostic['scale_m2'],np.linalg.norm(loss,2))
+    error = float(np.linalg.norm(loss-absorbed,2)/scale)
+    if not np.isfinite(error):
+        raise ValueError("Nonfinite current loss in the sheet power check")
+    diagnostic.update(sheet_loss_m2=_matrix(loss),relative_sheet_mismatch=error)
+    return error
 
 
 def projection(mesh,mapping,k,r,basis,loops,tree,h,cancel):
@@ -210,7 +294,8 @@ def solve(p,r,pol,transmitter,options,stats,probes,cancel):
     t = p.mesh.triangles
     h = float(np.sqrt(norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0])).mean()))
     scale = p.k*h
-    loops,tree = cycles(p.electric,cancel)
+    sheet = p.operator.sheet
+    loops,tree = cycles(p.electric,cancel,sheet=sheet,scale=scale)
     info = p.diagnostics
     info['loop_tree'].update(loops=loops.shape[1],tree=len(tree),
                              cycle_entries=loops.nnz,reference_m=h,scale=scale)
@@ -221,6 +306,13 @@ def solve(p,r,pol,transmitter,options,stats,probes,cancel):
     start = perf_counter()
     z = transform(v,s,loops,tree,scale,cancel)
     del v,s
+    if sheet is not None:
+        from .screens import panel_loading
+        mass = panel_loading(p.mesh,sheet,p.electric,None,cancel)
+        add_sheet(z,mass,loops,tree,scale,cancel)
+        entries = abs(loops.data[loops.indptr[:-1]])
+        info['loop_tree'].update(loaded_loops=int((entries<1.).sum()),
+                                 smallest_multiplier=float(entries.min(initial=1.)))
     stats.record('change_basis',start)
 
     def waves(d,e):
@@ -242,9 +334,7 @@ def solve(p,r,pol,transmitter,options,stats,probes,cancel):
         # Interior probes operate on the original fluxes. Form them
         # independently from the small far-field projection above.
         probes.incident(*inc)
-        n = loops.shape[1]
-        original = loops@x[:n]
-        original[tree] += scale*x[n:]
+        original = physical(loops,tree,scale,x)
         probes.observe(slice(0,len(inc[0])))(eye(len(x),format='csr'),original)
         probes.finish()
         del original
@@ -256,6 +346,11 @@ def solve(p,r,pol,transmitter,options,stats,probes,cancel):
         scattered = evaluate(info['power_plan'],p.k,inc[0][0],inc[1][0],radiate,info,cancel)
         moments = dipoles(p.mesh,p.electric,loops,tree,h,p.k,x[:,:2],scattered)
         info['dipole_check'] = moments
+        if sheet is not None:
+            current = physical(loops,tree,scale,x[:,:2])
+            if sheet_power(mass,current,info['power_check'])>.01:
+                p.alerts.append("Current loss and optical absorption disagree by over 1% of total power. "
+                                "Check numerical precision, rim refinement and the sheet model")
         if info['loop_tree']['electrical_size']<1.e-3:
             info['power_check']['extinction_uncertain'] = True
             p.alerts.append("At very low frequency optical extinction loses significant digits. "
