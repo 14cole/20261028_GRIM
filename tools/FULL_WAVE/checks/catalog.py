@@ -143,6 +143,7 @@ GROUPS = [
     }),
     ('Assembly kernels and processor paths', {
         'INPUT':'Time, storage, stop checks and exact block recovery for CAD inputs',
+        'STATIC_CURL':'Keeping the ordinary surface instructions unchanged when adding the second kernel',
         'PORTABLE':'Baseline CPU execution in emulation and comparison with vector paths',
         'WIDE':'Vectorization across source triangles',
         'DAMPED':'Absorbing media and evanescent factors',

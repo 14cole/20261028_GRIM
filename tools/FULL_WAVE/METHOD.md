@@ -1178,7 +1178,10 @@ For direct samples multiply the displacement vector by
 |x| ≤ 1/4 use terms `(m−1)x^m/m!` from m = 2 through 13.
 This evaluates the loop interaction even when exp(x) rounds to one
 in its real part. The charge and vector potentials retain the full
-Green function in both assemblies. Test both polarization frames
+Green function in both assemblies. A [separate native entry
+point](results/STATIC_CURL.md) preserves the ordinary instruction
+sequence. The tested in-kernel branch made the ordinary PEC trial
+29% slower in median process CPU time. Test both polarization frames
 with the compensated incident and outgoing projections. After
 solving, the response includes the δ removed by dividing both test
 vectors by δ. Transparent references use the same bases, including

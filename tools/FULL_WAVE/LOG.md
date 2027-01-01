@@ -6678,3 +6678,13 @@ and 123 compatibility tests. On Linux the 11 tests in
 `checks.test_standalone` passed with NumPy 1.26.4 and SciPy 1.11.4
 in an isolated package directory. Next compare projected material
 orbits and the complete matrix-product candidates.
+
+## Keep the static-free integrator separate
+
+Repeated the [interleaved panel test](results/STATIC_CURL.md)
+after installing the specialized binary. Ordinary matrix entries
+were bit-identical in both designs. The separate-build median
+CPU ratios were 0.979 for PEC and 0.999 for the loaded body.
+The single-branch PEC ratio was 1.290. Verified the full catalog.
+The first 6 GHz loaded comparison is complete. Continue with
+repeat factors and the weak-volume cross-check.

@@ -140,6 +140,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 ## Assembly kernels and processor paths
 
 * [Loading finely tessellated CAD surfaces](INPUT.md) — Time, storage, stop checks and exact block recovery for CAD inputs.
+* [Separating the dynamic curl from ordinary assembly](STATIC_CURL.md) — Keeping the ordinary surface instructions unchanged when adding the second kernel.
 * [x64 instruction set checks](PORTABLE.md) — Baseline CPU execution in emulation and comparison with vector paths.
 * [Source-panel SIMD](WIDE.md) — Vectorization across source triangles.
 * [Parallel evaluation of damped waves](DAMPED.md) — Absorbing media and evanescent factors.
