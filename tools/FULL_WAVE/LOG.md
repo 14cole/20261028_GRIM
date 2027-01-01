@@ -3743,3 +3743,20 @@ temporary directory. The production runs will use separate records.
 During the work file review, found a priority problem. Optional cached
 illumination can fill space needed later by completed subfactors.
 Test forced displacement with the file full before the next large run.
+
+## Prioritize the actual factors over the illumination cache
+
+[Windows f67f044](https://github.com/14cole/20261028_GRIM/actions/runs/53079945607)
+passed. Reproduced a refusal with `checks.test_pressure`. Two
+completed arrays had to move to a full file even though the
+entire file held replaceable incident panels. Now drop the last
+cached panels as needed, only if the requested block can fit.
+Keep the original illuminated columns alive if in use. Recompute
+on a subsequent miss and report eviction counts and the peak
+bytes in the cache. Clean up even if interrupted between releases.
+
+Ran `python -m unittest checks.test_pressure checks.test_disk checks.test_reciprocal_leaf -q`
+then the targeted tests again with cancellation. File capacity,
+bitwise regenerated fields, and ineligible oversized factors
+were checked. Next review the remaining 4 GHz fine comparison,
+then the circular contour sweeps and scratch experiments.

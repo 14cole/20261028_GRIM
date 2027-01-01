@@ -627,7 +627,11 @@ If the sweep uses several sectors and angle batches, the solver can reuse
 the incident and receive projections from disk. By default this uses only
 space left in the scratch budget after assembly. Set `cache_waves` to
 `true` to include an allowance for all these projections in the plan,
-or `false` to recompute them. The hard cap still applies.
+or `false` to recompute them. The hard cap still applies. If a factor
+needs the space, the solver discards cached panels and regenerates
+them on demand. `hierarchy.wave_cache.bytes` is the peak volume held
+by this cache. Look for `evictions` and `evicted_bytes` when the
+cache has given space back to the factors.
 
 ### Reciprocal surface problems
 

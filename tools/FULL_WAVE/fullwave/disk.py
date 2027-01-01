@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from bisect import bisect_left
 import tempfile
+import weakref
 import numpy as np
 
 from .blocked import blas
@@ -381,6 +382,7 @@ class Spool:
         self.pack_raw = self.pack_size = 0
         self.triangle_raw = self.triangle_size = 0
         self.pack_error = 0.
+        self.waves = None
 
     @property
     def room(self):
@@ -444,7 +446,13 @@ class WaveStore:
     """
     def __init__(self,spool,source,stats):
         self.spool,self.source,self.stats = spool,source,stats
+        if spool.waves is not None:
+            raise ValueError("Only one wave cache can use a given work file")
+        # The solver owns the cache. Avoid retaining the excitation closure
+        # through the spool after cancellation or a failed factorization.
+        spool.waves = weakref.proxy(self)
         self.index = {}
+        self.live = 0
         stats.wave_cache = dict(bytes=0,hits=0,computed=0)
 
     def __call__(self,sl):
@@ -465,16 +473,36 @@ class WaveStore:
         if size<=self.spool.room:
             start = perf_counter()
             self.index[key] = self.spool.put(b),self.spool.put(None if b is w else w)
-            report['bytes'] += size
+            self.live += size
+            report['bytes'] = max(report['bytes'],self.live)
             self.stats.record('wave_write',start)
         return b,w
 
+    def _drop(self):
+        _,(p,q) = self.index.popitem()
+        size = p.nbytes
+        p.release()
+        if q is not None:
+            size += q.nbytes
+            q.release()
+        self.live -= size
+        return size
+
+    def make_room(self,needed):
+        """Discard replaceable waves only when the requested block can fit."""
+        if self.live+self.spool.room<needed:
+            return
+        report = self.stats.wave_cache
+        while self.spool.room<needed:
+            check(self.spool.cancel)
+            freed = self._drop()
+            report['evictions'] = report.get('evictions',0)+1
+            report['evicted_bytes'] = report.get('evicted_bytes',0)+freed
+
     def release(self):
-        for p,q in self.index.values():
-            p.release()
-            if q is not None:
-                q.release()
-        self.index.clear()
+        while self.index:
+            self._drop()
+        self.spool.waves = None
 
 
 class FactorStore:
@@ -528,7 +556,11 @@ class FactorStore:
             corner = bool(self.waiting)
             obj,key = self.waiting.popitem(last=False)[1] if corner else self.pending.popleft()
             a = getattr(obj,key)
-            if a.nbytes>self.spool.room or a.nbytes>limit:
+            if a.nbytes>limit:
+                continue
+            if a.nbytes>self.spool.room and self.spool.waves is not None:
+                self.spool.waves.make_room(a.nbytes)
+            if a.nbytes>self.spool.room:
                 continue
             p = self.spool.put(a)
             setattr(obj,key,p)
