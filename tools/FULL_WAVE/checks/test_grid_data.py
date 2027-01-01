@@ -54,8 +54,21 @@ class GridData(TestCase):
         plain = solve(**dict(self.args,plan=True,materials={'m':dict(eps=1.45)}))
         for d,other,actual in zip(plan,plain,r.diagnostics):
             self.assertGreater(d['material_grid_bytes'],0)
-            self.assertEqual(d['estimated_bytes']-other['estimated_bytes'],d['material_grid_bytes'])
+            # A file-backed law reuses the clipped domain only. A constant
+            # may also retain every effective electric and magnetic tensor.
+            reuse,constant = d['volume_reuse'],other['volume_reuse']
+            self.assertEqual(reuse['mode'],'geometry')
+            self.assertEqual(constant['mode'],'contrast')
+            self.assertGreater(constant['reserved_bytes'],reuse['reserved_bytes'])
+            self.assertEqual(d['estimated_bytes']-reuse['reserved_bytes'],
+                             other['estimated_bytes']-constant['reserved_bytes']+d['material_grid_bytes'])
             self.assertEqual(d['material_grid_bytes'],actual['material_grid_bytes'])
+            self.assertEqual(d['estimated_bytes'],actual['estimated_bytes'])
+        with patch('fullwave.volume_reuse.MAX_BYTES',0):
+            uncached = solve(**self.args,plan=True)
+            basic = solve(**dict(self.args,plan=True,materials={'m':dict(eps=1.45)}))
+            for d,other in zip(uncached,basic):
+                self.assertEqual(d['estimated_bytes']-other['estimated_bytes'],d['material_grid_bytes'])
         q = solve(**dict(self.args,materials={'m':dict(eps=float(np.float32(1.45)))}))
         np.testing.assert_allclose(r.field,q.field,atol=1.e-13)
 

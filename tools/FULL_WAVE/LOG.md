@@ -6981,3 +6981,17 @@ main and weak errors against independent controls remained
 0.96097 dB and 1.48 dB. The prediction currently skips angular
 sampling. Next test long monostatic cuts at dozens of frequencies
 and measure the consequences of reusing only repeated columns.
+
+## Check the two grid reservations independently
+
+Windows runs 53169670995 and 53170283127 both passed the
+long suite and found the same quick-suite assertion. The
+property file test assumed the same reuse storage as a
+constant medium. It now accounts separately for geometry
+and full susceptibility storage, compares the plan with the
+run and repeats the original byte equality with no reuse.
+All 27 local file, cache and prediction checks passed.
+Rerun the full Windows suite. The third external comparator
+run has reached 4 GHz. No changes to its full_wave.py or
+native binaries from 852b41e through 966524b on its branch.
+Keep testing under the pinned main MeshShape definition.
