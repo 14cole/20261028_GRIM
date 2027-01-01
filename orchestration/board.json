@@ -4169,6 +4169,18 @@
       "base": "4b2e81a60cf80b59177b2243c3d99b9fc0110740",
       "merge": "7ddeb487e8779178d87efbc969203eee0d201e4a",
       "merged_on": "2027-01-01"
+    },
+    {
+      "id": "UPD-281",
+      "area": "PO Solver",
+      "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
+      "title": "PO Solver: \"Solve the round body with GHOST\" leaves out false creases on the round skin",
+      "branch": "claude/dazzling-clarke-601v96",
+      "sha": "9d50044c731c3a1058b7b705362b9ccfa91df23e",
+      "state": "In review",
+      "next": "Checks",
+      "comment": 8290496939,
+      "base": "7ddeb487e8779178d87efbc969203eee0d201e4a"
     }
   ],
   "waiting": [],
@@ -4881,7 +4893,8 @@
     8272055750,
     8284980790,
     8287863816,
-    8289191152
+    8289191152,
+    8290496939
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
