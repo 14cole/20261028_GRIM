@@ -134,12 +134,13 @@ def sweep_bytes(shape, refined):
     change. Folding needs copies of the look frames, permutations and
     output panels. A two-grid comparison additionally holds both field
     slices and the masks, changes and magnitudes from compare_samples().
+    Include sorted angular ranges, circular windows and local changes.
     Allow for per-frequency diagnostics even for a very small angular cut.
     """
     az, el, frequencies, channels = shape
     looks = az * el
     stored = looks * frequencies * channels * (36 if refined else 16)
-    directions = looks * (896 if refined else 512)
+    directions = looks * (1280 if refined else 512)
     records = frequencies * (65536 if refined else 32768)
     return stored + directions + records
 

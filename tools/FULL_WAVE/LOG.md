@@ -4962,3 +4962,21 @@ within 1 dB. No new matrix work. See results/WARNINGS.md. The
 supplement can help weak looks with evenly sampled neighbors.
 Do not let it suppress any warning or certify a result. Next make
 these extra flags available during verification and in the CSV.
+
+## Include the calibrated extra warnings in verified surface results
+
+The original angle array determines the window in `check_angular`,
+including for fixed-transmitter cuts. Keep phase and magnitude tests
+and the output field. Report the additional count separately. Review
+writes point_flag, angular_extra and local_change_m on supported
+grids. Budget the sorting and window arrays before solving. The
+point and angular flags agreed on all saved calibration and aircraft
+rows using `python -m checks.reliability_report` and
+`python -m checks.uncertainty_report angular`. No scores changed.
+`python -m unittest checks.test_uncertainty checks.test_review checks.test_audit checks.test_preflight`
+passed 23 tests including CSV reconstruction, irregular angles, seam,
+fixed source and volume regression cases. Catalog and bundle pass.
+Windows 53107746612 passed quick, long, archive and reproducible build
+for aa81045. Next finish spectral inverse and shared residual trials,
+then repeat the warning comparisons with the packed resin result and
+the reserved controls.

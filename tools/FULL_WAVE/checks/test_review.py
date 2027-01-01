@@ -140,6 +140,49 @@ class Coherence(unittest.TestCase):
             np.testing.assert_allclose(r.change_db[:,:,i],compare_samples(fine[:,:,i],earlier[:,:,i]).db,
                                        atol=1.e-5,rtol=2.e-6)
 
+    def test_local_change_archive(self):
+        axes = [np.array(x) for x in ([0.,359.,180.],[0.],[.7])]
+        fine = np.zeros((3,1,1,4),complex)
+        fine[:,0,0,:2] = [[.005,.005],[1.,1.],[.005,.005]]
+        coarse = fine.copy()
+        coarse[1,0,0,0] += .004j
+        coarse[2,0,0,1] /= 2.
+        info = dict(ghz=.7,alerts=[])
+        db = compare(fine,coarse,info,axes=axes[:2],electrical_radius=10.)
+        d = info['check_angular']
+        self.assertEqual((d['extra_count'],d['point_count'],d['extra_weak_count']),(1,1,1))
+        self.assertEqual(d['largest']['channel'],'VV')
+        self.assertEqual(d['largest']['azimuth_deg'],0.)
+        self.assertTrue(any('nearby angles' in s for s in info['alerts']))
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/'uneven.grim'
+            audit = path.with_suffix('.csv')
+            Result(*axes,fine,[info],change_db=db,change_field=fine-coarse).save(path)
+            out = review(path,csv_path=audit)
+            row, = out['frequencies']
+            self.assertEqual(row['check_angular']['extra_count'],1)
+            with audit.open(encoding='utf8') as source:
+                data = list(csv.DictReader(source))
+            self.assertEqual([i for i,r in enumerate(data) if r['angular_extra']=='1'],[0])
+            self.assertEqual([i for i,r in enumerate(data) if r['point_flag']=='1'],[9])
+            self.assertAlmostEqual(float(data[0]['local_change_m']),.004)
+            review(path,path,csv_path=audit)
+            with audit.open(encoding='utf8') as source:
+                self.assertTrue(all(r['local_change_m']=='' for r in csv.DictReader(source)))
+
+    def test_angular_length_scale(self):
+        t = box([-.1]*3,[.1]*3)
+        from fullwave.materials import C0
+        for tx in [None,(35.,-8.)]:
+            out = solve(t,[.5],[0.,2.,180.],transmitter=tx,progress=None,
+                        options=dict(minimum=120,verify=True))
+            result, = out.diagnostics
+            d = result['check_angular']
+            expected = np.sqrt(3.)*.1*np.pi*1.e9/C0
+            self.assertAlmostEqual(d['electrical_radius'],expected)
+            self.assertEqual(d['monostatic'],tx is None)
+            self.assertAlmostEqual(d['window_deg'],np.degrees((.5 if tx is None else 1.)/(1+expected)))
+
     def test_volume(self):
         kw = dict(mesh=box([-.1]*3,[.1]*3),frequencies=[.4],azimuths=[45.,90.],
                   blocks={'*':dict(minus='a',plus='air')},materials={'a':dict(eps=1.4)},progress=None)

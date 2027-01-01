@@ -1371,6 +1371,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     if enabled and not plan and opts.frequency_tolerance is not None:
         from .frequency import schedule
         order = schedule(freq,data,diagnostics,world,r,tx_frame,opts.frequency_tolerance,cancel,progress,policy)
+    if not plan and (opts.verify or opts.strict):
+        radius = .5*float(np.linalg.norm(np.ptp(world.reshape(-1,3),axis=0)))
     del world
     if local is not None:
         distance = (r+(r if tx_frame is None else tx_frame[0]))@local.origin
@@ -1481,7 +1483,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         if len(fields)==2:
             info['coarser'] = records[0]
             delta = _compare(fields[-1],fields[0],info,out=difference[:,:,i],
-                             axes=(az,el),progress=progress)
+                             axes=(az,el),progress=progress,electrical_radius=k*radius,
+                             monostatic=transmitter is None,cancel=cancel)
             changes[:,:,i] = delta.reshape(len(az),len(el),4)
         else:
             info['notes'].append("Single discretization. Accuracy against truth is unverified")

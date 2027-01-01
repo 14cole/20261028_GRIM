@@ -2132,6 +2132,16 @@ size of the local mesh change could move the fine return down by
 from the target edge including an allowance for rotation of the
 polarization vectors. It does not model the actual surface error.
 
+In `fullwave/neighbors.py` sort the possibly irregular angles and
+extend azimuth by shifted copies. For each range of w samples use
+two windows of size 2^floor(log₂ w), one at each end. Maxima from
+successive doublings give an exact range maximum, including for
+duplicates. Work is O(L log L) for L directions with O(L) memory.
+The solver uses the original coordinate axes for this comparison.
+The grid review recovers these masks from the saved fine field and
+complex mesh change. Inspect the absolute change in a mathematical
+null even when neither field clears the visibility threshold.
+
 The [aircraft replay](results/WARNINGS.md) shows the limitation.
 Both grids share the same source tessellation. Even after testing
 nearby samples, the resin aircraft at 7 GHz showed a 31.1059 dB

@@ -147,7 +147,43 @@ def _locations(sample,f,other,diff,visible,extra,axes,info,progress):
                      f"changed {signed:+.5g} dB{rotation} (complex difference {delta:.4g} m)")
 
 
-def compare(f,other,info,*,out=None,axes=None,progress=None):
+def angular_change(sample,f,axes,electrical_radius,monostatic,cancel=None):
+    """Return point flags, additional flags and the local change in meters."""
+    from .neighbors import nearby
+    active = sample.stronger>=1.e-4*sample.peak
+    large = abs(sample.db)>np.where(sample.main,1.,3.)
+    point = active & (large | (sample.relative>np.where(sample.main,MAIN,WEAK)))
+    bound = nearby(abs(sample.delta),*axes,electrical_radius,monostatic,cancel)
+    extra = active & ~point & (bound>WEAK*abs(f))
+    return point,extra,bound
+
+
+def _nearby(sample,f,axes,info,electrical_radius,monostatic,cancel):
+    from .neighbors import window
+    point,extra,change = angular_change(sample,f,axes,electrical_radius,monostatic,cancel)
+    count = int(extra.sum())
+    d = info['check_angular'] = dict(electrical_radius=float(electrical_radius),
+        monostatic=bool(monostatic),window_deg=window(electrical_radius,monostatic),
+        point_count=int(point.sum()),extra_count=count,
+        extra_weak_count=int((~sample.main & extra).sum()))
+    if count:
+        # A nonzero coarse field at a fine zero would already have a
+        # point flag. Report the additional return most exposed to change.
+        ratio = np.divide(change,abs(f),out=np.zeros_like(change),where=extra)
+        pos = int(ratio.argmax())
+        i,ch = divmod(pos,4)
+        az,el = axes
+        a,b = divmod(i,len(el))
+        d['largest'] = dict(azimuth_deg=float(az[a]),elevation_deg=float(el[b]),
+                            channel=('VV','HH','VH','HV')[ch],
+                            local_change_m=float(change.flat[pos]),fine_m=float(abs(f.flat[pos])))
+        who = 'sample is' if count==1 else 'samples are'
+        info['alerts'].append(f"{count} additional {who} sensitive to mesh changes at nearby "
+                              "angles. Check these small returns against an independent control")
+
+
+def compare(f,other,info,*,out=None,axes=None,progress=None,electrical_radius=None,
+            monostatic=True,cancel=None):
     """Report signed fine-minus-coarse changes. Keep even the weakest returns."""
     sample = compare_samples(f,other)
     peak,change,mask = sample.peak,sample.db,sample.main
@@ -164,6 +200,8 @@ def compare(f,other,info,*,out=None,axes=None,progress=None):
     extra = (complex_main & ~uncertain) | (visible & complex_weak & ~weak)
     if axes is not None:
         _locations(sample,f,other,diff,visible,extra,axes,info,progress)
+        if electrical_radius is not None:
+            _nearby(sample,f,axes,info,electrical_radius,monostatic,cancel)
 
     def examples(flag):
         # Full changes live in the archive. Avoid a large JSON copy.

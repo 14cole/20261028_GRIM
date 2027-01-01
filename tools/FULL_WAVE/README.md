@@ -692,6 +692,21 @@ in Python. The archive keeps `full_wave_change_complex` in meters and
 The review command undoes that extrapolation to recover the direct
 grids to roundoff. It holds both fields in RAM.
 
+On a verified surface run, `point_flag` marks a magnitude or complex
+change that exceeds the local threshold at a visible return. A return
+is visible here if either grid reaches −80 dB of the fine peak.
+`local_change_m` is the largest absolute change at this angle or
+nearby on either angular cut, in the same channel. `angular_extra`
+marks a visible return that passed the point test and might change by
+more than 3 dB under a perturbation of that size. Check both columns.
+The `check_angular` diagnostic includes `window_deg`, counts and
+the most sensitive additional sample. This warning cannot bound the
+error. See the [calibration](results/CALIBRATION.md) and
+[missed aircraft errors](results/WARNINGS.md). Those three columns
+stay blank for older archives, direct external comparisons and volume
+grids without this screen. The separate `complex_flag` column applies
+the complex threshold even below −80 dB.
+
 Use `python -m fullwave.review test.grim --reference control.grim --csv errors.csv`
 to compare **stored** results, even without verification. The sign
 is test minus control. Both files must have matching FULL_WAVE phase,

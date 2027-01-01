@@ -14,7 +14,7 @@ from zipfile import BadZipFile
 import numpy as np
 
 from .files import direct_fields
-from .refinement import compare_samples,phase,MAIN,WEAK
+from .refinement import angular_change,compare_samples,phase,MAIN,WEAK
 
 
 @dataclass
@@ -85,14 +85,15 @@ def align(grid,other):
     return other.field[np.ix_(*order)]
 
 
-def evaluate(axes,test,other,*,reference=False,writer=None):
+def evaluate(axes,test,other,*,reference=False,writer=None,diagnostics=None):
     """Fields are ordered as fine, coarse or as prediction, external control."""
     az,el,ghz,pol = axes
     if writer is not None:
         first,second = ('test','control') if reference else ('fine','coarse')
         writer.writerow(['GHz','azimuth_deg','elevation_deg','channel','band',
             first+'_real_m',first+'_imag_m',second+'_real_m',second+'_imag_m',
-            'signed_dB','phase_deg','absolute_error_m','relative_to_larger','complex_flag'])
+            'signed_dB','phase_deg','absolute_error_m','relative_to_larger','complex_flag',
+            'point_flag','angular_extra','local_change_m'])
     result = []
     for n,g in enumerate(ghz):
         f,y = test[:,:,n],other[:,:,n]
@@ -100,6 +101,11 @@ def evaluate(axes,test,other,*,reference=False,writer=None):
         angle = phase(f,y,s.peak)
         absolute = abs(s.delta)
         flags = s.relative>np.where(s.main,MAIN,WEAK)
+        nearby = None
+        if diagnostics and not reference:
+            d = diagnostics[n].get('check_angular')
+            if d is not None:
+                nearby = angular_change(s,f,(az,el),d['electrical_radius'],d['monostatic'])
         def at(pos):
             i,j,k = pos
             return dict(azimuth_deg=float(az[i]),elevation_deg=float(el[j]),channel=str(pol[k]),
@@ -119,13 +125,19 @@ def evaluate(axes,test,other,*,reference=False,writer=None):
         result.append(dict(GHz=float(g),peak_m=float(abs(y if reference else f).max()),
                            worst_absolute_error_m=float(absolute.max()),through_floor=band(s.main),
                            weak=band(~s.main)))
+        if nearby is not None:
+            point,extra,change = nearby
+            result[-1]['check_angular'] = dict(point_count=int(point.sum()),extra_count=int(extra.sum()),
+                                                window_deg=d['window_deg'])
         if writer is not None:
             for i,j,k in np.ndindex(f.shape):
                 a,b = f[i,j,k],y[i,j,k]
                 ang = angle[i,j,k]
                 writer.writerow([g,az[i],el[j],pol[k],'main' if s.main[i,j,k] else 'weak',
                     a.real,a.imag,b.real,b.imag,s.db[i,j,k],ang if np.isfinite(ang) else '',
-                    absolute[i,j,k],s.relative[i,j,k],int(flags[i,j,k])])
+                    absolute[i,j,k],s.relative[i,j,k],int(flags[i,j,k])] +
+                    (['','',''] if nearby is None else
+                     [int(point[i,j,k]),int(extra[i,j,k]),change[i,j,k]]))
     return result
 
 
@@ -144,7 +156,8 @@ def review(path,reference=None,csv_path=None):
         return [dict(GHz=d.get('ghz'),alerts=d['alerts']) for d in records if d.get('alerts')]
     out = dict(comparison=desc,alerts=alerts(grid.diagnostics),control_alerts=alerts(control))
     if csv_path is None:
-        out['frequencies'] = evaluate(grid.axes,test,other,reference=reference is not None)
+        out['frequencies'] = evaluate(grid.axes,test,other,reference=reference is not None,
+                                      diagnostics=grid.diagnostics)
         return out
     csv_path = Path(csv_path)
     if csv_path.suffix.lower()!='.csv' or any(csv_path.resolve()==Path(p).resolve()
@@ -156,7 +169,7 @@ def review(path,reference=None,csv_path=None):
                                 delete=False,suffix='.tmp') as stream:
             tmp = Path(stream.name)
             out['frequencies'] = evaluate(grid.axes,test,other,reference=reference is not None,
-                                          writer=csv.writer(stream,lineterminator='\n'))
+                                          writer=csv.writer(stream,lineterminator='\n'),diagnostics=grid.diagnostics)
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(tmp,csv_path)

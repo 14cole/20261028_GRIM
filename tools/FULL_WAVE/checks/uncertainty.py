@@ -1,7 +1,7 @@
 """Candidate sensitivity rules. Never read the reference to form a mask."""
 import numpy as np
 
-from fullwave.refinement import compare_samples,MAIN,WEAK
+from fullwave.refinement import compare_samples,angular_change,MAIN,WEAK
 from .angular_max import nearby
 
 
@@ -15,6 +15,10 @@ def rules(fine,coarse,az,el,kR,mesh,*,monostatic=True):
     yield 'point',base
     r = mesh['edge_ratio']
     angular = nearby(change,az,el,kR,monostatic)
+    point,extra,local = angular_change(s,fine,(az,el),kR,monostatic)
+    np.testing.assert_array_equal(point,base)
+    np.testing.assert_array_equal(angular,local)
+    np.testing.assert_array_equal(base | (active & (angular>WEAK*abs(fine))),point | extra)
     def forecast(p):
         # An unchanged or inverted scale is already a global alert.
         return r**p/(1.-r**p) if 0.<r<1.-1.e-12 else 0.
