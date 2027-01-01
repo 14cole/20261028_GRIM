@@ -94,6 +94,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Testing compressed child solves on complete sweeps](INVERSE.md) — Bounded low-rank child solves against direct sweeps and a full-row check.
 * [Strip boundaries and diagonal thresholds on complete problems](CUTS.md) — Diagonal thresholds and nonuniform partitions through all sectors.
 * [When to merge the row strips](EARLY.md) — Disk savings and extra work from merging before factorization.
+* [Throughput of the 24-bit scratch format](CODEC.md) — AVX2 scratch conversion, byte identity and old-CPU emulation.
 * [Precision of temporary matrix storage](PACKING.md) — Reduced-precision scratch files and lifted field differences.
 * [Packed block LDL transpose](LEAVES.md) — Local symmetric factors with a stability check and LU fallback.
 * [Bounds on live factor storage](FACTORS.md) — Moving arrays between scratch and RAM in a factor tree.

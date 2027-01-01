@@ -103,6 +103,7 @@ GROUPS = [
         'INVERSE':'Bounded low-rank child solves against direct sweeps and a full-row check',
         'CUTS':'Diagonal thresholds and nonuniform partitions through all sectors',
         'EARLY':'Disk savings and extra work from merging before factorization',
+        'CODEC':'AVX2 scratch conversion, byte identity and old-CPU emulation',
         'PACKING':'Reduced-precision scratch files and lifted field differences',
         'LEAVES':'Local symmetric factors with a stability check and LU fallback',
         'FACTORS':'Moving arrays between scratch and RAM in a factor tree',

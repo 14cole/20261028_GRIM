@@ -8,6 +8,12 @@ from .quantize import rounded
 
 
 class TestPack(TestCase):
+    def test_abi_alignment_rounding_and_corruption(self):
+        from .codec_portable import dll,run
+        result = run(dll())
+        self.assertGreater(result['samples'],32000)
+        self.assertLessEqual(result['worst'],4.1e-7)
+
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

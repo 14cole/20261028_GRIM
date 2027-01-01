@@ -1796,6 +1796,15 @@ nonfinite input. This is a local check. Matrix conditioning,
 recompression, multiple writes and cancellation in the observed field
 can amplify the errors. The comparison omits all other sectors.
 
+The optional [AVX2 conversion path](results/CODEC.md) checks
+operating system and processor features at the ordinary kernel
+dispatch. Quantize ties away from zero. Transfer four signed
+components at a time, reading or writing exactly twelve payload
+bytes. Scalar code covers the final partial group and every group
+on baseline x64. The vector path changes summation order for the
+diagnostic norm. Decoded values and packed bytes matched the
+earlier library on the comparison inputs.
+
 ### Row interpolation in the recompression step
 
 Separate two approximations. Axial assembly can skip physical pair

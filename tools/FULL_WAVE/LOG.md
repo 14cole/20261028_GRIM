@@ -3663,3 +3663,22 @@ depend on cache size and load. Keep the CPU times with the wall
 times. The checksums cover both the packed bytes and decoded arrays.
 Next try vector arithmetic for complete groups, preserving the
 baseline x64 fallback and the 24-bit layout.
+
+## Vector conversion of scratch groups
+
+[CODEC](results/CODEC.md) measures scalar to AVX2 ratios of
+3.114–4.004 for packing and 2.312–2.583 for decoding, using
+median process CPU time. No difference in any stored byte or
+decoded value. Keep the optional processor path. System checks
+use the existing feature dispatcher. The Nehalem and Sandy
+Bridge profiles took the scalar path. Haswell and native took
+the AVX2 path. `python -m checks.codec_report`, both catalog
+commands, `python native/build.py` and nine tests in
+`python -m unittest checks.test_pack checks.test_pack_solver -v`
+passed. The low-priority conversion checks, brief compiler jobs
+and packing tests overlapped the external 4 GHz size trial.
+The 24-bit format is still opt-in. The upcoming grouped and
+corrected runs will measure it in the full solver.
+
+Next process the completed scale trials and budget the largest
+cases with the current preflight.
