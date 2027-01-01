@@ -5340,3 +5340,18 @@ the worst weak return. Preserve the miss in the public support
 table. Next finish the whole-solve CPU comparison and test the
 cached selections, sector projection and electric/magnetic pairing
 in the same process against the original path.
+
+## Partly matching edges in shuffled solids
+
+`OPENBLAS_NUM_THREADS=1 nice -n 19 python -m checks.nonmatching`
+at `faae627`. Compute volume by summing occupied Cartesian cells,
+area by boundary jumps and winding in every cell. Store the raw
+228-case test in `results/nonmatching_raw.jsonl`. Valid cases
+with named blocks or in input runs all passed. Shuffled
+anonymous triangles lost 44 valid assemblies out of 56.
+All 60 invalid inputs were refused. Across accepted cases
+max relative area or volume error or absolute occupancy error
+was 2.583e−12 or less. Linux EPYC 9V74, shared four-core quota,
+one worker, 11.3391 s total and 64.15 MiB. Next attempt to
+recover each solid from the unambiguous edge adjacency alone
+and recheck each closed component and the resultant union.
