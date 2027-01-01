@@ -6337,3 +6337,23 @@ separate CPU and wall time and check saved phasors on the same
 mesh with `python -m checks.blas_report`. Keep these full runs
 separate from the large coordinate trials. Windows testing of
 `c67cba0` is running. Next score the Bempp controls.
+
+## Compare with an external three-dimensional assembly
+
+`python -m checks.bem_report --collect` recovered 20 Bempp-cl
+solutions and 30 FULL_WAVE pairs of cuts on the same inputs.
+The [standalone report](results/BEMPP.md) includes CPU, RAM,
+timing, residual and error. For a skew brick of dielectric and
+magnetic material the 2,304-current high-rule result differed
+by at most 0.004742 dB in band and 0.012584 dB below from the
+same Bempp mesh. On the 544-current folded sheet the largest
+bistatic difference was 0.0000652 dB. On separate grids the
+fine solve with 5,591 currents missed HH at (112°, 23°) by
+3.2144 dB, with no warning. The external mesh sequence itself
+moved by up to 4.2412 dB. Verify edge convergence before using
+that one sample as a reference. No third-party sources enter
+the bundle. The optional external library is MIT-licensed.
+
+Next compare graded and ungraded rims with separate assemblies.
+The production sweep trials with alternate panel partitions and
+Gram coordinates are running independently.

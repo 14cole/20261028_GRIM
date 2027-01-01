@@ -674,6 +674,28 @@ geometry. For the separated strips 256 wavelengths long, depth 5 used
 interactions deserves further study. Retain direct hierarchical
 factors for the connected sweeps.
 
+### Separate three-dimensional assembly
+
+[Comparisons with Bempp-cl](results/BEMPP.md) check the Green
+function convention, tests, normalization and quadrature on a skew
+brick and a folded sheet. Use the same flat triangles for the external
+RWGs and the high and normal integration rules, then let the public
+solver remesh the original geometry. The external program computes
+the outgoing electric field a second way using far-field operators at
+the fixed transmitter. Both systems still share the linear basis and
+the formulation of local impedance terms. Their agreement on a
+polyhedron does not measure faceting or discretization error.
+
+For example, on the folded metal sheet with 544 unknowns at
+1.04 GHz the high rule differed from the degree-six Bempp result
+by at most 0.0000652 dB on the bistatic cut. The two Bempp grids
+differed by as much as 4.2412 dB. Relative to the finer of those,
+the automatic standard and fine solutions missed HH at azimuth 112°,
+elevation 23° by 3.0941 and 3.2144 dB, respectively. Neither run
+warned. The standard solutions on the magnetic dielectric brick
+differed by at most 0.1005 dB in band and 0.21272 dB below it. All
+four channels and complex values for both cuts are retained.
+
 ## Production near-pair control
 
 Use analytic source moments for neighbors. For the source derivative
