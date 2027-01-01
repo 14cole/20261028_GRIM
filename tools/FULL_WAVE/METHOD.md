@@ -1488,6 +1488,35 @@ cannot certify a function outside the sampled set. The
 within 1 dB on an axis-aligned band. The worst complex difference
 from the shifted surface control still reaches 6.089% of peak.
 
+For automatic volume meshing, estimate the material wavenumber
+using k₀ times the largest value of √(‖ε‖₂ ‖μ‖₂) over participating
+media, including air. Within one medium combine the separate maxima
+for each tensor. The spectral norm on a linear segment cannot exceed
+the larger endpoint norm. Evaluate every internal knot and both
+endpoints of the profile clipped to the material extent. Include
+the bulk table values at the requested frequency. A spatial NPZ or
+callable is omitted from this estimate and labeled unresolved.
+Continue to test the actual discretized properties after sampling.
+
+Use at least 12 cells per wavelength in air, and target 12, 24 and
+32 per estimated internal wavelength for survey, standard and fine.
+The existing minimum count across the longest side and mean-thickness
+check still apply. An explicit `volume_cells` overrides the internal
+target. The sampled resolution test can refuse the result below seven
+per internal wavelength. A resolution alert compares the sampled
+wavenumber with the target on an automatic grid.
+
+[The wavelength study](results/ELECTRICAL.md) compares five media on
+the same shape. With the former standard minimum of 16 cells across
+the diameter followed by 26, the dense lossless material at k₀a =
+2.73 gave errors up to 4.8509 dB in band and 11.079 dB below. A
+target of 20 per internal wavelength reduced the maxima to 1.0007
+and 4.4574 dB. At 24 the grids had 41 and 66 cells across. The
+maxima were 0.61651 and 2.9919 dB. Keep the extra resolution despite
+the increase in work. This still depends strongly on extrapolation.
+The finer direct field in the last pair missed by 3.645 dB in band.
+No uniform accuracy guarantee follows from this sizing rule.
+
 Use restarted GMRES with a cellwise inverse of I−χ Aself. Recompute
 the full relative residual and refuse nonconvergence. See
 `fullwave/volume.py` for the contrast, passivity and grid guards. The

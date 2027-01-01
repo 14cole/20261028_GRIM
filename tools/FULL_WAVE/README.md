@@ -657,6 +657,17 @@ You still need enough cells for local field variation, material
 gradients and close interfaces. A perfectly integrated sliver may
 have a poor current approximation.
 
+The automatic volume grid targets 12, 24 or 32 cells per estimated
+internal wavelength at survey, standard or fine quality. See the
+[resolution trials](results/ELECTRICAL.md). The plan uses constant
+tensors, linear profiles and bulk tables. For NPZ data and Python
+functions the plan lists omitted properties in
+`volume_resolution.unresolved`. Check `cells_per_wavelength` in
+the same diagnostic after sampling. If necessary, increase
+`volume_cells` and compare the results. A specified count is a
+minimum across the longest side. It overrides the internal target
+and still observes the minimum for free space.
+
 The volume solver skips empty padding during the Cartesian FFTs and
 applies the electric and magnetic Green tensors in the native library.
 See [performance and field checks](results/FFT.md) for the repeated
@@ -741,7 +752,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `interior_points` | Off-surface consistency checks on closed boundaries. Zero disables them. No finite set can detect every spurious mode. |
 | `power_check` | Optional. Use `lossless` to check energy conservation or `passive` to test for apparent gain with any input polarization. Requires solved currents at each frequency. |
 | `chief_points` | Add interior electric field equations on a closed PEC or impedance skin. Defaults to zero. See the reciprocal surface option below. |
-| `volume_cells`, `volume_extrapolate` | Select a volume grid by count across the longest side and choose whether to extrapolate. The solver can increase the count to resolve the outer wavelength. |
+| `volume_cells`, `volume_extrapolate` | Select a volume grid by count across the longest side and choose whether to extrapolate. Allow at least twelve cells per free-space wavelength. An explicit count overrides automatic material sizing. |
 | `air_reference` | Automatic for pure transmission when every non-air medium has abs(εr − 1) + abs(μr − 1) below 0.1. Choose true to force or false to disable. Requires dense or cyclic double precision, with no conductors, walls or sheets. Disk-backed dense factors are allowed. |
 
 For a large body, try one survey frequency with

@@ -299,6 +299,61 @@ def _depths(mesh,pairs,media):
     return out
 
 
+def _wavelength_index(mesh,pairs,media,depths,ghz,root,cancel):
+    """Conservative local wavenumber scale for known volume properties.
+
+    Restrict the profile to its material's extent. A matrix norm on
+    any linear segment is bounded by its values at the endpoints.
+    Avoid calling user code or decoding an entire NPZ during a plan.
+    """
+    from .spatial import _constant,_gradient
+    index = 1.
+    unknown = []
+    for name in depths:
+        check(cancel)
+        spec = media[name]
+        if 'table' in spec:
+            spec = dict(zip(('eps','mu'),bulk(spec,ghz,root)))
+        norms = []
+        bounds = None
+        for key in ('eps','mu'):
+            law = spec.get(key,1.)
+            if callable(law) or isinstance(law,dict) and 'grid' in law:
+                unknown.append(f"{name}.{key}")
+                norms.append(1.)
+                continue
+            if isinstance(law,dict) and 'axis' in law:
+                if bounds is None:
+                    selected = np.array([name in pair and pair[0]!=pair[1] for pair in pairs])
+                    vertices = mesh.faces[selected[mesh.block]].ravel()
+                    points = mesh.points[vertices]
+                    bounds = np.array([points.min(0),points.max(0)])
+                    del vertices,points
+                x,y = _gradient(law)
+                for a in range(0,len(x),4096):
+                    check(cancel)
+                    subcell.validate(y[a:a+4096],key)
+                axis = 'xyz'.index(law['axis'])
+                lo,hi = np.clip(bounds[:,axis],x[0],x[-1])
+                ends = np.array([lo,hi])
+                j = np.clip(x.searchsorted(ends),1,len(x)-1)
+                w = ((ends-x[j-1])/(x[j]-x[j-1]))[:,None,None]
+                edge = (1-w)*y[j-1]+w*y[j]
+                value = float(np.max(np.linalg.norm(edge,2,axis=(1,2))))
+                for a in range(j[0],j[1],4096):
+                    check(cancel)
+                    v = y[a:min(a+4096,j[1])]
+                    value = max(value,float(np.max(np.linalg.norm(v,2,axis=(1,2)))))
+            else:
+                tensor = subcell.validate(_constant(law)[None],key)
+                value = float(np.linalg.norm(tensor[0],2))
+            norms.append(value)
+        index = max(index,math.sqrt(norms[0])*math.sqrt(norms[1]))
+    if not math.isfinite(index):
+        raise ValueError("The internal wavelength is outside the supported numerical range")
+    return index,unknown
+
+
 def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, progress=None,
             conductor=None,info=None):
     """Left-preconditioned volume-polarization solve for each independent RHS."""
@@ -506,9 +561,16 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
         base = opts.volume_cells if opts.volume_cells is not None else {'survey':10,'standard':16,'fine':24}[opts.quality]
         if type(base) is not int or not 4<=base<=1024:
             raise ValueError("volume_cells must be an integer from 4 through 1024")
-        base = max(base,int(np.ceil(extent.max()*k*12/(2*np.pi))))
-        if opts.volume_cells is None:
-            base = max(base,int(math.ceil(extent.max()/depths[thin])))
+        index_est,unknown = _wavelength_index(mesh,pairs,distinct,depths,ghz,root,cancel)
+        target = {'survey':12,'standard':24,'fine':32}[opts.quality]
+        waves = float(extent.max())*float(k)/(2*math.pi)
+        needed = max(base,12*waves)
+        automatic = opts.volume_cells is None
+        if automatic:
+            needed = max(needed,float(extent.max())/depths[thin],target*index_est*waves)
+        if not math.isfinite(needed) or needed>2**29:
+            raise ValueError("Volume grid needs too many cells. Check units, frequency and thickness")
+        base = math.ceil(needed)
         project_grid = opts.volume_extrapolate
         if project_grid is None:
             project_grid = opts.volume_cells is None and opts.quality!='survey' and not hybrid
@@ -580,6 +642,11 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             info = dict(ghz=float(ghz),method='hybrid' if hybrid else 'volume',cell_m=d,shape=shape,estimated_bytes=mem,
                         estimated_seconds=seconds, budget_bytes=budget, sweep_bytes=sweep, alerts=[], notes=[])
             info.update(fft_shape=embedding,estimated_spectrum_bytes=kernel_bytes)
+            info['volume_resolution'] = dict(automatic=automatic,base_cells=base,
+                index=index_est,unresolved=unknown,requested_ppw=target if automatic else None)
+            if unknown:
+                info['notes'].append("Wavelength planning omits callable and NPZ properties. "
+                                     "Check the sampled resolution after solving")
             if power_plan is not None:
                 info['power_plan'] = power_plan
             if shield is not None:
@@ -646,6 +713,7 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             principal = np.max(np.linalg.norm(chi+np.eye(3),ord=2,axis=(2,3)),axis=0)
             index = np.sqrt(np.prod(principal))
             ppw = 2*np.pi/(k*d*index)
+            info['volume_resolution'].update(sampled_index=float(index),cells_per_wavelength=float(ppw))
             if ppw<7.:
                 raise ValueError(f"Only {ppw:.2f} cells per internal wavelength. Increase volume_cells")
             if loaded:
@@ -655,6 +723,9 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 info['alerts'].append("Mixed cells near material junctions have approximate interface normals")
             if ppw<12:
                 info['alerts'].append("Fewer than twelve cells per internal wavelength")
+            elif automatic and ppw<target*(1.-1.e-10):
+                info['alerts'].append(f"Sampled properties give {ppw:.2f} cells per internal wavelength, "
+                                      f"below the target of {target}. Increase volume_cells")
             if index>2:
                 info['alerts'].append("High-contrast volume model requires a convergence check")
             conductor = None

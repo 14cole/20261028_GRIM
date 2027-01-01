@@ -142,6 +142,7 @@ GROUPS = [
         'ORBITS':'Shared worker dispatch and direct writes to all symmetry sectors',
         'TWINS':'Reusing nonlocal electric current tests with signed magnetic source maps',
         'PROJECTIONS':'Symmetry projection, sparse maps and gathers',
+        'BLAS':'Whole-sweep costs with independent BLAS thread limits',
         'SHARED':'Dispatch through the SciPy BLAS worker pool',
         'POOL':'Cyclic residual and interior products plus mesh floor sensitivity',
         'STRAIGHT':'Recovering straight meridians in oversampled CAD and checking GHOST errors',

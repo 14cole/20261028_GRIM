@@ -6171,3 +6171,22 @@ extrapolation reduced the largest errors on the eight PEC shapes
 to 0.2029 and 0.51247 dB. Keep both physical choices explicit.
 Windows job for `9995bb7` is running. Next review the repeated
 electrical sizing runs and finish the Bempp comparison.
+
+## Size volume cells for the internal wavelength
+
+Windows run 53139347759 at `9995bb7` passed 537 quick, 11 long
+and 72 older-wheel tests, archive checks and the byte comparisons.
+`python -m checks.electrical_report --finer` compares 25 pairs
+of direct grids with exact complex fields. In the dense sphere
+the worst in-band / weak dB differences at the old minimum were
+4.8509 / 11.079. The internal target of 20 gave 1.0007 / 4.4574.
+At 24 the maxima were 0.61651 / 2.9919. All five examples then
+met 1 dB in band. Select 24 for standard and 32 for fine despite
+the extra time and memory. Plan from spectral norms, including
+linear knots within the actual material and frequency tables.
+For callables and NPZ laws, disclose missing inputs and check
+the sampled wavelength. Leave explicit cell counts available.
+The focused Linux volume and input checks passed, including
+eight new wavelength tests. Next score the same automatic policy
+on five reserved materials and test shorter recurrences against
+the measured operator and iteration costs.
