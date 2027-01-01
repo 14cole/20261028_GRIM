@@ -1,0 +1,62 @@
+# Checking the calibrated warning on different bodies
+
+Apply **angular** as chosen by [the round-body experiment](CALIBRATION.md). Use that rule as is. Inputs for the rules are the two computed fields, their direction labels, the electrical radius from the input bounding box and the ratio of area-weighted RMS longest sides. No reference value enters the flags. Use independent controls where available to count errors on the fine mesh. [All errors above 1 dB and all new flags](warning_changes.csv).
+
+This is an offline replay. No change to the predicted fields or to past solver logs. A quiet return lacks a local warning. It can still be subject to a global warning. Repeated angles and opposite directions count individually. An empty quiet set has maximum zero. Main reaches −40 dB from the control peak at the frequency. Weak includes every lower return.
+
+* [PRIME](PRIME_AUDIT.md) uses the published computation for VV and HH. Keep AA and AB separate. The planes appear in earlier audits and were excluded from calibration. Use the intervals with completed solves only.
+
+## PRIME AA
+
+| Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| point | main | 5740 | 5177 | 51 | 313 | 172 | 422 | 25 | 5.7625 | 8.6894 |
+| angular | main | 5740 | 5177 | 51 | 313 | 172 | 422 | 25 | 5.7625 | 8.6894 |
+| point | weak | 36 | 4 | 25 | 29 | 3 | 6 | 5 | 31.1059 | 31.1059 |
+| angular | weak | 36 | 4 | 25 | 30 | 3 | 5 | 4 | 31.1059 | 31.1059 |
+
+## PRIME AB
+
+| Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| point | main | 2148 | 2099 | 2 | 209 | 182 | 22 | 1 | 4.2781 | 4.3133 |
+| angular | main | 2148 | 2099 | 2 | 209 | 182 | 22 | 1 | 4.2781 | 4.3133 |
+| point | weak | 18 | 3 | 3 | 8 | 0 | 7 | 0 | 1.8103 | 22.0154 |
+| angular | weak | 18 | 3 | 3 | 12 | 1 | 4 | 0 | 1.8103 | 22.0154 |
+
+## Case by case
+
+Missed / off counts the quiet subset of all errors above 3 dB. Max quiet is in dB. r denotes the size ratio, fine divided by coarse.
+
+| Case | Rule | kR | r | Flags | Missed / off | Max quiet | Weak flags | Weak missed / off | Weak max quiet |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| IVA-AA-5.12 | point | 17.75 | 0.8072 | 28 | 1/2 | 3.1623 | 3 | 0/2 | 0.0000 |
+| IVA-AA-5.12 | angular | 17.75 | 0.8072 | 28 | 1/2 | 3.1623 | 3 | 0/2 | 0.0000 |
+| IVA-AB-5.12 | point | 17.75 | 0.8184 | 72 | 1/1 | 4.2781 | 3 | 0/1 | 0.0000 |
+| IVA-AB-5.12 | angular | 17.75 | 0.8184 | 72 | 1/1 | 4.2781 | 3 | 0/1 | 0.0000 |
+| IVC-AA-5.12 | point | 17.58 | 0.8201 | 43 | 0/1 | 1.9818 | 1 | 0/1 | 0.0000 |
+| IVC-AA-5.12 | angular | 17.58 | 0.8201 | 43 | 0/1 | 1.9818 | 1 | 0/1 | 0.0000 |
+| IVC-AB-5.12 | point | 17.58 | 0.8227 | 120 | 0/1 | 2.2982 | 1 | 0/1 | 0.0000 |
+| IVC-AB-5.12 | angular | 17.58 | 0.8227 | 120 | 0/1 | 2.2982 | 1 | 0/1 | 0.0000 |
+| IVB-AA-5.12 | point | 17.75 | 0.7753 | 30 | 0/1 | 1.6300 | 13 | 1/9 | 4.6139 |
+| IVB-AA-5.12 | angular | 17.75 | 0.7753 | 30 | 0/1 | 1.6300 | 14 | 0/9 | 0.0000 |
+| IVB-AB-5.12 | point | 17.75 | 0.7540 | 17 | 0/0 | 0.9020 | 4 | 0/1 | 1.8103 |
+| IVB-AB-5.12 | angular | 17.75 | 0.7540 | 17 | 0/0 | 0.9020 | 8 | 0/1 | 1.8103 |
+| IVA-AA-7 | point | 24.27 | 0.8208 | 127 | 1/14 | 5.0968 | 3 | 0/3 | 0.0000 |
+| IVA-AA-7 | angular | 24.27 | 0.8208 | 127 | 1/14 | 5.0968 | 3 | 0/3 | 0.0000 |
+| IVC-AA-7 | point | 24.04 | 0.8452 | 48 | 2/5 | 4.1411 | 2 | 0/2 | 0.0000 |
+| IVC-AA-7 | angular | 24.04 | 0.8452 | 48 | 2/5 | 4.1411 | 2 | 0/2 | 0.0000 |
+| IVB-AA-7 | point | 24.27 | 0.7430 | 2 | 5/6 | 3.9447 | 0 | 2/2 | 31.1059 |
+| IVB-AA-7 | angular | 24.27 | 0.7430 | 2 | 5/6 | 3.9447 | 0 | 2/2 | 31.1059 |
+| IVA-AA-10.25 | point | 35.53 | 0.7109 | 23 | 2/5 | 3.8522 | 4 | 2/4 | 8.3401 |
+| IVA-AA-10.25 | angular | 35.53 | 0.7109 | 23 | 2/5 | 3.8522 | 4 | 2/4 | 8.3401 |
+| IVC-AA-10.24 | point | 35.16 | 0.7338 | 12 | 14/17 | 5.7625 | 3 | 0/2 | 0.8973 |
+| IVC-AA-10.24 | angular | 35.16 | 0.7338 | 12 | 14/17 | 5.7625 | 3 | 0/2 | 0.8973 |
+
+## Reproduce
+
+Obtain the pinned PRIME data as described in [the original audit](PRIME_AUDIT.md). Use the committed fields and diagnostics for each group. The report verifies the rule selection and reproduces every original pointwise mask.
+
+~~~bash
+python -m checks.uncertainty_report angular
+~~~

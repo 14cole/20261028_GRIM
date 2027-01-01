@@ -4948,3 +4948,17 @@ four threads on a shared four-core quota, 11.733 s and 310.9 MiB.
 See results/CALIBRATION.md for the full trials. Next test **only**
 the selected angular supplement versus point flags on the saved
 aircraft comparisons. Leave fields unchanged.
+
+## Replay only that rule on aircraft
+
+`python -m checks.uncertainty_report angular` checks the calibration
+and every old warning mask. At this stage eleven completed pairs,
+excluding the refused IVB AA at 10.25 GHz. The additional angular
+test catches only one of five quiet AA errors over 3 dB below the
+floor. The 31.1059 dB HH difference at 36.5° from the 7 GHz IVB AA
+case is still quiet locally. All 25 quiet AA errors over 3 dB through
+the floor remain quiet. AB gets four more weak flags, including one
+within 1 dB. No new matrix work. See results/WARNINGS.md. The
+supplement can help weak looks with evenly sampled neighbors.
+Do not let it suppress any warning or certify a result. Next make
+these extra flags available during verification and in the CSV.

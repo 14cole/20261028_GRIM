@@ -2111,6 +2111,35 @@ intermediate variant and checks every projected entry.
 
 ### Interpreting checks
 
+#### A second local indicator
+
+In [round-body calibration](results/CALIBRATION.md), keep all
+pointwise flags and use changes at nearby angles to flag a visible
+null. Stay on the same channel, frequency and azimuth or elevation
+cut. Use
+
+~~~text
+R = half the diagonal length of the original input bounding box
+δ = 1 / (m (1 + k₀ R)) radians,   m = 2 for monostatic and 1 for bistatic
+E(i) = max over samples j within δ of i  |Ffine(j) − Fcoarse(j)|
+~~~
+
+Use cyclic distances in azimuth. The additional flag requires
+E(i) > (1 − 10^(−3/20)) |Ffine(i)| and a return within 80 dB of
+the fine peak on either grid. This asks whether a perturbation the
+size of the local mesh change could move the fine return down by
+3 dB. The radius estimates the angle for one radian of phase change
+from the target edge including an allowance for rotation of the
+polarization vectors. It does not model the actual surface error.
+
+The [aircraft replay](results/WARNINGS.md) shows the limitation.
+Both grids share the same source tessellation. Even after testing
+nearby samples, the resin aircraft at 7 GHz showed a 31.1059 dB
+weak discrepancy without a local flag. The individual warning tests
+do not replace comparison against an independent model.
+
+#### Interior tests and field changes
+
 On a closed body, the exterior equivalent currents continued into its
 excluded volume should cancel the incident field. Sample this identity
 away from the surface, using only the current trace seen from air and
