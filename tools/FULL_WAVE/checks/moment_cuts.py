@@ -70,5 +70,5 @@ def run(name,mode,trial=None):
 if __name__=='__main__':
     p = ArgumentParser()
     p.add_argument('name',choices=CASES)
-    p.add_argument('mode',choices=TRIAL+('release','without','stride','transfer'))
+    p.add_argument('mode',choices=TRIAL+('release','without','stride','transfer','ending'))
     run(**vars(p.parse_args()))

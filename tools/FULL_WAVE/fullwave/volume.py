@@ -446,13 +446,20 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
     k = kd/d
     n, count = len(points), chi.shape[1]*3
     pre = np.linalg.inv(np.eye(3)-conv.self_term*chi)
+    last = None
+    if info and 'last_product' in info:
+        from .illumination import LastProduct
+        last = LastProduct(n*count,info['last_product'])
     def matvec(u):
         check(cancel)
         x = u.reshape(n,count)
         field = conv.apply(x)
         if conductor is not None:
             field += conductor.feedback(conductor.load(x))
-        return (x-_apply(chi,field)).ravel()
+        y = (x-_apply(chi,field)).ravel()
+        if last is not None:
+            last.record(u,y)
+        return y
     def precondition(u):
         return _apply(pre,u).ravel()
     size = n*count
@@ -478,6 +485,10 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
         nonlocal response
         norm_rhs = np.linalg.norm(rhs)
         residual = None
+        target = tolerance
+        if (independent is not None and look<independent.rank
+                and info['direction_basis'].get('tighter_pivots')):
+            target /= max(2.,2.*independent.stats['gain'])
         seed = None if independent is None else independent.guess(look,j,norm_rhs)
         source_stats = independent.stats if seed is not None else None
         if seed is None and history:
@@ -487,7 +498,7 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
         attempts = [(scheme['first'],None),(scheme['backup'],None)]
         if seed is not None:
             if independent is not None:
-                start_operator,relative = independent.test(look,j,a,seed,rhs,norm_rhs,tolerance)
+                start_operator,relative = independent.test(look,j,a,seed,rhs,norm_rhs,target)
             else:
                 from .illumination import first_product
                 start_operator,relative = first_product(a,seed,rhs,norm_rhs,tolerance)
@@ -497,6 +508,10 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
             if independent is not None and source_stats is independent.stats:
                 source_stats['solves'] += 1
             attempts.insert(0,('gmres',seed))
+        elif target<tolerance:
+            # A request for a better pivot must never take the place
+            # of the ordinary cold solve and its possible backup.
+            attempts.insert(0,('gmres',None))
         for i,(method,x0) in enumerate(attempts):
             if method is None:
                 break
@@ -514,15 +529,22 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
                     response = None
             else:
                 restart = scheme['restart']
-                params = {_GMRES_RELATIVE:tolerance}
+                tight = i==0 and target<tolerance
+                params = {_GMRES_RELATIVE:target if tight else tolerance}
                 if x0 is not None:
                     params['x0'] = x0
                 op = a if x0 is None else start_operator
+                if last is not None:
+                    last.begin(tight)
                 u,status = gmres(op,rhs,M=m,atol=0.,restart=restart,maxiter=300//restart,
                                  callback=steps.append,callback_type='pr_norm',**params)
                 reason = 'GMRES failed to converge' if status else None
+            image = last.take(u) if last is not None and method=='gmres' else None
             if u is not None:
-                image = matvec(u)
+                if image is None:
+                    image = matvec(u)
+                else:
+                    check(cancel)
                 residual = float(np.linalg.norm(image-rhs)/max(norm_rhs,1.e-100))
                 if reason is None and np.isfinite(residual) and residual<=tolerance*1.05:
                     if method=='cocr':
@@ -721,6 +743,7 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
     thin = min(depths,key=depths.get)
     if depths[thin]<=0:
         raise ValueError(f"No enclosed positive volume for material {thin!r}")
+    tighter_grids = set()
     for i,ghz in enumerate(freq):
         check(cancel)
         if checkpoints is not None:
@@ -908,9 +931,12 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             starts.plan(records,budget)
         if (opts.volume_basis and transmitter is None and not hybrid and checkpoints is None
                 and allow_prediction and not (opts.strict or opts.verify or opts.power_check)):
-            from .illumination import plan as direction_plan
+            from .illumination import plan as direction_plan,plan_last
             for info in records:
                 direction_plan(info,k,len(r),budget,images=opts.volume_images)
+                if opts.volume_images:
+                    plan_last(info,budget)
+        previous_tight,tighter_grids = tighter_grids,set()
         for info in records:
             mem,seconds = info['estimated_bytes'],info['estimated_seconds']
             if progress:
@@ -966,6 +992,10 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 from .hybrid import Coupled
                 conductor = Coupled(wall,points,d,chi.shape[1]*3,choice,info,cancel)
             conv = Convolution(shape,k*d,active,chi.shape[1]==2,cancel)
+            if ('direction_basis' in info and 'volume_prediction' in info
+                    and 'last_product' in info):
+                grid_key = (tuple(shape),float(d),int(chi.shape[1]))
+                info['direction_basis']['tighter_pivots'] = grid_key in previous_tight
             update = None
             if info.get('static_mean',{}).get('applied'):
                 update = np.asarray(info['static_mean']['per_cell'])
@@ -1006,6 +1036,10 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 f,info['angular'] = sample(sampling,evaluate,cancel)
                 it,res = map(max,zip(*logs))
                 del evaluate
+            if 'tighter_pivots' in info.get('direction_basis',{}):
+                from .illumination import tighten_after
+                if info['direction_basis']['tighter_pivots'] or tighten_after(info):
+                    tighter_grids.add(grid_key)
             if can_fold:
                 batches = info['volume_symmetry']['batches']
                 solved = sum(b['solved'] for b in batches)

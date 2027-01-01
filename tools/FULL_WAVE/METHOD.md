@@ -2394,6 +2394,32 @@ misses above 3 dB. In all 21 paired grid comparisons the complex
 fields were byte-identical. A correct reuse result still needs a
 separate discretization check.
 
+### Checking the final FFT and adjusting pivot solves
+
+[The pivot study](results/PIVOT_PRODUCTS.md) separates the
+last GMRES application from initial guesses. GMRES often forms
+A u on its final update. Retain copies of the two complete vectors
+for the latest multiplication by the true operator during one
+call. Consume the pair once. If the returned u matches every
+component, recompute the true residual from that product and b.
+Otherwise apply A again. The decision uses neither a preconditioned
+residual nor an Arnoldi norm. This pair needs at most two complex
+six-component cell vectors. They share the direction workspace
+cap. A short recurrence, independent check run, power audit,
+restart file, coupled grid or fixed transmitter disables this path.
+
+A small initial residual on pivot i contributes up to |cᵢ| times
+that residual to a combined candidate. Always tightening the
+pivots wasted work on the mapped sphere. Instead, count follow-up
+solves on direction predictions. If this count reaches the sum
+of positive ranks on a grid, mark that grid during frequency
+prediction. At subsequent frequencies with the same dimensions,
+cell width and component count, divide the pivot tolerance by
+2 max(1, max column sum of |c|). Apply this to a frequency seed
+and its first solve, with the usual cold tolerance still available
+if GMRES fails. The rule remembers at most the grids in the
+previous frequency step. It never loosens the public tolerance.
+
 ### Short recurrences for volume polarizations
 
 [Six volume iterations](results/KRYLOV.md) reuse the same field

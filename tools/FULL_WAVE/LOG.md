@@ -7463,3 +7463,17 @@ Example on the 2 GHz large can, EPYC 9V74 one low-priority worker,
 Three analytic, symmetry and independent moment tests passed.
 Try the diagnostic on other geometries. First check the volume
 changes and score the reserved cases as measured.
+
+## Retain one last product and request better pivots only on expensive grids
+
+GMRES applications now retain one input and one unpreconditioned
+response when `volume_images` and the storage budget allow. The
+independent residual always uses the returned current. If a pivot
+tolerance is tightened on a repeated grid, keep a cold retry with
+ordinary tolerance. Disable both paths in verification, power
+checks, hybrid problems and restart jobs. Six new tests inject
+iteration changes and false convergence, exercise common memory
+limits and force the fallback. All 26 targeted tests passed under
+both the local stack and NumPy 1.26.4 with SciPy 1.11.4. Added
+the same coverage to Windows compatibility. Rerun the five cases
+from this version and measure the public implementation separately.

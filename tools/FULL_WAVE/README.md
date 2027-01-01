@@ -1546,6 +1546,14 @@ The [stored-response tests](results/IMAGES.md) include a run with
 every predicted response checked against an independent convolution
 and a comparison with storage disabled.
 
+When space permits, `last_product` counts the GMRES calls that
+can reuse the final full FFT result in the residual check. A hit
+requires an exact match of the current vector. The solver can also
+tighten the independent solves on a repeated grid if many predicted
+directions needed further iteration. The `tight` count shows how
+often it did so. Set `"volume_images": false` to turn off both of
+these optimizations. See [pivot measurements](results/PIVOT_PRODUCTS.md).
+
 Set `"volume_basis": false` to turn off the direction predictor.
 For isolated direct iterations at every monostatic volume angle,
 also disable `volume_prediction`, `angular_interpolation` and

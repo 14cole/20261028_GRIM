@@ -48,6 +48,59 @@ def plan(item,k,looks,budget,*,images=True):
                                    image_limit=int(image_limit),reserved_bytes=int(reserve),batches=[])
 
 
+def plan_last(item,budget):
+    """Reserve one GMRES input and its true, unpreconditioned product."""
+    if item['volume_iteration']['first']!='gmres':
+        return
+    reserved = item.get('direction_basis',{}).get('reserved_bytes',0)
+    extra = int(2*96*math.prod(item['shape']))
+    if (reserved+extra<=min(256*1024**2,budget//12)
+            and item['estimated_bytes']+extra<=budget):
+        item['estimated_bytes'] += extra
+        item['last_product'] = dict(bytes=extra,calls=0,checks=0,hits=0,tight=0)
+
+
+class LastProduct:
+    """Keep the last application of A within a single GMRES call.
+
+    The iteration may mutate its work arrays, so retain both vectors
+    by value. No product can pass between calls, retry attempts,
+    equations, operators or grids.
+    """
+    def __init__(self,size,stats):
+        self.before = np.empty(size,complex)
+        self.after = np.empty(size,complex)
+        self.active = self.valid = False
+        self.stats = stats
+
+    def begin(self,tight):
+        self.stats['calls'] += 1
+        self.stats['tight'] += int(tight)
+        self.active,self.valid = True,False
+
+    def record(self,x,y):
+        if self.active:
+            np.copyto(self.before,x.reshape(-1))
+            np.copyto(self.after,y.reshape(-1))
+            self.valid = True
+
+    def take(self,u):
+        self.active = False
+        if self.valid:
+            self.valid = False
+            self.stats['checks'] += 1
+            if np.array_equal(u,self.before):
+                self.stats['hits'] += 1
+                return self.after
+
+
+def tighten_after(info):
+    """Tightening is useful only if many combined starts need repair."""
+    batches = info['direction_basis']['batches']
+    rank = sum(b['rank'] for b in batches)
+    return rank>0 and sum(b['solves'] for b in batches)>=rank
+
+
 class ImageMismatch(ArithmeticError):
     """Discard the sweep if the empirical roundoff check ever fails."""
 
