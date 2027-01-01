@@ -3572,3 +3572,15 @@ live queue `scratch/jobs6a.sh` now has `tile_samples` and
 has completed the first seven rows of its mixed plan and run
 table. Next prepare the physical recompression score and review
 the disk and RAM guards with corrected substitutions.
+
+## Fix the matrix comparison criteria
+
+`python -m checks.panel_report` checks the geometry and triangle
+counts per process and divides median row time by the trial wall
+time. Include the slow first call in that pair, and show both.
+Right-coordinate acceptance also requires direct reconstruction
+at half the requested rank tolerance. The small worker comparison
+reloaded and scored. The index check passed. Wait for both full
+measurements before adding conclusions to METHOD.
+The next review is whether automatic mesh limits can defeat
+two-grid verification even when all linear residuals are small.
