@@ -12,7 +12,7 @@ def write(files):
     cpu, = {r['cpu'] for r in rows}
     assert all(r['case']=='parity' and r['system']=='linux' and r['args']['threads']==cores for r in rows)
     lines = ['# Can parity sectors share a compression?','',
-        f'Linux x64 on {cpu}, four-core quota, {cores} native workers and BLAS threads. '
+        f'Linux x64 on {cpu}, shared four-core quota, {cores} native workers and BLAS threads. '
         'Use the 100 inch impedance rocket at 100 + 15j Ω on the survey mesh with '
         'the earlier edge ordering. Time compression only, after the full direct '
         'projection and before the double precision audit of every stored entry. '

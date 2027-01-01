@@ -5225,3 +5225,18 @@ quota, four workers. Current took 19.549 then 11.672 s, paired
 took 6.697 then 5.793 s. No stored differences, process peak
 2256.6 MiB including comparator arrays. Check parity after the
 projection and then the complete factors before enabling this.
+
+## Compare separate and shared sector compression
+
+`python -m checks.parity_report results/parity_sweeps.jsonl`.
+Linux EPYC 9V74, shared four-core quota with four workers.
+At 10 GHz in sector 2, test leaf 31 facing six adjacent leaves,
+wall 6.8059 to 1.9247 s, 1107.0 to 1105.1 MiB, relative error
+9.217e-6 to 7.771e-6. The lifted width also increased from 1101
+to 1169. On a distant panel from leaf 27 the same transform took
+1.4801 vs 1.4655 s, 1754.1 MiB and 1.105e-5 vs 1.175e-5 relative
+error. Require the whole-sweep trial, including inverse corrections.
+A separate build with direct orbit projection, paired rows and sparse
+row windows passed 49 local tests. The timed comparison still uses
+the unmodified production code. Windows runs 53111431587 and
+53111864276 passed the volume changes.
