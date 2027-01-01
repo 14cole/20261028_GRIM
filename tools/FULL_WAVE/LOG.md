@@ -7749,3 +7749,16 @@ capabilities. The two 10 GHz coated plans report 197,544 and 267,912
 unknowns and the larger forecast exceeds the local disk cap. Try
 both, keep actual peaks and record every refusal. Run the paired
 Windows tests while the Linux solver is busy.
+
+## Fix one finer verification grid before reviewing the other results
+
+Both grids on the codex vehicle met the strong-return goal, but a
+single VV look at 3 GHz crossed the absolute floor from below. Four
+cases on the first two drawings have returned. The canards cases
+missed three and four samples, respectively. Run one more pass on
+all twelve original cases using the same public fine quadrature,
+edge grading 0.425, and bulk spacings 0.085 and 0.115 wavelengths
+at 1.5 and 3 GHz. Use each complete sweep unmodified. Retain every
+miss on both resolutions. These are benchmark cases only, no changes
+to the solver or its inputs. Next verify archival loads, definitions
+and masks and collect the three sets of Windows results.

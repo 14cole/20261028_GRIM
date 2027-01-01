@@ -29,6 +29,8 @@ CHANNELS = ('VV','HH','VH','HV')
 MODELS = [(n,'pec',g) for n in NAMES for g in GHZ]+[
     (n,m,1.5) for n in RADII for m in ('body','all')]
 CONTROLS = {f'{n}-{m}-{g:g}':(n,m,g) for n,m,g in MODELS}
+FINE = {'fine-'+k:v for k,v in CONTROLS.items()}
+REFERENCED = CONTROLS | FINE
 
 
 def reference_path(name,mode,g):
@@ -115,9 +117,12 @@ def original(name,mode,g):
 
 
 def case(tag):
-    if tag in CONTROLS:
-        name,mode,g = CONTROLS[tag]
+    if tag in REFERENCED:
+        name,mode,g = REFERENCED[tag]
         mesh,spec,opts = original(name,mode,g)
+        if tag in FINE:
+            opts.update(spacing=.085 if g==1.5 else .115,grading=.425,quality='fine',
+                        scratch_gb=23.)
         return mesh,spec,opts,g,AZ,EL
     from .vehicle_sizes import experiment
     return experiment(tag)
@@ -135,8 +140,8 @@ def run(tag,plan=False):
                   system=sys.platform,cpu=processor(),numpy=np.__version__,scipy=scipy.__version__,
                   looks=len(az)*len(el),python=sys.version.split()[0],
                   geometry=sha256((mesh[0] if isinstance(mesh,tuple) else mesh).tobytes()).hexdigest())
-    if tag in CONTROLS:
-        truth,n,digest = reference(*CONTROLS[tag])
+    if tag in REFERENCED:
+        truth,n,digest = reference(*REFERENCED[tag])
         common.update(reference_dof=n,reference_sha256=digest)
     load = sample()
     begin,cpu = perf_counter(),process_time()
@@ -155,7 +160,7 @@ def run(tag,plan=False):
         common['sha256'] = grid_digest(f)
         x.save(WORK/(tag+'.grim'))
         np.save(WORK/(tag+'.npy'),f)
-        if tag in CONTROLS:
+        if tag in REFERENCED:
             common['complex_peak'] = float(abs(f[:,:2]-truth).max()/abs(truth).max())
     print(json.dumps(common,allow_nan=False),flush=True)
 

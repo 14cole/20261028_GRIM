@@ -9,7 +9,7 @@ import zlib
 
 import numpy as np
 
-from .vehicles import WORK,CONTROLS,archive_order,grid_digest
+from .vehicles import WORK,CONTROLS,FINE,archive_order,grid_digest
 
 
 def validate_file(path,f):
@@ -78,6 +78,8 @@ if __name__=='__main__':
     names = sys.argv[1:]
     if names==['review']:
         names = list(CONTROLS)
+    if names==['fine']:
+        names = list(FINE)
     if not names:
         raise SystemExit('Supply review or the run identifiers')
     run(names)

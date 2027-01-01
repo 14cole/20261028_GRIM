@@ -94,7 +94,7 @@ jobs:
 
 
   vehicle-controls:
-    if: contains(github.event.head_commit.message, '[vehicle references]') || contains(github.event.head_commit.message, '[vehicle pairs]')
+    if: contains(github.event.head_commit.message, '[vehicle references]') || contains(github.event.head_commit.message, '[vehicle pairs]') || contains(github.event.head_commit.message, '[vehicle fine]')
     runs-on: windows-2022
     timeout-minutes: 355
     strategy:
@@ -111,6 +111,13 @@ jobs:
           "layer-3-A layer-3-B",
           "seven-pec-6-A seven-pec-6-B",
           "seven-pec-3-A seven-pec-3-B seven-all-3-A seven-all-3-B"]' ||
+          contains(github.event.head_commit.message, '[vehicle fine]') &&
+          '["fine-cruciform-pec-1.5 fine-cruciform-pec-3",
+          "fine-cruise-pec-1.5 fine-cruise-pec-3",
+          "fine-canards-pec-1.5 fine-canards-pec-3",
+          "fine-codex-pec-1.5 fine-codex-pec-3",
+          "fine-canards-body-1.5 fine-canards-all-1.5",
+          "fine-cruise-body-1.5 fine-cruise-all-1.5"]' ||
           '["canards-pec-1.5 canards-pec-3",
           "codex-pec-1.5 codex-pec-3",
           "cruise-pec-1.5 cruise-pec-3",
