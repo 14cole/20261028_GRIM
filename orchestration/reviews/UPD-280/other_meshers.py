@@ -14,8 +14,11 @@ import sys
 
 import numpy as np
 
-FIRST = {1: (2.0, 12), 2: (1.5, 9), 3: (1.25, 7), 4: (1.0, 6), 6: (0.9, 5), 10: (0.7, 4), 18: (0.5, 3)}
-ROWS = {1: (1.5, 9), 2: (1.0, 6), 3: (0.8, 4.5), 4: (0.7, 4), 6: (0.5, 3), 10: (0.45, 2.5), 18: (0.3, 1.75)}
+# size in inches, angle in degrees, smallest size in inches
+FIRST = {1: (2.0, 12, .1), 2: (1.5, 9, .1), 3: (1.25, 7, .1), 4: (1.0, 6, .1), 6: (0.9, 5, .1), 10: (0.7, 4, .1),
+         18: (0.5, 3, .1)}
+ROWS = {1: (1.25, 8, .3), 2: (0.9, 5.5, .2), 3: (0.8, 4.5, .2), 4: (0.7, 4, .2), 6: (0.5, 3, .15),
+        10: (0.45, 2.5, .1), 18: (0.3, 1.75, .07)}
 METHODS = {"adapt": 1, "delaunay": 5, "frontal": 6, "quads": 8, "parallel": 9}
 
 
@@ -24,7 +27,7 @@ def make(folder, names, rows, methods):
     sys.path.insert(0, str(trial))
     import places                                                   # noqa: F401
     source = (trial / "gm.py").read_text()
-    for old, new in (("'Mesh.MeshSizeMin': size_in * .999", "'Mesh.MeshSizeMin': 0.1"),
+    for old, new in (("'Mesh.MeshSizeMin': size_in * .999", "'Mesh.MeshSizeMin': SMALLEST"),
                      ("'Mesh.MeshSizeExtendFromBoundary': 0", "'Mesh.MeshSizeExtendFromBoundary': 1"),
                      ("'Mesh.MeshSizeFromCurvature': 0", "'Mesh.MeshSizeFromCurvature': EDGES, "
                                                          "'Mesh.RecombineAll': int(METHOD == 8)"),
@@ -37,10 +40,11 @@ def make(folder, names, rows, methods):
     folder.mkdir(parents=True, exist_ok=True)
     for name in names:
         for row in rows:
-            size, angle = (FIRST if sys.argv[-1] == "first" else ROWS)[row]
+            size, angle, smallest = (FIRST if sys.argv[-1] == "first" else ROWS)[row]
             for method in methods:
                 kind, _, scale = method.partition("*")
                 mesher = {"__name__": "gm", "__file__": str(trial / "gm.py"), "METHOD": METHODS[kind],
+                          "SMALLEST": smallest,
                           "EDGES": int(np.ceil(180 / angle - 1e-9)) / float(scale or 1)}
                 exec(compile(source, "gm.py", "exec"), mesher)
                 try:

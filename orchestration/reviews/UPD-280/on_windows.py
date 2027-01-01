@@ -126,7 +126,10 @@ def main():
         str(rocket), units="inches", output_grim=out, frequencies_ghz=[30.0], azimuths_deg=[90.0], elevations_deg=[0.0],
         block_coatings={name: None for name in read_surface_blocks(str(rocket))[2]})["warnings"]
     until(ready)
-    check(any("good to 18 GHz" in text for text in told) and "good to 18 GHz" in page.mesh_size.text(),
+    in_meters = np.asarray(read_surface_blocks(str(rocket))[0], float) * units["inches"]
+    number = f"good to {mesh_estimate.two_digits(mesh_estimate.MeshShape(in_meters).coarse_above_ghz()):g} GHz"
+    print(f"the example rocket is {number}")
+    check(any(number in text for text in told) and number in page.mesh_size.text(),
           f"the run says: {' '.join(told)[:170]}")
     print(f"=== {len(wrong)} WRONG" if wrong else "=== all right", flush=True)
     sys.stdout.flush()

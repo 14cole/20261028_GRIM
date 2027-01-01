@@ -12,9 +12,9 @@ tree = pathlib.Path(sys.argv[1]).resolve()
 MESH, TAB = "GRIM_Backend/po/calculation/mesh_estimate.py", "GRIM_Backend/po/workspace.py"
 CASES = [
     ("nothing changed", MESH, "", ""),
-    ("5% of the round skin", MESH, "_HARDLY_ROUND = 0.01, 0.01, 1e-7", "_HARDLY_ROUND = 0.01, 0.05, 1e-7"),
-    ("another limit, 1/90", MESH, "_HARDLY_ROUND = 0.01, 0.01, 1e-7", "_HARDLY_ROUND = 0.0111, 0.01, 1e-7"),
-    ("round skin from 1e-5 on", MESH, "_HARDLY_ROUND = 0.01, 0.01, 1e-7", "_HARDLY_ROUND = 0.01, 0.01, 1e-5"),
+    ("5% of the round skin", MESH, "_HARDLY_ROUND = 0.004, 0.01, 1e-7", "_HARDLY_ROUND = 0.004, 0.05, 1e-7"),
+    ("another limit, 1/225", MESH, "_HARDLY_ROUND = 0.004, 0.01, 1e-7", "_HARDLY_ROUND = 0.00444, 0.01, 1e-7"),
+    ("round skin from 1e-5 on", MESH, "_HARDLY_ROUND = 0.004, 0.01, 1e-7", "_HARDLY_ROUND = 0.004, 0.01, 1e-5"),
     ("bevels count", MESH, "creases |= _single_bends(*sides, 1.0, _ROUND_DEG, (triangles, head)) | _between_faces",
      "creases |= _between_faces"),
     ("flat sides of a body count", MESH, "(triangles, head)) | _between_faces(turn, *sides[2:])", "(triangles, head))"),
