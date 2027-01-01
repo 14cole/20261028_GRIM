@@ -704,7 +704,11 @@ sizing frequency as `mesh_ghz`. The physical frequency is always
 frequency list**, omit `frequency_tolerance`, set `band_mesh` true
 and disable `angular_interpolation`. Compare the two archives with
 `fullwave.review`. Repeat with a finer mesh before trusting weak
-returns. See [the frequency sweep trials](results/SPECTRUM.md).
+returns. See [the frequency sweep trials](results/SPECTRUM.md) and
+[the material series and table checks](results/MATERIAL_SWEEPS.md).
+Check phase as well as power. The coarse reactive sphere in the
+latter test was within 0.171 dB while its maximum complex error was
+16.59% of the reference peak.
 
 ### Many surface directions
 

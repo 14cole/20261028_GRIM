@@ -1569,6 +1569,18 @@ The frequency tests still run on the whole requested output grid.
 This numerical safeguard is heuristic. See [all direct and reduced
 sweeps](results/SPECTRUM.md) for fitting, checking and failure cases.
 
+The [material band tests](results/MATERIAL_SWEEPS.md) score every
+frequency, even those never directly solved by the interpolator.
+Each piecewise tabulated law used 38 direct solves out of 97 and
+kept the knot in the solve set. The maximum changes through the
+floor on those two grids were below 10⁻¹¹ dB. The lossless and
+strongly reactive cases fell back to all 32 frequencies. The
+reactive sphere illustrates the danger of a magnitude-only check.
+Against the exact series its peak-normalized complex error reached
+0.1659 at the resolution tested, despite a worst power error of
+only 0.171 dB. This discrepancy remains with direct frequencies.
+The two nonspherical examples have a same-mesh control only.
+
 Decide separately whether the discretization is unusually coarse.
 Compute the survey bulk edge limit on the actual area and material
 wavelength, with the same circular strip correction when applicable.

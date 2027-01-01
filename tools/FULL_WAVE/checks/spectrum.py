@@ -16,13 +16,17 @@ from fullwave import solver
 from orchestration.checks.full_wave import bodies
 from .metrics import report
 from .surface_angles import model
+from . import band_models
 
 
 SOURCES = dict(asymmetric=(.46,.52),bistatic=(.56,.62),varying=(.87,.93),
                pole=(1.306,1.326),wide=(1.21,1.43),box=(.59,.63))
+SOURCES.update(band_models.LIMITS)
 
 
 def physical(name,count):
+    if name in band_models.LIMITS:
+        return band_models.geometry(name,count)
     if name in ('pole','wide'):
         return bodies.ball_mesh(.1,3),np.arange(count)*360./count,[13.],{}
     return model('asymmetric' if name=='varying' else name,count)
@@ -98,8 +102,16 @@ def run(name,method,count,nfreq,tolerance,minimum,quality):
         y = np.load(common)
     actual = errors(x,y,freq,az,el)
     exact = None
+    truth = None
     if name in ('pole','wide'):
         truth = np.array([bodies.ball_field(.1,g) for g in freq])
+    elif name in band_models.LIMITS:
+        truth = band_models.series(name,freq)
+        meta['policy'] = q[0]['frequency_policy']
+        meta['bands'] = len({tuple(d['training']) for d in checks})
+        meta['skipped'] = [int(i) for i,d in enumerate(q) if d['algorithm']=='interpolated']
+        meta['direct_mhz'] = [float(1.e3*d['ghz']) for d in direct]
+    if truth is not None:
         exact = errors(x,truth[:,None]*np.array([1.,1.,0.,0.]),freq,az,el)
     info = dict(wall_s=elapsed,cpu_s=ticks,solved=len(direct),directions=rx,
                 meshes=sum(not d['mesh_reused'] for d in direct),

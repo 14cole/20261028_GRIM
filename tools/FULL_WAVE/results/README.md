@@ -56,6 +56,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Complementary low-rank transfer chains](BUTTERFLY.md) — Transfer costs, ranks and physical matrix tests.
 * [Interpolation on arbitrary surfaces](ANGLES.md) — Held-out illumination checks and comparison with direct fields.
 * [Many frequencies and directions in one call](SPECTRUM.md) — Complex angular and frequency sweeps with and without a common mesh.
+* [Material sweeps over complete grids](MATERIAL_SWEEPS.md) — Direct and interpolated fields for lossy media and table breakpoints.
 * [Complete Windows and Linux field grids](RELEASE.md) — Processor-dependent meshes and complete archive checks on Windows and Linux.
 * [Material spectra near poles](POLES.md) — Surface and bulk losses and band selection near sphere resonances.
 * [How far two survey meshes missed a weak return](BAND_DETAIL.md) — Two large outliers checked against denser meshes and the external solver.

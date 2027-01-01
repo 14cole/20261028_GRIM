@@ -3199,3 +3199,22 @@ the two coated bicones after the defect runs. It also includes
 two complete rocket sweeps after the first current-order runs.
 Keep the miter and flat-cap shapes distinct when scoring the fields.
 Next quantify their differences and compare both against GHOST.
+
+## Material sweeps including table knots
+
+[Material bands](results/MATERIAL_SWEEPS.md) gives every direct and
+interpolated comparison and the independent sphere errors. Repeat the
+scoring with `python -m checks.material_sweep_report results/material_sweep.jsonl`.
+The tabulated wall and bulk cases each solved 38 of 97 frequencies,
+including the change of slope. Both retained the coarse-mesh warning.
+The shell reduced 56 to 19, down to 10.788 s from 35.222 s on the
+shared four-core host, with the same 0.21141 dB worst difference
+from the series. Strongly reactive and lossless examples evaluated
+all 32. The hard wall had only 0.17055 dB of error in magnitude
+but 0.1659 relative complex error. Inspect phasors independently.
+
+The index and archive checks passed. The long queue has moved from
+`scratch/jobs5a.sh` to `scratch/jobs5b.sh`, with four matching
+unshortened controls added to `scratch/jobs5pilot.sh` before it
+started. Next score the defect replays and the full sweeps. Run
+the CLI band example through the GRIM reader in a separate trial.
