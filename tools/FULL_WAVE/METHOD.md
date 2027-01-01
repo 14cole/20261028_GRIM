@@ -1566,6 +1566,36 @@ with the ordinary strip method. Include the direct control rows from
 both parts in the residual check. [The strip experiment](results/SPLIT.md)
 gives pilot counts, per-block errors and a fixed-mesh field comparison.
 
+#### Short coordinates for partially separated strips
+
+[Panel trials](results/PANELS.md) measured the effect of repeated
+support across worker boundaries. Changing the order of points
+within a leaf, tiling the source columns or assigning them to
+separate workers can reduce the number of triangle pairs integrated.
+This does not consistently reduce time. The largest improvement
+from altering the representation came from avoiding expansion
+of a previously interpolated part of the strip.
+
+Write one strip as [N, L R], omitting the column permutation
+when the far part comes first. N is a direct calculation. The
+rows of R are the projected samples of the separated columns.
+Compute C with C C* = R R* + δ I in complex double precision.
+A direct QR of Rᵀ gives an alternative exact factorization with
+zero shift. Seek a low-rank representation of [N, L C], then
+replace the right far coordinates V by (V C⁻¹) R using an ordinary
+transposed triangular solve. In exact arithmetic C⁻¹ R has operator
+norm at most one and cannot magnify the compression residual.
+A different basis may change the retained rank and the cost of
+later solves.
+
+One loaded 10 GHz block with 1,844 rows, 14,726 direct columns
+and 44,074 distant columns took 20.820 s for full expansion and
+compression and 5.612 s for the Gram method. Measured relative
+errors were 9.181e−6 and 9.142e−6, with ranks 1,109 and 1,114.
+These values use four threads on the Linux EPYC 9V74 with a
+5,057.8 MiB process peak including the direct control. Each
+candidate was reconstructed and checked in double precision.
+
 ### Processor dispatch
 
 For standard and survey orders, a well-separated triangle pair uses the

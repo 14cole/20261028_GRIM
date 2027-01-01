@@ -3873,3 +3873,18 @@ the complete disk controls when available.
 The large rectangle tests are finishing. Before changing the
 solver, test whether shortening the separated right coordinates
 retains its advantage on complete systems, including later joins.
+
+## Two ways of reducing work on a physical strip
+
+[Panel experiments](results/PANELS.md). The 36 changes to
+partitioning preserved direct matrices and projected residuals
+to roundoff. Wall time varied between repeats. The 72 compression
+tests on 12 projected blocks all passed the full reconstruction
+check. On the large 10 GHz impedance block at tolerance 3e−5,
+reducing the far part to a right Gram factor shortened 20.820 s
+to 5.612 s while changing the rank by five. Errors 9.181e−6 and
+9.142e−6, four EPYC 9V74 threads, 5,057.8 MiB including the
+direct result. See `python -m checks.panel_report` and the linked
+repeats. The catalog checks passed. Next test a guarded compression
+of partially separated strips on the full operator and measure
+its effect on later factors.

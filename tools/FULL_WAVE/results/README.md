@@ -83,6 +83,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 
 ## Compression, joins and storage
 
+* [Dividing the physical rectangle](PANELS.md) — Worker assignments and compressing exact and interpolated columns together.
 * [Partly separated source intervals](SPLIT.md) — Separate the far part of an interval before integration.
 * [Compression after symmetry projection](FOLD.md) — Share a spatial basis across sectors.
 * [Projected strips in a complete sweep](COMPACT.md) — Recompress a projected basis after symmetry reduction.
