@@ -261,14 +261,16 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel,info=N
         for i,key in enumerate(('eps','mu')):
             law = spec.get(key,1.)
             tensor = subcell.table(law,points[ix],d,bounds,info,name,key,cancel,root)
-            if tensor is None:
-                tensor = properties(law,points[ix],ghz,root,key)
-                if info is not None and callable(law):
-                    info['notes'].append(f"Callable {key} of {name} is sampled at cell centers. "
-                                         "Features between samples may be invisible")
+            if callable(law):
+                tensor = subcell.probe(law,points[ix],d,bounds,ghz,root,info,name,key,cancel)
+                if info is not None:
+                    info['notes'].append(f"Callable {key} of {name} can hide features between probes. "
+                                         "Use a table for narrow layers")
                     if np.all(tensor==np.eye(3)):
                         info['alerts'].append(f"Callable {key} of {name} equals air at all sampled points. "
                                               "Check for variation between cell centers")
+            elif tensor is None:
+                tensor = properties(law,points[ix],ghz,root,key)
             contrast = tensor-np.eye(3)
             n = normal[ix]
             a = np.einsum('nij,nj->ni',contrast,n)

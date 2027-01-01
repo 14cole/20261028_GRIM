@@ -144,5 +144,49 @@ class Subcell(unittest.TestCase):
                         self.assertGreater(item['corrected'],0)
                     self.assertTrue(any('varies within' in w for w in info['alerts']))
             c = run('call')
-            self.assertTrue(any('equals air' in w for w in c.diagnostics[0]['alerts']))
-            self.assertTrue(any('zero contrast' in w for w in c.diagnostics[0]['alerts']))
+            np.testing.assert_allclose(a.field,c.field,atol=1.e-10,rtol=0.)
+            for record in c.diagnostics[0]['volume_sampling']:
+                self.assertEqual(record['method'],'sampled laminate')
+            air = solve(cube,[G],[17.],[21.],blocks=SIDE,materials={'model':{'eps':lambda p,g:1.}},
+                        options=dict(verify=True,volume_cells=6,volume_extrapolate=False),
+                        progress=None)
+            self.assertTrue(any('equals air' in w for w in air.diagnostics[0]['alerts']))
+            self.assertTrue(any('zero contrast' in w for w in air.diagnostics[0]['alerts']))
+
+
+    def test_callable_limits(self):
+        p = np.array(np.meshgrid(*[[-.5,.5]]*3)).reshape(3,-1).T
+        b = -np.ones(3),np.ones(3)
+        info = dict(alerts=[])
+        def evaluate(law,stop=None):
+            return subcell.probe(law,p,1.,b,.5,'.',info,'m','eps',stop)
+        def many(x,g):
+            return 2.+x[:,0]**2+x[:,1]**2
+        def edge(x,g):
+            return 2.+x[:,0]**2+(x[:,1]**2-.25)*(.25-x[:,0]**2)
+        def gain(x,g):
+            return 2.+np.where(abs(x[:,0])<.1,1j,0.)
+        t = evaluate(many)
+        np.testing.assert_allclose(t[:,0,0],2.5)
+        self.assertIn('multiple directions',info['alerts'][-1])
+        evaluate(edge)
+        self.assertIn('transversely',info['alerts'][-1])
+        with self.assertRaisesRegex(ValueError,'Active'):
+            evaluate(gain)
+        with self.assertRaises(InterruptedError):
+            evaluate(many,lambda:True)
+
+    def test_callable_rotations(self):
+        p = np.array(np.meshgrid(*[[-.5,.5]]*3)).reshape(3,-1).T
+        bounds = -np.ones(3),np.ones(3)
+        for axis in range(3):
+            def layer(x,g):
+                return np.where((x[:,axis]>.23)&(x[:,axis]<.43),2.-.1j,1.)
+            info = dict(alerts=[])
+            result = subcell.probe(layer,p,1.,bounds,.7,'.',info,'m','eps',None)
+            self.assertEqual(info['volume_sampling'][0]['axis'],'xyz'[axis])
+            expected = np.eye(3)*(1.2-.02j)
+            expected[axis,axis] = 1./(.8+.2/(2.-.1j))
+            for x,t in zip(p,result):
+                np.testing.assert_allclose(t,expected if x[axis]>0 else np.eye(3),atol=1.e-8)
+

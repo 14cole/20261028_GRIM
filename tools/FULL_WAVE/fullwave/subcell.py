@@ -313,3 +313,112 @@ def averaged(grid,points,d,bounds,info,name,key,cancel):
         result[ids[active]] = z[active]
     record(info,name,key,'trilinear',len(points),corrected,peak,integrated=int(len(selected)))
     return result
+
+
+def refined_line(x,v,point,axis,evaluate,cancel):
+    """Bisect curved intervals on a one-dimensional callable trace."""
+    span = x[-1]-x[0]
+    work = np.arange(len(x)-1)
+    while len(work):
+        check(cancel)
+        m = .5*(x[work]+x[work+1])
+        p = np.tile(point,(len(m),1))
+        p[:,axis] = m
+        data = evaluate(p)
+        change = np.max(abs(data-.5*(v[work]+v[work+1])),axis=(1,2))
+        mask = ((change>1.e-6)&(x[work+1]-x[work]>span*1.e-8)&
+                (m>x[work])&(m<x[work+1]))
+        if not np.any(mask):
+            break
+        insert = work[mask]+1
+        if len(x)+len(insert)>8193:
+            raise ValueError("Rapid variation within a cell. Tabulate the profile or refine volume_cells")
+        x = np.insert(x,insert,m[mask])
+        v = np.insert(v,insert,data[mask],axis=0)
+        starts = insert+np.arange(len(insert))
+        work = np.column_stack((starts-1,starts)).ravel()
+    return x,v
+
+
+def probe(law,points,d,bounds,ghz,root,info,name,key,cancel):
+    """Identify simple stratification in a sampled function.
+
+    A plane profile has to match all centers and independent transverse
+    samples. No finite collection of probes certifies a black-box law.
+    """
+    from .spatial import sampler
+    evaluate = sampler(law,ghz,root,key)
+    def checked(p):
+        check(cancel)
+        return validate(evaluate(p),key)
+    values = np.empty((len(points),3,3),complex)
+    for first in range(0,len(points),4096):
+        sl = slice(first,first+4096)
+        values[sl] = checked(points[sl])
+    candidates = []
+    for axis in range(3):
+        p,rep,row = np.unique(points[:,axis],return_index=True,return_inverse=True)
+        row = row.reshape(-1)
+        z = values[rep]
+        consistent = True
+        for first in range(0,len(points),4096):
+            check(cancel)
+            sl = slice(first,first+4096)
+            if not np.allclose(values[sl],z[row[sl]],atol=1.e-12,rtol=1.e-12):
+                consistent = False
+                break
+        if not consistent:
+            continue
+        a = np.maximum(p-.5*d,bounds[0][axis])
+        b = np.minimum(p+.5*d,bounds[1][axis])
+        q = np.linspace(a,b,9,axis=1)
+        lines = np.empty((*q.shape,3,3),complex)
+        for j in range(q.shape[1]):
+            test = points[rep].copy()
+            test[:,axis] = q[:,j]
+            lines[:,j] = checked(test)
+        if not np.allclose(lines,z[:,None],atol=1.e-12,rtol=1.e-12):
+            candidates.append((axis,q,lines,rep,row))
+    if len(candidates)==1:
+        axis,q,lines,rep,row = candidates[0]
+        # Change both transverse coordinates and verify a different
+        # interior value in each cell. Bound query and check sizes.
+        consistent = True
+        for first in range(0,len(points),4096):
+            sl = slice(first,first+4096)
+            ix = row[sl]
+            j = (np.arange(len(ix))+first)%9
+            test = np.clip(points[sl]+d*np.array([-.27,.23,.31]),*bounds)
+            test[:,axis] = q[ix,j]
+            if not np.allclose(checked(test),lines[ix,j],atol=1.e-12,rtol=1.e-12):
+                consistent = False
+                break
+        if consistent:
+            data = values[rep].copy()
+            peak,changed,total = 0.,0,0
+            counts = np.bincount(row)
+            for i,(x,t) in enumerate(zip(q,lines)):
+                check(cancel)
+                if x[-1]<=x[0] or np.any(np.diff(x)<=0.):
+                    raise ValueError("Cannot resolve the volume cell in the supplied coordinates")
+                if np.allclose(t,at(x[[0,-1]],t[[0,-1]],x),rtol=1.e-12,atol=1.e-12):
+                    continue
+                x,v = refined_line(x,t,points[rep[i]],axis,checked,cancel)
+                total += len(x)
+                result = laminate(x,v,axis,cancel)
+                change = float(np.linalg.norm(result-data[i])/max(1.,np.linalg.norm(data[i])))
+                peak = max(peak,change)
+                if change>1.e-12:
+                    data[i] = result
+                    changed += counts[i]
+            record(info,name,key,'sampled laminate',len(points),changed,peak,
+                   axis='xyz'[axis],integrated_knots=total)
+            return validate(data,key)[row]
+        if info is not None:
+            info['alerts'].append(f"Callable {key} of {name} varies transversely within cells. "
+                                  "Supply a table or refine the volume grid")
+    if len(candidates)>1 and info is not None:
+        info['alerts'].append(f"Callable {key} of {name} varies in multiple directions within cells. "
+                              "Supply a table or refine the volume grid")
+    record(info,name,key,'sampled centers',len(points),0,0.)
+    return values

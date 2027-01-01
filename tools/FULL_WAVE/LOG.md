@@ -5180,3 +5180,17 @@ On a shared Linux EPYC 9V74, one low-priority worker, at
 six overfilled a sampled cell. All 320 co-polar samples were
 off by over 3 dB, with alerts in every case. Compare to
 adaptive probes and the tabulated input next.
+
+## Probe callable volume profiles before averaging
+
+`python -m checks.move_slab_report` verifies the translated
+control against stored complex fields and tabulated profiles.
+All 320 previously failing co-polar samples are within 1 dB,
+worst 0.63693 dB. At 2.5 mm the field error still reaches
+6.089% of the control peak, 1.6264 s and 72.6 MiB. At zero
+shift 2.4412 s and 72.8 MiB. Linux EPYC 9V74, one low-priority
+worker on a shared four-core quota. The estimates remain local.
+A general callable can vary between probes. 17 tests passed
+with `python -m unittest checks.test_subcell checks.test_volume`.
+Next score the paired matrix kernels. Keep the public assembly
+unchanged until complete timings.

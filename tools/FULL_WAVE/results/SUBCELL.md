@@ -12,7 +12,7 @@ The volume uses 6 then 10 cells per side. Both center sets miss the band. **Cent
 
 **Surface** solves an explicit 100 × 100 × 5 mm block with sharp jumps by coupled electric and magnetic surface equations. Use the higher quadrature case with minimum 2,400 as the control, and check it at minimum 800. This is a different equation on a slightly different physical profile. Its error is unknown. The number on a volume row is the starting grid count. Alerts refer to the returned fine grid. [Pilot](slab_pilot.jsonl).
 
-**Public** uses the actual tabulated profile and both ramps. Axis, NPZ and function inputs describe the same medium. [Records](slab_public.jsonl).
+**Public** uses the actual tabulated profile and both ramps. Axis, NPZ and function inputs describe the same medium at `c00134f`. The function path now includes [adaptive probes](MOVED.md). [Records](slab_public.jsonl).
 
 Each comparison has 32 co-polar samples, all through the −40 dB floor. Complex and cross are the largest absolute differences from the control divided by its co-polar peak. At an exact computed zero against a nonzero control, the absolute dB difference is infinite. [Every co-polar sample](slab_errors.csv).
 
@@ -52,7 +52,7 @@ Each comparison has 32 co-polar samples, all through the −40 dB floor. Complex
 
 ## Repeat in tools/FULL_WAVE
 
-Run the pilot on the revision `b4f9ec2`. Use the current revision for the public comparison and offline scoring.
+Run the pilot on the revision `b4f9ec2`. Use `c00134f` for the public comparison and the current revision for scoring.
 
 ~~~bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1

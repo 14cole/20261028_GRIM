@@ -72,7 +72,8 @@ def report(public=False):
         'returned fine grid. [Pilot](slab_pilot.jsonl).','']
     if public:
         lines += ['**Public** uses the actual tabulated profile and both ramps. Axis, NPZ '
-                  'and function inputs describe the same medium. [Records](slab_public.jsonl).','']
+                  'and function inputs describe the same medium at `c00134f`. The function path '
+                  'now includes [adaptive probes](MOVED.md). [Records](slab_public.jsonl).','']
     lines += ['Each comparison has 32 co-polar samples, all through the −40 dB floor. '
         'Complex and cross are the largest absolute differences from the control divided '
         'by its co-polar peak. At an exact computed zero against a nonzero control, the '
@@ -87,7 +88,7 @@ def report(public=False):
     lines += ['']+[f"* {r['name']} {r['source']} — {r['reason']}" for r in rows if 'reason' in r]
     lines += ['','## Repeat in tools/FULL_WAVE','',
         'Run the pilot on the revision `b4f9ec2`. '
-        'Use the current revision for the public comparison and offline scoring.','',
+        'Use `c00134f` for the public comparison and the current revision for scoring.','',
         '~~~bash','export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1','(',
         *[command(r) for r in pilot],') >results/slab_pilot.jsonl']
     if more:

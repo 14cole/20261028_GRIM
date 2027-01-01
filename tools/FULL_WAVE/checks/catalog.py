@@ -100,6 +100,7 @@ GROUPS = [
         'INPUT':'Time, storage, stop checks and exact block recovery for CAD inputs',
         'PORTABLE':'Baseline CPU execution in emulation and comparison with vector paths',
         'WIDE':'Vectorization across source triangles',
+        'MOVED':'Shifting the same narrow band relative to two volume grids',
         'SUBCELL':'When two volume grids miss the same thin material band',
         'NEGATIVE':'Lossy sign-changing scalar solids, layers and interface waves',
         'DAMPED':'Absorbing media and evanescent factors',

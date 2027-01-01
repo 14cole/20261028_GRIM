@@ -1110,12 +1110,25 @@ mean for an interior trilinear cell, an approximation to the
 constitutive response. Stream the products in chunks. Report
 changes relative to the center tensor and flag a change over
 one percent. Small changes cannot certify that fine structure is
-resolved. Python callables currently use center samples. Warn if
-one equals air at every point. The [thin band](results/SUBCELL.md)
+resolved. The [thin band](results/SUBCELL.md)
 was missed by two center grids. In the combined electric and magnetic
 case the arithmetic mean missed by 10.9808 dB and the one-dimensional
 profile by 0.6369 dB on the same pair of grids. The comparator is an
 independent surface solution of a sharp layer.
+
+Python functions receive a set of probes beyond the initial cell
+centers. For a candidate profile on an axis, require consistent
+center values across each plane. Probe nine locations per occupied
+coordinate. If one varying direction survives, check a shifted
+transverse sample for each cell and bisect curved segments of each
+representative profile. Stop at the linearity or interval threshold
+in `fullwave/subcell.py`, refuse excessive subdivision, then use the
+same laminate integral. For other functions keep the center rule.
+Warn on conflicting profile probes or all-air samples. These probes
+cannot certify a function outside the sampled set. The
+[translations](results/MOVED.md) recover all 320 co-polar samples
+within 1 dB on an axis-aligned band. The worst complex difference
+from the shifted surface control still reaches 6.089% of peak.
 
 Use restarted GMRES with a cellwise inverse of I−χ Aself. Recompute
 the full relative residual and refuse nonconvergence. See

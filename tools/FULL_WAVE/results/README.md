@@ -90,6 +90,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Loading finely tessellated CAD surfaces](INPUT.md) — Time, storage, stop checks and exact block recovery for CAD inputs.
 * [x64 instruction set checks](PORTABLE.md) — Baseline CPU execution in emulation and comparison with vector paths.
 * [Source-panel SIMD](WIDE.md) — Vectorization across source triangles.
+* [Translating a narrow band through a fixed grid](MOVED.md) — Shifting the same narrow band relative to two volume grids.
 * [A spatial profile between all sampled cell centers](SUBCELL.md) — When two volume grids miss the same thin material band.
 * [Passive materials with a nonpositive real coefficient](NEGATIVE.md) — Lossy sign-changing scalar solids, layers and interface waves.
 * [Parallel evaluation of damped waves](DAMPED.md) — Absorbing media and evanescent factors.

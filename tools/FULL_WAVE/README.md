@@ -503,8 +503,12 @@ along one axis uses separate normal and tangential responses. More
 general grids use a volume average. See `volume_sampling` for the method,
 changed cells and maximum change from the center value. These local
 models do not resolve propagation through a layer. Prefer actual
-interfaces for uniform layers. A function can miss a feature between
-samples even with `verify`. See the [thin-band test](results/SUBCELL.md).
+interfaces for uniform layers. Python functions must accept sample
+points throughout occupied cells, including off-center probes. The
+solver checks for a profile along one axis and samples that profile
+adaptively. For general functions it uses cell centers. A function
+can hide a feature between probes even with `verify`. See the
+[thin-band test](results/SUBCELL.md) and [translated bands](results/MOVED.md).
 
 A plan checks each NPZ header for array shape, type and uncompressed
 length. It includes the decoded values, coordinates and a temporary
