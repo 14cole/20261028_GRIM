@@ -53,7 +53,7 @@ def config(method,threads):
     return dict(kw,volume_cells=int(method))
 
 
-def run(name,kind,ka,methods,mono,threads,subdivision,tag):
+def run(name,kind,ka,methods,mono,threads,subdivision,tag,retain=False):
     ghz = ka*C0/(2*np.pi*R*1.e9)
     az,el,tx = directions(mono)
     settings = dict(name=name,mapping=kind,tag=tag,ka=ka,ghz=ghz,mono=mono,subdivision=subdivision)
@@ -78,6 +78,9 @@ def run(name,kind,ka,methods,mono,threads,subdivision,tag):
         duration,ticks = perf_counter()-begin,process_time()-cpu
         x = out.field[:,:,0].reshape(-1,4)
         result = compare(x,reference,mono)
+        if retain:
+            result.update(test=np.ascontiguousarray(x).view(float).tolist(),
+                          truth=np.ascontiguousarray(reference).view(float).tolist())
         np.savez(save,test=x,reference=reference,az=az,el=el)
         report('tensor',begin,**settings,**record,method=method,options=opt,details=out.diagnostics[0],
                path=str(save),wall_s=duration,cpu_s=ticks,**result)
@@ -93,5 +96,6 @@ if __name__=='__main__':
     p.add_argument('--threads',type=int,default=1)
     p.add_argument('--subdivision',type=int,default=4)
     p.add_argument('--tag',default='series')
+    p.add_argument('--retain',action='store_true')
     Path('scratch').mkdir(exist_ok=True)
     run(**vars(p.parse_args()))

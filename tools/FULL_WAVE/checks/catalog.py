@@ -71,6 +71,7 @@ GROUPS = [
     }),
     ('Materials and independent reference calculations', {
         'TENSORS':'Interior coordinate transformations with known external scattering',
+        'FLUX_FIELDS':'Repeat transformed dielectric and magnetic tensor tests with clipped cell geometry',
         'MOVED':'Shifting the same narrow band relative to two volume grids',
         'CELL_FLUX':'Exact signed cell volumes for sloping faces, holes and shared interfaces',
         'SUBCELL':'When two volume grids miss the same thin material band',

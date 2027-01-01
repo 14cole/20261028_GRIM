@@ -5957,3 +5957,15 @@ and emulated Nehalem, Sandy Bridge and Haswell all had maximum
 fraction error 8.327e−16. The largest relative change in scattered
 field was 3.14e−16. The matrix and field tests passed. Next check
 the end-to-end tensor sweep and profile volume iteration.
+
+## Recheck full tensors with the clipped geometry
+
+`python -m checks.flux_report --recompute` rescored all 28 cases
+and regenerated the virtual radial controls independently of the
+stored complex fields. `results/FLUX_FIELDS.md` includes every weak
+return and zero group. The highest standard discrepancy through the
+cutoff is 0.55593 dB. One weak group reaches 1.4714 dB at ka = 1.71,
+dropping to 0.76852 dB on fine. Mapped air still has measurable
+leakage. GitHub Windows at bb5cee9, run 53131209875, passed 522 quick,
+11 long, 57 older-dependency tests, archives and both binary checks.
+Next verify the pruned FFT and finish the aircraft geometry replay.

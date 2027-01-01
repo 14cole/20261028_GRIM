@@ -1427,6 +1427,15 @@ particular, mapped air must be invisible. The solver sees the sampled
 tensors and triangles only. The faceted sphere and finite cut cells
 break the mathematical invariance slightly.
 
+[Replaying the tensor family with clipped volumes](results/FLUX_FIELDS.md)
+left a maximum in-band error of 0.55593 dB on the standard grids.
+The nonzero weak maximum of 1.4714 dB fell to 0.76852 dB on the
+fine grid for the displaced high-contrast case at ka = 1.71. Better
+volume integration need not improve each field. The smooth contrast
+case at ka = 1.32 went from 0.48403 to 0.55593 dB maximum in band.
+The standard mapped-air tests still leak up to 2.784e−5 m. Use
+absolute leakage at zeros.
+
 ### Tetrahedral interior with a boundary integral
 
 The [independent edge-element experiment](checks/edge_fem.py)
