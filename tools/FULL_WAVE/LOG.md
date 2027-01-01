@@ -7214,3 +7214,19 @@ with NumPy 1.26.4 and SciPy 1.11.4. `python bundle.py` included
 the new module. Check Windows, new solver on all five controls,
 extra direct batches around polarization nulls and the budget for
 storing operator images. The reserved targets remain excluded.
+
+## Separate current enrichment from geometry refinement
+
+[The fixed-geometry experiment](results/ENRICHMENT.md) reproduces
+38 configurations. On the Linux EPYC 9V74, four native and BLAS
+workers on a shared four-core quota, the 2 GHz can with red
+splits used 84.226 s and 1780.4 MiB for all variants. The largest
+absolute difference through the 40 dB band fell from 3.925 to
+2.501 dB, below it from 8.131 to 5.149 dB. The 1 GHz spindle
+took 50.298 s at 1173.0 MiB, with the in-band maximum increasing
+from 8.977 to 10.337 dB. The full red correction failed to
+flag 14 main and ten weak misses. Do not ship this as a decision
+rule. The 3-D checks on 5868548 passed Windows quick, long,
+integrity, rebuild and older wheels (647, 11 and 158 tests,
+run 53179909092). Continue the finned verification sweeps,
+independent annulus control and projection trials.

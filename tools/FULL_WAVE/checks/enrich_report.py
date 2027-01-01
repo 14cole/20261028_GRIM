@@ -111,6 +111,7 @@ def write(files,collect):
     lines = ['# Enrich the current on fixed faces','',
         f"Linux x64, {first['cpu']}, four-core quota, {first['threads']} BLAS and native workers. "
         'A fresh process per row with all the variants of a single mesh in one run. '
+        'Lower-priority volume and boundary tests shared the host. '
         'Time through solving the enriched system includes remeshing, the original '
         'face solve, all assemblies, local trials, exact Schur elimination, field evaluation '
         'and the equation checks. Exclude loading the modules and rescoring. Peak MiB is '

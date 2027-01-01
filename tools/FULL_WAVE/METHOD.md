@@ -559,6 +559,23 @@ for the default and +0.4494 dB for the revised external code.
 See [the per-angle comparison](results/REVISED.md#when-is-the-external-default-closer)
 for the largest differences favoring the other solver.
 
+[The third comparison](results/SHARP.md) retains the adjusted
+crease settings of the external solver. On both controls it
+again favors that solver over our default by worst error at
+1.5 GHz. At 3 GHz the lean settings match all six criteria and
+at 4 GHz the defaults do. See [the independent rescore](results/ACCEPTANCE.md)
+before interpreting the time ratios. Host load varied.
+
+[The loaded assembly](results/LOADED.md) also has three external
+results at 1.5 GHz. SplitRim matches the third solver on both
+controls, but misses the second solver's peak-relative complex
+error against highRim, 0.002191 versus 0.002162. Its largest
+weak discrepancy is 2.946 dB against highRim and 5.813 dB
+against fine. These are numerical comparisons. They give no
+absolute per-sample bound. The later dense configurations
+forecast over 23 GiB at 3 GHz and over 47 GiB at 4 GHz. They
+stopped after planning on the 16 GiB host.
+
 ## Decisions from the prototypes
 
 See [the complete experiment tables](results/INVESTIGATION.md) and raw
@@ -836,6 +853,17 @@ exact solve in the enriched space leaves a polygonal approximation
 to a curved boundary. Run `python -m unittest checks.test_enrichment`
 to check the span, pointwise current, flux balance and full reaction
 against ordinary RWGs on the same refined geometry.
+
+[The nested current tests](results/ENRICHMENT.md) include 38
+mesh and integration choices. For the four-way split, full
+elimination flagged 195 of 209 errors above 3 dB in band and
+only nine of 19 below. Using just local blocks flagged 203 and
+18, respectively. The local correction also introduced 50 new
+in-band failures. On the 2 GHz can, full elimination reduced the
+worst in-band error from 3.925 dB on the restricted space to
+2.501 dB. On the 1 GHz spindle it increased from 8.977 to
+10.337 dB. The geometry is fixed throughout each test. Do not
+use these corrections to approve a result or replace remeshing.
 
 ### Nonmatching sheet trial
 
