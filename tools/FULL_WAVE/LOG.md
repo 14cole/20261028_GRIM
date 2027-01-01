@@ -4076,3 +4076,23 @@ checks.test_preflight checks.test_alignment checks.test_standalone
 -q`. Catalog passed. Windows passed commit e5149fc including
 the new batch tests and native reproduction. Next measure more
 geometries and whether the decoded cache helps on an entire sweep.
+
+## Profile individual pre-factor compression searches
+
+Capture exact projected strips and short post-interpolation strips
+at the actual range search call. Track elapsed and CPU time, skipped
+searches, failed rank limits, input and output sizes, lifted size and
+relative bound. The replay takes the slowest panels by CPU with an
+aspect ratio diversity limit. Time full fallback after a failed
+alternative. Score every stored product against the input panel
+in double precision. The trials use row interpolation, a full Gram
+matrix, signed training sketches with two widths, blocked range
+search on a sketch and an extra pass for a missed tail.
+
+`python -m unittest checks.test_strip_basis -v` passed three
+Linux tests. The residual check rejected an omitted column and
+the extended basis recovered it. Smoke-tested profiling and
+fourteen replays on a small loaded ball. The production 4 GHz
+PEC and impedance examples are queued for `checks.strip_report`.
+Windows checks from dcc8f43 are pending. Next finish measuring
+when an extra operator cache helps.
