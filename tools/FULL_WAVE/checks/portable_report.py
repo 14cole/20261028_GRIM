@@ -36,16 +36,19 @@ def main():
         "For random electric and magnetic polarizations on a partially occupied "
         "5 by 6 by 7 grid, compare the [pruned FFT](FFT.md) with the [single octant](OCTANT.md) "
         "of the Fourier tensor to a complete padded "
-        "convolution in the relative Euclidean norm.",'',
-        '| CPU profile | Selected lanes | Wall s | MiB | Matrix difference | Residual | Field change / peak | Cell error | FFT error |',
-        '|:---|---:|---:|---:|---:|---:|---:|---:|---:|']
+        "convolution in the relative Euclidean norm. For two close material panels, divide "
+        "the static-free curl by squared frequency. Give the relative change from "
+        "linear extrapolation at multipliers 1e−6 and 2e−6 to a direct calculation "
+        "at 1e−12. This also runs the second native integrator on each processor.",'',
+        '| CPU profile | Selected lanes | Wall s | MiB | Matrix difference | Residual | Field change / peak | Cell error | FFT error | Curl error |',
+        '|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     for r in rows:
         assert r['cpu']==host['cpu'] and r['threads']==r['native_threads']==1
-        assert r['dof']==host['dof']
+        assert r['dof']==host['dof'] and r['curl_error']<2.e-9
         text.append(f"| {r['model']} | {r['lanes']} | {r['seconds']:.2f} | "
                     f"{r['peak_MiB']:.1f} | {max(r['relative_frobenius']):.4g} | "
                     f"{r['relative_residual']:.4g} | {r['field_change']:.4g} | {r['cell_error']:.4g} | "
-                    f"{r['fft_error']:.4g} |")
+                    f"{r['fft_error']:.4g} | {r['curl_error']:.4g} |")
     text += ['','## Reproduce on x64 Linux in tools/FULL_WAVE','',
         'Install QEMU user-mode separately for the test. The measurement used the '
         'Debian trixie qemu-user build of QEMU 10.0.13. No emulator is included or '

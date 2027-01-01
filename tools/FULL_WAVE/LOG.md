@@ -6634,3 +6634,13 @@ subtract the two-current transparent companion for weak contrast.
 Keep the explicit exclusions for open or multiply connected
 material boundaries, films and sign changes. Continue with
 processor emulation, the radial coefficients and weak-null tests.
+
+## Exercise the derivative with baseline processor features
+
+Added a close-pair test of the low-frequency material kernel to
+the [one-worker QEMU suite](results/PORTABLE.md). On Nehalem
+without AVX and Sandy Bridge without AVX2, the normalized curl
+differed from its extrapolated limit by 2.481e−13, as on the host
+and Haswell. Whole-sphere changes stayed below 3.2e−16 relative
+to peak. Next review the two ordinary build variants and finish
+the independent coefficient check.

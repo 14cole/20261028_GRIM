@@ -3261,7 +3261,10 @@ the wave in the gradient. Keep the scalar routines for tests.
 Compare the [real](results/WIDE.md), [paired absorbing](results/MATERIAL_KERNEL.md),
 [wide absorbing](results/DAMPED.md) and [fine](results/SIX.md) strip experiments.
 The [x64 emulation tests](results/PORTABLE.md) exercise the packaged ELF
-library with and without AVX2 on the same inputs.
+library with and without AVX2 on the same inputs. They include the
+static-free material integrator at a separation of 1e−5 in the
+panel test, as well as a complete metal solve and electric and
+magnetic volume products.
 
 The signed symmetry map has at most one output for each input index.
 For small batches use the sparse row map directly. With at least

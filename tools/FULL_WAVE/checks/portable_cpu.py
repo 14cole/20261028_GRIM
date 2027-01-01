@@ -90,6 +90,15 @@ def check(model,expect,reference):
             cases.append(float(np.linalg.norm(fast-scalar)/np.linalg.norm(scalar)))
     if max(cases)>5.e-13:
         raise ValueError("Vector output disagrees with the scalar integrals")
+    from .test_remainder import panels,evaluated
+    from scipy.sparse import eye
+    q = Operator(panels(1.e-5),eye(12),.8,both=True,eps=2.35-.23j,mu=1.2-.03j)
+    def limit(t):
+        return evaluated(q,t,True)[:6,6:]/t**2
+    curl = 2*limit(1.e-6)-limit(2.e-6)
+    curl_error = float(np.linalg.norm(limit(1.e-12)-curl)/np.linalg.norm(curl))
+    if not curl_error<2.e-9:
+        raise ValueError("Static-free material curl lost its quadratic limit")
     settings = dict(threads=1,minimum=72,quality='standard',fit=False)
     sphere = ball_mesh(.075,1)
     out = solve(sphere,[.69],[14.,67.,119.],[13.],options=settings,progress=None)
@@ -106,7 +115,7 @@ def check(model,expect,reference):
     report('portable',start,model=model,lanes=lanes,python='.'.join(map(str,sys.version_info[:3])),
            dof=out.diagnostics[0]['dof'],native_threads=1,relative_frobenius=cases,
            relative_residual=residual,field_change=change,entries=entries,checks=checks,
-           cell_error=cell_error,fft_error=fft_error)
+           cell_error=cell_error,fft_error=fft_error,curl_error=curl_error)
 
 
 if __name__=='__main__':
