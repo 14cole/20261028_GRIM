@@ -4976,7 +4976,7 @@
       "area": "Two full-wave solvers, \"Full wave\" in the PO Solver tab and Codex's own: which one to keep",
       "brief": "full_wave_solvers.md",
       "reviewer": "A new session",
-      "state": "Waits until Codex's solver is finished. Then both are measured on the same bodies, and the owner decides."
+      "state": "Codex has [finished](https://github.com/14cole/20261028_GRIM/blob/a1811dae6320b2eb417298e8dfd7bee7c9331fcb/tools/FULL_WAVE/HANDOFF.md). Its tables are right ([page](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/codex_full_wave/README.md)). The review by a new session comes next, then the owner decides."
     },
     {
       "area": "PO Solver, third to nineteenth time, on c7edff98, 596312f7, 41aabfea and 153e3a44",

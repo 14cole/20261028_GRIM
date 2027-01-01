@@ -1,15 +1,13 @@
 # Two full-wave solvers: which one should GRIM keep?
 
-For the new session that reviews Codex's solver. The owner wants to keep one in the end, and decides which. Your report is what they decide from, so measure both on the same bodies, on the same computer.
+For the new session that reviews Codex's solver. The owner wants to keep one in the end, and decides which. Your report is what they decide from.
 
 | | Where | Version |
 |---|---|---|
-| **Full wave**, in the PO Solver tab | `GRIM_Backend/po/calculation/full_wave.py` on `main` | `4b2e81a6` or newer |
-| **Codex's solver**, runs without GRIM | `tools/FULL_WAVE/` on the branch `codex/full-wave-solver` | the commit that its `HANDOFF.md` names |
+| **Full wave**, in the PO Solver tab | `GRIM_Backend/po/calculation/full_wave.py` on `main` | `7ddeb487` or newer |
+| **Codex's solver**, runs without GRIM | `tools/FULL_WAVE/` on the branch `codex/full-wave-solver` | `a1811dae`, with [`HANDOFF.md`](https://github.com/14cole/20261028_GRIM/blob/a1811dae6320b2eb417298e8dfd7bee7c9331fcb/tools/FULL_WAVE/HANDOFF.md) |
 
-Start when `HANDOFF.md` is there. Its figures, and those on our pages, are claims to check. Read a script before you run it. Change nothing in `main` or on Codex's branch. The general [rules for reviewers](README.md) hold.
-
-A [first look](../reviews/codex_full_wave/README.md) on 2027-01-01 held the fields of both on one rocket side by side. They agree there, and Codex's solver is faster and smaller. But that rocket has four equal fins, which it makes use of. So measure also **one vehicle with a fin removed**, where only one mirror plane is left.
+Codex has finished. The figures in its handoff, and those on our pages, are claims to check. Read a script before you run it, and build the compiled library from its source instead of trusting the one on the branch. Change nothing in `main` or on Codex's branch. The general [rules for reviewers](README.md) hold.
 
 ## What the owner needs
 
@@ -17,19 +15,31 @@ A [first look](../reviews/codex_full_wave/README.md) on 2027-01-01 held the fiel
 - **Accuracy:** each look within 3 dB down to -40 dBsm. A weaker look only has to stay below -40 dBsm. Show level and difference over azimuth, not only shares ([the goal](../reviews/accuracy_goal/README.md)).
 - **No preparation:** a closed CAD mesh as it is, with long thin triangles.
 
-## What to measure, for both
+## What is known
 
-1. **Four finned vehicles in bare metal**, 1.5 and 3 GHz, 724 looks, VV and HH. Drawings in meters, nose at +z and up at +x: [`drawings`](../reviews/accuracy_goal/drawings). Much finer solutions: [`references`](../reviews/accuracy_goal/references). [`by_level.py`](../reviews/accuracy_goal/by_level.py) gives the shares by level, [`edges_plot.py`](../reviews/accuracy_goal/edges_plot.py) the picture. **Full wave** now: 99.7% of 11,539 looks above -40 dBsm within 3 dB and 96.9% within 1 dB, 33 looks miss.
+From Codex's saved fields, recomputed in our [first look](../reviews/codex_full_wave/README.md). Don't repeat these tables. Solve one or two of the cases yourself to see that the saved fields come out of the solver.
 
-   These references use the same kind of equations as **Full wave**. So settle each look where the two solvers differ by more than 3 dB with a third solution, such as Codex's at its finest setting against [`mirrored.py`](../reviews/accuracy_goal/mirrored.py) with two cuts.
-2. **The same with a thin coating** (1.4+65j ohm) on the body or all over, 1.5 GHz: [`references_coated`](../reviews/accuracy_goal/references_coated). **Full wave** now: 99.6 to 100%.
-3. **Round bodies with an exact answer.** Bare: [`bodies.py`](../checks/full_wave/bodies.py) draws them and [`known.py`](../reviews/UPD-274/known.py) holds **Full wave** against them; more shapes in [`more_round.py`](../reviews/UPD-274/more_round.py). Coated all over or in part: [`coated_round.py`](../reviews/UPD-275/coated_round.py). GHOST gives the answers. **Full wave** is weakest on thin sharp parts (a lens with a knife edge, up to 8.8 dB in single weak looks), on coatings that absorb next to nothing (5-150j ohm) and on thin plates with coated faces and a bare rim.
-4. **Above 5 GHz**, where **Full wave** runs out of memory. A finned vehicle has no reference there. Use long round bodies against GHOST at 8 and 10 GHz, and two settings of Codex's solver against each other on the finned ones.
-5. **False resonances:** the frequencies in [UPD-279](../reviews/UPD-279/README.md#on-false-resonances), each against a little beside it.
-6. **Time and memory**, one run at a time on an otherwise idle computer: 360 looks at 1, 1.5, 3 and 5 GHz, bare and coated all over; 14,400 looks at one frequency; 360 looks at 41 frequencies. Note what each tells before the run, and the highest frequency that fits into 26 GB.
-7. **Difficult meshes:** solids that touch or run into each other, open skins, very thin triangles, parts of very different size, inside-out faces ([`odd.py`](../reviews/UPD-274/odd.py)). Each must be right or refused in plain words.
-8. **Behavior in a window:** cancel at each stage, too little memory or disk, closing during a run, two runs after each other, nothing left behind. On Windows too.
-9. **Upkeep:** lines of code, tests, compiled parts that can be built again from their source, packages beyond NumPy and SciPy, and code from elsewhere with its license.
+- **Four vehicles at 1.5 and 3 GHz, 17,376 looks:** **Full wave** misses 56, Codex's normal meshes 24, its fine meshes 9. Where **Full wave** misses, Codex's fine solution and our reference agree on 50 of the 56.
+- **Time and memory there** are about the same for both at 3 GHz. These drawings aren't exactly symmetric, so Codex's solver used no mirror plane on them.
+- **Above 4.5 to 6 GHz** only Codex's solver goes on. A vehicle with one mirror plane took 24 minutes and 8.3 GB at 10 GHz in bare metal, 2 hours 27 minutes and 9.8 GB coated, and up to 26 GB of disk.
+
+## The main question: is it right at 6 to 10 GHz?
+
+**Nobody has an independent answer there.** Codex solved each case on two meshes of 0.24 and 0.208 wavelengths. At 10 GHz they differ by more than 3 dB, or cross the floor, on 22 of 1,448 looks in bare metal and on 40 coated. The solver's own check of the field inside the metal, which should be 0, reads 0.29 to 0.69 of the incoming wave there, against 0.02 to 0.13 on the four vehicles. So start here:
+
+1. **Long round bodies at 6, 8 and 10 GHz**, bare and coated (1.4+65j ohm), against GHOST's exact solution: [`bodies.py`](../checks/full_wave/bodies.py), [`coated_round.py`](../reviews/UPD-275/coated_round.py). Take the same settings as the handoff's large runs. Move the corners a little, or cut a flat, so that the solver can't make use of the roundness.
+2. **A third, finer mesh** of the vehicle with one mirror plane at 6 GHz, and at 10 GHz if it fits. [`seven_fins.py`](../reviews/codex_full_wave/seven_fins.py) draws that vehicle. Do the looks settle, and how many of the coarse meshes' looks are then off?
+3. **Which settings should a user get?** Say what the default chooses for a vehicle of this size at 3, 6 and 10 GHz, and its time, memory and disk.
+
+## Then
+
+4. **The nine misses of the fine meshes**, all between -34 and -43 dBsm: is our reference off or Codex's solution? [`mirrored.py`](../reviews/accuracy_goal/mirrored.py) solves with GRIM's equations on finer meshes.
+5. **Round bodies with an exact answer at 0.5 to 3 GHz**, for both: [`known.py`](../reviews/UPD-274/known.py), [`more_round.py`](../reviews/UPD-274/more_round.py), [`coated_round.py`](../reviews/UPD-275/coated_round.py). **Full wave** is weakest on thin sharp parts (a lens with a knife edge, up to 8.8 dB in single weak looks), on coatings that absorb next to nothing (5-150j ohm) and on thin plates with coated faces and a bare rim.
+6. **False resonances:** the frequencies in [UPD-279](../reviews/UPD-279/README.md#on-false-resonances), each against a little beside it.
+7. **Time and memory**, both on the same computer, one run at a time: 360 looks at 1, 1.5, 3 and 5 GHz, bare and coated all over; 14,400 looks at one frequency; 360 looks at 41 frequencies. What does each tell before the run, and is it true?
+8. **Difficult meshes:** solids that touch or run into each other, open skins, very thin triangles, parts of very different size, inside-out faces ([`odd.py`](../reviews/UPD-274/odd.py)). Each must be right or refused in plain words.
+9. **Behavior in a window:** cancel at each stage, too little memory or disk, closing during a run, two runs after each other, no scratch files left behind. On Windows too.
+10. **Upkeep:** 23,800 lines against 1,800, its tests, compiled parts that can be built again from their source, packages beyond NumPy and SciPy, and code from elsewhere with its license. The branch also holds 233 MB of records, which can't go into `main`.
 
 ## What it would take to exchange them
 
