@@ -463,7 +463,7 @@ def _regular_groups(t,labels,cancel):
     return np.split(np.argsort(part,kind='stable'),np.cumsum(counts[:-1]))
 
 
-def separate_solids(t,block,weld,cancel,*,recover=False):
+def separate_solids(t,block,weld,cancel,*,recover=False,strict_blocks=False):
     """Recover independent named blocks, consecutive skins or closed edge groups."""
     t = np.asarray(t,float)
     labels = np.zeros(len(t),int) if block is None else np.asarray(block,int)
@@ -493,6 +493,8 @@ def separate_solids(t,block,weld,cancel,*,recover=False):
         if len(pairs) and np.any(owner[pairs[:,0]]==owner[pairs[:,1]]):
             raise ValueError("An individual solid intersects itself")
         return m,owner,pairs
+    if strict_blocks:
+        return combine([np.flatnonzero(labels==i) for i in ids])
     if len(ids)>1:
         try:
             return combine([np.flatnonzero(labels==i) for i in ids])

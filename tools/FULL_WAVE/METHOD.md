@@ -80,6 +80,31 @@ edges at all coincident vertices. Recheck the manifold and intersections.
 Refuse unresolved topology. A buried PEC shell is electromagnetically
 invisible from outside an unbroken PEC enclosure.
 
+For independently closed blocks with `solid_order`, use the same
+plane cuts for all material pairs. Enumerate the components in
+priority order. At any polygon from component k, its minus side lies
+in k. Visit the other solids from highest to lowest priority. A
+higher solid on either side masks this polygon. A reversed
+coincident contact therefore survives only once, on the
+higher-priority solid. Otherwise the plus side takes the first
+covering lower-priority medium, or free space. A named air cut
+participates in this ordering. Discard identical occupants. Preserve
+the directed pair on an enclosed cavity, where the bounded side can
+itself contain air.
+
+For a test against one solid, remove all triangles touching its skin
+from the face adjacency graph. A connected patch of the remaining
+faces cannot cross that skin. One interior point per patch suffices
+for the solid-angle test. On intersecting faces test every cut
+polygon on both sides and retest apparent shared boundaries at a
+smaller offset. Recheck vertex fans, intersections, the closed skin
+of every material and the signs of occupied volumes. Canonical input
+and output order make the result insensitive to ordering or winding
+in the file. See `python -m unittest checks.test_solids` for a
+comparison with explicit volume interfaces and checks on rotated,
+nested and overlapping solids. The method can refuse cuts that leave
+slivers, inconsistent junctions or gaps too small for the side tests.
+
 When connected topology, block labels and consecutive STL runs
 fail, try separating bare PEC solids by crossing only edges with
 exactly two incident triangles. Use exact coordinates for that

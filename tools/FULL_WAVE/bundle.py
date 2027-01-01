@@ -15,11 +15,11 @@ __init__ __main__ agreement alignment angular assembly axial band_laws bevel blo
 checkpoint classic coordinates correction cuts cyclic dihedral direct disk displacement exodus files forecast frequency grid_data h5mesh hierarchy
 hybrid interior interpolation lowrank materials miter native neighbors orbits power prism_laws prisms projection proximity
 reciprocal refinement regions remesh review screens selftest sheet_cells shield slots solver
-spatial subcell symmetry topology trace_law transparent volume
+solids spatial subcell symmetry topology trace_law transparent volume
 """.split()
 EXAMPLES = """
 band.json box.facet box.json coated.json fabric.json graded.json gradient_layer.json plate.facet
-prism.json resistance.csv sheet.json
+insert.facet insert.json prism.json resistance.csv sheet.json
 """.split()
 KERNEL = 'fields.c orbits.c packed.c spatial.c batch.h near.h vector.h widths.h'.split()
 DOCS = ('README.md','SUPPORT.md','METHOD.md')

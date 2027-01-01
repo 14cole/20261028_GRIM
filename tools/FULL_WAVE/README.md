@@ -247,6 +247,41 @@ that seals a cavity removes shielded surfaces. Edge-only or point-only
 bonds are ambiguous. Give the contact finite area or leave a real gap.
 See the [order and contact tests](results/ORDERING.md).
 
+### Overlapping solids of different materials
+
+Use [insert.json](examples/insert.json) with [insert.facet](examples/insert.facet)
+to put a metal post through a magnetic dielectric block. All named parts
+must be individually closed. Give each part an explicit `minus` material
+and `plus` air. The following containers belong in the job file.
+
+~~~json
+{
+  "blocks": {
+    "body":   {"minus": "host", "plus": "air"},
+    "insert": {"minus": "pec", "plus": "air"},
+    "cut":    {"minus": "air", "plus": "air"}
+  },
+  "options": {"solid_order": ["body", "insert", "cut"]}
+}
+~~~
+
+This extended example requires a third block named `cut` in the mesh
+and a `host` definition in `materials`. At every point the **last
+covering block wins**. Here the insert replaces the host and the cut
+removes both. Omit the cut block and its entry in `solid_order` to use
+the supplied mesh. Inspect `solid_partition` with `--plan` before
+solving. It reports the input order, the surviving pairs of materials,
+and `volume_m3` for every non-air occupant, including hidden ones at
+zero volume. The volumes refer to the input geometry before solver
+remeshing and any simplification of electrically identical regions.
+
+The option requires all the block names exactly once. It works with
+scalar and spatial bulk properties and PEC. Use explicit interfaces
+for sheets, impedance laws and automatic coating stacks. Leave
+`solid_order` out for an already partitioned model. Without a declared
+order, conflicting interiors are an error. Very small gaps, a point
+bond or an unresolved cut can still make a model unusable.
+
 ### Circular cross sections
 
 Regular polygons remain polygons by default, including when a finer

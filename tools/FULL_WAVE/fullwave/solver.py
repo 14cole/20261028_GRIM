@@ -85,8 +85,15 @@ class Options:
     geometry_tolerance: float | None = None
     prism_intervals: int | None = None
     ring_extrapolate: bool = False
+    solid_order: tuple[str,...] | list[str] | None = None
 
     def settings(self):
+        if self.solid_order is not None:
+            order = self.solid_order
+            if (not isinstance(order,(tuple,list)) or len(order)<2 or
+                    not all(isinstance(k,str) and k!='*' for k in order) or
+                    len(set(order))!=len(order)):
+                raise ValueError("solid_order must list distinct block names, lowest priority first")
         # Strings such as "false" are truthy in Python. Catch type mistakes
         # here, before a flag can change the geometry or the solution method.
         for name in ('symmetry','align','angular_interpolation','fit','gap_refine',
@@ -1302,6 +1309,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         raise ValueError("Use an Options object or a dictionary for options")
     opts = Options(**options) if isinstance(options, dict) else (options or Options())
     opts.settings()
+    if opts.solid_order is not None:
+        opts = replace(opts,solid_order=tuple(opts.solid_order))
     if opts.ring_extrapolate:
         if (not opts.smooth_rings or transmitter is not None or opts.quality!='standard' or
                 any(v is not None for v in (opts.spacing,opts.grading,opts.minimum,opts.frequency_tolerance))
@@ -1373,6 +1382,15 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             from .checkpoint import Checkpoints
             checkpoints = Checkpoints(resume_dir,(t,labels,names),blocks,materials,opts,
                                       (az,el,freq),transmitter,root,cancel,progress)
+    partition = None
+    if opts.solid_order is not None:
+        from .solids import resolve
+        if progress:
+            progress("Cutting closed solids in the requested block order.")
+        t,labels,names,blocks,partition = resolve(t,labels,names,blocks,materials or {},
+                                                 opts.solid_order,opts.weld_m,cancel)
+        if progress:
+            progress(f"Found {len(names)} material pairs on {len(t)} triangles after cutting.")
     from .grid_data import prepare_grids
     blocks,materials,grid_bytes = prepare_grids(blocks,materials,root,cancel)
     if grid_bytes:
@@ -1384,6 +1402,9 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             progress(f"Reserved {grid_bytes/1e6:.3g} MB for sampled material grids.")
 
     def include_grids(result):
+        if partition is not None:
+            for item in (result if plan else result.diagnostics):
+                item['solid_partition'] = partition
         if grid_bytes:
             for item in (result if plan else result.diagnostics):
                 if item.get('shielded_bulk'):

@@ -69,6 +69,12 @@ class Standalone(unittest.TestCase):
             coating, = json.loads(child(folder,'-m','fullwave','examples/gradient_layer.json','--plan'))
             self.assertGreater(coating['prisms']['tensor_check']['observed_index'],1.)
             self.assertTrue(any('tensor coating' in msg for msg in coating['alerts']))
+            insert, = json.loads(child(folder,'-m','fullwave','examples/insert.json','--plan'))
+            partition = insert['solid_partition']
+            self.assertEqual(partition['order'],['body','insert'])
+            self.assertTrue(partition['junctions'])
+            self.assertAlmostEqual(partition['volume_m3']['pec'],.048*.036*.168)
+            self.assertAlmostEqual(partition['volume_m3']['host'],.002-.048*.036*.1)
             job = ('-m','fullwave','examples/box.json','-o','field.grim')
             plan = json.loads(child(folder,*job,'--plan'))
             self.assertEqual(len(plan),2)

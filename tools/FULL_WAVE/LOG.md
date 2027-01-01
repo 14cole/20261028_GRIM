@@ -5900,3 +5900,17 @@ weak contribution change 0.001615 dB. Prefix truncation needed only
 21.680 CPU s and 1,192.0 MiB. Keep the nested inverse experimental.
 Next compare user-ordered overlapping materials against explicit
 interfaces, including air cuts and variable materials.
+
+## Give overlapping closed blocks an explicit material order
+
+Added `options.solid_order`, from lowest to highest priority, for
+individually closed solids only. The general default still refuses
+conflicting occupants. Canonicalize before cutting, use one winding
+test per connected uncut patch, recheck apparent shared faces at a
+smaller offset, validate vertex fans, closed interfaces and volumes.
+`python -m checks.ordered_solids example` writes the standalone
+example. `python -m unittest checks.test_solids checks.test_standalone
+checks.test_contacts checks.test_regions` passed on Linux. Repeated the
+new solid and nested inverse tests with the older dependency set.
+Next remove shielded cavities before assigning currents and finish
+the separate lattice and layered sphere controls.
