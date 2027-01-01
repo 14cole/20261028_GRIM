@@ -56,6 +56,7 @@ GROUPS = [
         'CELLS':'Graded host with films, walls and sheets, including large failures',
     }),
     ('Model decisions and numerical checks', {
+        'ENRICHMENT':'Larger current spaces on fixed faces and warnings against independent fields',
         'INVESTIGATION':'Initial equation, basis, quadrature and linear algebra choices',
         'PROBES':'False resonances, hard skins and limits of interior point tests',
         'CHIEF':'Interior least squares with separate validation points',

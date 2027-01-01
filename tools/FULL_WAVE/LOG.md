@@ -3859,3 +3859,17 @@ full correction. Include this mesh in the scheduled comparison.
 The two local formulas, coupled first correction and full reaction
 are research probes only. Next audit the alerts against controls
 and measure the full set after the open disk references are ready.
+
+## Keep the warning test independent of the scoring reference
+
+Add `checks.enrich_report`. Classify error through the floor using
+only the independent control. Generate a separate phasor warning
+using only the two current spaces. Count both missed warnings
+and new errors after correction. Keep the original parent result
+to measure the effect of quadrature. The report and reload worked
+on the two smoke runs in an isolated directory. It will link to
+the complete disk controls when available.
+
+The large rectangle tests are finishing. Before changing the
+solver, test whether shortening the separated right coordinates
+retains its advantage on complete systems, including later joins.
