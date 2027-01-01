@@ -43,20 +43,22 @@ Compare memory estimates in decimal GB with process RSS above. Disk is peak scra
 
 Band requires all samples through the floor within 3 dB and at least 99% within 1 dB. All adds a 3 dB limit below the floor. The 3 dB only row requires this limit at every look with no 1 dB threshold. Fast external requires matching or beating the six errors for the fastest comparison code run even when its errors are large. Exclude the tight control from the speed search. Ratios divide external by FULL_WAVE. A dash means there was no qualifying run.
 
+Include the additional external resolution settings in [EQUAL](EQUAL.md) when searching for the fastest case on this CPU.
+
 | GHz | Control | Test | External | FULL_WAVE | Time ratio | RAM ratio |
 |---:|:---|:---|:---|:---|---:|---:|
 | 1.5 | original | Band | – | default (10.31 s, 678.9 MiB) | – | – |
 | 1.5 | original | All | – | default (10.31 s, 678.9 MiB) | – | – |
-| 1.5 | original | 3 dB only | – | default (10.31 s, 678.9 MiB) | – | – |
-| 1.5 | original | Fast external | External (42.25 s, 1333.8 MiB) | default (10.31 s, 678.9 MiB) | 4.10× | 1.96× |
+| 1.5 | original | 3 dB only | ×0.65 (346.68 s, 6157.3 MiB) | default (10.31 s, 678.9 MiB) | 33.64× | 9.07× |
+| 1.5 | original | Fast external | ×1.3 (15.41 s, 686.5 MiB) | coarse (3.80 s, 263.4 MiB) | 4.05× | 2.61× |
 | 3 | original | Band | – | lean (36.19 s, 1304.6 MiB) | – | – |
 | 3 | original | All | – | – | – | – |
 | 3 | original | 3 dB only | – | – | – | – |
-| 3 | original | Fast external | External (265.92 s, 5162.1 MiB) | lean (36.19 s, 1304.6 MiB) | 7.35× | 3.96× |
+| 3 | original | Fast external | ×1.4 (52.64 s, 1601.0 MiB) | coarse (18.56 s, 870.1 MiB) | 2.84× | 1.84× |
 | 4 | original | Band | – | lean (66.02 s, 2477.4 MiB) | – | – |
 | 4 | original | All | – | – | – | – |
 | 4 | original | 3 dB only | – | – | – | – |
-| 4 | original | Fast external | External (761.04 s, 10476.9 MiB) | coarse (32.51 s, 1432.3 MiB) | 23.41× | 7.31× |
+| 4 | original | Fast external | ×1.3 (356.53 s, 6025.9 MiB) | coarse (32.51 s, 1432.3 MiB) | 10.97× | 4.21× |
 
 ## Match every measured baseline setting
 
@@ -64,8 +66,16 @@ External without a multiplier uses the original edge target. Scale factors multi
 
 | GHz | Control | External | Within 1 dB | Worst dB | Weak dB | FULL_WAVE | Time ratio | RAM ratio |
 |---:|:---|:---|---:|---:|---:|:---|---:|---:|
+| 1.5 | original | ×1.3 (15.41 s, 686.5 MiB) | 82.96% | 14.6651 | 8.3919 | coarse (3.80 s, 263.4 MiB) | 4.05× | 2.61× |
 | 1.5 | original | External (42.25 s, 1333.8 MiB) | 92.18% | 12.2510 | 2.9503 | default (10.31 s, 678.9 MiB) | 4.10× | 1.96× |
+| 1.5 | original | ×0.8 (88.86 s, 2312.3 MiB) | 96.65% | 5.1064 | 3.4832 | default (10.31 s, 678.9 MiB) | 8.62× | 3.41× |
+| 1.5 | original | ×0.65 (346.68 s, 6157.3 MiB) | 98.88% | 2.4719 | 1.9968 | default (10.31 s, 678.9 MiB) | 33.64× | 9.07× |
+| 1.5 | original | ×0.55 (558.78 s, 8639.5 MiB) | 98.46% | 2.0207 | 2.0665 | default (10.31 s, 678.9 MiB) | 54.21× | 12.73× |
+| 3 | original | ×1.4 (52.64 s, 1601.0 MiB) | 54.78% | 8.9979 | 22.4937 | coarse (18.56 s, 870.1 MiB) | 2.84× | 1.84× |
 | 3 | original | External (265.92 s, 5162.1 MiB) | 79.48% | 4.0364 | 13.3121 | lean (36.19 s, 1304.6 MiB) | 7.35× | 3.96× |
+| 3 | original | ×0.87 (483.96 s, 7630.3 MiB) | 85.80% | 5.1884 | 12.7298 | lean (36.19 s, 1304.6 MiB) | 13.37× | 5.85× |
+| 3 | original | ×0.78 (704.61 s, 9476.0 MiB) | 89.66% | 2.9556 | 18.5925 | lean (36.19 s, 1304.6 MiB) | 19.47× | 7.26× |
+| 4 | original | ×1.3 (356.53 s, 6025.9 MiB) | 75.59% | 8.3587 | 15.1409 | coarse (32.51 s, 1432.3 MiB) | 10.97× | 4.21× |
 | 4 | original | External (761.04 s, 10476.9 MiB) | 89.84% | 4.1043 | 13.2320 | coarse (32.51 s, 1432.3 MiB) | 23.41× | 7.31× |
 
 ## Reproduce in tools/FULL_WAVE
@@ -86,5 +96,5 @@ for tag in default lean tight checked; do python -m checks.current "$tag" --plan
   python -m checks.current coarse --ghz 3 --options '{"algorithm":"axial","quality":"survey","threads":4}' || exit
   python -m checks.current coarse --ghz 4 --options '{"algorithm":"axial","quality":"survey","threads":4}' || exit
 ) >results/current_runs.jsonl
-python -m checks.current_report --collect results/current_runs.jsonl
+python -m checks.current_report --collect results/current_runs.jsonl --external results/equal.jsonl
 ~~~

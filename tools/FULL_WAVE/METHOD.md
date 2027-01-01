@@ -174,6 +174,18 @@ comparison. Four weaker 4 GHz samples changed by more than 3 dB.
 These differences are with respect to a finer solution from the same
 code. They cannot establish the accuracy of that solution.
 
+[Changing the external edge target](results/EQUAL.md) matters.
+At 1.5 GHz the scale of 0.65 reaches 98.88% within 1 dB and
+keeps every sample within 3 dB against the original control.
+Shortening further to 0.55 reduces the worst in-band miss from
+2.472 to 2.021 dB, while the 1 dB fraction drops to 98.46%.
+At 3 GHz the scale of 0.78 brings every sample through the
+floor within 3 dB. Nineteen weaker samples still miss by more
+than 3 dB. Making the 4 GHz mesh coarser cuts the time, at
+the cost of larger errors. [Current runs](results/CURRENT.md)
+rescore the public defaults against the same archived fields.
+Use the threshold rows to decide which settings are comparable.
+
 A later comparator, `e84b8b4638921963881225dba30fc8de76e9ad83`,
 changes the Python entry point. The native libraries match the
 first pin. Keep both data sets. The option `--revised` selects

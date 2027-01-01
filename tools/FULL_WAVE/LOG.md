@@ -3682,3 +3682,21 @@ corrected runs will measure it in the full solver.
 
 Next process the completed scale trials and budget the largest
 cases with the current preflight.
+
+## Edge sensitivity of the pinned baseline
+
+[External scaling](results/EQUAL.md) and [the present code](results/CURRENT.md)
+use the original controls for now. All nine extra scale sweeps
+were archived with cross polarization and checked on reload.
+On the common four-thread Linux EPYC 9V74, scaling the 4 GHz
+comparator to 1.3 took 356.53 s at 6,025.9 MiB. The worst error
+through the floor climbed from 4.1043 to 8.3587 dB. There were 78
+weak misses over 3 dB. Only 1.5 GHz supplied any original
+comparator setting clearing 3 dB at every sample. No external
+setting yet met the joint 99% and 3 dB requirement on this body.
+Use the tables to distinguish matches at a looser threshold.
+
+Ran `python -m checks.equal_report --collect results/equal.jsonl`,
+`python -m checks.current_report results/current_runs.jsonl --external results/equal.jsonl`
+and both catalog commands. Next rescore against the second fine
+control before giving time and memory ratios more weight.

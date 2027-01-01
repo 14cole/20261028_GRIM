@@ -95,8 +95,9 @@ def write(files,collect):
             assert r['rev']==first['rev']
     lines = ['# Letting the external solver choose shorter or longer edges','',
            f"Linux x64, {first['cpu']}, four-core quota, four native and BLAS threads. "
-           'One solver process at a time. Short, low-priority one-thread checks '
-           'and report generation shared the host. Repeat the [isolated comparison](MATCHED.md) on '
+           'One large solver process at a time. Report generation, low-priority checks '
+           'including a small two-worker trial at 3 GHz and brief compiler and '
+           'emulator jobs at 4 GHz shared the host. Repeat the [isolated comparison](MATCHED.md) on '
            'the same 100 inch finned body, 360 monostatic azimuths, in-plane. Multiply '
            f"the external edge target at `{first['rev']}` by each listed scale. "
            'Scale 1 uses the defaults from the original comparison. The code of the '
