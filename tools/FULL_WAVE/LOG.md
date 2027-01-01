@@ -7047,3 +7047,20 @@ before finding equivalent rays. The new test checks every product
 near the tolerance boundary. All nine local symmetry tests passed.
 Next compare the complete boundary treatment against direct and
 series controls, with the angular predictor pinned separately.
+
+## Separate projection ties from fraction roundoff
+
+[TIES](results/TIES.md) records 28 complete sweeps. In test 0
+the nearest facet yields two accepted isometries. The direction
+to the closest point restores 24. In test 1 only averaging tiny
+fill differences on verified mesh orbits restored all 24. At
+360 azimuths the combined treatment cut 71 solved rays to 24.
+On the shared four-core EPYC with one low-priority worker, wall
+fell from 13.934 to 2.626 s and CPU from 3.942 to 2.015 s,
+74.0 to 74.0 MiB. Worst co-polarized error changed from 1.0026
+to 0.994921 dB. This was not universal. The nonradial material
+retained all 72 directions and total CPU time increased. None
+of the radial case 4 co-polarized samples met 1 dB despite
+the recovered symmetry. Install a limited geometry-only rule
+with the same strict tensor check. Compare a moment expansion
+of incident waves and the automatic tilted grids separately.

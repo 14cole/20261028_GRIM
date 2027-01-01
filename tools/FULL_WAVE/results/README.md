@@ -78,6 +78,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Transmission through electrically small regions](DUAL_FIELDS.md) — Transmission accuracy and size with two native assemblies before rotation projection.
 * [Rotation tests on low-frequency material regions](DUAL_ORBITS.md) — Projecting material responses on verified input rotations at small electrical size.
 * [Weak polarization on a volume grid](INTERFACE.md) — Six local material normal rules near a weak polarization zero.
+* [Direction of a cut through an edge](TIES.md) — Illumination counts and physical error when several triangles tie for nearest.
 * [Tilted ellipsoids in the static limit](ELLIPSOIDS.md) — Triaxial checks against independent electrostatic and magnetostatic limits.
 * [Normal choice at finite electrical size](CUT_WAVELENGTH.md) — Interface normals in four finite-frequency spatial material problems.
 * [Energy of a uniformly polarized body](STATIC_CHARGE.md) — Surface estimates of static depolarization on prisms, foils and curved solids.

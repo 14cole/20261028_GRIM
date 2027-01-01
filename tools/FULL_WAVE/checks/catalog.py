@@ -82,6 +82,7 @@ GROUPS = [
         'DUAL_FIELDS':'Transmission accuracy and size with two native assemblies before rotation projection',
         'DUAL_ORBITS':'Projecting material responses on verified input rotations at small electrical size',
         'INTERFACE':'Six local material normal rules near a weak polarization zero',
+        'TIES':'Illumination counts and physical error when several triangles tie for nearest',
         'ELLIPSOIDS':'Triaxial checks against independent electrostatic and magnetostatic limits',
         'CUT_WAVELENGTH':'Interface normals in four finite-frequency spatial material problems',
         'STATIC_CHARGE':'Surface estimates of static depolarization on prisms, foils and curved solids',
