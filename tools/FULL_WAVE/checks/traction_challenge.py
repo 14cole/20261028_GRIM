@@ -8,7 +8,7 @@ import numpy as np
 from fullwave import solve
 from . import prime,coated_suite
 from .baseline import fixture
-from .matched_report import restore
+from .matched_report import restore as matched
 from .large_pec import load
 from .metrics import report
 from .traction import collect,restore
@@ -30,7 +30,7 @@ def problem(case,number):
     f = number
     t,az,_,_ = fixture('rocket',f)
     if case=='rocket':
-        ref = dict(original=restore()[f,'reference'][:,:2],tight=load(f'tight-{f:g}','current_fields.csv')[:,:2])
+        ref = dict(original=matched()[f,'reference'][:,:2],tight=load(f'tight-{f:g}','current_fields.csv')[:,:2])
         data = {}
     else:
         ref = {k:load(k,'loaded_fields.csv')[:,:2] for k in ('fine','highRim')}

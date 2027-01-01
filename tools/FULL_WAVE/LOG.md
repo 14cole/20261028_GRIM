@@ -7579,3 +7579,13 @@ use the earlier baseline jobs. The independent audit now checks
 205 comparisons, 148 directly against timing records. Windows
 same-worker timing is running, as are the fixed-radius derivative
 test and the 10 GHz same-grid PEC trial with cached plane waves.
+
+## Precheck the held-out traction inputs
+
+The new phase restoration routine shadowed a stored-control reader
+of the same name in `checks.traction_challenge`. Use a distinct
+import for the latter. Loaded all ten targets and checked every
+reference array against the requested angle count and two co-polar
+channels. No held-out timings had run since the collision was
+introduced. Next finish the radius tests before using the panel
+stress to assess the aircraft cuts.
