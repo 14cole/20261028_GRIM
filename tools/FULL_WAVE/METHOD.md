@@ -87,7 +87,9 @@ adjacency. Then weld, orient and check closure on each candidate
 separately. Require unambiguous pair intersections and a valid
 exterior after cutting. [Partial contacts](results/NONMATCHING.md)
 expose the distinction between a shared edge in the input and
-solids whose only physical contact is a line.
+solids whose only physical contact is a line. Across the [order tests](results/CONTACT_FIELDS.md)
+the largest absolute change was 8.05659e−16 m. This does not show
+that the notch in the same trial was electrically resolved.
 
 If the groups cannot close, mark repeated triangle pairs using
 exact coordinates. Split remaining

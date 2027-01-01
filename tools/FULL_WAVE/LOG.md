@@ -5369,3 +5369,15 @@ and 63.98 MiB. Named material contacts keep the original stricter
 grouping. The bond, topology, contact, joint symmetry and region
 suites passed 30 tests on Linux. Next check whether shuffling
 changes the fields despite the geometric agreement.
+
+## Test the fields of partly matched anonymous solids
+
+`python -m checks.contact_fields_report`. Initial recovered meshes
+can differ by 20 triangles. Across the 48 solves, the largest
+difference between fields after the automatic remesh was
+8.05659e−16 m, 1.18998e−12 dB in band and 6.16591e−12 dB below.
+Seconds from the 16 displayed groups sum to 67.6484. Peak 95.97 MiB
+on the Linux EPYC 9V74 with one low priority worker sharing a
+four-core quota. Keep the geometry ordering. Next examine a thin
+slot in a single bare conductor. Permutation invariance cannot
+demonstrate a reliable field in it.
