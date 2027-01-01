@@ -3218,3 +3218,30 @@ The index and archive checks passed. The long queue has moved from
 unshortened controls added to `scratch/jobs5pilot.sh` before it
 started. Next score the defect replays and the full sweeps. Run
 the CLI band example through the GRIM reader in a separate trial.
+
+## Group projected waves before substitution
+
+The full loaded run in [LARGE_SKIN](results/LARGE_SKIN.md) read
+307.20 GB from a 23.94 GB work file. With iterative refinement,
+additional reads of the full strips for every group of 12 angles
+could dominate. The experiment `checks.sector_trial` projects each
+narrow physical panel first, retaining Pᵀb for the reciprocal
+monostatic reaction. Several adjacent projected panels can then
+use one substitution. Count all lifts and the largest solution
+workspace when choosing a group. Refuse unequal incident and
+receive vectors. This path is experimental.
+
+All three Linux tests passed with `python -m unittest
+checks.test_sector_batch -v`. Covered direct currents with nonuniform
+orbit weights and multiple lifts, parity zeros, dependent directions,
+RAM pressure, cancellation, the temporary file and an end-to-end
+impedance box with interior fields. Short tests at low priority
+overlapped the 4 GHz sweeps.
+
+The frozen tree replays completed. The full sweeps, then cones,
+paired layer meshes, delivered-order comparisons, beveled rocket,
+external mesh variations, fine controls and ring checks are running
+in `scratch/jobs5b.sh`. The eight variants in `scratch/jobs6a.sh`
+follow them, with a cap of 12 physical directions per wave panel,
+testing groups and deferring merges. Next finish the complete
+defect report before considering a public option.
