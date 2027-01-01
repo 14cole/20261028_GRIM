@@ -515,7 +515,7 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
     pos = x[raw]
     intervals = pos[cuts[:-1]],pos[cuts[1:]-1]
     minimum = config.get('split_minimum',32000)
-    early = cfg.spool is not None and count>=8
+    early = cfg.spool is not None and count>=8 and not config.get('defer_merges')
     if early:
         info['early_merge'] = dict(attempts=0,completed=0,partial=0,input_bytes=0,output_bytes=0)
     rng = np.random.default_rng(983)

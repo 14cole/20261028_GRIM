@@ -77,12 +77,15 @@ class Options:
     mirror_rings: bool = False
     bevel_ratio: float | None = None
     factor_tolerance: float | None = None
+    projection_looks: int | None = None
+    defer_merges: bool = False
 
     def settings(self):
         # Strings such as "false" are truthy in Python. Catch type mistakes
         # here, before a flag can change the geometry or the solution method.
         for name in ('symmetry','align','angular_interpolation','fit','gap_refine',
-                     'verify','strict','pack_scratch','smooth_rings','compress_joins','mirror_rings'):
+                     'verify','strict','pack_scratch','smooth_rings','compress_joins','mirror_rings',
+                     'defer_merges'):
             if type(getattr(self,name)) is not bool:
                 raise ValueError(f"{name} must be true or false")
         for name in ('cache_waves','band_mesh','compress_rhs','volume_extrapolate','fin_refine','air_reference'):
@@ -111,6 +114,13 @@ class Options:
             raise ValueError("Algorithm must be auto, dense, hierarchical, axial, symmetric or cyclic")
         if self.algorithm=='cyclic' and (not self.symmetry or self.scratch_dir or self.precision=='mixed'):
             raise ValueError("Cyclic modes require symmetry and in-memory double precision")
+        if self.projection_looks is not None:
+            if (type(self.projection_looks) is not int or self.projection_looks<1
+                    or self.algorithm!='symmetric' or self.scratch_dir is None or self.chief_points):
+                raise ValueError("projection_looks requires a positive integer, algorithm=symmetric, "
+                                 "scratch_dir and chief_points=0")
+        if self.defer_merges and (self.scratch_dir is None or self.algorithm not in ('symmetric','axial')):
+            raise ValueError("defer_merges requires scratch_dir and the axial or symmetric algorithm")
         if self.factor_tolerance is not None:
             if (self.algorithm not in ('hierarchical','axial','symmetric') or self.precision=='double'
                     or self.rank_tolerance<5.e-6 or self.compress_joins
@@ -700,6 +710,23 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             m.notes.append("Packed off-diagonal work arrays use 24-bit components. "
                            "Disk forecast assumes ordinary storage")
         hierarchy['cache_waves'] = options.cache_waves
+        if options.defer_merges:
+            hierarchy['defer_merges'] = True
+            m.notes.append("Deferring strip merges to factorization. More temporary space may be needed")
+        if options.projection_looks is not None:
+            from .projection import workspace
+            chunk = hierarchy['chunk']
+            length = min(looks,options.projection_looks)
+            hierarchy['projection_looks'] = options.projection_looks
+            if length>chunk:
+                extra = max(workspace(len(q.rows),len(q.lifts),length,chunk,n,max(sizes)) for q in parts)
+                if options.factor_tolerance is not None:
+                    extra += max(64*len(q.rows)*min(128,2*length*len(q.lifts)) for q in parts)
+                hierarchy['projection_allowance'] = extra
+                hierarchy['estimate'] += extra
+                m.notes.append("Projected wave groups can shrink to fit RAM after each sector is factored")
+            else:
+                m.notes.append("Projection limit fits a single physical wave batch. Using ordinary substitution")
         if options.compress_joins:
             hierarchy['compress_joins'] = True
             m.notes.append("Trial low-rank substitution of distant columns during symmetric factorization")
@@ -964,6 +991,8 @@ def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,
             summary['reciprocal_leaves'] = guard.reciprocal
         if stats.wave_cache:
             summary['wave_cache'] = stats.wave_cache
+        if stats.projection_groups:
+            summary['projection_groups'] = stats.projection_groups
         if stats.scratch_io:
             summary['scratch_io'] = stats.scratch_io
             summary['displaced_factors'] = guard.factor_disk
@@ -1110,7 +1139,11 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                 raise ValueError("Each block must be a boundary object")
             if any(k in spec and not isinstance(spec[k],str) for k in ('minus','plus')):
                 raise ValueError("Use material names for the minus and plus sides")
+    if opts.projection_looks is not None and transmitter is not None:
+        raise ValueError("projection_looks requires a monostatic sweep")
     volume = variable(materials or {}) or opts.volume_cells is not None
+    if volume and (opts.projection_looks is not None or opts.defer_merges):
+        raise ValueError("projection_looks and defer_merges require compressed surface solves")
     extra = opts.volume_extrapolate
     if extra is None:
         extra = opts.volume_cells is None and opts.quality!='survey'

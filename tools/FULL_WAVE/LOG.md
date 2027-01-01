@@ -4028,3 +4028,28 @@ using the existing grids in a temporary folder. Catalog passed.
 The four-worker runs on grouped wave panels are now in progress.
 Next analyze their residuals and the storage cost of deferring
 merges.
+
+## Grouping projected sectors on disk
+
+[SECTORS](results/SECTORS.md), [FOOTPRINT](results/FOOTPRINT.md).
+EPYC 9V74, four workers. On the same 75,024-current impedance
+problem, full factors with cap 72 took 106.56 s, 1062.7 MiB,
+0.0007377 dB main and 0.002678 weak against dense LU. Ungrouped
+took 104.77 s, 866.0 MiB, 0.0007439 and 0.002679. No clear win.
+With a 0.03 inverse the ungrouped run took 138.86 s, 716.4 MiB,
+0.0005344 and 0.005215 dB. Cap 181 with delayed merges took
+91.56 s, 1071.1 MiB, 0.0004414 and 0.002029. Disk reads fell
+from 36.955 to 6.130 GB. With 0.002 and cap 72 it took 84.22 s,
+937.7 MiB, 0.0004809 and 0.001854. Short low-priority checks
+overlapped the tests with deferred merges. The 0.7549 GB bound
+for that 4 GHz packed matrix covered the measured 0.7548 GB.
+
+Expose `projection_looks` and `defer_merges` as opt-ins. Recheck
+the workspace after factorization, preserve the unscaled receive
+map and bound grouped panels by available RAM. Linux `python -m
+unittest checks.test_sector_batch checks.test_correction -v`
+passed eight tests, including public groups, with and without
+symmetry. The catalog check passed. Windows passed the preceding
+worst-look report at 8670820. Next compare cached source strips
+for repeated current corrections and check independent 3-D fields
+with Bempp-cl.

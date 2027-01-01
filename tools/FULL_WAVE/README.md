@@ -402,6 +402,8 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `memory_gb`, `scratch_dir` | RAM budget in decimal GB. Set a directory on a local drive for temporary factors. Use `algorithm: hierarchical` with scratch for compressed pieces. Always check the plan first. |
 | `precision` | `auto`, `double`, or `mixed`. Dense mixed LU checks and corrects solutions using the original double matrix. Compressed single factors have a separate projected residual test. |
 | `factor_tolerance` | Optional looser factor with iterative current correction against the retained hierarchical matrix. See [the sweeps](results/DEFECT.md). |
+| `projection_looks` | Maximum number of independent monostatic directions to group after projection. Optional with symmetric disk factors and no CHIEF constraints. |
+| `defer_merges` | Delay axial or symmetric disk compression of adjacent strips to factor time. Off by default. More scratch space may be needed. |
 | `rank_tolerance`, `leaf_size` | Local hierarchical approximation and subdivision controls. Tighter rank tolerances increase memory demand. The tolerance does not control RCS error. |
 | `symmetry`, `align`, `fit` | Enable or disable symmetry, a stable geometry frame and CAD chord correction. Set `weld_m` for an explicit absolute vertex tolerance in meters. |
 | `gap_refine` | True by default. Look for close facing portions of the outer skin, refine near curved gaps and limit fitting motion. Inspect the optional `clearance` report. Open sheets and regular ring meshes use separate mesh rules. |
@@ -689,6 +691,23 @@ stops. Inspect `hierarchy.current_correction` for errors before and
 after correction. See [the dense controls](results/DEFECT.md).
 Keeping the original strips live costs memory. Additional operator
 products can slow a disk run. The time estimate uses ordinary factors.
+
+For long monostatic sweeps with `algorithm="symmetric"` and
+`scratch_dir`, try `"projection_looks": 181`. This groups projected
+columns before substitution while reading incident waves in the same
+small batches. It works best when substitution repeats for current
+correction. The group size adapts to the remaining RAM in each sector.
+Inspect `hierarchy.projection_groups` for actual lengths, incident
+columns and solved columns. The group limit has no effect if the
+wave batch already covers the cut. Omit it for bistatic runs or
+`chief_points`. See [the wave trials](results/SECTORS.md).
+
+With `algorithm="symmetric"` or `"axial"` on disk, `defer_merges=true`
+skips the optional early compression of adjacent strips. This can help
+when the inverse uses looser tolerances. The full strips must then fit
+until factorization. This can increase scratch use and trigger a
+resource refusal. See [the storage comparison](results/FOOTPRINT.md)
+before changing it.
 
 The [10 GHz impedance test](results/LARGE_SKIN.md) includes the raw
 complex fields, peak RAM, temporary disk and timings by stage. It

@@ -8,7 +8,7 @@ from scipy.sparse import csr_matrix
 from fullwave.direct import Stats,contract
 from fullwave.symmetry import Sector
 from .test_defect import problem,active,data
-from .sector_batch import sector,size,project
+from fullwave.projection import sector,size,project
 
 
 def input_set(h,A,rng,looks,count):
@@ -103,6 +103,65 @@ class Projected(TestCase):
                 np.testing.assert_allclose(actual.diagnostics[0]['interior'][key],
                                            ref.diagnostics[0]['interior'][key],rtol=1.e-5)
             self.assertEqual(list(Path(temp).iterdir()),[])
+
+    def test_public_controls(self):
+        from fullwave import Options,solve
+
+        base = dict(algorithm='symmetric',scratch_dir='.',projection_looks=144,defer_merges=True)
+        Options(**base).settings()
+        for bad in (dict(projection_looks=-1),dict(projection_looks=True),
+                    dict(projection_looks=3.2),dict(algorithm='axial'),dict(chief_points=2),
+                    dict(scratch_dir=None),dict(defer_merges='false')):
+            with self.subTest(options=bad),self.assertRaisesRegex(ValueError,'projection_looks|defer_merges'):
+                Options(**{**base,**bad}).settings()
+        with self.assertRaisesRegex(ValueError,'defer_merges'):
+            Options(algorithm='hierarchical',scratch_dir='.',defer_merges=True).settings()
+        with self.assertRaisesRegex(ValueError,'monostatic'):
+            solve(None,[1.],[0.],options=base,transmitter=(3,4),progress=None)
+        with self.assertRaisesRegex(ValueError,'surface'):
+            solve(None,[1.],[0.],options=dict(base,volume_cells=15),progress=None)
+
+    def test_public_groups(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from orchestration.checks.full_wave.bodies import box
+        from fullwave import solve
+
+        t = box([-.052,-.043,-.026],[.052,.043,.026])
+        args = dict(mesh=t,azimuths=np.arange(109)*1.51,elevations=[13.,36.],
+                    frequencies=[.85],progress=None,
+                    blocks={'*':dict(minus='pec',plus='air',impedance=[100.,15.])})
+        with TemporaryDirectory() as folder:
+            cfg = dict(quality='survey',minimum=107,threads=1,scratch_dir=folder,
+                       algorithm='symmetric',angular_interpolation=False,cache_waves=True,
+                       leaf_size=128,pack_scratch=True,compress_rhs=True)
+            control = solve(**args,options=cfg)
+            self.assertNotIn('projection_groups',control.diagnostics[0]['hierarchy'])
+            for sym,coarse in [(False,None),(True,.03)]:
+                with self.subTest(sym=sym,coarse=coarse):
+                    opts = dict(cfg,projection_looks=192,defer_merges=True,
+                                symmetry=sym,factor_tolerance=coarse)
+                    if not sym:
+                        ref = solve(**args,options=dict(cfg,symmetry=sym))
+                    else:
+                        ref = control
+                    expected = solve(**args,options=opts,plan=True)[0]['hierarchy']
+                    self.assertTrue(expected['defer_merges'])
+                    self.assertIn('projection_allowance',expected)
+                    actual = solve(**args,options=opts)
+                    diag = actual.diagnostics[0]
+                    h = diag['hierarchy']
+                    self.assertNotIn('early_merge',h['axial'])
+                    log = h['projection_groups']
+                    self.assertEqual(len(log),len(diag['sizes']))
+                    self.assertTrue(all(g['groups']<g['panels'] for g in log))
+                    self.assertEqual(diag['columns'],sum(g['uses'] for g in log))
+                    self.assertEqual(diag['nonzero_columns'],sum(g['incident'] for g in log))
+                    self.assertLess(abs(actual.field-ref.field).max()/abs(ref.field).max(),2.e-5)
+                    for key in ('max_field','rms_field'):
+                        np.testing.assert_allclose(diag['interior'][key],ref.diagnostics[0]['interior'][key],
+                                                   rtol=1.e-4,atol=3.e-6)
+                    self.assertEqual(list(Path(folder).iterdir()),[])
 
     def test_budgets_and_cancellation(self):
         with problem() as (h,A,rng):

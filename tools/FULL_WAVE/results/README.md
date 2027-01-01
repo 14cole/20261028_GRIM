@@ -97,6 +97,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Replaying a full physical symmetry sector](TREES.md) — Frozen physical sectors, full residuals and recompression timing.
 * [Low-rank incident fields within a direct factor](RESPONSE.md) — Reduce distant inverse images while constructing a symmetric join.
 * [A stationary reaction with inexact currents](STATIONARY.md) — Loose inverse, reaction correction and full-row iterative refinement.
+* [Combining projected wave panels before substitution](SECTORS.md) — Projecting and solving multiple panels together with disk factors.
 * [What fits before merging the strips](FOOTPRINT.md) — Temporary storage with the same ranks before and after strip merging.
 * [Reading shortened inverse blocks](PREFIX.md) — Reading only the parts of the compressed blocks used by inverse factors.
 * [A coarse inverse with current correction](DEFECT.md) — Coarse inverse on complete sweeps, full corrections and resource tradeoffs.

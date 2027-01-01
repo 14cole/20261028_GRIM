@@ -4,9 +4,15 @@ from time import perf_counter
 
 import numpy as np
 
-from fullwave.assembly import reduce_rows
-from fullwave.direct import contract,rhs_subset,expand_rhs
-from fullwave.topology import check
+from .assembly import reduce_rows
+from .direct import contract,rhs_subset,expand_rhs
+from .topology import check
+
+
+def workspace(rows,lifts,length,chunk,n,peak):
+    """Allow simultaneous receive, incident, projected and reconstruction arrays."""
+    allocated = 16*2*chunk*(n+12*peak)
+    return max(0,10*16*2*length*lifts*rows-allocated)
 
 
 def size(z,factor,q,chunk,looks,maximum,n,peak):
@@ -19,20 +25,23 @@ def size(z,factor,q,chunk,looks,maximum,n,peak):
     """
     guard = z.cfg.budget
     extra = getattr(factor,'transfer',0)
-    allowance = 16*2*chunk*(n+12*peak)
-    end = min(looks,maximum)
-    for count in range((end+chunk-1)//chunk,1,-1):
+    # A final partial panel may be included. Every other boundary must
+    # coincide with a physical panel so that earlier cache entries work.
+    high = (looks+chunk-1)//chunk if maximum>=looks else maximum//chunk
+    low = 1
+    result = chunk,0
+    while low<high:
+        count = (low+high+1)//2
         length = min(looks,count*chunk)
-        if length>maximum:
-            continue
         columns = 2*length*len(q.lifts)
-        # Simultaneous full projections, normalized incident basis,
-        # reconstruction buffers and copies for permutation/selection.
-        workspace = max(0,10*16*columns*len(z)-allowance)
+        reserve = workspace(len(z),len(q.lifts),length,chunk,n,peak)
         work = extra+min(columns,128)*len(z)*64 if hasattr(factor,'transfer') else 0
-        if workspace+work<=guard.room:
-            return length,workspace
-    return chunk,0
+        if reserve+work<=guard.room:
+            result = length,reserve
+            low = count
+        else:
+            high = count-1
+    return result
 
 
 def project(z,q,start,end,chunk,waves,threads,cancel):
@@ -101,7 +110,7 @@ def group(z,factor,q,start,end,chunk,waves,threads,cancel,compress_rhs,stats,obs
 
 def sector(z,factor,q,chunk,waves,n,peak,result,threads,cancel,compress_rhs,stats,
            observe,maximum):
-    """Leave small batches on the normal path unless the experiment forces them."""
+    """Retain a group only through the contraction and observation callbacks."""
     guard = z.cfg.budget
     length,extra = size(z,factor,q,chunk,len(result),maximum,n,peak)
     guard.add(extra)

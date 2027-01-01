@@ -29,6 +29,7 @@ class Stats:
     angular: dict | None = None
     axial: dict | None = None
     wave_cache: dict | None = None
+    projection_groups: list = field(default_factory=list)
     scratch_io: dict | None = None
     hierarchy: object = None
     hierarchy_bytes: int = 0
@@ -419,6 +420,11 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
         from .disk import WaveStore
         wave_batch = wave_cache = WaveStore(spool,wave_batch,stats)
     identity = len(blocks)==1 and len(blocks[0].rows)==operator.size
+    grouped = (chunk<looks and mono and constraints is None and hierarchy.get('symmetric')
+               and hierarchy.get('projection_looks',0)>chunk)
+    if grouped:
+        from .projection import sector
+        peak = max(len(q.rows) for q in blocks)
     # Free smaller sectors before creating the largest factor.
     sequence = sorted(range(len(blocks)),key=lambda i:len(blocks[i].rows))
     for step,idx in enumerate(sequence):
@@ -433,21 +439,26 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
             z.cfg.budget.enter('substitution',hierarchy.get('solve_allocate',hierarchy['allocate']))
         if constraints is not None:
             constraints.begin(z,q,factor,stats,cancel,identity)
-        for start in range(0,looks,chunk):
-            check(cancel)
-            sl = slice(start,min(looks,start+chunk))
-            if chunk<looks:
-                b,w = wave_batch(sl)
-            if constraints is not None and step==0:
-                constraints.source(sl,b)
-            result[sl] += _reduce_and_solve(operator,q,z,identity,b,w,threads=threads,mono=mono,
-                                            cancel=cancel,stats=stats,compress_rhs=compress_rhs,
-                                            precision=precision,factor=factor,
-                                            correct=None if constraints is None else constraints.receiver(sl),
-                                            observe=None if observe is None else observe(sl))
-            stats.notify(f'Block {step+1} solved directions', min(looks,start+chunk),looks)
-            if chunk<looks:
-                del b,w
+        if grouped:
+            log = sector(z,factor,q,chunk,wave_batch,operator.size,peak,result,threads,
+                         cancel,compress_rhs,stats,observe,hierarchy['projection_looks'])
+            stats.projection_groups.append(log)
+        else:
+            for start in range(0,looks,chunk):
+                check(cancel)
+                sl = slice(start,min(looks,start+chunk))
+                if chunk<looks:
+                    b,w = wave_batch(sl)
+                if constraints is not None and step==0:
+                    constraints.source(sl,b)
+                result[sl] += _reduce_and_solve(operator,q,z,identity,b,w,threads=threads,mono=mono,
+                                                cancel=cancel,stats=stats,compress_rhs=compress_rhs,
+                                                precision=precision,factor=factor,
+                                                correct=None if constraints is None else constraints.receiver(sl),
+                                                observe=None if observe is None else observe(sl))
+                stats.notify(f'Block {step+1} solved directions', min(looks,start+chunk),looks)
+                if chunk<looks:
+                    del b,w
         if constraints is not None:
             constraints.release()
         if factor is not None:

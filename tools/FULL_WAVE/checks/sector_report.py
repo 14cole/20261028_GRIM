@@ -54,6 +54,7 @@ def write(store):
         '[INVERSE](INVERSE.md). Wall time includes the 3-D mesh, compressed assembly, '
         'factor and field checks. MiB is process peak RSS. Scratch and I/O are decimal '
         'GB of temporary storage, including the wave cache in this version. '
+        'Short lower-priority solver tests shared the host during part of the late-merge trials. '
         'All runs cap one full incident wave panel at twelve independent directions. '
         f'The cut has {looks} independent directions after symmetry.','',
         'Compare ungrouped substitutions (cap 0) with collections of projected '

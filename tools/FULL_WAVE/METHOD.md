@@ -1408,6 +1408,38 @@ in disk space. Keep that charge until the array is consumed. Do not
 attempt an optional early merge on mixed storage. A smaller combined
 result might still fit in neither store individually.
 
+An opt-in disk setting, `defer_merges`, skips the optional merges
+during axial assembly. This preserves the unmerged strips for a
+checked product and allows the relaxed inverse to combine only a
+prefix of each strip. It removes one source of approximation from
+that product. It also increases temporary file use. See the
+[calculation from byte counters](results/FOOTPRINT.md).
+
+For symmetric monostatic reaction without CHIEF, `projection_looks`
+permits grouping several physical wave batches. A sector with real
+lifts P and D = PᵀP uses PᵀB for reception and D⁻¹PᵀB for normalized
+illumination. Store only the former while accumulating batches.
+The latter is formed for the nonzero columns, with each threshold
+relative to its original full wave batch. Apply the same independent
+column selection, inverse and residual checks as for a single batch.
+Reconstruct dropped columns in the sector before contracting the
+receive vectors and adding the interior and power checks. Split the
+directions at whole physical panel boundaries so the wave cache also
+works with a smaller group in a later sector. Use the factor memory
+counter to reduce the group size as needed. Allow the extra work
+arrays for the full operator product before selecting this size.
+
+On the EPYC 9V74 with four workers, the
+[4 GHz impedance sweeps](results/SECTORS.md) use packed files and
+12-direction physical panels. For the 0.03 inverse, grouping all
+181 directions and deferring merges reduced solve time from 51.70
+to 15.91 s and reads from 36.955 to 6.130 GB. Total time fell from
+138.86 to 91.56 s. Peak RSS grew from 716.4 to 1,071.1 MiB. The
+maximum changes through the floor against dense LU on the same
+mesh were 0.0005344 and 0.0004414 dB and the weak maxima were
+0.005215 and 0.002029 dB. Grouping at full factor accuracy did
+little for total time. Both settings default to off.
+
 At one internal node write A₁₂ = U₁ V₂ and A₂₁ = U₂ V₁. With child
 solvers form Yᵢ = Aᵢᵢ⁻¹ Uᵢ, F = V₂ Y₂ and G = V₁ Y₁. Factor I − F G.
 For a new right side the exact block correction for these represented

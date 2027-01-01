@@ -8,6 +8,7 @@ Subtract wave writes and writes of displaced factors and deferred corners from t
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Corrected 4 | 75,024 | 3e-05 | 10 | 1.4316 | 1.0926 | 1.0340 | 0.3518 | 0.7090 |
 | Loaded 10 | 474,408 | 1e-05 | 184 | 73.2382 | 35.2125 | 23.9355 | 3.5166 | 23.9355 |
+| Deferred 4 | 75,024 | 3e-05 | 0 | 1.1894 | 1.0926 | 1.0926 | 0.3518 | 0.7548 |
 
 ## Recode the same arrays
 
@@ -19,6 +20,9 @@ Use a file cap of 27.7 GB. Charge the same wave storage as on the actual run. Po
 |:---|---:|---:|---:|---:|---:|---:|
 | Corrected 4 | 0.7549 | 0.7091 | 0.4345 | 26.9451 | 26.5106 | 4655.86% |
 | Loaded 10 | 26.5224 | 17.7122 | 2.7478 | 1.1776 | -1.5701 | 4.76% |
+| Deferred 4 | 0.7549 | 0.7549 | 0.4345 | 26.9451 | 26.5106 | 4655.86% |
+
+The deferred 4 GHz measurement used 0.7548 GB for the matrix. The predicted upper size from the preceding run was 0.7549 GB.
 
 **Scope of the estimate.** The bound holds only for the same input array sizes. New mesh priority, interpolation acceptance, rank tolerance, memory-driven fallbacks and early merging can change those sizes. Space for paging completed factors depends on the live operator and remaining RAM. A predicted fit for assembly cannot guarantee a completed sweep. The solver keeps the ordinary forecast and runtime guards.
 
@@ -27,5 +31,5 @@ Use a file cap of 27.7 GB. Charge the same wave storage as on the actual run. Po
 Use the linked measured records. Run this command in tools/FULL_WAVE.
 
 ~~~bash
-python -m checks.footprint_report --cap 27.7
+python -m checks.footprint_report --cap 27.7 results/project_trials.jsonl
 ~~~

@@ -15,7 +15,7 @@ from fullwave.topology import check
 from . import measure
 from .defect_trial import active
 from .mesh_trace import order
-from .sector_batch import sector
+from fullwave.projection import sector
 
 
 def trial(operator,blocks,b,w,*,threads,mono,cancel,stats,compress_rhs,precision,files,
