@@ -7263,3 +7263,17 @@ largest difference was 0.002063 dB in band and 0.000285 dB weak.
 annulus archive through `RcsGrid.load` and verified the stored complex
 array and power. Keep these controls separate from model selection.
 Next finish the two wall implementations and the volume trials.
+
+## Install the optional dual wall
+
+Add `dual_wall` to Options, scalar C assembly and integrated tensor
+loads including films and walls in volume problems. The operation
+changes only nonzero opaque wall loads. The native entry point
+advertises support so an older binary cannot silently skip the
+request. Rebuilt twice with Zig 0.13.0 and verified the bundle.
+All 28 tests in `python -m unittest checks.test_dual_wall
+checks.test_trace_law checks.test_wall_host checks.test_embedded
+checks.test_sheet_cells` passed on Linux. These include the local
+jump, scalar and tensor agreement, four-polarization exchange including
+bistatic fields, and unchanged sheet and film results. Next compare
+against the entire integrated-load experiment and finer meshes.

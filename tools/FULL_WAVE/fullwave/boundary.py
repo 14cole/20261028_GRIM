@@ -110,7 +110,7 @@ def skin_magnetic(mesh,z,free,*,stop_on_pec=True):
     return m
 
 
-def mixed_surface(mesh,sym,k,values,sheet,high,cancel):
+def mixed_surface(mesh,sym,k,values,sheet,high,cancel,*,dual_wall=False):
     """One exterior, a closed impedance skin, and open electric sheets."""
     from .regions import RegionalOperator
     from .screens import loading
@@ -124,12 +124,12 @@ def mixed_surface(mesh,sym,k,values,sheet,high,cancel):
     ej = hstack([j,csr_matrix(m.shape)],format='csr')
     mm = hstack([csr_matrix(j.shape),m],format='csr')
     parts = flux_sectors(mesh,sym,[(ej,False),(mm,True)])
-    op = Operator(mesh,vstack([ej,mm],format='csr'),k,high=high,both=True,sheet=skin)
+    op = Operator(mesh,vstack([ej,mm],format='csr'),k,high=high,both=True,sheet=skin,dual_wall=dual_wall)
     load = loading(mesh,np.where(sheet,values,0.),ej,None,cancel)
     return RegionalOperator([op],load),ej,mm,parts
 
 
-def surface_system(m, sym, k, kind, values, share, high, damping=.25):
+def surface_system(m, sym, k, kind, values, share, high, damping=.25, *, dual_wall=False):
     j, edges = fluxes(m)
     z = values[m.block]
     if kind=='sheet':
@@ -139,6 +139,6 @@ def surface_system(m, sym, k, kind, values, share, high, damping=.25):
         ej, mm, indices = opaque_maps(j, z)
         parts = sectors(m, sym, j, edges, indices)
         both = vstack([ej, mm], format='csr')
-        op = Operator(m, both, k, high=high, both=True, sheet=z, damping=damping)
+        op = Operator(m, both, k, high=high, both=True, sheet=z, damping=damping, dual_wall=dual_wall)
         return op, ej, mm, parts
     return Operator(m, j, k, share=share, high=high), j, None, sectors(m, sym, j, edges)

@@ -572,6 +572,18 @@ separate material contact. The surface solver retains the wall's two
 currents and propagates the fields through the shell. See [the radial
 checks and the junction test](results/WALL.md).
 
+For a second discretization of an opaque wall, try
+`"options": {"dual_wall": true}` in the job or `Options(dual_wall=True)`
+in Python. This averages two local wall equations before the solve.
+It applies to nonzero scalar and tangential impedances. It leaves
+sheets, films and PEC patches alone. On an entire impedance body in
+air the two sets of currents then obey electric and magnetic exchange
+on a common grid. A change in the result can expose sensitivity.
+Both calculations can still miss the physical answer. In the
+[exchange tests](results/EXCHANGE.md) averaging helped on one
+resolution and hurt on another near matched impedance, so it is off
+by default.
+
 ### Sheets and opaque skins in the same exterior
 
 Use a block per law. For example, a metal cylinder with a bonded

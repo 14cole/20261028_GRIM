@@ -67,6 +67,10 @@ API int fw_lanes(void){
 #include "widths.h"
 #undef SIX
 
+/* The ordinary code for a two-current operator is 1. Use the
+   extended code only when the client requests the dual wall. */
+API int fw_dual_wall(void){return 2;}
+
 API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int *cols,
                     const Map *r,const Map *c,int width,z *out,const double *par,
                     const Rule *rules,const double *sheet,const volatile int *stop,const Panel *cache,
@@ -74,7 +78,7 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
     Params op={0};
     op.k0=par[0]; op.k=par[1]+I*par[2];
     op.eps=par[3]+I*par[4]; op.mu=par[5]+I*par[6];
-    op.share=par[7]; op.high=(int)par[8]; op.both=(int)par[9];
+    op.share=par[7]; op.high=(int)par[8]; op.both=par[9]!=0.;
     op.ak=cabs(op.k);
     op.split=par[14]!=0.;
     op.far=rules[0]; op.mid=rules[1]; op.near=rules[2]; op.self=rules[3];
@@ -164,8 +168,15 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
                                The exterior relation remains E_t = Z J. */
                             z zi=impedance+par[10]*cabs(impedance);
                             z weight=zi/(zi+impedance);
+                            if(par[9]==2.){
+                                /* Average the local law with the complemented
+                                   wall in the original (J,M) frame. */
+                                weight=.5+I*cimag(weight);
+                                d+=mass*((1.-weight)/impedance);
+                            }else{
+                                d+=mass/(zi+impedance);
+                            }
                             e+=mass*(weight*impedance);
-                            d+=mass/(zi+impedance);
                             double rot=.25*dot(a->r[l],cross(a->n,a->r[h]))/a->area;
                             twist=(.5-weight)*rot;
                         }

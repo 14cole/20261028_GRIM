@@ -89,6 +89,7 @@ class Options:
     volume_iteration: str = 'auto'
     volume_prediction: bool = True
     volume_basis: bool = True
+    dual_wall: bool = False
 
     def settings(self):
         if not isinstance(self.volume_iteration,str) or self.volume_iteration not in ('auto','gmres','compact'):
@@ -103,7 +104,7 @@ class Options:
         # here, before a flag can change the geometry or the solution method.
         for name in ('symmetry','align','angular_interpolation','fit','gap_refine',
                      'verify','strict','pack_scratch','smooth_rings','compress_joins','mirror_rings','ring_extrapolate',
-                     'defer_merges','tip_refine','volume_prediction','volume_basis'):
+                     'defer_merges','tip_refine','volume_prediction','volume_basis','dual_wall'):
             if type(getattr(self,name)) is not bool:
                 raise ValueError(f"{name} must be true or false")
         for name in ('cache_waves','band_mesh','compress_rhs','volume_extrapolate','fin_refine','air_reference'):
@@ -489,7 +490,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         options = replace(options,precision='double',compress_rhs=False)
     varying = spatial(scene.boundaries)
     layered_wall = scene.kind=='region' and any('impedance' in s for s in scene.boundaries)
-    laws = SurfaceLaws(scene,ghz,cancel) if varying or layered_wall else None
+    laws = SurfaceLaws(scene,ghz,cancel,dual_wall=options.dual_wall) if varying or layered_wall else None
     # The finite/PEC flags determine the number and connectivity of the
     # traces. Spatial impedances themselves enter at panel quadrature sites.
     values = boundary_values(scene, ghz) if laws is None else laws.active
@@ -703,8 +704,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         if laws is not None:
             return laws.exterior(m,sym,k,options.quality=='fine')
         if attached:
-            return mixed_surface(m,sym,k,values,free,options.quality=='fine',cancel)
-        return surface_system(m, sym, k, scene.kind, values, options.share, options.quality=='fine')
+            return mixed_surface(m,sym,k,values,free,options.quality=='fine',cancel,
+                                 dual_wall=options.dual_wall)
+        return surface_system(m, sym, k, scene.kind, values, options.share, options.quality=='fine',
+                              dual_wall=options.dual_wall)
     from .symmetry import IncompatibleBasis
     try:
         operator, a, magnetic, parts = system(sym)
@@ -1084,6 +1087,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         info['power_plan'] = power_plan
     if laws is not None:
         info['surface_law'] = laws.describe()
+    if options.dual_wall and np.any(values[~free]):
+        info['dual_wall'] = True
     if signed_media is not None:
         info['sign_changing_media'] = signed_media
     if stronger:

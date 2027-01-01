@@ -45,6 +45,14 @@ def terms(z,kind):
     return w@z,(.5*_I-w)@_ROTATE,_ROTATE@d@_ROTATE
 
 
+def dual_terms(z):
+    """Enforce the same discrete load after rotating (E, eta0 H)."""
+    a,b,d = terms(z,'skin')
+    other = -_ROTATE@np.linalg.inv(z)@_ROTATE
+    e,f,g = terms(other,'skin')
+    return .5*(a-g),.5*(b+f.swapaxes(-2,-1)),.5*(d-e)
+
+
 def mass(t,frame,rule,weight):
     """Matrix of integrated half functions (x-p_i)/(2 area) on each panel."""
     area = .5*norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]))
@@ -71,7 +79,8 @@ def pieces(mesh,block,cancel):
 
 
 class SurfaceLaws:
-    def __init__(self,scene,ghz,cancel):
+    def __init__(self,scene,ghz,cancel,*,dual_wall=False):
+        self.dual_wall = dual_wall
         self.cancel = cancel
         self.functions = []
         self.free = np.array(['sheet' in b for b in scene.boundaries])
@@ -157,7 +166,7 @@ class SurfaceLaws:
                 change = np.linalg.norm(z-z.mean(axis=1,keepdims=True),axis=(-1,-2))
                 peak = np.linalg.norm(z,axis=(-1,-2)).max(axis=1)
                 self.span = max(self.span,float((change.max(1)/peak).max()))
-                jj,jm,mm = terms(z,kind)
+                jj,jm,mm = dual_terms(z) if self.dual_wall and kind=='skin' else terms(z,kind)
                 rows = (3*q[:,None]+np.arange(3)).ravel()
                 a = electric[rows]
                 value = product(t,frame,rule,jj,a,a)
@@ -195,4 +204,5 @@ class SurfaceLaws:
         return dict(points=self.samples,minimum_nonzero_ohm=(
                     self.smallest*ETA0 if np.isfinite(self.smallest) else None),
                     maximum_ohm=self.largest*ETA0,maximum_relative_deviation=self.span,
-                    wave_bound=self.ratio,initial_bound=self.planned_ratio)
+                    wave_bound=self.ratio,initial_bound=self.planned_ratio,
+                    dual_wall=bool(self.dual_wall and np.any(self.active&~self.free)))

@@ -47,7 +47,7 @@ def build(mesh,specs,k,ghz,root,opts,cancel,cell):
     if len(source.faces)!=len(tri):
         raise ValueError("Buried or crossing conductors in the volume model. Supply exposed interfaces")
     scene = SimpleNamespace(mesh=source,boundaries=blocks,kind='sheet',root=root)
-    laws = SurfaceLaws(scene,ghz,cancel)
+    laws = SurfaceLaws(scene,ghz,cancel,dual_wall=opts.dual_wall)
     validate(laws,blocks)
     area = .5*norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])).sum()
     spacing,grade,minimum = opts.settings()

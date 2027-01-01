@@ -950,6 +950,27 @@ cannot predict a returning rim wave, so large low-loss reactances
 generate a warning. An impedance fit has no internal path length,
 multiple scattering between physical layers or explicit end wall.
 
+For `dual_wall=true` take the arithmetic mean of the ordinary load
+and the dual load rotated back to the original unknowns. Write the
+ordinary local matrix as [A B, Bᵀ D]. Define z′ = −R z⁻¹ R at each
+quadrature site. Use the blocks [−D′ B′ᵀ, B′ −A′] of the rotated
+matrix, where primes denote evaluation at z′. For a scalar wall
+this replaces w by wₐ = 1/2 + j Im(w), and the lower right block
+by −(1−wₐ)L/z. The same
+exterior traces satisfy both jump equations. The formula needs
+a nonsingular wall and changes no other boundary loads.
+
+On a body covered entirely by such a wall in air, with identical
+J and M spaces and a common grid, E′ = h and h′ = −E interchange
+the numerical solutions. The two incoming and outgoing magnetic
+field signs in the radar frame give (−HH, −VV, HV, VH) in the
+standard stored order. Extra sheets, mixed PEC patches or changing
+the medium on just one side break the global identity. The
+[comparison with exact and round-body fields](results/EXCHANGE.md)
+shows that enforcing the identity cannot establish the accuracy
+of either solution. The reduced sphere at z = 0.992 moved from
+5.027 to 7.456 dB worst error. Keep this as an optional check.
+
 For a free sheet and a skin sharing an exterior use one exterior
 wave operator. Conserve J at every branch including the sheet. Use
 the opaque load only on the skin and add z L to the electric block

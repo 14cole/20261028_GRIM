@@ -241,7 +241,7 @@ def reduce_rows(data, p, threads, cancel, out=None, dest=None):
 class Operator:
     """A single homogeneous Green function over a real half-function map."""
     def __init__(self, mesh, mapping, k0, *, share=0., high=False,
-                 eps=1., mu=1., both=False, sheet=None, rules=None, damping=.25):
+                 eps=1., mu=1., both=False, sheet=None, rules=None, damping=.25, dual_wall=False):
         self.t = np.ascontiguousarray(mesh.triangles, float)
         self.map = csr_matrix(mapping, dtype=float)
         self.nt = len(self.t)
@@ -261,6 +261,13 @@ class Operator:
             raise ValueError("A panel is too long for near quadrature. Reduce the mesh spacing")
         self.par = np.array([k0, k.real, k.imag, eps.real, eps.imag, mu.real, mu.imag,
                              share, int(high), int(both), damping, 0., 384., 1., 1., 0.], dtype=float)
+        if dual_wall:
+            if not both or sheet is None:
+                raise ValueError("The dual wall requires electric and magnetic currents")
+            marker = getattr(library(),'fw_dual_wall',None)
+            if marker is None or marker()!=2:
+                raise RuntimeError("Restore the bundled library with dual wall support")
+            self.par[9] = 2.
         if rules is None:
             if both:
                 # Transmission involves near cancellation of large currents.

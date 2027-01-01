@@ -114,6 +114,8 @@ def run(name,method,bi,level):
     limit = 192 if name in BOXES else 700 if name in SPHERES else None
     options = dict(threads=1,precision='double',minimum=limit if level=='standard' else None,
                    interior_points=0,quality='standard' if level=='stock' else level)
+    if native:
+        options['dual_wall'] = True
     action = trace_law.terms if native else globals()[method]
     label = '_'.join((name,'bi' if bi else 'mono',level,method))
     results = {}
@@ -128,6 +130,8 @@ def run(name,method,bi,level):
             seconds,work = perf_counter()-start,process_time()-cpu
         results['y' if inverse else 'x'] = value.field[:,:,0]
         d = value.diagnostics[0]
+        if native:
+            assert d['dual_wall']
         samples.append(dict(inverse=bool(inverse),elapsed=seconds,work=work,
                             dof=d['dof'],sectors=d['sectors'],residual=d['relative_residual'],
                             pivot=d['pivot_ratio'],alerts=d['alerts']))
