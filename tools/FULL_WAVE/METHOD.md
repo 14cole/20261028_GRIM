@@ -622,6 +622,18 @@ The stress depends on the discretized normal. The represented
 boundary can differ substantially from the intended one while
 the identity holds on that boundary. Keep the test experimental.
 
+The later [single-grid tests at 1.5 GHz](results/INTERMEDIATE.md)
+closed the remaining six-metric gaps on these assembly comparisons.
+On both metal controls splitRim met all criteria for both later
+comparators at 36.40 s and 546.6 MiB. The largest errors were
+0.88571 dB in band and 0.89258 dB on weaker samples. For the
+100 + 15j Ω load the short setting met all criteria for revised
+in 79.43 s at 1,049.5 MiB. Its weak discrepancy still reached
+7.1623 dB against fine, with two samples above 3 dB. Both studies
+used Linux EPYC 9V74 and four workers. These are development
+meshes selected after earlier trials. The public defaults and
+the held-out comparisons are unchanged.
+
 ## Decisions from the prototypes
 
 See [the complete experiment tables](results/INVESTIGATION.md) and raw

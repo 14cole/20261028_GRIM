@@ -8,6 +8,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 
 ## External controls and the comparison solver
 
+* [Do intermediate meshes match the independent implementations?](INTERMEDIATE.md) — Single-grid edge and grading changes on bare and loaded fins at 1.5 GHz.
 * [Offline check of the headline comparisons](ACCEPTANCE.md) — Rescore the main comparisons offline from retained complex amplitudes.
 * [Four-channel holdouts](BLIND.md) — Held-out shape and material tests with independent controls.
 * [An independent reference for the dielectric annulus](ANNULUS.md) — An off-axis magnetic ring by auxiliary dipoles and a modal Müller equation.

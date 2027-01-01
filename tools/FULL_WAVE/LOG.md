@@ -7519,3 +7519,16 @@ aircraft and assembly tests. Windows Actions 53187661556 job
 164705516621 at e7acce3 passed 671 quick, 11 long and 171
 compatibility tests with the native rebuild. Score the completed
 intermediate runs, continue the delivery timings and desktop tests.
+
+## Fill the two accuracy-matched comparisons at 1.5 GHz
+
+The five [predeclared intermediate cases](results/INTERMEDIATE.md)
+finish the two-control comparison on the development finned body.
+Linux EPYC 9V74 four workers. At 1.5 GHz metal splitRim, 36.40 s
+and 546.6 MiB, met all six metrics of revised and sharp. Worst
+main 0.88571 dB and weak 0.89258 dB. Loaded short, 79.43 s and
+1,049.5 MiB, matched revised with maxima 1.0061 dB in band and
+7.1623 dB weak. This closes the comparator criterion only. The
+separate NumPy audit passes on 187 comparisons with 139 against
+the archived metrics. Next finish retiming the public settings,
+then the separate 10 GHz tests. The first bare rerun is queued.
