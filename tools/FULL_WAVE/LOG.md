@@ -5808,3 +5808,18 @@ One weak sample on the long stretch still missed 3 dB at
 standard quality. Next compare two intervals with further
 surface refinement, and check whether angular changes and
 motion from the drawn geometry help identify unstable looks.
+
+## Measure local geometric sensitivity before enabling an advisory
+
+`python -m checks.lobe_motion_report` replays several geometric
+motion and angular window rules. On PRIME AA to date, the existing
+angular test missed 25 in band and 4 weak errors above 3 dB. A
+full-period local amplitude difference times the observed two-way
+phase displacement on either grid, combined with the existing rules,
+missed none, at 1,317 warnings on accurate main returns. Keep it
+separate to make this cost explicit. Freeze the choice for the paged,
+assembly and reserved oblique tests. Index and links verified.
+Windows runs 53126319312 and 53126416635 passed, including the
+older-wheel projection test. The second ran 501 quick and 11 long
+checks, the rebuild, archived score checks and 57 compatibility tests.
+Next wire the advisory into surface solves and review both grids.

@@ -2654,6 +2654,36 @@ nearby samples, the resin aircraft at 7 GHz showed a 31.1059 dB
 weak discrepancy without a local flag. The individual warning tests
 do not replace comparison against an independent model.
 
+#### Sensitivity to displacement near a lobe
+
+For an incident and outgoing ray, the change of propagation
+phase under a displacement of length d is at most 2 k d. This
+bounds neither the current perturbation nor a change of RCS.
+A translation changes only the phase, but relative displacement
+of two scattering centers can destroy a null. Examine each grid
+separately. Let P be the maximum of 2 k d for the measured
+surface displacement and the mesher's two-way phase for sag on a
+ring, capped at one. For the same channel find the largest
+amplitude B within 2π times the angular window above. Denote the
+amplitude at the current look by A. Mark a visible look if
+
+~~~text
+P (B − A) > (1 − 10^(−3/20)) A.
+~~~
+
+This test vanishes for a constant magnitude and for zero motion.
+It can miss uncertainty in the CAD model. It treats ring curvature
+as possible even on an intentional polygon. Neither the sampled
+maximum nor the window models multiple scattering. Score the
+flag on both direct fields and compare its union with the
+existing grid flags. In [the retrospective aircraft test](results/MOTION.md)
+on PRIME AA before the paged run, this union caught all 51
+in-band and 25 weak discrepancies over 3 dB. The earlier angular
+test missed 25 and 4 respectively. The cost was 1,317 local
+warnings on 5,177 accurate in-band returns, up from 172. This
+tradeoff and the other candidates are recorded before the
+paged, finned assembly and oblique trials.
+
 #### Interior tests and field changes
 
 On a closed body, the exterior equivalent currents continued into its

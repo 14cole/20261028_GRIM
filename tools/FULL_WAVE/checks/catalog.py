@@ -23,6 +23,7 @@ GROUPS = [
         'AIRFRAME':'Geometry sensitivity with fixed aircraft connectivity and finer source surfaces',
         'CALIBRATION':'Choosing a local warning rule on round bodies',
         'WARNINGS':'Testing the preselected warning on other geometries',
+        'MOTION':'Directional sensitivity to geometry changes, including false alarms',
         'PRIME_AUDIT':'How often the two-grid check catches aircraft errors point by point',
         'PRIME':'UT Austin metal, resin and open-duct aircraft holdouts',
         'CHECKED':'Per-look verification on the finned body against both control meshes',

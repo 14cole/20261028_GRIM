@@ -17,6 +17,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [How much geometry could be missing between input vertices?](CHORD.md) — Curvature between straight input vertices compared to analytic surfaces and aircraft.
 * [Can one mesh comparison warn about a missed null?](CALIBRATION.md) — Choosing a local warning rule on round bodies.
 * [Checking the calibrated warning on different bodies](WARNINGS.md) — Testing the preselected warning on other geometries.
+* [Can a single mesh warn about an angular null?](MOTION.md) — Directional sensitivity to geometry changes, including false alarms.
 * [How often did the verification warning identify a bad look?](PRIME_AUDIT.md) — How often the two-grid check catches aircraft errors point by point.
 * [Aircraft holdouts](PRIME.md) — UT Austin metal, resin and open-duct aircraft holdouts.
 * [Current solver on the 100 inch finned body](CURRENT.md) — Delivered edge ordering, comparison solver and multiple finned-body controls.
