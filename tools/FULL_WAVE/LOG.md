@@ -6667,3 +6667,14 @@ the product wrappers matter. Keep the same production products
 for now. The independent one-thread shape trial is running.
 Check the same dimensions with four workers, then a full
 sweep. Continue with the transmission and skin trials.
+
+## Windows confirmation of the material kernel
+
+[Run 53157058970](https://github.com/14cole/20261028_GRIM/actions/runs/53157058970)
+at `b7398db` passed. Job `164608951778` recorded 602 quick tests,
+11 long tests, the archived-control checks, both byte comparisons
+and 123 compatibility tests. On Linux the 11 tests in
+`checks.test_remainder`, `checks.test_transmission_loops` and
+`checks.test_standalone` passed with NumPy 1.26.4 and SciPy 1.11.4
+in an isolated package directory. Next compare projected material
+orbits and the complete matrix-product candidates.
