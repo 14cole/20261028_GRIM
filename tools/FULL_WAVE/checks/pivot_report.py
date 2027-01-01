@@ -71,7 +71,7 @@ def run(collect,ship):
                     x = field(fields,key(r,s))
                     base = field(fields,key(items[name,'transfer'],s))
                     detail.append(score(r,s,x,truth,base,sink))
-                    same = dict(terminal='transfer',joint='tighten')
+                    same = dict(terminal='transfer',joint='tighten',ending='adaptive')
                     if mode in same:
                         y = field(fields,key(items[name,same[mode]],s))
                         np.testing.assert_allclose(x,y,rtol=0,atol=1.e-11*abs(y).max())
@@ -97,7 +97,12 @@ def run(collect,ship):
         'solves only after needing at least one further GMRES call per '
         'independent direction in a batch on this frequency sweep. The '
         'grid shape, cell width and number of components have to agree.',
-        *([f'* Ending uses the public version {ship}.'] if ship else []),'',
+        *([f'* Ending uses the public version {ship}. It stores the complete '
+           'operator response including the material blocks. Require this '
+           'version to match Adaptive within 1e−11 of peak on each grid. '
+           'The workspace estimate covers the entire grid including empty '
+           'cells and all six components. The pilot reported active storage '
+           'only.'] if ship else []),'',
         f'Linux x64, {cpu}, one low-priority CPU worker with single-threaded '
         'BLAS per row. Shared four-core quota, concurrent solver runs. '
         'Fresh process for each row. Proposals are installed direction '

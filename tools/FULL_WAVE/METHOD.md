@@ -2420,6 +2420,17 @@ and its first solve, with the usual cold tolerance still available
 if GMRES fails. The rule remembers at most the grids in the
 previous frequency step. It never loosens the public tolerance.
 
+On the automatic tilted ellipsoid in that study the public
+implementation made 1,279 convolutions, taking 103.577 s wall
+and 83.761 s of CPU with 276.5 MiB peak on the same shared
+Linux EPYC 9V74 and a single worker. It matched the adaptive
+pilot on each grid within 1e−11 of peak. Relative to the
+previous implementation the returned main and weak responses
+shifted by at most 2.7915e−6 and 5.1391e−6 dB respectively.
+Errors against the independent control still reached 0.28516
+and 0.50998 dB. Use the product counts when comparing work
+under changing processor load.
+
 ### Short recurrences for volume polarizations
 
 [Six volume iterations](results/KRYLOV.md) reuse the same field

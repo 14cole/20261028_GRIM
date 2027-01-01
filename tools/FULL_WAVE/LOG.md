@@ -7477,3 +7477,14 @@ limits and force the fallback. All 26 targeted tests passed under
 both the local stack and NumPy 1.26.4 with SciPy 1.11.4. Added
 the same coverage to Windows compatibility. Rerun the five cases
 from this version and measure the public implementation separately.
+
+## Rerun the public pivot changes on a clean export
+
+All five [ending runs](results/PIVOT_PRODUCTS.md) at e7acce3
+agreed with the adaptive pilot within 1e−11 of peak. The automatic
+case was 1,279 products, 103.577 s, 276.5 MiB, worst errors
+0.28516 and 0.50998 dB on Linux EPYC 9V74, one worker. This was
+a lighter interval on the shared host. The turn test needed
+2,072 products, 8.45 s, 94.0 MiB and had 0.11164 dB main error.
+The new transfer benchmark uses a separate archive. Next evaluate
+the load cases and translation of a pair of material boundaries.
