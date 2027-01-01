@@ -3107,3 +3107,21 @@ delivered edge order, external mesh variations, finer controls and
 the direct mirror implementation. Do not rerun finished groups.
 Keep incomplete records in scratch. Next check the stationary reactions
 and choose a strategy for larger impedance systems.
+
+## Stationary reactions and inexpensive inverse factors
+
+[STATIONARY](results/STATIONARY.md) compares every original strip with
+looser factors on the largest 4 GHz sector. `python -m checks.stationary_report`
+regenerates the report. The 0.03 trial gave a weak error above 9 dB
+before correction. Two refinement steps brought the measured maximum
+relative current residual to 1.13e−6, with a total of 7.380 s and
+0.00122 dB maximum weak reaction error. The stationary functional
+often achieved a comparable reaction error even earlier. It cannot
+substitute for checking the currents for interior fields or other
+polarizations.
+
+Next test one common inverse with corrections for every right side.
+Retain the accurate strips, count their RAM and file lifetimes, and
+check the residual over all assembled rows. Require the original
+projection on directly integrated rows too. Use ordinary direct
+factorization as the control on identical meshes.
