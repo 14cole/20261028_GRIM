@@ -89,6 +89,7 @@ GROUPS = [
         'STRAIGHT':'Recovering straight meridians in oversampled CAD and checking GHOST errors',
     }),
     ('Compression, joins and storage', {
+        'COORDINATES':'Full sweeps with shortened far columns and different native work partitions',
         'PANELS':'Worker assignments and compressing exact and interpolated columns together',
         'SPLIT':'Separate the far part of an interval before integration',
         'FOLD':'Share a spatial basis across sectors',

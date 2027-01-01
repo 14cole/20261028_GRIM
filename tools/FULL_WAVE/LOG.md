@@ -3930,3 +3930,16 @@ allowlist so unrelated local files cannot enter a release.
 including rebuilding the archive after extraction. This brief
 low-priority check shared the host with the revised 3 GHz timing.
 Check Windows again after this push.
+
+## Audit a shortened search through to the far field
+
+Add `checks.coordinate_report`. Keep peak memory, scratch occupancy,
+phase timings, ranks, accepted and rejected searches, leakage and
+maximum complex error. Recompute the field scores from CSV after
+collection. Compare the 4 GHz jobs with an existing disk LU and
+the 6 GHz jobs with the corresponding unaltered compressed run.
+Smoke-tested the round trip in a temporary directory with basic 4
+from [INVERSE](results/INVERSE.md). The catalog passed. The
+revised bare 3 GHz run finished. Wait for the 4 GHz sweep before
+committing that group. Next inspect the substitution and disk
+profiles to choose what to test on the largest sweeps.

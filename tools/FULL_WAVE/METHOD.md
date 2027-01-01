@@ -1597,6 +1597,19 @@ These values use four threads on the Linux EPYC 9V74 with a
 5,057.8 MiB process peak including the direct control. Each
 candidate was reconstructed and checked in double precision.
 
+In `fullwave.coordinates`, guard the memory to hold both near
+data and the shorter search. Add a positive shift scaled by
+trace(R R*) and subtract the added δ‖L‖² from the squared norm
+of the input. For the error estimate, include the leakage from
+forming L C in working precision, the residual of the triangular
+solve and a rounding allowance for the lift. Test the restored
+far part with a fresh signed projection in double precision.
+Neither check bounds the field error. Do not modify
+the independent physical test sketch until acceptance. Revert
+to expansion if a check fails, the workspace is too small or
+the compression would keep too many columns. See
+[the tests](checks/test_coordinates.py).
+
 ### Processor dispatch
 
 For standard and survey orders, a well-separated triangle pair uses the
