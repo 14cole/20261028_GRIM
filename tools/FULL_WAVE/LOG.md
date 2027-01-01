@@ -3650,3 +3650,16 @@ against the other grid before drawing conclusions.
 passed both test sets, archive validation and the byte checks.
 Next finish the historical scaling reports after the 4 GHz run
 and plan the large-run storage policy.
+
+## Measure the work-file conversion before changing the kernel
+
+[Scalar conversion records](results/codec_scalar.jsonl) at
+`c71b2c7`. Run `python -m checks.codec scalar --floats N --reps R`
+with N/R equal to 132023/31, 1048576/21 and 16777227/5, one BLAS
+thread, Linux, priority 19 while the comparator was running. Each
+process checks all decoded values against a NumPy implementation.
+The native conversion itself uses one core. Both conversion costs
+depend on cache size and load. Keep the CPU times with the wall
+times. The checksums cover both the packed bytes and decoded arrays.
+Next try vector arithmetic for complete groups, preserving the
+baseline x64 fallback and the 24-bit layout.
