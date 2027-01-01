@@ -26,6 +26,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Can a single mesh warn about an angular null?](MOTION.md) — Directional sensitivity to geometry changes, including false alarms.
 * [How often did the verification warning identify a bad look?](PRIME_AUDIT.md) — How often the two-grid check catches aircraft errors point by point.
 * [Aircraft holdouts](PRIME.md) — UT Austin metal, resin and open-duct aircraft holdouts.
+* [Did the finned-body check identify the misses?](CHECKED.md) — Per-look verification on the finned body against both control meshes.
 * [Current solver on the 100 inch finned body](CURRENT.md) — Delivered edge ordering, comparison solver and multiple finned-body controls.
 * [Third external comparison on the finned body](SHARP.md) — Third external pin with changed convex crease settings.
 * [Updated external comparison on the finned body](REVISED.md) — Updated comparison solver with independent edge settings on both controls.

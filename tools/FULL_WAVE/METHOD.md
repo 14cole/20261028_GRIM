@@ -566,6 +566,20 @@ again favors that solver over our default by worst error at
 at 4 GHz the defaults do. See [the independent rescore](results/ACCEPTANCE.md)
 before interpreting the time ratios. Host load varied.
 
+The [two-grid experiment](results/CHECKED.md) used `verify=true`
+at 1.5, 3 and 4 GHz on the same 100 inch metal assembly, with
+four workers on the Linux EPYC 9V74 under competing load. Every
+in-band co-polar sample on the second grid agreed with each
+control to within 1 dB. The largest weak discrepancies at 3 GHz
+were 8.6445 and 1.5247 dB against the original and tight controls.
+All four misses above 3 dB had a magnitude alert. At 4 GHz the
+second grid used 131,664 unknowns. The complete check took
+1,943.78 s and 6,090.9 MiB. The maximum error was 0.3275 dB
+in band and 2.2047 dB on the weaker looks across the two controls.
+A user who requires such a check should budget for the cost of
+both solves. The [independent aircraft test](results/PRIME_AUDIT.md)
+illustrates the risk of accepting quiet samples as accurate.
+
 [The loaded assembly](results/LOADED.md) also has three external
 results at 1.5 GHz. SplitRim matches the third solver on both
 controls, but misses the second solver's peak-relative complex
@@ -2355,7 +2369,7 @@ Use `volume_images=false` to disable this optimization.
 
 The [direct tests of combined responses](results/IMAGES.md)
 include an audit at every prediction, the pilot and the integrated
-version. For the automatic sphere sweep, the same strided schedule
+version. For the automatic tilted ellipsoid, the same strided schedule
 took 4,726 convolutions with just the current predictor and 1,783
 with saved images. On Linux EPYC 9V74 with one low-priority worker,
 wall seconds, CPU seconds and peak MiB were 1,171.003, 292.844,

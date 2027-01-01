@@ -15,16 +15,19 @@ Default uses the public settings. Lean uses a slightly coarser bulk target with 
 | 1.5 | lean | axial | 10,440 | 8.12 | 300.4 | – | 716 | 98.32% | 0 | 2.0356 | 4 | 2 | 4.1113 | 0.006962 | 3.425e-16 |
 | 1.5 | coarse | axial | 6,612 | 3.80 | 263.4 | – | 716 | 89.39% | 8 | 6.5064 | 4 | 2 | 3.9632 | 0.0202 | 5.306e-16 |
 | 1.5 | tight | axial | 27,180 | 33.71 | 558.6 | 1.25× | 716 | 100.00% | 0 | 0.6132 | 4 | 0 | 1.4197 | 0.001687 | 2.998e-16 |
+| 1.5 | checked | dense | 23,112 | 135.42 | 1497.4 | 0.31× | 716 | 100.00% | 0 | 0.6218 | 4 | 0 | 0.6231 | 0.001679 | 2.576e-16 |
 | 3 | External | external | 24,156 | 265.92 | 5162.1 | – | 648 | 79.48% | 6 | 4.0364 | 72 | 26 | 13.3121 | 0.01095 | 0.0005836 |
 | 3 | default | axial | 44,748 | 56.66 | 1713.3 | 4.69× | 648 | 99.38% | 0 | 1.2834 | 72 | 2 | 3.3203 | 0.00293 | 7.981e-16 |
 | 3 | lean | axial | 35,892 | 36.19 | 1304.6 | 7.35× | 648 | 99.69% | 0 | 1.3078 | 72 | 2 | 4.9817 | 0.003951 | 7.437e-16 |
 | 3 | coarse | axial | 24,744 | 18.56 | 870.1 | – | 648 | 86.73% | 4 | 3.9840 | 72 | 22 | 14.4447 | 0.007503 | 7.157e-16 |
 | 3 | tight | axial | 94,488 | 197.04 | 1778.2 | 1.35× | 648 | 100.00% | 0 | 0.8710 | 72 | 4 | 8.3088 | 0.002046 | 6.163e-16 |
+| 3 | checked | axial | 75,996 | 838.22 | 2959.1 | 0.32× | 648 | 100.00% | 0 | 0.7791 | 72 | 4 | 8.6445 | 0.00184 | 5.315e-16 |
 | 4 | External | external | 35,343 | 761.04 | 10476.9 | – | 512 | 89.84% | 4 | 4.1043 | 208 | 43 | 13.2320 | 0.007741 | 0.0008894 |
 | 4 | default | axial | 78,852 | 113.65 | 3245.5 | 6.70× | 512 | 100.00% | 0 | 0.7673 | 208 | 4 | 3.4091 | 0.001435 | 9.911e-16 |
 | 4 | lean | axial | 57,912 | 66.02 | 2477.4 | 11.53× | 512 | 99.22% | 0 | 2.7307 | 208 | 4 | 4.7729 | 0.003046 | 1.134e-15 |
 | 4 | coarse | axial | 37,488 | 32.51 | 1432.3 | 23.41× | 512 | 94.92% | 0 | 2.1937 | 208 | 36 | 5.9154 | 0.005289 | 1.321e-15 |
 | 4 | tight | axial | 147,348 | 479.73 | 2650.0 | 1.59× | 512 | 100.00% | 0 | 0.4331 | 208 | 2 | 3.3844 | 0.001018 | 9.032e-16 |
+| 4 | checked | axial | 131,664 | 1943.78 | 6090.9 | 0.39× | 512 | 100.00% | 0 | 0.2840 | 208 | 0 | 2.2047 | 0.000934 | 6.053e-16 |
 
 ## Against tight
 
@@ -34,14 +37,17 @@ Default uses the public settings. Lean uses a slightly coarser bulk target with 
 | 1.5 | default | dense | 14,544 | 10.31 | 678.9 | 4.10× | 716 | 99.16% | 0 | 1.4037 | 4 | 0 | 1.3083 | 0.005018 | 4.053e-16 |
 | 1.5 | lean | axial | 10,440 | 8.12 | 300.4 | 5.20× | 716 | 98.60% | 0 | 1.8433 | 4 | 0 | 2.6916 | 0.007588 | 3.425e-16 |
 | 1.5 | coarse | axial | 6,612 | 3.80 | 263.4 | – | 716 | 91.06% | 8 | 6.6949 | 4 | 0 | 2.5435 | 0.02092 | 5.306e-16 |
+| 1.5 | checked | dense | 23,112 | 135.42 | 1497.4 | 0.31× | 716 | 100.00% | 0 | 0.5422 | 4 | 0 | 0.7966 | 0.001851 | 2.576e-16 |
 | 3 | External | external | 24,156 | 265.92 | 5162.1 | – | 656 | 76.07% | 14 | 8.2499 | 64 | 26 | 16.1121 | 0.0123 | 0.0005836 |
 | 3 | default | axial | 44,748 | 56.66 | 1713.3 | 4.69× | 656 | 99.39% | 0 | 1.4818 | 64 | 6 | 5.7462 | 0.002814 | 7.981e-16 |
 | 3 | lean | axial | 35,892 | 36.19 | 1304.6 | 7.35× | 656 | 99.39% | 0 | 1.5062 | 64 | 6 | 5.7423 | 0.003445 | 7.437e-16 |
 | 3 | coarse | axial | 24,744 | 18.56 | 870.1 | 14.33× | 656 | 81.40% | 8 | 6.5469 | 64 | 22 | 10.8309 | 0.008195 | 7.157e-16 |
+| 3 | checked | axial | 75,996 | 838.22 | 2959.1 | 0.32× | 656 | 100.00% | 0 | 0.3602 | 64 | 0 | 1.5247 | 0.001038 | 5.315e-16 |
 | 4 | External | external | 35,343 | 761.04 | 10476.9 | – | 514 | 88.72% | 3 | 4.0665 | 206 | 51 | 12.0943 | 0.008703 | 0.0008894 |
 | 4 | default | axial | 78,852 | 113.65 | 3245.5 | 6.70× | 514 | 100.00% | 0 | 0.8440 | 206 | 0 | 2.8290 | 0.001499 | 9.911e-16 |
 | 4 | lean | axial | 57,912 | 66.02 | 2477.4 | 11.53× | 514 | 99.61% | 0 | 1.0998 | 206 | 8 | 4.7665 | 0.00336 | 1.134e-15 |
 | 4 | coarse | axial | 37,488 | 32.51 | 1432.3 | 23.41× | 514 | 94.16% | 0 | 2.2704 | 206 | 40 | 6.9809 | 0.005578 | 1.321e-15 |
+| 4 | checked | axial | 131,664 | 1943.78 | 6090.9 | 0.39× | 514 | 100.00% | 0 | 0.3275 | 206 | 0 | 1.1796 | 0.000503 | 6.053e-16 |
 
 ## Sensitivity to the control
 
@@ -76,6 +82,9 @@ Compare memory estimates in decimal GB with process RSS above. Disk is peak scra
 | 1.5 | tight | 114.7 | 1.06 | 0.434 | 0.0124 | 4.319e-06 | – |
 | 3 | tight | 1360.9 | 3.47 | 2.558 | 0.01111 | 5.844e-06 | – |
 | 4 | tight | 3358.6 | 5.21 | 4.523 | 0.02379 | 5.8e-06 | – |
+| 1.5 | checked | 78.6 | 2.21 | 0.000 | 0.01078 | 1.894e-10 | 2 samples differ by over 1 dB under refinement / 2 additional samples passed the magnitude check but changed in phase enough to exceed the local complex tolerance / Geometry sensitivity at 68 samples near larger returns. Check HH at az 182, el 0 degrees and inspect fullwave.review --motion |
+| 3 | checked | 881.0 | 6.36 | 0.000 | 0.01603 | 5.911e-06 | 2 samples differ by over 1 dB under refinement / 8 weak samples between 40 and 80 dB below peak differ by over 3 dB under refinement / 4 additional samples passed the magnitude check but changed in phase enough to exceed the local complex tolerance / Geometry sensitivity at 30 samples near larger returns. Check HH at az 182, el 0 degrees and inspect fullwave.review --motion |
+| 4 | checked | 2651.8 | 12.39 | 0.000 | 0.01834 | 7.826e-06 | 6 additional samples are sensitive to mesh changes at nearby angles. Check these small returns against an independent control / 2 samples differ by over 1 dB under refinement / 10 additional samples passed the magnitude check but changed in phase enough to exceed the local complex tolerance / Geometry sensitivity at 14 samples near larger returns. Check HH at az 251, el 0 degrees and inspect fullwave.review --motion |
 
 ## Common accuracy criteria
 
@@ -94,16 +103,16 @@ Include the additional external resolution settings in [EQUAL](EQUAL.md) when se
 | 3 | original | 3 dB only | – | – | – | – |
 | 3 | original | Fast external | ×1.4 (52.64 s, 1601.0 MiB) | coarse (18.56 s, 870.1 MiB) | 2.84× | 1.84× |
 | 4 | original | Band | – | lean (66.02 s, 2477.4 MiB) | – | – |
-| 4 | original | All | – | – | – | – |
-| 4 | original | 3 dB only | – | – | – | – |
+| 4 | original | All | – | checked (1943.78 s, 6090.9 MiB) | – | – |
+| 4 | original | 3 dB only | – | checked (1943.78 s, 6090.9 MiB) | – | – |
 | 4 | original | Fast external | ×1.3 (356.53 s, 6025.9 MiB) | coarse (32.51 s, 1432.3 MiB) | 10.97× | 4.21× |
 | 1.5 | tight | Band | ×0.55 (558.78 s, 8639.5 MiB) | default (10.31 s, 678.9 MiB) | 54.21× | 12.73× |
 | 1.5 | tight | All | ×0.55 (558.78 s, 8639.5 MiB) | default (10.31 s, 678.9 MiB) | 54.21× | 12.73× |
 | 1.5 | tight | 3 dB only | ×0.65 (346.68 s, 6157.3 MiB) | lean (8.12 s, 300.4 MiB) | 42.68× | 20.49× |
 | 1.5 | tight | Fast external | ×1.3 (15.41 s, 686.5 MiB) | lean (8.12 s, 300.4 MiB) | 1.90× | 2.28× |
 | 3 | tight | Band | – | lean (36.19 s, 1304.6 MiB) | – | – |
-| 3 | tight | All | – | – | – | – |
-| 3 | tight | 3 dB only | – | – | – | – |
+| 3 | tight | All | – | checked (838.22 s, 2959.1 MiB) | – | – |
+| 3 | tight | 3 dB only | – | checked (838.22 s, 2959.1 MiB) | – | – |
 | 3 | tight | Fast external | ×1.4 (52.64 s, 1601.0 MiB) | coarse (18.56 s, 870.1 MiB) | 2.84× | 1.84× |
 | 4 | tight | Band | – | lean (66.02 s, 2477.4 MiB) | – | – |
 | 4 | tight | All | – | default (113.65 s, 3245.5 MiB) | – | – |
@@ -164,5 +173,10 @@ for tag in default lean tight checked; do python -m checks.current "$tag" --plan
   python -m checks.current tight --ghz 3 --options '{"quality":"fine","spacing":0.115,"grading":0.52,"fin_refine":true,"algorithm":"axial","leaf_size":1536,"rank_tolerance":5e-06,"scratch_dir":"scratch","scratch_gb":23.5,"cache_waves":true,"threads":4}' || exit
   python -m checks.current tight --ghz 4 --options '{"quality":"fine","spacing":0.115,"grading":0.52,"fin_refine":true,"algorithm":"axial","leaf_size":1536,"rank_tolerance":5e-06,"scratch_dir":"scratch","scratch_gb":23.5,"cache_waves":true,"threads":4}' || exit
 ) >results/current_tight.jsonl
-python -m checks.current_report --collect results/current_runs.jsonl results/current_tight.jsonl --external results/equal.jsonl results/equal_more.jsonl
+(
+  python -m checks.current checked --ghz 1.5 --options '{"verify":true,"threads":4}' || exit
+  python -m checks.current checked --ghz 3 --options '{"verify":true,"threads":4}' || exit
+  python -m checks.current checked --ghz 4 --options '{"verify":true,"threads":4}' || exit
+) >results/checked_runs.jsonl
+python -m checks.current_report --collect results/current_runs.jsonl results/current_tight.jsonl results/checked_runs.jsonl --external results/equal.jsonl results/equal_more.jsonl
 ~~~

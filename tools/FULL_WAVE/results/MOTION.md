@@ -20,6 +20,8 @@ Keep **change** as a separate advisory and pair-change alongside verification. T
 
 The paged high-band resin case was still running when this rule was chosen.
 
+Also use [the finned assembly](CHECKED.md) with both controls. The two numerical controls can share bias.
+
 ## Meridians coarse on verified fields
 
 | Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
@@ -154,6 +156,60 @@ The paged high-band resin case was still running when this rule was chosen.
 | pair-swing | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
 | mixed | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
 | coarse-change | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
+
+## Rocket original on verified fields
+
+| Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| angular | main | 1876 | 1876 | 0 | 14 | 14 | 0 | 0 | 0.7791 | 0.7791 |
+| wider | main | 1876 | 1876 | 0 | 14 | 14 | 0 | 0 | 0.7791 | 0.7791 |
+| radian | main | 1876 | 1876 | 0 | 14 | 14 | 0 | 0 | 0.7791 | 0.7791 |
+| half | main | 1876 | 1876 | 0 | 38 | 38 | 0 | 0 | 0.7791 | 0.7791 |
+| swing | main | 1876 | 1876 | 0 | 28 | 28 | 0 | 0 | 0.7791 | 0.7791 |
+| cut | main | 1876 | 1876 | 0 | 1707 | 1707 | 0 | 0 | 0.0295 | 0.7791 |
+| pair-period | main | 1876 | 1876 | 0 | 164 | 164 | 0 | 0 | 0.6967 | 0.7791 |
+| pair-change | main | 1876 | 1876 | 0 | 84 | 84 | 0 | 0 | 0.6967 | 0.7791 |
+| pair-swing | main | 1876 | 1876 | 0 | 38 | 38 | 0 | 0 | 0.7791 | 0.7791 |
+| mixed | main | 1876 | 1876 | 0 | 48 | 48 | 0 | 0 | 0.7791 | 0.7791 |
+| coarse-change | main | 1876 | 1876 | 0 | 84 | 84 | 0 | 0 | 0.6967 | 0.7791 |
+| angular | weak | 284 | 252 | 4 | 22 | 10 | 20 | 0 | 2.3238 | 8.6445 |
+| wider | weak | 284 | 252 | 4 | 22 | 10 | 20 | 0 | 2.3238 | 8.6445 |
+| radian | weak | 284 | 252 | 4 | 22 | 10 | 20 | 0 | 2.3238 | 8.6445 |
+| half | weak | 284 | 252 | 4 | 36 | 22 | 18 | 0 | 2.2047 | 8.6445 |
+| swing | weak | 284 | 252 | 4 | 34 | 20 | 18 | 0 | 2.2047 | 8.6445 |
+| cut | weak | 284 | 252 | 4 | 284 | 252 | 0 | 0 | 0.0000 | 8.6445 |
+| pair-period | weak | 284 | 252 | 4 | 70 | 54 | 16 | 0 | 2.2047 | 8.6445 |
+| pair-change | weak | 284 | 252 | 4 | 52 | 36 | 16 | 0 | 2.2047 | 8.6445 |
+| pair-swing | weak | 284 | 252 | 4 | 34 | 20 | 18 | 0 | 2.2047 | 8.6445 |
+| mixed | weak | 284 | 252 | 4 | 40 | 24 | 16 | 0 | 2.2047 | 8.6445 |
+| coarse-change | weak | 284 | 252 | 4 | 52 | 36 | 16 | 0 | 2.2047 | 8.6445 |
+
+## Rocket tight on verified fields
+
+| Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| angular | main | 1886 | 1886 | 0 | 14 | 14 | 0 | 0 | 0.5422 | 0.5422 |
+| wider | main | 1886 | 1886 | 0 | 14 | 14 | 0 | 0 | 0.5422 | 0.5422 |
+| radian | main | 1886 | 1886 | 0 | 14 | 14 | 0 | 0 | 0.5422 | 0.5422 |
+| half | main | 1886 | 1886 | 0 | 38 | 38 | 0 | 0 | 0.5422 | 0.5422 |
+| swing | main | 1886 | 1886 | 0 | 28 | 28 | 0 | 0 | 0.5422 | 0.5422 |
+| cut | main | 1886 | 1886 | 0 | 1717 | 1717 | 0 | 0 | 0.0316 | 0.5422 |
+| pair-period | main | 1886 | 1886 | 0 | 166 | 166 | 0 | 0 | 0.3602 | 0.5422 |
+| pair-change | main | 1886 | 1886 | 0 | 84 | 84 | 0 | 0 | 0.4108 | 0.5422 |
+| pair-swing | main | 1886 | 1886 | 0 | 38 | 38 | 0 | 0 | 0.5422 | 0.5422 |
+| mixed | main | 1886 | 1886 | 0 | 48 | 48 | 0 | 0 | 0.5422 | 0.5422 |
+| coarse-change | main | 1886 | 1886 | 0 | 84 | 84 | 0 | 0 | 0.4108 | 0.5422 |
+| angular | weak | 274 | 268 | 0 | 22 | 20 | 4 | 0 | 1.1796 | 1.5247 |
+| wider | weak | 274 | 268 | 0 | 22 | 20 | 4 | 0 | 1.1796 | 1.5247 |
+| radian | weak | 274 | 268 | 0 | 22 | 20 | 4 | 0 | 1.1796 | 1.5247 |
+| half | weak | 274 | 268 | 0 | 36 | 34 | 4 | 0 | 1.1796 | 1.5247 |
+| swing | weak | 274 | 268 | 0 | 34 | 32 | 4 | 0 | 1.1796 | 1.5247 |
+| cut | weak | 274 | 268 | 0 | 274 | 268 | 0 | 0 | 0.0000 | 1.5247 |
+| pair-period | weak | 274 | 268 | 0 | 68 | 64 | 2 | 0 | 1.1796 | 1.5247 |
+| pair-change | weak | 274 | 268 | 0 | 52 | 48 | 2 | 0 | 1.1796 | 1.5247 |
+| pair-swing | weak | 274 | 268 | 0 | 34 | 32 | 4 | 0 | 1.1796 | 1.5247 |
+| mixed | weak | 274 | 268 | 0 | 40 | 38 | 4 | 0 | 1.1796 | 1.5247 |
+| coarse-change | weak | 274 | 268 | 0 | 52 | 48 | 2 | 0 | 1.1796 | 1.5247 |
 
 ## Meridians coarse on first fields
 
@@ -365,10 +421,52 @@ The paged high-band resin case was still running when this rule was chosen.
 | both | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
 | cut | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
 
+## Rocket original on fine fields
+
+| Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| no_check | main | 1876 | 1876 | 0 | 0 | 0 | 0 | 0 | 0.7791 | 0.7791 |
+| half | main | 1876 | 1876 | 0 | 24 | 24 | 0 | 0 | 0.7791 | 0.7791 |
+| swing | main | 1876 | 1876 | 0 | 14 | 14 | 0 | 0 | 0.7791 | 0.7791 |
+| period | main | 1876 | 1876 | 0 | 82 | 82 | 0 | 0 | 0.7761 | 0.7791 |
+| change | main | 1876 | 1876 | 0 | 30 | 30 | 0 | 0 | 0.7791 | 0.7791 |
+| rms | main | 1876 | 1876 | 0 | 785 | 785 | 0 | 0 | 0.3230 | 0.7791 |
+| both | main | 1876 | 1876 | 0 | 793 | 793 | 0 | 0 | 0.3230 | 0.7791 |
+| cut | main | 1876 | 1876 | 0 | 1707 | 1707 | 0 | 0 | 0.0295 | 0.7791 |
+| no_check | weak | 284 | 252 | 4 | 0 | 0 | 32 | 4 | 8.6445 | 8.6445 |
+| half | weak | 284 | 252 | 4 | 18 | 12 | 26 | 0 | 2.6170 | 8.6445 |
+| swing | weak | 284 | 252 | 4 | 16 | 10 | 26 | 0 | 2.6170 | 8.6445 |
+| period | weak | 284 | 252 | 4 | 32 | 20 | 20 | 0 | 2.2047 | 8.6445 |
+| change | weak | 284 | 252 | 4 | 24 | 14 | 22 | 0 | 2.2645 | 8.6445 |
+| rms | weak | 284 | 252 | 4 | 284 | 252 | 0 | 0 | 0.0000 | 8.6445 |
+| both | weak | 284 | 252 | 4 | 284 | 252 | 0 | 0 | 0.0000 | 8.6445 |
+| cut | weak | 284 | 252 | 4 | 284 | 252 | 0 | 0 | 0.0000 | 8.6445 |
+
+## Rocket tight on fine fields
+
+| Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| no_check | main | 1886 | 1886 | 0 | 0 | 0 | 0 | 0 | 0.5422 | 0.5422 |
+| half | main | 1886 | 1886 | 0 | 24 | 24 | 0 | 0 | 0.5422 | 0.5422 |
+| swing | main | 1886 | 1886 | 0 | 14 | 14 | 0 | 0 | 0.5422 | 0.5422 |
+| period | main | 1886 | 1886 | 0 | 82 | 82 | 0 | 0 | 0.5185 | 0.5422 |
+| change | main | 1886 | 1886 | 0 | 30 | 30 | 0 | 0 | 0.5422 | 0.5422 |
+| rms | main | 1886 | 1886 | 0 | 795 | 795 | 0 | 0 | 0.1780 | 0.5422 |
+| both | main | 1886 | 1886 | 0 | 803 | 803 | 0 | 0 | 0.1780 | 0.5422 |
+| cut | main | 1886 | 1886 | 0 | 1717 | 1717 | 0 | 0 | 0.0316 | 0.5422 |
+| no_check | weak | 274 | 268 | 0 | 0 | 0 | 6 | 0 | 1.5247 | 1.5247 |
+| half | weak | 274 | 268 | 0 | 18 | 18 | 6 | 0 | 1.5247 | 1.5247 |
+| swing | weak | 274 | 268 | 0 | 16 | 16 | 6 | 0 | 1.5247 | 1.5247 |
+| period | weak | 274 | 268 | 0 | 32 | 30 | 4 | 0 | 1.1796 | 1.5247 |
+| change | weak | 274 | 268 | 0 | 24 | 22 | 4 | 0 | 1.1796 | 1.5247 |
+| rms | weak | 274 | 268 | 0 | 274 | 268 | 0 | 0 | 0.0000 | 1.5247 |
+| both | weak | 274 | 268 | 0 | 274 | 268 | 0 | 0 | 0.0000 | 1.5247 |
+| cut | weak | 274 | 268 | 0 | 274 | 268 | 0 | 0 | 0.0000 | 1.5247 |
+
 ## Reproduce
 
 Use the raw fields from the linked comparisons. Download the Austin data using [these commands](PRIME.md).
 
 ~~~sh
-python -m checks.lobe_motion_report --paged
+python -m checks.lobe_motion_report --paged --assembly
 ~~~

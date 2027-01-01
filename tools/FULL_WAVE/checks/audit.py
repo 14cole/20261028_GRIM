@@ -197,6 +197,19 @@ def audit():
                 if name != 'highRim':
                     add('skin', '1.5', name, 'highRim', run, loaded[label], loaded['highRim'], False)
 
+    if (RESULTS/'intermediate_runs.jsonl').exists():
+        fields = csv_fields('intermediate_fields',2)
+        for row in records('intermediate_runs'):
+            require(row['case']=='production' and row['ghz']==1.5,'Incomplete single-grid comparison')
+            group,name = row['group'],row['tag']
+            x = fields[group,name]
+            if group=='metal':
+                metal(name,row,x)
+            else:
+                require(group=='skin','Unexpected boundary condition')
+                for key in ('fine','highRim'):
+                    add(group,'1.5',name,key,row,x,loaded[key],key=='fine')
+
     big = csv_fields('large_pec')
     add('same mesh', '10', 'axial', 'direct', records('ax10')[0], big['axial'], big['direct'])
     return rows
@@ -276,13 +289,18 @@ def render(rows):
     if any(row['method'] == 'delivery' for row in rows.values()):
         lines.insert(-3, 'See [the retimed public settings](DELIVERY.md) for the final comparison.')
         lines.insert(-3, '')
+    if any(row['method']=='short' and row['group']=='metal' for row in rows.values()):
+        lines.insert(-3, 'See [the single-grid study](INTERMEDIATE.md) for the additional 1.5 GHz meshes.')
+        lines.insert(-3, '')
     if any(row['method'] == 'sharp' for row in rows.values()):
         lines.insert(-3, 'See [the third pin](SHARP.md) for Sharp.')
         lines.insert(-3, '')
     matches = []
     for group, ghz_range, controls, candidates in [
-            ('metal', ('1.5', '3', '4'), ('original', 'tight'), ('default', 'lean', 'coarse', 'checked')),
-            ('skin', ('1.5',), ('fine', 'highRim'), ('default', 'rim', 'denseRim', 'splitRim'))]:
+            ('metal', ('1.5', '3', '4'), ('original', 'tight'),
+             ('default', 'lean', 'coarse', 'checked', 'edge', 'splitRim', 'short')),
+            ('skin', ('1.5',), ('fine', 'highRim'),
+             ('default', 'rim', 'denseRim', 'splitRim', 'edge', 'short'))]:
         for g in ghz_range:
             common = {}
             for label in ('first', 'revised', 'sharp', *candidates):

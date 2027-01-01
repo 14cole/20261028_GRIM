@@ -7418,3 +7418,20 @@ at e54d1f9 passed the 662 quick, 11 long, 158 compatibility tests
 and the binary rebuild. The three checked metal runs finished.
 Score their two controls, then test the saved terminal product
 and the pivot policy. The reserved bodies are running.
+
+## Check the returned mesh at three frequencies against both controls
+
+[The production check](results/CHECKED.md) and [independent array
+replay](results/ACCEPTANCE.md) include each 360 direction sweep on
+Linux EPYC 9V74, four workers with competing low-priority work.
+At 4 GHz the two grids ran in 1,943.78 s with peak RSS 6,090.9 MiB.
+All co-polar main errors were at most 0.3275 dB and weak errors at
+most 2.2047 dB against both controls. At 3 GHz, 838.22 s and
+2,959.1 MiB, all four weak errors above 3 dB against the original
+control had a magnitude flag. The worst error against the tighter
+control was 1.5247 dB. The aircraft case retains silent failures.
+Rescored both external comparisons, the uncertainty and motion
+rules. The audit replayed 177 comparisons including 134 checks
+against numeric timing records. Prepare for the intermediate grid
+test. Corrected the automatic FFT case description to tilted
+ellipsoid. Next score the pivot trials and the reserved test set.

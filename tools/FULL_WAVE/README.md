@@ -1080,6 +1080,12 @@ independent controls](results/MOTION.md) for missed errors and the
 number of false alarms. The warning participates in strict refusal.
 It does not modify the direct field.
 
+The [finned-body verification](results/CHECKED.md) compares the
+alerts with errors against two numerical controls, one look at
+a time. The controls themselves differ by more than 6 dB at a weak
+3 GHz return. Inspect the disagreements before using either as
+an acceptance reference.
+
 Use `python -m fullwave.review test.grim --reference control.grim --csv errors.csv`
 to compare **stored** results, even without verification. The sign
 is test minus control. Both files must have matching FULL_WAVE phase,

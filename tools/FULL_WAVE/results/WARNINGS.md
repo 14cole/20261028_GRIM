@@ -5,6 +5,7 @@ Apply **angular** as chosen by [the round-body experiment](CALIBRATION.md). Use 
 This is an offline replay. No change to the predicted fields or to past solver logs. A quiet return lacks a local warning. It can still be subject to a global warning. Repeated angles and opposite directions count individually. An empty quiet set has maximum zero. Main reaches −40 dB from the control peak at the frequency. Weak includes every lower return.
 
 * [PRIME](PRIME_AUDIT.md) uses the published computation for VV and HH. Keep AA and AB separate. The planes appear in earlier audits and were excluded from calibration. Use the intervals with completed solves only.
+* [Rocket](CHECKED.md) checks VV and HH separately against each of two numerical controls. The three grids can share bias.
 
 ## PRIME AA
 
@@ -23,6 +24,24 @@ This is an offline replay. No change to the predicted fields or to past solver l
 | angular | main | 2148 | 2099 | 2 | 209 | 182 | 22 | 1 | 4.2781 | 4.3133 |
 | point | weak | 18 | 3 | 3 | 8 | 0 | 7 | 0 | 1.8103 | 22.0154 |
 | angular | weak | 18 | 3 | 3 | 12 | 1 | 4 | 0 | 1.8103 | 22.0154 |
+
+## Rocket original
+
+| Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| point | main | 1876 | 1876 | 0 | 14 | 14 | 0 | 0 | 0.7791 | 0.7791 |
+| angular | main | 1876 | 1876 | 0 | 14 | 14 | 0 | 0 | 0.7791 | 0.7791 |
+| point | weak | 284 | 252 | 4 | 16 | 4 | 20 | 0 | 2.3238 | 8.6445 |
+| angular | weak | 284 | 252 | 4 | 22 | 10 | 20 | 0 | 2.3238 | 8.6445 |
+
+## Rocket tight
+
+| Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| point | main | 1886 | 1886 | 0 | 14 | 14 | 0 | 0 | 0.5422 | 0.5422 |
+| angular | main | 1886 | 1886 | 0 | 14 | 14 | 0 | 0 | 0.5422 | 0.5422 |
+| point | weak | 274 | 268 | 0 | 16 | 14 | 4 | 0 | 1.1796 | 1.5247 |
+| angular | weak | 274 | 268 | 0 | 22 | 20 | 4 | 0 | 1.1796 | 1.5247 |
 
 ## Case by case
 
@@ -54,11 +73,23 @@ Missed / off counts the quiet subset of all errors above 3 dB. Max quiet is in d
 | IVC-AA-10.24 | angular | 35.16 | 0.7338 | 12 | 14/17 | 5.7625 | 3 | 0/2 | 0.8973 |
 | IVB-AA-10.25-paged | point | 35.53 | 0.7675 | 3 | 8/10 | 6.1706 | 1 | 1/2 | 9.5966 |
 | IVB-AA-10.25-paged | angular | 35.53 | 0.7675 | 3 | 8/10 | 6.1706 | 1 | 1/2 | 9.5966 |
+| original-1.5 | point | 41.74 | 0.7794 | 4 | 0/0 | 0.6218 | 0 | 0/0 | 0.6231 |
+| original-1.5 | angular | 41.74 | 0.7794 | 4 | 0/0 | 0.6218 | 0 | 0/0 | 0.6231 |
+| tight-1.5 | point | 41.74 | 0.7794 | 4 | 0/0 | 0.5422 | 0 | 0/0 | 0.7966 |
+| tight-1.5 | angular | 41.74 | 0.7794 | 4 | 0/0 | 0.5422 | 0 | 0/0 | 0.7966 |
+| original-3 | point | 83.48 | 0.7529 | 6 | 0/0 | 0.7791 | 8 | 0/4 | 2.3238 |
+| original-3 | angular | 83.48 | 0.7529 | 6 | 0/0 | 0.7791 | 8 | 0/4 | 2.3238 |
+| tight-3 | point | 83.48 | 0.7529 | 6 | 0/0 | 0.3602 | 8 | 0/0 | 0.7979 |
+| tight-3 | angular | 83.48 | 0.7529 | 6 | 0/0 | 0.3602 | 8 | 0/0 | 0.7979 |
+| original-4 | point | 111.3 | 0.7463 | 4 | 0/0 | 0.2840 | 8 | 0/0 | 2.2047 |
+| original-4 | angular | 111.3 | 0.7463 | 4 | 0/0 | 0.2840 | 14 | 0/0 | 2.2047 |
+| tight-4 | point | 111.3 | 0.7463 | 4 | 0/0 | 0.3275 | 8 | 0/0 | 1.1796 |
+| tight-4 | angular | 111.3 | 0.7463 | 4 | 0/0 | 0.3275 | 14 | 0/0 | 1.1796 |
 
 ## Reproduce
 
 Obtain the pinned PRIME data as described in [the original audit](PRIME_AUDIT.md). Use the committed fields and diagnostics for each group. The report verifies the rule selection and reproduces every original pointwise mask.
 
 ~~~bash
-python -m checks.uncertainty_report angular --paged
+python -m checks.uncertainty_report angular --paged --rocket
 ~~~

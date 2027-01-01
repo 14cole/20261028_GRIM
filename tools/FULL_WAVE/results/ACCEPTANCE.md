@@ -1,6 +1,6 @@
 # Offline check of the headline comparisons
 
-Rescored 101,344 complex VV and HH samples in 131 comparisons to their original controls. All recorded counts, both maximum errors, percentage within 1 dB and peak-normalized complex error agree. 40 additional comparisons reuse the same fields with a different control. See the [full table](audit_scores.csv), including cross-channel magnitudes where available. A zero in that column for a two-channel record only means that no other channels were supplied.
+Rescored 103,504 complex VV and HH samples in 134 comparisons to their original controls. All recorded counts, both maximum errors, percentage within 1 dB and peak-normalized complex error agree. 43 additional comparisons reuse the same fields with a different control. See the [full table](audit_scores.csv), including cross-channel magnitudes where available. A zero in that column for a two-channel record only means that no other channels were supplied.
 
 Run `python -m checks.audit` in `tools/FULL_WAVE`. Only Python and NumPy are needed. It reads the real and imaginary components, takes separate logarithms for test and control amplitudes and checks the saved records before checking these tables. It neither imports the solver nor reruns a simulation. This establishes that the scores follow from the saved fields. Shared physical or numerical errors remain possible.
 
@@ -33,18 +33,21 @@ See [the third pin](SHARP.md) for Sharp.
 | metal | 1.5 | default | 10.31 | 678.9 | 99.16% | 0 | 1.4037 | 0 | 1.3083 | 0.005018 |
 | metal | 1.5 | lean | 8.12 | 300.4 | 98.32% | 0 | 2.0356 | 2 | 4.1113 | 0.007588 |
 | metal | 1.5 | coarse | 3.80 | 263.4 | 89.39% | 8 | 6.6949 | 2 | 3.9632 | 0.02092 |
+| metal | 1.5 | checked | 135.42 | 1497.4 | 100.00% | 0 | 0.6218 | 0 | 0.7966 | 0.001851 |
 | metal | 3 | first | 265.92 | 5162.1 | 76.07% | 14 | 8.2499 | 26 | 16.1121 | 0.0123 |
 | metal | 3 | revised | 392.99 | 6429.1 | 97.22% | 0 | 2.1706 | 11 | 7.3763 | 0.006089 |
 | metal | 3 | sharp | 614.05 | 6331.2 | 97.22% | 0 | 2.1715 | 12 | 7.4816 | 0.006089 |
 | metal | 3 | default | 56.66 | 1713.3 | 99.38% | 0 | 1.4818 | 6 | 5.7462 | 0.00293 |
 | metal | 3 | lean | 36.19 | 1304.6 | 99.39% | 0 | 1.5062 | 6 | 5.7423 | 0.003951 |
 | metal | 3 | coarse | 18.56 | 870.1 | 81.40% | 8 | 6.5469 | 22 | 14.4447 | 0.008195 |
+| metal | 3 | checked | 838.22 | 2959.1 | 100.00% | 0 | 0.7791 | 4 | 8.6445 | 0.00184 |
 | metal | 4 | first | 761.04 | 10476.9 | 88.72% | 4 | 4.1043 | 51 | 13.2320 | 0.008703 |
 | metal | 4 | revised | 1028.03 | 12644.3 | 99.61% | 0 | 1.4852 | 10 | 8.2892 | 0.007548 |
 | metal | 4 | sharp | 2156.78 | 12503.3 | 99.61% | 0 | 1.4894 | 9 | 8.4265 | 0.007543 |
 | metal | 4 | default | 113.65 | 3245.5 | 100.00% | 0 | 0.8440 | 4 | 3.4091 | 0.001499 |
 | metal | 4 | lean | 66.02 | 2477.4 | 99.22% | 0 | 2.7307 | 8 | 4.7729 | 0.00336 |
 | metal | 4 | coarse | 32.51 | 1432.3 | 94.16% | 0 | 2.2704 | 40 | 6.9809 | 0.005578 |
+| metal | 4 | checked | 1943.78 | 6090.9 | 100.00% | 0 | 0.3275 | 0 | 2.2047 | 0.000934 |
 | skin | 1.5 | first | 188.52 | 4438.6 | 91.33% | 4 | 3.6213 | 10 | 11.4602 | 0.008095 |
 | skin | 1.5 | revised | 745.70 | 6160.2 | 99.54% | 0 | 1.2226 | 5 | 11.7333 | 0.002983 |
 | skin | 1.5 | sharp | 739.01 | 6027.7 | 99.38% | 0 | 1.2201 | 5 | 9.6385 | 0.003006 |
