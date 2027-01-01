@@ -1,6 +1,8 @@
 # UPD-280, PO Solver: up to which frequency the mesh is fine enough, and the mesh table in the guide
 
-The owner said yes to both on 2027-01-01. First commit `966524be`, returned once: its code was right, but the mesh table and the limit that goes with it were too coarse. Both came from me. The table was measured with a mesher that lays its triangles in even rows, and Cubit's lie irregularly. The measurements are in [mesh_fineness.md](../accuracy_goal/mesh_fineness.md).
+The owner said yes to both on 2027-01-01. The first commit, `966524be`, was returned once: its code was right, but the mesh table and the limit that goes with it were too coarse. Both came from me. The table was measured with a mesher that lays its triangles in even rows, and Cubit's lie irregularly. The measurements are in [mesh_fineness.md](../accuracy_goal/mesh_fineness.md).
+
+**Result: in review; only one sentence of the guide is still to be corrected.**
 
 ## What it does
 
@@ -23,6 +25,23 @@ The distance of the flats below the round skin that 1% of that skin exceeds may 
 - **Tests:** 129 of 129 files on Linux. On Windows all of them, one only when run alone: the known test of several processes that needs about 1.2 GB. Random use of the windows without an error.
 - **The window**, here and on Windows: two sizes of the window, four units, silent at the number and speaking right above it ([`on_windows.py`](on_windows.py)).
 - **Do the tests notice a loss?** Nine deliberate faults were noticed, one was not: the 1% taken of the whole skin instead of the round skin ([`mutants.py`](mutants.py)).
+
+## The corrected commit `bc50e017`, as checked
+
+- **Read completely:** of the program only the limit has changed, from 1/100 to 1/250 of a wavelength. GRIM's example is solved at 6 GHz instead of 10, since its mesh is now good to 7.3 GHz. Both guides have the corrected table, the Cubit commands and the new reasons. The session's own test agrees: on a round body 8 in wide and 60 in long at 3 GHz, **Full wave** has 99.9% of the looks within 3 dB from 26 edges in even rows, 98.6% from as many irregular ones, and 100% by the corrected table.
+- **The number** on the 30 shapes is that of my trial with 1/250.
+- **The window**, here and on Windows: "good to 7.3 GHz", silent at that frequency and speaking right above it, in two sizes and four units.
+- **All ten deliberate faults are noticed** by its tests now, also the 1% taken of the whole skin.
+- **Tests:** on Windows 115 of 115 test files, 14 of 14 checks of the running window, 4,966 random actions without an error. The complete run on Linux isn't finished.
+
+One sentence of the guide was wrong, and it came from me too: that up to 6 GHz a finer mesh changes nothing with **Solve the round body with GHOST**. I had measured only 3 and 6 GHz. At 1 GHz it does: 98 to 99% of the looks within 3 dB instead of 94%. The session corrects it. The cause is a fault of its own, [false creases](../false_creases/README.md) on the round skin, and comes as the next update.
+
+## What stays
+
+- Two kinds of CAD exports read too low: bevels that are twisted and drawn with two triangles each, and bodies that really have several flat sides in a row. From a mesher both read right.
+- Even rows read lower than they need to, because GRIM can't tell how the triangles lie.
+- A part below 1% of the round skin is overlooked, and so are bends of more than 50 degrees, such as a half-round edge in three steps.
+- Nobody has tried the commands in Cubit itself yet.
 
 ## Scripts
 

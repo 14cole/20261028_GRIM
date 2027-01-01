@@ -26,7 +26,7 @@ Size and angle follow the square root of the frequency: 23 edges around a full t
 
 **Smaller roundings need a smaller smallest size:** the radius of the smallest rounded fin edge, or half the radius of the smallest fillet, whose quarter turn is only half as long. Either gets its three steps that way, as GRIM's guide asks for.
 
-**With "Solve the round body with GHOST"** take the row for 18 GHz at 10 GHz. Up to 6 GHz a finer mesh changes nothing there, see below.
+**With "Solve the round body with GHOST"** take the row for 18 GHz at 10 GHz, and the row for 3 GHz at 1 GHz, until [false creases](../false_creases/README.md) on the round skin are corrected.
 
 In Cubit, for 10 GHz, by [its guide](https://coreform.com/cubit_help/latest/mesh_generation/meshing_schemes/traditional/trimesh.htm) (not tried here):
 
@@ -86,15 +86,17 @@ The round body of the rocket alone, bare, 361 azimuths at elevation 0, against G
 
 | With the check box | Edges | Delaunay: within 3 dB | 1 dB | largest miss | MeshAdapt: within 3 dB | 1 dB | largest miss |
 |---|---|---|---|---|---|---|---|
-| 3 GHz, by the table | 40 | 98.6% | 84.5% | 7.0 dB | 97.6% | 85.3% | 6.3 dB |
-| 3 GHz, finer | 60 | 96.9% | 85.2% | 9.5 dB | | | |
-| 6 GHz, by the table | 60 | 97.2% | 82.0% | 11.1 dB | 97.8% | 83.7% | 17.4 dB |
-| 6 GHz, finer | 72 | 96.8% | 82.2% | 11.4 dB | | | |
+| 1 GHz, by the table | 23 | 93.9% | 73.4% | 11.4 dB | 94.0% | 73.5% | 24.2 dB |
+| 1 GHz, by the row for 3 GHz | 40 | 99.0% | 91.8% | 12.2 dB | 97.5% | 84.3% | 12.4 dB |
+| 2 GHz, by the table | 33 | 96.2% | 74.9% | 6.7 dB | 96.5% | 80.8% | 7.9 dB |
+| 2 GHz, by the row for 3 GHz | 40 | 98.3% | 83.0% | 6.3 dB | 96.7% | 77.3% | 12.3 dB |
+| 3 GHz, by the table | 40 | 98.0% | 78.2% | 6.5 dB | 95.4% | 74.1% | 7.8 dB |
+| 6 GHz, by the table | 60 | 97.4% | 80.6% | 9.7 dB | 95.9% | 78.6% | 23.2 dB |
 | 10 GHz, by the first table | 45 | 86.3% | 58.1% | 13.9 dB | 90.1% | 62.5% | 10.4 dB |
 | 10 GHz, by the table | 72 | 95.6% | 72.3% | 7.4 dB | 96.6% | 78.2% | 7.1 dB |
-| 10 GHz, the next row | 103 | 99.5% | 86.6% | 3.7 dB | 98.7% | 82.6% | 5.1 dB |
+| 10 GHz, by the row for 18 GHz | 103 | 99.5% | 86.6% | 3.7 dB | 98.7% | 82.6% | 5.1 dB |
 
-Above -20 dBsm every look of these runs is within 3 dB with the check box. At 10 GHz what is left comes from PO's own error on uneven triangles: the check box takes PO's round body away as even strips, so that error stays in the sum. At 3 and 6 GHz a finer mesh changes nothing, so there it is something else.
+Above -20 dBsm nearly every look of these runs is within 3 dB, at least 99.7%. What is left up to 6 GHz comes from [false creases](../false_creases/README.md): PO takes some sides of the irregular triangles on the round skin for sharp edges. Without them it is 99.3 to 99.9% by the table at 1 to 3 GHz, and 97.5 to 98.8% at 6 GHz. At 10 GHz PO's own error on uneven triangles counts besides. The check box takes PO's round body away as even strips, so both errors stay in the sum.
 
 PO alone at 10 GHz has 74.6, 81.8 and 83.6% within 3 dB from Delaunay meshes with 45, 60 and 72 edges. Its own limit there is about 85%, see the first table below. On finned vehicles its other errors hide the mesh.
 
@@ -150,7 +152,7 @@ With gmsh's frontal method it keeps what it promised. **Full wave**, from meshes
 
 At 3 GHz PO alone has 62.7% within 3 dB with 15°, 71.0% with 8° and 70.6% with 4°. By the table's rows for 3, 6 and 18 GHz "Solve the round body with GHOST" has 96.2, 97.8 and 97.8% within 3 dB (8,298, 15,298 and 42,006 triangles; largest miss 14.2, 5.2 and 15.0 dB), PO alone 70.2, 80.5 and 87.1%. Above -20 dBsm every look of the check box is within 3 dB in all these runs but the one with 8°, where 98.0% are.
 
-Finer than that brings nothing more for PO alone, but coarser does cost: on a plain round body PO is good enough for the mesh to matter. On finned vehicles its other errors hide it, see below. With "Solve the round body with GHOST" one row further down still helps a plain round body. The reason is PO's own error on a mesher's uneven triangles. The check box takes PO's round body away as even strips, so that error stays in the sum: GHOST's exact field plus PO from 5° less PO from 2° gives 91.0%, as the check box does. GHOST's outline is not the cause: between its points it lies within 0.0004 in of the true curve on average, also with 8°.
+Finer than that brings nothing more for PO alone, but coarser does cost: on a plain round body PO is good enough for the mesh to matter. On finned vehicles its other errors hide it, see below. With "Solve the round body with GHOST" one row further down still helps a plain round body at 10 GHz. The reason is PO's own error on a mesher's uneven triangles. The check box takes PO's round body away as even strips, so that error stays in the sum: GHOST's exact field plus PO from 5° less PO from 2° gives 91.0%, as the check box does. GHOST's outline is not the cause: between its points it lies within 0.0004 in of the true curve on average, also with 8°.
 
 Run at 1.5, 3 and 10 GHz. The row with 9,046 triangles was made with exactly the settings of the table and a smallest size of 0.1 in; the other test meshes had sides of up to 2 in and a smallest size of 0.02 in.
 

@@ -1,0 +1,85 @@
+diff --git a/GRIM_Backend/po/calculation/mesh_estimate.py b/GRIM_Backend/po/calculation/mesh_estimate.py
+index d71131665..5632ba1c6 100644
+--- a/GRIM_Backend/po/calculation/mesh_estimate.py
++++ b/GRIM_Backend/po/calculation/mesh_estimate.py
+@@ -1635,6 +1635,21 @@ def _round_body_of(shape, units, cancel_check):
+     return body
+ 
+ 
++# An edge of a round body runs around its axis: the cosine to that direction is this or more.
++_AROUND_THE_AXIS = 0.95
++
++
++def _real_edges(edges, body, triangles):
++    """These edges without the creases that irregular triangles make on the skin of the round body."""
++    from GRIM_Backend.po.calculation.round_body import pieces_of
++
++    away = np.cross(body.axis, edges.middle - body.foot)
++    around = np.abs(np.einsum("ij,ij->i", edges.along, away)) >= _AROUND_THE_AXIS * np.linalg.norm(away, axis=1)
++    real = (around | (edges.skins[:, 0] != edges.skins[:, 1])
++            | ~pieces_of(body, triangles[edges.face]).all(axis=1))
++    return _Edges(*(each[real] for each in edges[:-2]), *edges[-2:])
++
++
+ def _round_body_change(body, whole, low, looks, frequencies, impedance, bounces, clock, cancel_check):
+     """GHOST's field of the round body in the whole one, less what the estimate says for the same body.
+ 
+@@ -1654,7 +1669,7 @@ def _round_body_change(body, whole, low, looks, frequencies, impedance, bounces,
+         # look for what hides the skin here where it does so in the whole mesh.
+         alone.free &= whole.shape.free[body.drawn]
+     estimate = MeshBody(alone, bounces=bounces, part_of=whole if several else None, cancel_check=cancel_check)
+-    edges = estimate.edges_at(frequencies, cancel_check)._replace(low=low)
++    edges = _real_edges(estimate.edges_at(frequencies, cancel_check), body, alone.triangles)._replace(low=low)
+     estimate = estimate.fields(looks, frequencies, impedance=impedance, edges=edges,
+                                cancel_check=cancel_check, report=clock.tell)
+     if impedance is not None:
+@@ -1768,6 +1783,8 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
+         body = MeshBody(shape, bounces=bounces, cancel_check=cancel_check)
+         clock.begin()
+         edges = body.edges_at(frequencies, cancel_check)
++        if round_body:
++            edges = _real_edges(edges, round_, shape.triangles)
+         field = body.fields(directions, frequencies, impedance=impedance, edges=edges,
+                             cancel_check=cancel_check, report=clock.tell)
+         warnings += _count_bounces(counted, body, bounces)
+diff --git a/GRIM_Backend/po/calculation/round_body.py b/GRIM_Backend/po/calculation/round_body.py
+index 01bb755c5..ceacbd3d8 100644
+--- a/GRIM_Backend/po/calculation/round_body.py
++++ b/GRIM_Backend/po/calculation/round_body.py
+@@ -17,6 +17,11 @@ from GRIM_Backend.geometry.orientation import welded
+ _CUTS = 29
+ # How far, per body size, a corner may lie off the outline and still be on the round body.
+ _ON_THE_BODY = 1e-3
++# The cosine of the largest angle between such a triangle and the skin there. Around a pointed tip few triangles meet.
++_ALONG_THE_BODY = 0.5
++# How much farther off the outline its corners and its middle may lie, over the depth of the flat sides that the mesh
++# has. A flat that the body really has lies deeper, also where single triangles span it, as in a CAD export.
++_FLATS_DEEP = 2.0
+ # What share of the round body the mesh must show; the feet of fins and wings hide the rest.
+ _LEAST_SHOWN = 0.6
+ # Triangles that the search looks at; a finer mesh is thinned out for it.
+@@ -862,6 +867,24 @@ def _leveled(line, off):
+     return line
+ 
+ 
++def pieces_of(body, triangles):
++    """Which of these triangles (…, 3, 3) are pieces of the round skin: on it, and facing as it does there."""
++    size = float(np.ptp(body.outline, axis=0).max())
++    flat = body.outline[:, 0].max() / size * (1.0 - math.cos(math.pi / body.sides))
++    points = np.concatenate([triangles, triangles.mean(axis=-2, keepdims=True)], axis=-2) - body.foot
++    height = points @ body.axis
++    out = points - height[..., None] * body.axis
++    radius = np.linalg.norm(out, axis=-1)
++    away, piece = (each.reshape(height.shape) for each in _nearest_piece(
++        body.outline / size, np.stack([radius, height], axis=-1).reshape(-1, 2) / size))
++    # Which way the skin faces at the middle of each triangle; the outline runs from the top down.
++    along = np.diff(body.outline, axis=0)[piece[..., 3]]
++    skin = along[..., :1] * body.axis - along[..., 1:] * (out / np.maximum(radius, 1e-300)[..., None])[..., 3, :]
++    own = np.cross(triangles[..., 1, :] - triangles[..., 0, :], triangles[..., 2, :] - triangles[..., 0, :])
++    return ((away < _ON_THE_BODY + _FLATS_DEEP * flat).all(axis=-1) & (np.einsum("...i,...i->...", skin, own)
++            > _ALONG_THE_BODY * np.linalg.norm(skin, axis=-1) * np.linalg.norm(own, axis=-1)))
++
++
+ def mesh_of(body, away):
+     """The triangles of the round body, with the sides of its mesh, and the skin of each."""
+     line, skin = simplified(body.outline, body.skin, away)
