@@ -2256,6 +2256,43 @@ comparison or use verification. See `checks/test_cuts.py` for an
 unresolved harmonic, shifted fields on both axes and an anisotropic
 grid compared with direct iteration.
 
+For a pure Cartesian solve also test each signed permutation R that
+preserves the grid dimensions. Rotate about the grid center c. Build
+an integer lookup from cell indices to occupied row numbers. Require
+every occupied cell to land on another occupied cell and require
+RχRᵀ to match the destination for each of the electric and magnetic
+contrasts separately. Compare the maximum entry error against 2e−13
+times the larger local maximum. Magnetic vectors transform with
+det(R)R so that the determinant signs cancel in the material law.
+The curl blocks carry one change of parity. The symmetric cubic
+source, transverse projector and scalar Green function are invariant
+under this change of coordinates.
+
+Use one actual requested frame per set of equivalent directions,
+keeping the first frame for the power check. If U maps the incident
+polarization coordinates from the representative to the target,
+recover the Jones matrix by U F Uᵀ and multiply by
+exp(2j k₀ (r − r₀)·c). Compute U from inner products of the two
+transformed tangent bases, including at the poles. When at least
+four solves would be removed check the most separated pair and
+the pair with greatest cross-polarization mixing. These can coincide.
+Require error below ten times the linear tolerance relative to the
+peak and below 0.001 relative with the usual 1e−4 floor. If a check
+fails, solve the remaining directions directly. The aligned periodic
+grid includes the principal axes and keeps the check angles off it.
+The planning estimate does not assume any savings from this step.
+
+In [six complete sweeps](results/VOLUME_ORBITS.md), symmetry alone
+changed the complex amplitude by at most 1.616e−14 of peak. With
+sampling enabled as well, the largest change was 2.389e−7 and
+the worst weak change was 0.00010082 dB. On a magnetic cube the
+combined method solved 13 of 144 directions including checks.
+Adding a permeability gradient to the rotated dielectric removed
+every nonidentity symmetry. The aligned sampling grid then cost
+three extra solves. The same-grid comparisons do not resolve cell
+error. The sphere still missed the independent series by up to
+0.3215312 dB in co-polarized amplitude.
+
 ### Dense and hierarchical direct solvers
 
 Keep the unmodified dense matrix in complex double precision. Use

@@ -1252,3 +1252,14 @@ An isolated deep minimum in an otherwise visible channel also gets
 a direct solve. `direct_nulls` counts those extra directions.
 A plan shows both possible counts. Verification and strict mode use
 all directions directly on both volume grids.
+
+
+For a volume without surface currents, `symmetry` checks which
+reflections and axis permutations preserve both the occupied grid and
+the electric and magnetic tensors. It reuses the complex fields in
+the requested polarization basis and with the original mesh origin.
+See `volume_symmetry` for the group order and checked partners,
+and `independent_looks` for the number of directions actually solved.
+The estimate precedes this check. For a direct comparison turn off
+both `symmetry` and `angular_interpolation`. See [the full comparison
+including off-axis tensors and the poles](results/VOLUME_ORBITS.md).

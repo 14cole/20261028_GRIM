@@ -480,6 +480,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 return result
             junction = orient_regions(mesh,pairs,cancel)
     hybrid = loaded or any('pec' in p for p in pairs)
+    can_fold = (opts.symmetry and not hybrid and transmitter is None and
+                len(az)*len(el)>1 and not (opts.verify or opts.strict))
     if not any(v in distinct for a,b in pairs if a!=b for v in (a,b)):
         raise ValueError("Volume discretization needs a bulk material boundary. Use the metal surface solver")
     r, pol = frame(np.repeat(az,len(el)),np.tile(el,len(az)))
@@ -549,6 +551,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                                  "Increase volume_cells or use homogeneous transmission surfaces")
             padded = math.prod(next_fast_len(2*n-1) for n in shape)
             mem = sweep+int(120e6+16*(padded*32+math.prod(shape)*300))
+            if can_fold:
+                mem += 768*len(r)
             illuminations = len(r) if transmitter is None else 1
             sampling = None
             if (opts.angular_interpolation and transmitter is None and
@@ -558,7 +562,7 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 bounds = np.array([center-half,center+half])
                 if hybrid:
                     bounds = np.concatenate([bounds,wall.mesh.points])
-                sampling = make(az,el,bounds,k)
+                sampling = make(az,el,bounds,k,aligned=can_fold)
                 if sampling is not None:
                     mem += 16*4*len(r)*12+16*256*sampling.count
                     illuminations = sampling.cost
@@ -610,6 +614,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 else:
                     info['notes'].append("Dense reciprocal electric conductor system with automatic interior constraints")
             records.append(info)
+            if can_fold:
+                info['notes'].append("Time estimate precedes checks for volume look symmetries")
             if sampling is not None:
                 info['angular_plan'] = dict(requested=len(r),estimated_looks=illuminations,
                     fallback_looks=len(r)+sampling.count*len(sampling.fixed))
@@ -663,19 +669,39 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 from .hybrid import Coupled
                 conductor = Coupled(wall,points,d,chi.shape[1]*3,choice,info,cancel)
             conv = Convolution(shape,k*d,active,chi.shape[1]==2,cancel)
+            group = None
+            if can_fold:
+                from .grid_symmetry import detect,fields as reduce_looks
+                group,error = detect(shape,active,chi,cancel)
+                info['volume_symmetry'] = dict(order=len(group),tensor_error=error,batches=[])
+            tolerance = 2.e-7 if sampling is None else 2.e-8
+            def direct(directions,polarization):
+                return _fields(points,chi,k*d,d,conv,directions,polarization,transmitter,
+                               tolerance,cancel,progress,conductor,info)
+            def execute(directions,polarization):
+                if group is None or len(group)==1:
+                    return direct(directions,polarization)
+                return reduce_looks(group,center,k,directions,polarization,direct,tolerance,
+                                    info['volume_symmetry']['batches'],cancel)
             if sampling is None:
-                f,it,res = _fields(points,chi,k*d,d,conv,r,pol,transmitter,2.e-7,cancel,progress,conductor,info)
+                f,it,res = execute(r,pol)
             else:
                 from .cuts import sample
                 logs = []
                 def evaluate(directions,polarization):
-                    values,steps,err = _fields(points,chi,k*d,d,conv,directions,polarization,None,
-                                               2.e-8,cancel,progress,conductor,info)
+                    values,steps,err = execute(directions,polarization)
                     logs.append((steps,err))
                     return values
                 f,info['angular'] = sample(sampling,evaluate,cancel)
                 it,res = map(max,zip(*logs))
                 del evaluate
+            if can_fold:
+                batches = info['volume_symmetry']['batches']
+                solved = sum(b['solved'] for b in batches)
+                info['independent_looks'] = solved or info.get('angular',{}).get('evaluated_looks',len(r))
+                if any(b['fallback'] for b in batches):
+                    info['notes'].append("A symmetry check failed. Solved those directions without folding")
+            del execute,direct
             fields.append(f)
             info.update(dof=3*len(active)*chi.shape[1],max_iterations=it,relative_residual=res,
                         seconds=preparation+perf_counter()-start)

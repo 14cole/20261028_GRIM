@@ -6001,3 +6001,23 @@ the magnetic and electric Fourier product under QEMU. The largest
 relative discrepancy was 2.07e−16 including the native host.
 Next test discrete volume symmetries on off-center and directional
 targets and finish the ordered materials control.
+
+## Reuse equivalent directions of a discrete volume
+
+Windows run 53133394650 on `1d99f87` passed 526 quick tests,
+11 long tests, 57 older-wheel tests and both binary rebuilds.
+The Linux older NumPy and SciPy volume tests passed 43 cases.
+
+For a monostatic volume check all signed axis permutations against
+the actual occupied cells and both material tensors. Reconstruct
+the complete complex matrix including phase. Additional checked
+directions can force a direct solve. See `python -m checks.volume_orbit_report`.
+With symmetry alone the six sweeps changed by at most 1.616e−14
+of peak. Combining with angular sampling reduced 580 directions
+through the poles to 17 including checks. The worst weak change in
+the combined runs was 0.00010082 dB. The graded rotated tensor
+disabled every nonidentity symmetry. The focused 32-test suite
+passed, including a false-symmetry injection. Repacked the standalone
+build and added volume symmetry and FFT tests to the Windows older
+wheel check. Next inspect all 224 strip compression trials and test
+pulse Galerkin integration in the volume solver.

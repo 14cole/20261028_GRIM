@@ -58,4 +58,4 @@ jobs:
           $env:PYTHONPATH = $target
           python -m fullwave.selftest
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m unittest checks.test_blocked checks.test_volume checks.test_grid_data checks.test_projected checks.test_bonds checks.test_subcell checks.test_hybrid checks.test_sheet_cells -v
+          python -m unittest checks.test_blocked checks.test_volume checks.test_spectrum checks.test_grid_symmetry checks.test_grid_data checks.test_projected checks.test_bonds checks.test_subcell checks.test_hybrid checks.test_sheet_cells -v

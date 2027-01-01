@@ -73,6 +73,7 @@ GROUPS = [
         'TENSORS':'Interior coordinate transformations with known external scattering',
         'FLUX_FIELDS':'Repeat transformed dielectric and magnetic tensor tests with clipped cell geometry',
         'MOVED':'Shifting the same narrow band relative to two volume grids',
+        'VOLUME_ORBITS':'Reflections and axis permutations verified cell by cell for both material tensors',
         'FFT':'Pruned Cartesian transforms and fused dyads on electric and magnetic polarizations',
         'CELL_FLUX':'Exact signed cell volumes for sloping faces, holes and shared interfaces',
         'SUBCELL':'When two volume grids miss the same thin material band',

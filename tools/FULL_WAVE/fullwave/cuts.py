@@ -26,12 +26,12 @@ class Plan:
     k: float
     surface: bool = False
     monostatic: bool = True
+    aligned: bool = False
 
     @property
     def offset(self):
-        # Surface symmetry reductions benefit from sampling principal
-        # directions exactly. The volume grid has no mirror reduction.
-        return 0. if self.surface else .357897
+        # Include cardinal directions for exact look symmetries.
+        return 0. if self.surface or self.aligned else .357897
 
     def samples(self):
         train = (np.arange(self.count)+self.offset)*(360./self.count)
@@ -57,7 +57,7 @@ class Plan:
         return values.reshape(-1,values.shape[-1])
 
 
-def make(az,el,points,k,*,surface=False,monostatic=True):
+def make(az,el,points,k,*,surface=False,monostatic=True,aligned=False):
     """Choose a periodic direction only when it saves whole solves."""
     az,el = np.asarray(az,float),np.asarray(el,float)
     length = max(len(az),len(el))
@@ -76,12 +76,12 @@ def make(az,el,points,k,*,surface=False,monostatic=True):
         else:
             radius = np.max(np.linalg.norm(p,axis=1))
         n = 2*bandwidth((2 if monostatic else 1)*k*radius)+1
-        if surface:
+        if surface or aligned:
             n = (n+3)//4*4
         if n+13>=.8*len(a):
             continue
         indices = np.argsort(a,kind='stable')
-        if surface:
+        if surface or aligned:
             # Choose off-grid holdouts, spread through the requested
             # interval. Reject degenerate sweeps that only repeat the
             # same few directions modulo 360 degrees.
@@ -95,7 +95,7 @@ def make(az,el,points,k,*,surface=False,monostatic=True):
                 continue
         else:
             hold = indices[np.linspace(0,len(a)-1,13,dtype=int)]
-        plan = Plan(axis,a,b,n,hold,origin,k,surface,monostatic)
+        plan = Plan(axis,a,b,n,hold,origin,k,surface,monostatic,aligned)
         if best is None or plan.cost<best.cost:
             best = plan
     return best
