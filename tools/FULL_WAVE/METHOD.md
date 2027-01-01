@@ -1806,7 +1806,10 @@ experiments used transverse sampling. The control routine remains
 in `checks/cell_samples.py`. These numbers test geometry, with no
 guarantee about the polarization error.
 
-At an interface use the closest triangle normal n for a local planar laminate. For either relative constitutive tensor B
+Use a local planar laminate with unit normal n. In general take
+the closest triangle normal. An exception below takes centered
+differences of the occupied cell volume. For either relative
+constitutive tensor B
 put X = B−I, a = X n, b = nᵀB n and let brackets be volume averages,
 including air. Eliminating the normal field subject to continuity of
 tangential field and normal flux gives
@@ -1819,6 +1822,33 @@ This preserves a constant medium and reduces to arithmetic and harmonic
 means for a scalar laminate. Several interfaces in one cell violate
 the planar assumption. Material samples at the cell center may require
 property tables extending slightly beyond the interface.
+
+For one volume material against air, the nearest facet need
+not transform like the body. Points on a bisector can be equally
+close to faces with different normals. This changes the dyad
+even with accurate occupied volume and a small iterative residual.
+In the [interface comparison](results/INTERFACE.md), at 18
+cells across a nearly transparent sphere, the maximum weak error
+was 45 dB. Reducing the iteration tolerance to 1e−13 left almost
+the same error. At each active index i, use instead the vector
+
+~~~text
+g_j = f(i−e_j) − f(i+e_j)      n = g / ‖g‖
+~~~
+
+where f is the clipped solid fraction and f = 0 outside the box.
+Use n = 0 below or at ‖g‖ = 2e−7. This gives the arithmetic
+volume average. Warn for such a cell when f and 1−f both exceed
+1e−7. The gradient reduced the weak maximum to 0.38709 dB.
+Direct clipping of the vector area gave 0.4762 dB. The simpler
+gradient also avoided a separate per-cell integration.
+[Finite-size trials](results/CUT_WAVELENGTH.md) showed
+mixed results, including additional weak misses in a radial
+tensor. Restrict the change to nonhybrid single-material grids
+with known index bound nₘ and k₀Dnₘ ≤ 0.5, D the longest box
+side. The limit is a heuristic. A total fraction cannot reveal
+the orientation of a buried interface between two materials.
+Report a change of method across the frequency sweep.
 
 A tabulated volume law can change *inside* a homogeneous geometry
 cell. Test every supplied knot for passivity, reciprocity, positive
@@ -1893,6 +1923,20 @@ check still apply. An explicit `volume_cells` overrides the internal
 target. The sampled resolution test can refuse the result below seven
 per internal wavelength. A resolution alert compares the sampled
 wavenumber with the target on an automatic grid.
+
+For the small single-material case also choose an automatic
+cell width no greater than (2V/S)/m with m = 2, 4, 6 for survey,
+standard, fine. Else use m = 1. Apply these limits before
+the second grid. An explicit count replaces the target while
+retaining the thin-region and memory checks. With automatic
+extrapolation, [triaxial controls](results/CELL_DEPTH.md) gave
+a worst weak error of 5.065 dB at m = 3 and 2.4681 dB at m = 4.
+The next tested value gave 0.87576 dB. On the thin body the
+process CPU time rose from 14.785 to 29.641 s at the last step.
+The table gives the machine, memory, wall times and per-run
+errors. Use the smaller of the passing values for standard
+quality. The checks use the [static limit](results/ELLIPSOIDS.md)
+with independent principal axes for geometry, εᵣ and μᵣ.
 
 [The wavelength study](results/ELECTRICAL.md) compares five media on
 the same shape. With the former standard minimum of 16 cells across

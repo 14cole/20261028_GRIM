@@ -701,6 +701,27 @@ the same diagnostic after sampling. If necessary, increase
 minimum across the longest side. It overrides the internal target
 and still observes the minimum for free space.
 
+For one volume material in air, a small electrical size changes
+how the solver estimates the boundary direction and chooses
+the grid. Let D be the longest bounding box side and n the
+known planning bound on refractive index, at least one. When
+k₀Dn ≤ 0.5 the solver takes centered differences of clipped
+cell fractions. The automatic grid also provides at least
+2, 4 or 6 cells across the mean thickness 2V/S at survey,
+standard or fine quality. A specified `volume_cells` replaces
+this thickness target. See [the depth tests](results/CELL_DEPTH.md)
+and inspect `volume_resolution.interface_normal` and
+`mean_thickness_cells`. A thin feature can still be much
+smaller than this average.
+
+Larger bodies, multiple bulk materials, mixed conductor problems
+and properties whose index bound is unknown use nearest facets.
+This includes an NPZ file with an explicit grid count when
+planning defers reading its knots. Check for artificial steps
+if a sweep changes interface methods. Recheck weak returns with
+the [independent transmission approach](results/DUAL_FIELDS.md)
+when the material is a single scalar dielectric or magnet.
+
 The volume solver skips empty padding during the Cartesian FFTs and
 applies the electric and magnetic Green tensors in the native library.
 See [performance and field checks](results/FFT.md) for the repeated

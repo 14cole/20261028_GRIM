@@ -6803,3 +6803,17 @@ gives 0.27914 and 2.4681 dB maxima using at least four cells per
 two for survey and six for fine before examining skew, thin or
 pin. Test the installed solver on those and the tilted weak
 transmission bodies next.
+
+## Install the cell rule for small single-material grids
+
+Bounded, nonhybrid single-material solves now report
+`volume_resolution.interface_normal`. Clip the material as
+before and take centered differences with exterior air.
+Report unresolved directions that fall back to volume averages.
+Keep the nearest-facet calculation for other cases. Flag a
+change across a frequency sweep. Adjust the automatic depth
+as selected in the preceding entry. Linux passed all 79
+tests from `python -m unittest checks.test_fraction_normals checks.test_volume checks.test_grid_symmetry checks.test_bonds checks.test_wavelength checks.test_grid_waves checks.test_cells checks.test_subcell checks.test_sheet_cells checks.test_hybrid`.
+Public ellipsoid repeats are still in progress. Next test the
+static mean polarization by integrating a constant surface
+charge for each coordinate direction.

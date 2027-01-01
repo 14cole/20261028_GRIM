@@ -190,6 +190,39 @@ def _cut_contrast(chi,v,normal):
     return chi
 
 
+def _fraction_normals(f,flat,active,cancel):
+    """Outward direction from centered neighbor differences in a single solid.
+
+    A neighbor beyond the computational box is air. An unresolved
+    direction gives a zero dyad, equivalent to a volume average of
+    the local susceptibilities. Keep the count for the caller.
+    """
+    data = f.ravel()
+    offsets = (f.shape[1]*f.shape[2],f.shape[2],1)
+    normals = np.zeros((len(flat),3))
+    ambiguous = 0
+    for start in range(0,len(flat),65536):
+        check(cancel)
+        chunk = slice(start,start+65536)
+        ii = flat[chunk]
+        direction = normals[chunk]
+        for axis,(width,stride) in enumerate(zip(f.shape,offsets)):
+            coord = active[chunk,axis]
+            left = coord>0
+            right = coord<width-1
+            direction[left,axis] = data[ii[left]-stride]
+            direction[right,axis] -= data[ii[right]+stride]
+        # Two cell widths separate the samples. Normalize only if
+        # the centered derivative is larger than 1e-7 in cell units.
+        length = norm(direction)
+        valid = length>2.e-7
+        direction[valid] /= length[valid,None]
+        direction[~valid] = 0.
+        part = data[ii]
+        ambiguous += int(np.count_nonzero(~valid & (part>1.e-7) & (part<1.-1.e-7)))
+    return normals,ambiguous
+
+
 def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel,info=None):
     fills = {}
     combined = np.zeros(shape)
@@ -214,9 +247,17 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel,info=N
     # Free current sheets have no bulk contrast and must not tilt
     # the laminate in a nearby partially occupied cell. A separate
     # metal body in air also has no material on its boundary.
-    interface = t[np.array([a!=b and (a in media or b in media)
-                            for a,b in pairs])[mesh.block]]
-    normal = normals(interface)[project(interface,points)[1]]
+    resolution = (info or {}).get('volume_resolution',{})
+    if resolution.get('interface_normal')=='fraction_gradient':
+        normal,lost = _fraction_normals(combined,flat,active,cancel)
+        resolution['ambiguous_normals'] = lost
+        if lost:
+            info['alerts'].append(f"Unresolved interface direction in {lost} partial cells. "
+                                  "Used a volume average there. Increase volume_cells")
+    else:
+        interface = t[np.array([a!=b and (a in media or b in media)
+                                for a,b in pairs])[mesh.block]]
+        normal = normals(interface)[project(interface,points)[1]]
     # Continuity of tangential E and normal D for a local laminate.
     # For A = eps or mu store averages over each cell of
     # chi - chi*n*n.T*chi/q, chi*n/q, 1/q, where q=n.T*A*n.
@@ -610,8 +651,15 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
         waves = float(extent.max())*float(k)/(2*math.pi)
         needed = max(base,12*waves)
         automatic = opts.volume_cells is None
+        # A nearest facet can break the symmetry of a small body's
+        # static polarization. Only one material against air has a
+        # single interface traceable from the total fill fraction.
+        # Keep the usual rule when the internal wavelength is unknown.
+        compact = (not hybrid and len(depths)==1 and not unknown and
+                   float(extent.max())*k*index_est<=.5)
+        depth_target = {'survey':2,'standard':4,'fine':6}[opts.quality] if compact else 1
         if automatic:
-            needed = max(needed,float(extent.max())/depths[thin],target*index_est*waves)
+            needed = max(needed,depth_target*float(extent.max())/depths[thin],target*index_est*waves)
         if not math.isfinite(needed) or needed>2**29:
             raise ValueError("Volume grid needs too many cells. Check units, frequency and thickness")
         base = math.ceil(needed)
@@ -696,7 +744,12 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 info['notes'].append("Compact polarization iteration. Extra iterations may increase the solve time")
             info.update(fft_shape=embedding,estimated_spectrum_bytes=kernel_bytes)
             info['volume_resolution'] = dict(automatic=automatic,base_cells=base,
-                index=index_est,unresolved=unknown,requested_ppw=target if automatic else None)
+                index=index_est,unresolved=unknown,requested_ppw=target if automatic else None,
+                interface_normal='fraction_gradient' if compact else 'nearest_facet',
+                depth_target=depth_target if automatic else None)
+            if compact:
+                info['notes'].append("Single material at small electrical size. "
+                                     "Interface directions from centered cell fractions")
             if unknown:
                 info['notes'].append("Wavelength planning omits callable and NPZ properties. "
                                      "Check the sampled resolution after solving")
@@ -875,4 +928,13 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
     if checkpoints is not None:
         checkpoints.check()
     check(cancel)
+    if len({d['volume_resolution']['interface_normal'] for d in diagnostics})>1:
+        message = ("The volume interface rule changes across the sweep. "
+                   "Check for artificial steps by increasing volume_cells")
+        for info in diagnostics:
+            info['alerts'].append(message)
+        if progress:
+            progress("Warning. "+message)
+        if opts.strict and not plan:
+            raise ValueError("Volume verification failed. "+message)
     return diagnostics if plan else Result(az,el,freq,result,diagnostics,transmitter,changes,difference)
