@@ -4840,3 +4840,18 @@ at fine-grid preflight took 0.00110 s. A misplaced file was
 rejected and the old output survived. See results/RESTART.md
 for the error definitions. Next examine hot loops while the
 fine coating reference is assembling.
+
+## Count repeated integration work across workers
+
+`python -m unittest checks.test_workers` passed two tests with
+duplicated indices, varying valence, empty maps and both current
+types. `python -m checks.worker_report results/worker_pilot.jsonl`
+gives all timings and errors. Linux AMD EPYC 9V74, one lower
+priority worker evaluating four groups in series. For 64 test
+currents on the loaded 4 GHz leaf, column groups reduced the visit
+ratio from 1.567 to 1.108. Median time went from 0.02618 to
+0.01972 s at 129.4 MiB. Peak entry change was 4.21e−16 relative.
+A face assignment eliminates duplicates, but the smallest private
+storage in this example was 1.048 MB and CPU time barely changed.
+The scattered controls behaved differently. Next check fully
+parallel calls before considering production changes.

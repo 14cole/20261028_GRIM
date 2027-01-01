@@ -101,6 +101,7 @@ GROUPS = [
         'COMBINED':'Complete sweeps combining CPU optimizations on the same meshes',
         'SCATTER':'Current specialization, signed destinations and reciprocal square roots',
         'SELECTION':'Restricting current maps and finding active triangles before integration',
+        'WORKERS':'Splitting physical triangle work across rows, columns or disjoint panels',
         'ORBITS':'Shared worker dispatch and direct writes to all symmetry sectors',
         'TWINS':'Reusing nonlocal electric current tests with signed magnetic source maps',
         'PROJECTIONS':'Symmetry projection, sparse maps and gathers',
