@@ -2,6 +2,8 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-279 | **PO Solver** · PO Solver: a smaller share of the magnetic equation in "Full wave" | [`4b2e81a6`](https://github.com/14cole/20261028_GRIM/commit/4b2e81a60cf80b59177b2243c3d99b9fc0110740) | 2027-01-01 |
+| UPD-278 | **PO Solver** · PO Solver: "Full wave" makes finer triangles along sharp edges and at pointed tips | [`a32ff066`](https://github.com/14cole/20261028_GRIM/commit/a32ff066c202f71e9e5ee64f62116707d4b13ac9) | 2027-01-01 |
 | UPD-277 | **PO Solver** · PO Solver: a 0 among the frequencies can no longer end GRIM | [`b443c78a`](https://github.com/14cole/20261028_GRIM/commit/b443c78afab448a8742a3ce1f7929a8145bf46e6) | 2026-12-31 |
 | UPD-276 | **PO Solver** · PO Solver: Full wave's time and memory show sooner, and so does a mesh that is replaced while it is read | [`b11e0766`](https://github.com/14cole/20261028_GRIM/commit/b11e0766ac3a8841a2661a89564b47d86da105a7) | 2026-12-31 |
 | UPD-275 | **PO Solver** · PO Solver: "Full wave" solves coated bodies, too | [`27fbd6c3`](https://github.com/14cole/20261028_GRIM/commit/27fbd6c3fcc7b1edc1bdcc9ba1c10213bbf1dc29) | 2026-12-31 |

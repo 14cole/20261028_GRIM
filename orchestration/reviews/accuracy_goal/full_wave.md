@@ -1,8 +1,10 @@
 # What **Full wave** needs to keep 3 dB down to -40 dBsm
 
-2026-12-31, for [the owner's goal](README.md): on whole vehicles 84 to 100 in long each look within 3 dB down to -40 dBsm. This is the orchestrator's trial outside GRIM. The owner said yes to the finer edges on 2026-12-31 and to the smaller share on 2027-01-01, so the PO Solver session builds both, one after the other. Nothing of it is in `main` yet.
+2026-12-31, for [the owner's goal](README.md): on whole vehicles 84 to 100 in long each look within 3 dB down to -40 dBsm. This is the orchestrator's trial outside GRIM. The owner said yes to the finer edges on 2026-12-31 and to the smaller share on 2027-01-01, and the PO Solver session built both.
 
-**In short:** nearly all of what **Full wave** gets wrong comes from the triangles along sharp edges and at pointed tips. Cutting each of them in two takes the looks above -40 dBsm that are within 3 dB from 96.9 to 99.4%, over four finned vehicles of bare metal at 1.5 and 3 GHz. With coatings it is 98.1 → 99.7% (two of them, 1.5 GHz). The 66 bare looks that still miss are all weaker than -22 dBsm. Edges that turn inward, as at the foot of a fin, need no cut. Without cuts there it takes 1.2 to 1.4 times the memory at 3 GHz, and the highest frequency that fits a PC with 32 GB drops by 4 to 10%. A share of 0.01 instead of 0.05 of the magnetic equation brings long bodies closer near the nose, at no cost. A further step, to solve only one side of a vehicle whose left and right are alike, would more than pay for that. It can wait until Codex's separate solver, which has this built in, has been reviewed.
+**In `main` since 2027-01-01** ([UPD-278](../UPD-278/README.md), [UPD-279](../UPD-279/README.md)). With both, 33 of the 11,539 looks above -40 dBsm miss by 3 dB or more, before 359: 99.7% are within 3 dB and 96.9% within 1 dB. "Today" on this page means `main` before them, `b443c78af`. One thing was built otherwise than in this trial: triangles are cut along edges that turn by more than 42 degrees, not 22. With 22, round bodies drawn with 12 to 16 sides are cut along each of their sides and take four to five times the memory for nothing.
+
+**In short:** nearly all of what **Full wave** gets wrong comes from the triangles along sharp edges and at pointed tips. Cutting each of them in two takes the looks above -40 dBsm that are within 3 dB from 96.9 to 99.4%, over four finned vehicles of bare metal at 1.5 and 3 GHz. With coatings it is 98.1 → 99.7% (two of them, 1.5 GHz). The 66 bare looks that still miss are all weaker than -22 dBsm. Edges that turn inward, as at the foot of a fin, need no cut. Without cuts there it takes 1.2 to 1.4 times the memory at 3 GHz, and the highest frequency that fits a PC with 32 GB drops by 4 to 10%. A share of 0.01 instead of 0.05 of the magnetic equation brings long bodies closer near the nose, at no cost. A further step, to solve only one side of a vehicle whose left and right are alike, would more than pay for that. It waits until Codex's separate solver, which has this built in, has been reviewed.
 
 ## Where the misses come from
 
@@ -20,7 +22,7 @@ The current on metal peaks along sharp edges and at pointed tips, and one row of
 
 ## First step: cut the triangles that touch an edge or a tip
 
-After **Full wave** has made its even triangles, each one that touches an edge of more than 22 degrees that turns outward is cut in two along it, at a third of its height. At tips and corners, where the angles around a point fall short of a full turn by more than half a radian, the sides that leave the point are cut even where they are edges themselves. Sides shorter than 0.15 of the wanted one stay whole. The shape of the skin doesn't change.
+After **Full wave** has made its even triangles, each one that touches an edge of more than 22 degrees (42 in `main`) that turns outward is cut in two along it, at a third of its height. At tips and corners, where the angles around a point fall short of a full turn by more than half a radian, the sides that leave the point are cut even where they are edges themselves. Sides shorter than 0.15 of the wanted one stay whole. The shape of the skin doesn't change.
 
 [`finer_edges.diff`](finer_edges.diff) does this in GRIM's own code, 78 lines in `full_wave.py` and nothing new in the window. GRIM's 20 tests of **Full wave** pass with it. The rule that chooses the size of the triangles stays: at most 12,000 unknowns wanted, sides from 0.11 to 0.22 wavelengths.
 
@@ -251,8 +253,8 @@ With the cut 66 of the 11,539 looks above -40 dBsm still miss by 3 dB or more, 2
 
 ## Recommendation
 
-1. **Build the first step into Full wave.** It is one change in one file, nothing new in the window, and it takes the looks above -40 dBsm within 3 dB from 96.9 to 99.4%.
-2. **Lower the share of the magnetic equation to 0.01**, after the first step. It is one number and one test, and costs neither time nor memory. The finned rocket at 5 GHz goes from 97.9 to 99.1% within 3 dB with it. The owner said yes on 2027-01-01.
+1. **Build the first step into Full wave** (done, UPD-278). It is one change in one file, nothing new in the window, and it takes the looks above -40 dBsm within 3 dB from 96.9 to 99.4%.
+2. **Lower the share of the magnetic equation to 0.01**, after the first step (done, UPD-279). It is one number and one test, and costs neither time nor memory. The finned rocket at 5 GHz goes from 97.9 to 99.1% within 3 dB with it.
 3. **Hold the second step.** It would buy back the memory of the first one and more. But Codex is writing a separate full-wave solver that has mirror planes and compressed matrices built in, and a new session is to review it. If that one passes, this work would be for nothing.
 
 ## Scripts
@@ -261,8 +263,8 @@ With the cut 66 of the 11,539 looks above -40 dBsm still miss by 3 dB or more, 2
 |---|---|
 | [`drawings`](drawings) | the four vehicles, triangles in meters, nose along +z |
 | [`references`](references) | their finer solutions: `F` in meters, 724 looks (elevations 0, 10, 20 and 30, each with 181 azimuths from the nose to the tail) by VV and HH; `N` unknowns |
-| [`finer_edges.diff`](finer_edges.diff) | the first step in GRIM's code, on `main` `b443c78af`, with the cut along outward edges only |
+| [`finer_edges.diff`](finer_edges.diff) | the first step in GRIM's code as tried here, on `main` `b443c78af`, with the cut along outward edges only |
 | [`share_test.diff`](share_test.diff) | a test of the share on levels, for `test_po_full_wave.py` |
-| `mirrored.py CHECKOUT MESH.npy GHZ [name=value …]` | one vehicle, with cuts and mirror planes; CHECKOUT is `main` with the diff |
+| `mirrored.py CHECKOUT MESH.npy GHZ [name=value …]` | one vehicle, with cuts and mirror planes; CHECKOUT is `main` from UPD-278 on, or `b443c78af` with the diff (which can cut twice) |
 | `apart.py [floor=-40] REFERENCE.npz CASE.npz …` | how far solutions lie from a reference |
 | `edges_plot.py REFERENCE.npz TODAY.npz WITH.npz LABEL ELEVATION OUT.png TITLE` | the picture |
