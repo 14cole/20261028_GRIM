@@ -5017,3 +5017,16 @@ savings of at least 10% and both times lower in at least five of the
 six trios before considering integration. The measurement includes
 operator correction. Check the full residual and every reaction again
 outside timing. Next run this after the shared residual measurements.
+
+## Profile CAD loading before adding cooperative stops
+
+Windows run 53108511853 passed the angular-warning change. The
+installation check is in the next Windows run. `python -m checks.input_trial prepare`
+wrote the same 131,072 triangles in each supported STL and FACET
+encoding. Run each format with tag before and --trial 1 through 3.
+All decoded geometry, labels and names exactly matched the generated
+arrays. See results/input_before.jsonl. Peak RSS on ASCII STL was
+176.6 MiB for the first pass, compared with 85.2 MiB on binary.
+The stop callback currently cannot interrupt a long read. Next bound
+reader temporaries and check cancellation in the import loops. Keep
+the four encodings and their expected hash independent of the reader.
