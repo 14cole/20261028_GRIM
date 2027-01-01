@@ -26,10 +26,23 @@ GRIM's assembly rocket drawn 100 in long, bare metal, 360 azimuths at elevation 
 | Bare, 1.5 GHz | 57 s, 1.8 GB | 10 to 23 s, 0.7 GB |
 | Bare, 3 GHz | 368 s, 6.5 GB | 57 to 115 s, 1.8 GB |
 | Coated all over (100+15j ohm), 1.5 GHz | 739 s, 6.0 GB, run by Codex beside other work | 15 to 32 s, 0.6 to 1.1 GB |
-| Bare, 10 GHz | doesn't fit | 55 to 60 minutes, 7.6 GB and 21 to 28 GB of disk, coarse mesh |
+| Bare, 10 GHz | doesn't fit | 55 to 60 minutes, 7.6 GB and 18 to 28 GB of disk, coarse mesh |
 | Coated, 10 GHz | doesn't fit | 2.9 hours, 11.6 GB and 24 GB of disk, coarse mesh |
 
 Codex's figures are its own, from another computer with four cores. **Full wave** in bare metal is my run on four cores here.
+
+## How they differ
+
+Both solve the currents on the whole skin with nearly the same equations: the electric one plus a small share of the magnetic one on bare metal (0.01 in GRIM, 0.03 in Codex's), and two currents on coated skin. Both make their own triangles from the drawn mesh and get all azimuths of a frequency from one solve.
+
+| | **Full wave** | Codex's solver |
+| --- | --- | --- |
+| Where | a check box in the PO Solver tab, in `main` | a program of its own on a branch, run from a terminal or Python; it writes `.grim` files |
+| The matrix | kept whole in memory | compressed, split by mirror planes and equal fins, partly on disk if asked |
+| Unknowns on the rocket, 3 GHz | 27,060 | 44,748 |
+| Materials | bare metal, coatings as impedance tables | those, and uniform dielectric and magnetic layers and bodies; graded and directional ones as a trial |
+| Shapes | closed solids that don't touch each other | also touching solids and open sheets, both "mixed" in its own list |
+| Checked | four finned vehicles, bare and coated, and 21 exact round bodies, reviewed | its own tests, not reviewed |
 
 ## What is still open
 
