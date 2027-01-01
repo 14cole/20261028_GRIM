@@ -6,7 +6,8 @@ round_bodies.py looks CHECKOUT FOLDER GHZ[,...] [BODY,...] [skin=FILE.csv]
 table for 1, 2, 3 and 6 GHz. "mesh" makes them with two methods of gmsh, each in a process of its own. "edges" counts
 the edges that PO takes, and how many of them run around the axis as the real ones do. "looks" compares with GHOST's
 exact solution of the true shape: 361 azimuths at elevation 0, VV and HH. With "skin" the body is coated all over;
-the file is one as FREDDY writes it.
+the file is one as FREDDY writes it. With NEXT_ROW=1 in the environment the meshes for 6 and 10 GHz are made by the
+next finer row of the table, as PO_SOLVER.md says for this check box.
 """
 import math
 import os
@@ -32,6 +33,8 @@ BODIES = {
     "strap": [(0.0, 50.0), (3.0, 50.0), (3.0, 0.0), (0.0, 0.0)],                # with a strap 0.05 in thick along it
 }
 ROWS = {"1": (23, 1.25, 0.3), "2": (33, 0.9, 0.2), "3": (40, 0.8, 0.2), "6": (60, 0.5, 0.15)}
+if os.environ.get("NEXT_ROW"):                                                  # the rows for 10 and 18 GHz, as the guide says
+    ROWS = {"6": (72, 0.45, 0.1), "10": (103, 0.3, 0.07)}
 METHODS = {"delaunay": 5, "adapt": 1}
 
 
