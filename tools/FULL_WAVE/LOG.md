@@ -7602,3 +7602,18 @@ and reduce the reaction to the PEC and air limits. The earlier
 general PEC test failed on sharp edges. Next test smooth shapes
 without rotational or mirror symmetry before deciding whether to
 offer this as a restricted option.
+
+## Add analytic asymmetric controls
+
+`checks.star_series` fits regular and outgoing Maxwell waves
+directly on smooth non-axisymmetric surfaces. It measures the
+trace residual on a separate rotated quadrature. The geometry
+and gradients are analytic. The production triangle solver is
+absent from the reference. Tested the normals and area, oblique
+reciprocity and agreement with the independent sphere treatment
+for a perfect conductor, impedance and lossy magnet. Eight
+tests including the reaction regressions passed locally. Keep the
+eight shapes, frequencies and materials in `checks.star_cases`
+fixed through the trials. Run the order checks before considering
+a correction. The previous Windows test suite passed at 3c8bd82.
+The longer same-runner timing comparison continues.
