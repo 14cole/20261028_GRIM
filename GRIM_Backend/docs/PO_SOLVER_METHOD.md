@@ -546,9 +546,10 @@ Some sides between irregular triangles take the whole turn of the round skin, an
 PO takes many of those for creases that the body doesn't have. The even strips have none, so these edges would stay in
 the result. So in both estimates an edge between two triangles of the round skin counts only if it runs
 around the axis, within about 18 degrees, as a rim or a step does, or if a coating ends there. A triangle is one of the
-round skin if its corners and its middle lie within 0.001 of the body size and twice the depth of the flat sides of the
-mesh from the outline, and if it faces within 60 degrees of the way the skin does there. So a strap along the tube and
-a real flat keep their edges. A round body 96 in long and 8 in wide with a boat tail, bare metal, 361 azimuths at
+round skin if it lies within 0.001 of the body size and twice the depth of the flat sides of the mesh from the outline,
+next to its corners and in its middle, and if it hardly leans from the skin: by 5 degrees more than the skin turns from
+corner to corner of it, and by 60 degrees at most. So a strap along the tube and a real flat keep their edges, also
+where small triangles lie beside them. A round body 96 in long and 8 in wide with a boat tail, bare metal, 361 azimuths at
 elevation 0 in VV and HH, against GHOST's exact solution of the true shape: looks above -40 dBsm within 3 dB (within
 1 dB), for two ways of laying irregular triangles, Delaunay / MeshAdapt:
 
@@ -564,9 +565,11 @@ elevation 0 in VV and HH, against GHOST's exact solution of the true shape: look
 | 10 GHz | 18 GHz | 99.8 (87.8) / 99.5 (88.4)% | 99.8 (93.6) / 99.7 (93.6)% |
 
 Six other round bodies, among them a cone and one with a step of 0.3 in, have 99.2 to 100% within 3 dB at 1 GHz, and
-without the cone 97.7 to 100% at 3 GHz, each by the row for it. A low cover along the tube with sides beveled by 45
-degrees loses edges if it stands out by less than the distance above. On a body 96 in long, a cover 60 in long and
-0.09 in high changed by that no look above -40 dBsm by more than 0.9 dB at 10 GHz.
+without the cone 97.7 to 100% at 3 GHz, each by the row for it. In a coarse mesh a low and narrow cover with beveled
+sides can lose its edges, because PO takes its top, its sides and the tube for one rounding there. The result still
+gets closer: with a cover 60 in long, 0.5 in wide and 0.09 in high, its sides beveled by 45 degrees, 99.7% of the looks
+at 1 GHz are within 3 dB of **Full wave** by the row for 1 GHz, and 95.8% without the rule. By the row for 10 GHz it
+keeps its edges.
 
 Its amplitudes have the phase and the level of the estimate. With `a` the axis, a look `d` is at
 `acos(d.a)` from it. `V` and `H` of the frame are taken apart into those about `a`, which GHOST solves,

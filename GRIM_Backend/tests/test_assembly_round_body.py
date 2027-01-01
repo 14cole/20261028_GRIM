@@ -465,6 +465,14 @@ class Edges(unittest.TestCase):
                 self.assertGreater(len(taken.length), 3 * sides)
                 self.assertEqual(len(kept.length), 2 * sides)               # the rims of both ends
                 np.testing.assert_allclose(np.abs((kept.middle - [0.3, -0.2, 0.1]) @ turned[:, 2]), 0.25, atol=1e-9)
+        # Triangles get narrow where the body does, and lean more. What stays runs around the axis.
+        for sides, seed in ((24, 3), (32, 1)):
+            with self.subTest("nose", sides=sides):
+                body = irregular_tube(sides, seed)
+                body[..., :2] *= 0.5 + 0.5 * np.sqrt(1.0 - np.clip(body[..., 2:] / 0.25, 0.0, 1.0) ** 2)
+                taken, kept = ((np.abs(edges.along[:, 2]) > 0.32).sum() for edges in self.taken_and_kept(body))
+                self.assertGreater(taken, 50)
+                self.assertEqual(kept, 0)
 
     def test_those_that_the_body_has_stay(self):
         tube = irregular_tube(24)
@@ -473,17 +481,31 @@ class Edges(unittest.TestCase):
         kept = self.taken_and_kept(np.concatenate([tube, strap]))[1]
         of_it = (kept.face >= len(tube)).any(axis=1) & (np.abs(kept.along[:, 2]) > 0.99)
         self.assertAlmostEqual(kept.length[of_it].sum(), 4.0 * 0.3, places=6)
-        # A real flat, in two long triangles as a CAD export has it.
+        # A real flat, in two long triangles as a CAD export has it, and with narrow ones along its edges, which
+        # lie as near to the outline as the skin does.
         around = np.linspace(np.pi / 6.0, 11.0 * np.pi / 6.0, 49)
-        flat = prism(0.05 * np.stack([np.cos(around), np.sin(around)], axis=1), -0.25, 0.25)
-        taken, kept = (edges.length[np.abs(edges.along[:, 0]) > 0.99].sum() for edges in self.taken_and_kept(flat))
-        self.assertAlmostEqual(taken, 1.0, places=6)
-        self.assertEqual(kept, taken)
+        line = 0.05 * np.stack([np.cos(around), np.sin(around)], axis=1)
+        for name, more in (("long", []), ("narrow", [line[-1] + [0.0, 0.001], line[0] - [0.0, 0.001]])):
+            with self.subTest(name):
+                taken, kept = (edges.length[np.abs(edges.along[:, 0]) > 0.99].sum() for edges in self.taken_and_kept(
+                    prism(np.array([*line, *more]), -0.25, 0.25)))
+                self.assertAlmostEqual(taken, 1.0, places=6)
+                self.assertEqual(kept, taken)
         # Where a coating ends, on no straight line.
         taken, kept = ((edges.skins[:, 0] != edges.skins[:, 1]).sum() for edges in self.taken_and_kept(
             tube, (tube[..., 2].mean(axis=1) > 0.05).astype(int)))
         self.assertGreater(taken, 24)
         self.assertEqual(kept, taken)
+
+
+    def test_a_plate_through_a_pointed_tip_is_no_skin(self):
+        """There the skin turns a lot from corner to corner, so that alone would let any triangle pass."""
+        body = by_hand()._replace(outline=np.array([(0.0, 0.3), (0.05, 0.1), (0.05, -0.2), (0.0, -0.2)]),
+                                  skin=np.zeros(3, int))
+        tip, one, other, beside = np.array([[0.0, 0.0, 0.3], [7e-4, 0.0, 0.2972], [-7e-4, 0.0, 0.2972],
+                                            [3.5e-4, 6.06e-4, 0.2972]])
+        self.assertEqual(round_body.pieces_of(body, np.array([[tip, other, one], [tip, one, beside]])).tolist(),
+                         [False, True])
 
 
 class Solving(unittest.TestCase):
