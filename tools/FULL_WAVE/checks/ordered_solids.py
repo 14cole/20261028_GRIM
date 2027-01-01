@@ -169,8 +169,17 @@ if __name__=='__main__':
     parser.add_argument('name',choices=list(CASES)+['example'])
     parser.add_argument('mode',choices=['control','standard','fine'],nargs='?',default='standard')
     parser.add_argument('--plan',action='store_true')
+    parser.add_argument('--sampled',action='store_true',
+                        help='Replay the original adaptive transverse fractions')
     args = parser.parse_args()
+    sampled = vars(args).pop('sampled')
     if args.name=='example':
         example()
+    elif sampled:
+        from unittest.mock import patch
+        from fullwave import volume
+        from .cell_samples import fraction,adaptive
+        with patch.object(volume,'fraction',fraction),patch.object(volume,'_material_fraction',adaptive):
+            run(**vars(args))
     else:
         run(**vars(args))

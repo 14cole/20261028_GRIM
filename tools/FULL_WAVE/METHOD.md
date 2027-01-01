@@ -1266,9 +1266,39 @@ For file and function laws require the same path or callable identity.
 The [split-box tests](checks/test_volume.py) compare both forms of the
 geometry, including NumPy and JSON descriptions.
 
-Four samples per transverse axis and integrated column lengths estimate
-material fractions. At an interface use the closest triangle normal n
-for a local planar laminate. For either relative constitutive tensor B
+To find the fraction of a Cartesian cell occupied by a closed material,
+map its corners to grid coordinates with unit cell width. For the
+cell at height k choose a vertical flux that is zero below k, linear
+in z between k and k + 1 and one above. Its divergence is the
+indicator function of the cell inside that vertical column. The
+flux across the vertical column walls vanishes. Integrate the
+outward-oriented projected triangles clipped to the column. A
+further cut at each integer height gives polygons P in band l with
+signed projected area A and first moment B = ∫_P (z − l) dx dy.
+For each polygon add A − B at level l and B at level l + 1. A
+reverse sum of levels strictly above k gives the desired fraction.
+Triangles above the entire grid supply their signed area at the
+top level. Those below the grid supply nothing.
+
+The triangle fan of each planar piece integrates the linear
+function exactly in real arithmetic. A per-material check compares
+the sum with the independent closed-skin volume. Refuse a relative
+mismatch over 5e−8. Also check cell bounds, nonoverlap and the
+occupied exterior next to metal. Include a metal wall in this last
+test even if only part of it intersects the FFT box. Its full
+enclosed volume need not be inside that box.
+
+In the [geometry trial](results/CELL_FLUX.md), four transverse
+samples per axis missed 1,290 partially filled cells on an offset
+box. Independent sampling refinements on two sides of a shared face
+can even give a total fraction above one. The clipped calculation
+missed none on the test shapes with per-cell controls. Its maximum
+absolute fraction error was 7.11e−15 or less. Earlier volume
+experiments used transverse sampling. The control routine remains
+in `checks/cell_samples.py`. These numbers test geometry, with no
+guarantee about the polarization error.
+
+At an interface use the closest triangle normal n for a local planar laminate. For either relative constitutive tensor B
 put X = B−I, a = X n, b = nᵀB n and let brackets be volume averages,
 including air. Eliminating the normal field subject to continuity of
 tangential field and normal flux gives

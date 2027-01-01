@@ -42,42 +42,35 @@ def properties(spec, points, ghz, root, key):
     return subcell.validate(a,key)
 
 
-def fraction(t, shape, lower, cell, samples, cancel=None):
-    """Column integration. Subsample transverse area and integrate height exactly."""
-    nx, ny, nz = shape
-    flux = np.zeros((nx,ny,nz+1))
-    triangles = (t-lower)/cell
-    for i, (a,b,c) in enumerate(triangles):
-        if i%1024==0:
-            check(cancel)
-        u,v = b-a,c-a
-        det = u[0]*v[1]-u[1]*v[0]
-        if abs(det)<1.e-18:
-            continue
-        lo = np.maximum(0,np.floor(np.minimum(np.minimum(a,b),c)[:2]*samples).astype(int))
-        hi = np.minimum(np.array([nx,ny])*samples,np.ceil(np.maximum(np.maximum(a,b),c)[:2]*samples).astype(int))
-        if np.any(lo>=hi):
-            continue
-        ix,iy = np.mgrid[lo[0]:hi[0],lo[1]:hi[1]]
-        # A common infinitesimal transverse shift breaks ties at shared CAD edges.
-        dx = (ix+.5+1.731e-8)/samples-a[0]
-        dy = (iy+.5+2.891e-8)/samples-a[1]
-        s = (dx*v[1]-dy*v[0])/det
-        q = (dy*u[0]-dx*u[1])/det
-        keep = (s>=0)&(q>=0)&(s+q<1)
-        if not keep.any():
-            continue
-        height = np.clip(a[2]+s[keep]*u[2]+q[keep]*v[2],0.,nz)
-        k = np.minimum(height.astype(int),nz-1)
-        frac = height-k
-        x,y = ix[keep]//samples,iy[keep]//samples
-        w = np.sign(det)/samples**2
-        np.add.at(flux,(x,y,k),w*(1-frac))
-        np.add.at(flux,(x,y,k+1),w*frac)
+def fraction(t,shape,lower,cell,samples=None,cancel=None):
+    """Cell fractions by signed flux, exact for planar input in real arithmetic.
+
+    The previous samples argument is accepted for older diagnostic scripts.
+    """
+    from .native import cell_flux
+    if not cell>0. or not np.isfinite(cell):
+        raise ValueError("Volume cell width must be positive and finite")
+    check(cancel)
+    t = np.asarray(t,dtype=float)
+    flux = cell_flux((t-lower)/cell,shape,cancel)
     result = np.cumsum(flux[:,:,::-1],axis=2)[:,:,::-1][:,:,1:]
-    if result.min() < -1e-6 or result.max() > 1+1e-6:
+    if not np.isfinite(result).all() or result.min() < -1.e-8 or result.max()>1.+1.e-8:
         raise ValueError("Inconsistent material fill. Check region orientation and overlapping solids")
     return np.clip(result,0.,1.)
+
+
+def _material_fraction(skin,shape,lower,d,samples,cancel,name,info):
+    exact = signed_volume(skin)
+    f = fraction(skin,shape,lower,d,samples,cancel)
+    observed = f.sum()*d**3
+    if not exact>0 or abs(observed-exact)>5.e-8*exact:
+        raise ValueError(f"Cell volumes do not close for {name!r}. Check the geometry, scale or grid bounds")
+    if info is not None:
+        info.setdefault('cell_fractions',{})[name] = dict(
+            signed_m3=float(exact),grid_m3=float(observed),
+            relative_error=float(abs(observed-exact)/exact),
+            occupied=int(np.count_nonzero(f>1.e-10)))
+    return f
 
 
 def _static(x):
@@ -182,6 +175,8 @@ def _exterior(mesh,pairs,combined,shape,lower,d,samples,cancel):
     sign = np.array([incidence_sign(pair,'pec') for pair in pairs])[mesh.block]
     metal = np.concatenate([t[sign<0],t[sign>0,::-1]])
     fraction_pec = fraction(metal,shape,lower,d,samples,cancel)
+    if np.max(combined+fraction_pec)>1.000001:
+        raise ValueError("The volume grid places material inside a conductor. Check interface labels")
     return np.maximum(combined,1.-fraction_pec)
 
 
@@ -215,13 +210,7 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel,info=N
         if not sign.any():
             continue
         skin = np.concatenate([t[sign<0], t[sign>0,::-1]])
-        exact = signed_volume(skin)
-        for factor in (1, 2, 4):
-            f = fraction(skin, shape, lower, d, samples*factor, cancel)
-            if exact>0 and abs(f.sum()*d**3-exact)<=.025*exact:
-                break
-        else:
-            raise ValueError(f"Grid does not resolve volume of {name}. Increase volume_cells")
+        f = _material_fraction(skin,shape,lower,d,samples,cancel,name,info)
         combined += f
         mask = f.ravel()>1.e-10
         bounds = skin.min(axis=(0,1)),skin.max(axis=(0,1))

@@ -5927,3 +5927,23 @@ it. Next investigate the rejected directional post. The sampled
 column rule reached the volume tolerance at different transverse
 orders for neighboring materials. Replace that sampling with direct
 integration and retain the original comparison.
+
+## Integrate the volume of every cut cell
+
+The ordered directional post failed because one neighboring volume
+needed more transverse rays than the other. The 4 by 4 and 16 by 16
+rules can miss entire partial cells. Replaced adaptive sampling by
+signed vertical flux on clipped planar polygons. Compare the sum with
+each material's enclosed volume and check the PEC exterior. Keep the
+sampled method in `checks/cell_samples.py`. Reproduced both libraries
+with Zig using `python native/build.py --install` followed by
+`python native/build.py`. Linux 67c4a0213a1af4fc735d7ce412d206220c5f79569e702b932d1c079e8a326f22
+and Windows 1ccde4e0cfd612334c4854e272284b31f49f5b3a50ce71de5d155eb307919b6e.
+`python -m checks.clip_report` gives all 24 fresh process trials.
+No analytic comparison exceeded 7.11e−15 absolute cell error. The
+sphere tessellation took a median 0.04263 s at 67.7 MiB on one
+EPYC worker under load, with a 6.1544e−15 relative volume discrepancy.
+All 49 tests in checks.test_cells, test_volume, test_grid_data,
+test_subcell, test_hybrid, test_sheet_cells and test_solids passed.
+Windows passed at 2fe335d (53130174259). Next run the new kernel
+on older virtual processors and against exact exterior fields.

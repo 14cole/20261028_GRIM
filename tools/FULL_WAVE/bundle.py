@@ -21,7 +21,7 @@ EXAMPLES = """
 band.json box.facet box.json coated.json fabric.json graded.json gradient_layer.json plate.facet
 insert.facet insert.json prism.json resistance.csv sheet.json
 """.split()
-KERNEL = 'fields.c orbits.c packed.c spatial.c batch.h near.h vector.h widths.h'.split()
+KERNEL = 'cells.c fields.c orbits.c packed.c spatial.c batch.h near.h vector.h widths.h'.split()
 DOCS = ('README.md','SUPPORT.md','METHOD.md')
 
 

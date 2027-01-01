@@ -44,11 +44,37 @@ def library():
     lib.fw_unpack24.restype = I
     lib.fw_project.argtypes = [I, P, I, P, P, P, P]
     lib.fw_project.restype = I
+    lib.fw_cells.argtypes = [I,P,I,I,I,P]
+    lib.fw_cells.restype = I
     lib.fw_clearance.argtypes = [I, P, I, P, P, D, P, P, P]
     lib.fw_clearance.restype = I
     lib.fw_independent.argtypes = [I, I, P, P, P, P]
     lib.fw_independent.restype = I
     return lib
+
+
+def cell_flux(t,shape,cancel):
+    """Grid-relative signed column flux per band. Poll between triangle batches."""
+    from .topology import check
+    if len(shape)!=3 or any(not isinstance(n,(int,np.integer)) or not 0<n<2**30 for n in shape):
+        raise ValueError("Expected positive Cartesian grid dimensions")
+    nx,ny,nz = map(int,shape)
+    if nx*ny*nz>2**31:
+        raise ValueError("Cell grid exceeds the native index budget")
+    a = np.ascontiguousarray(t,dtype=np.float64)
+    if a.ndim!=3 or a.shape[1:]!=(3,3) or not len(a) or not np.isfinite(a).all():
+        raise ValueError("Cell integration needs finite triangles in grid coordinates")
+    if np.max(abs(a))>1.e12:
+        raise ValueError("Grid and surface are too far apart for accurate cell integration")
+    levels = np.zeros((nx,ny,nz+1))
+    step = max(1,min(2048,3000000//max(nx*ny,nx*nz,ny*nz)))
+    kernel = library().fw_cells
+    for first in range(0,len(a),step):
+        check(cancel)
+        group = a[first:first+step]
+        if kernel(len(group),group.ctypes.data,nx,ny,nz,levels.ctypes.data):
+            raise ValueError("Cell clipping failed on a nearly degenerate polygon")
+    return levels
 
 
 def project(t, x, normal=None):

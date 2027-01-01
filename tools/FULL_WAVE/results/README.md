@@ -64,6 +64,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 
 * [Variable anisotropic media with known exterior fields](TENSORS.md) — Interior coordinate transformations with known external scattering.
 * [Translating a narrow band through a fixed grid](MOVED.md) — Shifting the same narrow band relative to two volume grids.
+* [Fractions of Cartesian cells occupied by each material](CELL_FLUX.md) — Exact signed cell volumes for sloping faces, holes and shared interfaces.
 * [A spatial profile between all sampled cell centers](SUBCELL.md) — When two volume grids miss the same thin material band.
 * [Passive materials with a nonpositive real coefficient](NEGATIVE.md) — Lossy sign-changing scalar solids, layers and interface waves.
 * [Nearly transparent bodies](CONTRAST.md) — Nearly transparent bodies against sphere fields and the weak cuboid limit.

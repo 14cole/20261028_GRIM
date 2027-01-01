@@ -646,6 +646,14 @@ in axis, breakpoints and all entries. For a cut through one medium,
 use the same material name wherever possible. Separate grid files,
 tables or Python functions need not be recognized as identical.
 
+For a volume solve, `cell_fractions` compares the integrated volume
+of each material in the grid with its signed triangle volume. The
+[geometry tests](results/CELL_FLUX.md) include oblique faces and a
+through-hole. This checks the space occupied by the input geometry.
+You still need enough cells for local field variation, material
+gradients and close interfaces. A perfectly integrated sliver may
+have a poor current approximation.
+
 A bulk medium can also touch or surround a closed PEC. Use a named
 metal interface with `minus` set to `pec` and `plus` set to the adjacent
 medium, or use a layer stack. This selects an experimental coupled
