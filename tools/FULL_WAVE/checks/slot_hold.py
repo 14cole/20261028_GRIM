@@ -30,7 +30,7 @@ def run(which,method,ghz):
             field = reference(which,ghz,THETA,int(method),geometry=([(2,0,0,0,p)],{},{}))
         else:
             t = bodies.turned(p,SIDES)[:,:,[0,2,1]]*[1.,-1.,1.]
-            options = dict(threads=1,gap_refine=method!='plain',smooth_rings=method=='fine',
+            options = dict(threads=1,gap_refine=method!='plain',smooth_rings=method in ('fine','circular'),
                            quality='fine' if method=='fine' else 'standard')
             result = solve(t,[ghz],[0.],90.-THETA,options=options,progress=None)
             field = result.field[0,:,0,:]

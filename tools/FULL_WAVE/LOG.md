@@ -5688,3 +5688,14 @@ intersection and was refused. Keep these as experiments.
 comparison once the plain aircraft runs are complete. The
 second-order smooth-circle rule is also being checked on
 reserved annular slots.
+
+## Carry the second-order rule to rectangular slots
+
+`python -m checks.round_change` used both circular grids and
+the unmodified complex order-two formula. It reduced the
+maximum on the 14 earlier groove cuts from 0.5189 to 0.41713
+dB and on the seven other cuts from 0.45711 to 0.23059 dB.
+Each group had no weak returns. Next check exposed profiles,
+including tips, and preserve both direct answers when
+providing a user option. Check the new anisotropic element
+on exactly solvable physical layers in parallel.

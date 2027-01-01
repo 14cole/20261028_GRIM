@@ -351,6 +351,13 @@ fields brought all nonzero samples within 2.5749 dB. First order
 increased the in-band error on the same pair. This experiment
 does not establish an order of convergence for other shapes.
 
+[On 21 deep-groove cuts](results/ROUND_CHANGE.md) the same
+second-order formula, with circular resampling and no basis
+projection, improved the maximum errors on both groups. On
+the seven reserved profiles and frequencies the largest
+discrepancy fell from 0.45711 to 0.23059 dB. None of these
+groove samples fell below the floor.
+
 [The isolated runs](results/MATCHED.md) use the pinned dense comparator,
 the standard mesh at `adbd234`, and a refined fin mesh with automatic
 or axial factorization. From the saved complex fields, compare the

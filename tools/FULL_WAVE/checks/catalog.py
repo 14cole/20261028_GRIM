@@ -14,6 +14,7 @@ GROUPS = [
         'DELIVERY':'Final public solver and all three external defaults at matched accuracy',
         'ACCEPTANCE':'Rescore the main comparisons offline from retained complex amplitudes',
         'FAMILY_ANGLE':'All four channels at original fixture angles with independently refined meridians',
+        'ROUND_CHANGE':'Apply the selected second-order field formula to resonant slots',
         'FAMILY_CHANGE':'Coherent extrapolation and missed warnings in the noncoplanar returns',
         'FAMILY':'Sphere series, round-body controls and the external dense solver',
         'BEMPP':'Independent 3-D quadrature on folded sheets and nonmagnetic or magnetic bricks',
