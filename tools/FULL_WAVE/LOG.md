@@ -7532,3 +7532,14 @@ main 0.88571 dB and weak 0.89258 dB. Loaded short, 79.43 s and
 separate NumPy audit passes on 187 comparisons with 139 against
 the archived metrics. Next finish retiming the public settings,
 then the separate 10 GHz tests. The first bare rerun is queued.
+
+## Record hypervisor contention on the long desktop runs
+
+Repeat runs on the same EPYC vary substantially. Keep all wall
+times. Snapshot aggregate Linux user, nice, system, idle, wait,
+interrupt and steal time on both sides of each long subprocess.
+The desktop report will verify the ratios directly from the
+recorded counters. They describe the entire VM and do not correct
+or normalize any time. Checked counter deltas, no-data handling
+and the Linux sampler. The committed five-case study is complete.
+Continue delivery, same-grid PEC at 10 GHz and the loaded cases.

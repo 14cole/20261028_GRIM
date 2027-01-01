@@ -195,6 +195,23 @@ def write(files,store=False):
     if live:
         progress(lines,live)
         cuts(lines,live,store)
+        windows = [r for r in live if 'host' in r]
+        if windows:
+            lines += ['','### Host contention','',
+                      'The runner sampled the aggregate Linux /proc/stat counters '
+                      'around the solver subprocess. Steal reports the share of '
+                      'virtual CPU ticks for which the hypervisor scheduled '
+                      'something else. Ticks include all guest CPUs. This is '
+                      'context for varying host load. Keep every measured time '
+                      'without scaling. CPU / wall uses the solver process only.','',
+                      '| run | ticks | steal ticks | steal % | CPU / wall |',
+                      '|---|---:|---:|---:|---:|']
+            for r in windows:
+                ticks = r['host']['ticks']
+                fraction = ticks['steal']/sum(ticks.values())
+                assert fraction==r['host']['steal_share']
+                lines.append(f"| {title(r)} | {sum(ticks.values()):,} | {ticks['steal']:,} | "
+                             f"{100.*fraction:.3f} | {r['process_s']/r['seconds']:.3f} |")
     if notices:
         lines += ['','## Alerts and refusals','',*notices]
     lines += ['','## Reproduce from tools/FULL_WAVE','',

@@ -8,6 +8,7 @@ import sys
 import numpy as np
 
 from .coated_suite import model
+from .host_load import sample,interval
 from .large_pec import load
 
 # Every configuration below is paired with a recorded options object in
@@ -59,8 +60,12 @@ def run(tag,ghz,options,plan,label):
             args += ['--compare',str(ref)]
     env = dict(os.environ,OPENBLAS_NUM_THREADS='4',OMP_NUM_THREADS='4',MKL_NUM_THREADS='4')
     print(name,ghz,'GHz',file=sys.stderr,flush=True)
+    before = sample()
     out = subprocess.run(args,check=True,stdout=subprocess.PIPE,text=True,env=env)
+    window = interval(before,sample())
     row = json.loads(out.stdout)
+    if window is not None:
+        row.update(host=window)
     assert row['case'] in ['plan' if plan else 'production','refused']
     row.update(kind=kind,legacy=legacy,tag=tag,label=name,plan=plan)
     print(json.dumps(row,allow_nan=False),flush=True)
