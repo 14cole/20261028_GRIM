@@ -42,6 +42,22 @@ The finned rocket (96 in long) from a CAD export of 1,982 triangles and from mes
 | PO, 3 GHz | 12 s, 49% within 3 dB of full wave | 26 s, 52% |
 | PO, 10 GHz | 12 s | 359 s |
 
+## One mesh for 1 to 10 GHz
+
+A mesh with sides of a twelfth of a wavelength at the highest frequency is far finer than any of the lower ones needs. Full wave pays for it once, when the mesh is read; PO pays at every look. The same rocket, 181 looks at elevation 0:
+
+| | Triangles | PO, ten frequencies from 1 to 10 GHz | Full wave, 1 GHz |
+|---|---|---|---|
+| CAD export (.stl) | 1,982 | 8 s | 19 s |
+| Meshed by its shape: 45 steps around a full turn, no side above 2 in | 28,506 | 9 s | 14 s |
+| Sides of 1/12 wavelength at 10 GHz | 556,668 | 158 s | 82 s |
+
+Of the 82 s, 49 are spent once on reading the mesh, and 5 to 7 s at each frequency on the triangles that Full wave makes from it (1 s from the other two meshes).
+
+**So mesh by shape, not by wavelength.** Such a mesh passes even a limit of 1/100 wavelength up to 16 GHz, and Full wave is as accurate from it: at 3 GHz, elevations 0 to 30, 99.3% of the looks within 3 dB, against 99.2% from the CAD export and 99.9% from sides of 1/12 wavelength at 3 GHz, with what is wrong as strong as -48.8, -48.1 and -48.4 dBsm. It was made by gmsh (`PO_full_wave_trial/gm.py` with `MeshSizeMin` 0.02, `MeshSizeMax` 2, `MeshSizeExtendFromBoundary` 1, `MeshSizeFromCurvature` 45). In Coreform Cubit the setting for this is the geometry approximation angle of the scheme TriMesh, the angle between a triangle and the skin it stands for: 4 degrees give 45 steps around a turn. Its default of 15 degrees gives 12, the coarsest case of the first table, unless the element size is smaller. That is from [its guide](https://coreform.com/cubit_help/latest/mesh_generation/meshing_schemes/traditional/trimesh.htm); it was not tried here.
+
+## Sides of a twelfth of a wavelength inside Full wave
+
 Would Full wave be better with such triangles in its equations? At 1.5 GHz, all triangles with sides of a twelfth of a wavelength and no finer ones at the edges (`mirrored.py … side=.08333 cuts=0 share=0.01`), against its own, which are larger but finer along sharp edges and at tips:
 
 | | Sides | Unknowns | within 3 dB | 1 dB | largest miss |
