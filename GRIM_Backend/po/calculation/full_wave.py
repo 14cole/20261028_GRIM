@@ -31,10 +31,12 @@ _SIDE, _FINE, _FEW, _LEAST = 0.22, 0.11, 12000, 2000
 # How far the triangles may leave the skin of the mesh, per side, and the turn that makes an edge.
 _ALLOW, _SHARP_DEG = 0.03, 22.0
 _ROUNDS = 6
-# The currents peak at sharp edges that turn outward, at tips and at corners, so the triangles there are cut
-# at this part of their height, but no side below the second number, per side of the triangles. At a tip or a
-# corner the angles fall short of a full turn by more than the third.
-_CUT, _SHORTEST, _TIP = 0.33, 0.15, 0.5
+# The currents peak at edges that turn outward by more than this, and at tips and corners, where the angles
+# fall short of a full turn by more than the second number. The sides of a round body drawn with nine or more
+# turn by less.
+_CUT_DEG, _TIP = 42.0, 0.5
+# The triangles there are cut at this part of their height, but no side below the second, per wanted side.
+_CUT, _SHORTEST = 0.33, 0.15
 # The share of the magnetic field equation on bare metal. The electric one alone has false resonances
 # of the closed body, at single frequencies.
 _SHARE = 0.01
@@ -208,8 +210,8 @@ def even(skin, side, stop=None):
 
 
 def _finer_at_edges(skin, shortest):
-    """The skin with a first row of low triangles along its edges that turn outward and around its tips and
-    corners. It keeps its shape. Sides below ``shortest`` stay whole."""
+    """The skin with a first row of low triangles along its sharp edges that turn outward and around its tips
+    and corners. It keeps its shape. Sides below ``shortest`` stay whole."""
     points, faces, corner = skin.points, skin.faces, skin.triangles
     way = np.roll(corner, -1, axis=1) - corner              # from each corner to the next one
     normal = np.cross(way[:, 0], way[:, 1])
@@ -223,7 +225,7 @@ def _finer_at_edges(skin, shortest):
                                  return_index=True, return_inverse=True)
     begin, end, across = begin[first], end[first], np.argsort(number.ravel(), kind="stable").reshape(-1, 2)
     one, other = normal[across // 3].swapaxes(0, 1)
-    edge = (one * other).sum(axis=1) < math.cos(math.radians(_SHARP_DEG))
+    edge = (one * other).sum(axis=1) < math.cos(math.radians(_CUT_DEG))
     outward = edge & (((points[faces.ravel()[across[:, 1]]] - points[begin]) * one).sum(axis=1) < 0.0)
     at_edge = np.zeros(len(points), bool)
     at_edge[begin[outward]] = at_edge[end[outward]] = True
@@ -412,8 +414,8 @@ class Size(NamedTuple):
 
     @classmethod
     def of(cls, shape, coated=0.0):
-        return cls(float(shape.area.sum()),
-                   float(np.linalg.norm(shape.edges[:, 0] - shape.edges[:, 1], axis=1).sum()), coated)
+        ends = shape.edges[shape.edge_angle > math.pi + math.radians(_CUT_DEG)]
+        return cls(float(shape.area.sum()), float(np.linalg.norm(ends[:, 0] - ends[:, 1], axis=1).sum()), coated)
 
     def side(self, frequency_ghz, finer=1.0, scale=1.0):
         """The side of the triangles, in meters. ``finer`` is as from ``finer_for``, ``scale`` the unit of
