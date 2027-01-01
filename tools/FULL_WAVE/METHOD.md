@@ -946,6 +946,42 @@ Separating the potentials gave 0.300 dB through the floor and
 over 1 dB through much of the cut. Stable coordinates cannot
 remove faceting error.
 
+The production version uses the square root of mean doubled
+triangle area for h. The forest works across open edges, disconnected
+pieces and multiway flux constraints. Verify DL = 0 by sparse
+multiplication before assembly. The residual is in the scaled system.
+The implementation keeps the entire system in memory and uses a
+pivoted double precision factorization. D in the size test k₀D is the
+longest side of the working box, distinct from the divergence map.
+
+For the optional radiation check, write the physical current as
+J = Jₗ + δJₜ. Use the two incident polarizations as separate columns.
+Compute the electric and magnetic moments by integrating panel
+polynomials at their centroids,
+
+~~~text
+A = ∫ Jₜ dS,      B = ∫ (x × Jₗ) dS / (2h).
+~~~
+
+Measure x from the box center. The zeroth moment of Jₗ is zero.
+Its first moment is antisymmetric by integrating the gradient
+of xᵢxⱼ against the loop. Up to higher powers of k₀D the projected
+transverse radiation is proportional to A projected on the
+tangent plane and a cross product with B. Integrating over
+directions eliminates the cross term and gives the approximate
+radiated power form k₀²δ²(AᴴA + BᴴB)/(6π). This checks the
+radiation integrals independently of plane-wave quadrature.
+
+[Production comparisons](results/LONG_WAVE.md#production-loop-and-tree-basis)
+at k₀a = 2e−8 gave worst errors of 0.073504 dB through the floor and
+0.076185 dB below it with automatic resolution. The dipole power
+differed from the spherical integral by 5.909e−11 relative, yet
+the optical test gave order-one imbalance. For a small lossless
+object the part of the forward field needed to measure extinction
+can be smaller than the leading field by order (k₀D)³. Roundoff or
+even tiny nonreciprocity in quadrature can mask it. Retain the
+warning and label extinction uncertain below k₀D = 0.001.
+
 ### Graded and directional surface laws
 
 Let U have two rows, a unit tangent and its cross product with n

@@ -134,8 +134,8 @@ class Options:
                     or self.algorithm in ('cyclic','dihedral') or self.smooth_rings or self.mirror_rings):
                 raise ValueError("prism_intervals needs a uniform metal-backed stack without bevels, "
                                  "volume cells, air subtraction or cyclic settings")
-        if self.algorithm not in ('auto','dense','hierarchical','axial','symmetric','cyclic','dihedral'):
-            raise ValueError("Algorithm must be auto, dense, hierarchical, axial, symmetric, cyclic or dihedral")
+        if self.algorithm not in ('auto','dense','hierarchical','axial','symmetric','cyclic','dihedral','loop_tree'):
+            raise ValueError("Algorithm must be auto, dense, hierarchical, axial, symmetric, cyclic, dihedral or loop_tree")
         if self.algorithm in ('cyclic','dihedral') and (
                 not self.symmetry or self.scratch_dir is not None or self.precision=='mixed'):
             raise ValueError("Cyclic modes require symmetry and in-memory double precision")
@@ -572,8 +572,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         if rims is not None:
             fin.update(automatic=options.fin_refine is None,target_m=.42*bulk,scan_m=rim_scan)
             h = bulk
-    if scene.mesh.size*k<1.e-3:
-        raise ValueError("The electrical size is too small for stable unscaled surface currents")
+    from . import loop_tree
+    electrical = scene.mesh.size*k
+    stable = loop_tree.select(options,electrical,not region and laws is None and not np.any(values))
     guess = int(3.45*scene.area/h**2)
     if guess>450000:
         raise ValueError(f"About {guess:,} currents would exceed the surface mesh limit. Check units and frequency")
@@ -647,9 +648,19 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     dev = geometry['mesh_to_input']['center_m']
     if attached:
         orient_skin(m,free)
+    if stable:
+        # Keep the remeshing and the original exterior tests. A tree
+        # need not transform into itself under a mirror or rotation.
+        sym = Symmetry(np.zeros(3))
+        cyclic = False
+        if requested is not None:
+            looks = requested
+        angular_grid = None
     prism = None
     def system(sym):
         nonlocal prism
+        if stable:
+            return surface_system(m,sym,k,'pec',np.zeros_like(values),0.,options.quality=='fine')
         if options.prism_intervals is not None:
             from .prisms import load_system
             allowance = _memory_budget(options)
@@ -759,7 +770,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         alerts.append(f"An acute material edge opens to {acute['minimum_deg']:.3g} degrees. "
                       "Refine near the edge and check against a different mesh or independent solution")
     displacement.warnings(geometry,alerts)
-    if not options.chief_points and ((scene.kind=='pec' and options.share==0) or
+    if not stable and not options.chief_points and ((scene.kind=='pec' and options.share==0) or
                                      (scene.kind=='opaque' and magnetic is None and not operator.share) or
                                      (attached and magnetic is None)):
         alerts.append("Pure EFIE on a closed conductor can excite spurious interior resonances")
@@ -796,7 +807,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             seconds *= len(scene.materials)
     if (not region and ratio>1.6) or (laws is None and reactive):
         alerts.append("Surface waves may return from the rims. Check a finer mesh")
-    if k*h<.02:
+    if k*h<.02 and not stable:
         alerts.append("Small electrical edges can degrade current conditioning")
     disk = transfer = 0
     if options.scratch_dir is not None:
@@ -825,7 +836,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if budget<=sweep:
         raise ValueError("Remaining memory cannot hold the sweep. Split frequencies or directions")
     budget -= sweep
-    requested_factor = options.algorithm
+    requested_factor = 'loop_tree' if stable else options.algorithm
     if (not cyclic and not disk and requested_factor=='auto' and scene.kind=='pec' and
             options.precision=='auto' and options.share and options.rank_tolerance<=1.e-5):
         from .forecast import prefer_axial,effective_size
@@ -833,7 +844,12 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             requested_factor = 'axial'
             m.notes.append(f"Automatic axial factor for elongated PEC. Effective sector size "
                            f"{effective_size(sizes):,.0f}")
-    if cyclic:
+    if stable:
+        algorithm = 'loop_tree'
+        mem = loop_tree.storage(n,looks,options.threads)
+        m.notes.append("Dense low-frequency PEC electric equation in a loop and tree basis. "
+                       "Used double precision and direct incident columns without symmetry reduction")
+    elif cyclic:
         algorithm = 'dihedral' if lobed else 'cyclic'
     elif requested_factor in ('hierarchical','axial','symmetric') or (requested_factor=='auto' and not disk and
             not air_reference and
@@ -887,7 +903,11 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         from .forecast import surface_seconds,pec_scale
         seconds = surface_seconds(n,rows,sizes,looks,options.threads,options.quality=='fine',
                                   algorithm,options.precision,len(scene.materials) if region and not prism else 1)
-        if (not disk and scene.kind=='pec' and options.share and options.quality=='standard' and
+        if stable:
+            seconds = surface_seconds(n,n,[n],looks,options.threads,options.quality=='fine',
+                                      'dense','double',2)
+            seconds += 8.e-8*n*n+3.e-6*n*looks
+        if (not disk and not stable and scene.kind=='pec' and options.share and options.quality=='standard' and
                 options.precision=='auto' and options.rank_tolerance==1.e-5 and mono):
             spans = sorted(np.ptp(m.points,axis=0))
             if spans[-1]>=4.*spans[-2]:
@@ -1000,6 +1020,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 max_centroid_error_m=dev,
                 geometry_change=geometry,
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
+    if stable:
+        info['loop_tree'] = dict(electrical_size=electrical)
     if acute is not None:
         info['acute_wedges'] = acute
     if prism is not None:
@@ -1088,10 +1110,14 @@ def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,
             p.alerts.append("Could not place a reliable interior field check")
     observer = probes
     power = None
-    if options.power_check:
+    stable = 'loop_tree' in p.diagnostics
+    if options.power_check and not stable:
         from .power import SurfacePower
         power = observer = SurfacePower(p,probes,options.threads,stats,cancel)
-    if p.modes is not None:
+    if stable:
+        from .loop_tree import solve as solve_low
+        z = solve_low(p,r,pol,transmitter,options,stats,probes,cancel)
+    elif p.modes is not None:
         from .cyclic import cyclic_fields
         z,evaluated,active = cyclic_fields(p.mesh,p.electric,p.magnetic,p.operator,p.modes,
                                             r,pol,transmitter,options.threads,stats,cancel,
@@ -1200,7 +1226,7 @@ def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,
             p.alerts.append("Projected current residual exceeds 5e-5. Tighten the rank tolerance")
         p.diagnostics['notes'].append("Compressed solve. Residual check uses an independent random projection")
     else:
-        p.diagnostics['residual_type'] = 'full'
+        p.diagnostics['residual_type'] = 'scaled loop and tree' if stable else 'full'
     if options.near_tolerance is not None:
         data = [op.near_report() for op in getattr(p.operator,'ops',[p.operator])]
         p.diagnostics['near_integrals'] = data
@@ -1451,6 +1477,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         from .materials import prepare_tables
         blocks,materials = prepare_tables(freq,blocks,materials,root,cancel)
     if volume:
+        if opts.algorithm=='loop_tree':
+            raise ValueError("The loop and tree basis requires bare PEC in air")
         if opts.algorithm=='dihedral':
             raise ValueError("Dihedral reduction requires the triangle surface solver")
         if opts.tip_refine or opts.geometry_tolerance is not None:

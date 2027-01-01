@@ -95,6 +95,7 @@ def evaluate(plan,k,direction,basis,radiate,info,cancel):
         text = "Lossless power imbalance" if plan['law']=='lossless' else "Negative apparent absorption"
         info['alerts'].append(f"{text} exceeds 1% for an incident polarization. "
                               "Check materials, geometry, resolution and resonances")
+    return powers[1]
 
 
 class SurfacePower:

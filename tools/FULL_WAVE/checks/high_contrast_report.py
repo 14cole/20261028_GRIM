@@ -21,7 +21,7 @@ def fields(items,ref):
            '| Solution | Within 1 dB | Worst dB | Weak dB | Over 3 dB | Null m | Worst az/el/channel |',
            '|:---|---:|---:|---:|---:|---:|:---|']
     with (ROOT/'high_contrast_fields.csv').open('w',newline='',encoding='utf8') as f:
-        w = csv.writer(f)
+        w = csv.writer(f,lineterminator='\n')
         w.writerow(['solution','az_deg','el_deg','channel','ref_real_m','ref_imag_m',
                     'real_m','imag_m','signed_dB'])
         for title,x in items:

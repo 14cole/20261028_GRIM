@@ -6305,3 +6305,23 @@ All 36 focused Linux tests passed. Windows run 53142649551
 at `46645c2` passed 556 quick, 11 long, 72 compatibility and
 the native rebuild. Next integrate the loop and tree system
 and compare open, closed and multiply connected currents.
+
+## Low-frequency PEC release
+
+Integrated the split-potential loop and spanning forest solve with the
+planner, validation, power and interior tests. The automatic choice
+applies below k₀D = 0.001 to bare electric currents, down to 1e−10.
+The full solver still refuses unscaled or loaded surface operators
+below the original limit. `python -m checks.loop_report --release`
+recomputed nine public cases from the saved phasors and independent
+series. At k₀a = 2e−8 with automatic resolution the largest error
+was 0.073504 dB in band and 0.076185 dB below. The optical power test
+lost precision. A distinct check from current moments matched integrated
+radiation to 5.909e−11 relative. Keep both results visible.
+
+The preceding Linux quick run passed 556 tests and Windows run
+53143932661 at `4ab914e` passed 561 quick, 11 long and 72 compatibility
+tests. All 12 focused loop and power tests, the expanded compatibility
+group before the last moment test, the bundle build, archive audit
+and catalog checks passed here. Next evaluate the independent Bempp
+comparison and the block coordinate trials.

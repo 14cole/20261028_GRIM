@@ -762,7 +762,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `spacing`, `grading`, `minimum` | Override the target edge in local wavelengths, feature-to-bulk edge ratio, and minimum target resolution based on total area. The final number of currents can differ. A bulk edge target longer than the survey target triggers an alert. See [two large misses](results/BAND_DETAIL.md) despite power balance within 0.5%. |
 | `near_tolerance` | Optional control of ordered near-panel integration, e.g. `0.0001`. Expect substantial extra cost. Look at `near_integrals`. |
 | `share` | Closed metal magnetic share. Zero enables an electric-only trial with a resonance warning. |
-| `algorithm` | `auto`, `dense`, `hierarchical`, `axial`, `symmetric`, `cyclic` or `dihedral`. Complete regular rings can use Fourier sectors. Long PEC bodies can use [automatic axial compression](results/CROSSOVER.md). Other in-memory surfaces normally start with dense LU when it fits. |
+| `algorithm` | `auto`, `dense`, `hierarchical`, `axial`, `symmetric`, `cyclic`, `dihedral` or `loop_tree`. Complete regular rings can use Fourier sectors. Long PEC bodies can use [automatic axial compression](results/CROSSOVER.md). Other in-memory surfaces normally start with dense LU when it fits. |
 | `prism_intervals` | Optional positive number of linear edge-element intervals for a complete metal-backed stack. See [scalar](examples/prism.json) and [tensor](examples/gradient_layer.json) examples. |
 | `smooth_rings` | False by default. Interpret complete regular rings as sampled circles. Requires in-memory cyclic symmetry and the same law around every strip. |
 | `ring_extrapolate` | Experimental two-grid field estimate for smooth circular PEC bodies. Requires `smooth_rings` and the automatic standard resolution. See [circular cross sections](#circular-cross-sections). |
@@ -1001,6 +1001,33 @@ undefined phase blank. Inspect `absolute_error_m` at a true zero.
 relative to the larger magnitude. It catches changes that magnitude
 alone misses. See [these phase examples](results/COHERENCE.md).
 
+### Electrically small conductors
+
+Let D be the longest side of the input body's bounding box in the
+working frame and k₀ = 2π divided by free-space wavelength. Below
+k₀D = 0.001, `auto` switches bare conductors and zero-ohm sheets
+in air to the [loop and tree electric equation](results/LONG_WAVE.md).
+For 1e−10 ≤ k₀D ≤ 0.5 you can also select
+`"algorithm": "loop_tree"`. It solves the full mesh in memory,
+in double precision. Check the forecast first. The method uses
+direct frequencies and all requested directions. It skips symmetry
+reduction, angular interpolation, incident compression and magnetic
+testing. Do not combine it with a scratch directory, CHIEF, mixed
+precision, ring extrapolation or frequency interpolation. Other
+surface laws still have the original lower limit. DC is outside
+the solver's range.
+
+A small `relative_residual` in the scaled system does not measure
+surface or edge resolution. With `power_check` enabled, see
+`dipole_check` for the leading electric and magnetic contributions
+to integrated radiation in m². At very small sizes, cancellation
+in the forward wave can spoil the extinction estimate. The code
+keeps the power warning and marks `extinction_uncertain`. Compare
+the dipole prediction with integrated radiation using
+`dipole_check.relative_change`. Small differences test the radiation
+calculation only. Near the upper end of the range, physical higher
+moments can make the difference appreciable.
+
 ### Energy balance
 
 For example, add `--power-check lossless` to a bare-metal run or
@@ -1040,7 +1067,7 @@ compatibility check, use a fresh Python 3.11 or 3.12 environment.
 ~~~text
 python -m pip install numpy==1.26.4 scipy==1.11.4
 python -m fullwave.selftest
-python -m unittest checks.test_blocked checks.test_volume checks.test_grid_data checks.test_subcell checks.test_hybrid checks.test_sheet_cells -v
+python -m unittest checks.test_blocked checks.test_volume checks.test_spectrum checks.test_grid_symmetry checks.test_grid_data checks.test_projected checks.test_bonds checks.test_subcell checks.test_hybrid checks.test_sheet_cells checks.test_recurrence checks.test_homogeneous checks.test_loop_tree -v
 ~~~
 
 To check the main comparison tables without a numerical solve, run

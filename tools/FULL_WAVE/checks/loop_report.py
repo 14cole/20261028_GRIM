@@ -45,6 +45,38 @@ def public(text,rows,w):
         text.append(first+f"{r['detail']['relative_residual']:.3g} | "+last)
 
 
+def checks(text,rows):
+    assert [(r['ka'],r['minimum']) for r in rows]==[
+        (x,300) for x in (.2,.03,.003,.00051,2.e-6,2.e-8,2.e-10)]+[(.003,0),(2.e-8,0)]
+    text += ['','Each calculation also requests lossless power balance. '
+             'Power is the relative violation of the optical theorem on '
+             'the two incident polarizations. Dipoles measures the spectral '
+             'norm difference between the integrated radiation matrix and the '
+             'one reconstructed from current moments, relative to the larger '
+             'norm. The moment calculation omits higher multipoles and '
+             'retardation. It tests the radiation calculation only. It cannot '
+             'certify extinction, correct induced currents or an individual look. '
+             'Keep the original optical test visible even when cancellation '
+             'destroys its precision. E is the maximum interior field divided '
+             'by incident amplitude. Plan gives the time and memory forecast. '
+             'The last two rows use automatic resolution.','',
+             '| k₀a | k₀D | k₀h | Loops | Tree | Plan s | Plan MiB | E | Power | Dipoles | Alerts |',
+             '|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+    for r in rows:
+        d = r['detail']
+        q = d['loop_tree']
+        power = d['power_check']
+        assert d['algorithm']=='loop_tree' and d['residual_type']=='scaled loop and tree'
+        assert q['loops']+q['tree']==d['dof']
+        assert (q['electrical_size']<1.e-3)==bool(power.get('extinction_uncertain'))
+        assert bool(r['minimum'])==('minimum' in r['options'])
+        text.append(f"| {r['ka']:g} | {q['electrical_size']:.4g} | {q['scale']:.4g} | "
+                    f"{q['loops']:,} | {q['tree']:,} | {d['estimated_seconds']:.2f} | "
+                    f"{d['estimated_bytes']/2**20:.1f} | {d['interior']['max_field']:.3g} | "
+                    f"{power['relative_violation']:.4g} | {d['dipole_check']['relative_change']:.4g} | "
+                    f"{len(d['alerts'])} |")
+
+
 def write(release):
     baseline = read(ROOT/'long_wave.jsonl')
     fixed = read(ROOT/'loop_trial.jsonl')
@@ -80,7 +112,7 @@ def write(release):
             'The original electrical-size check stopped below k₀D = 0.001 for '
             'longest extent D.']
     with (ROOT/'loop_misses.csv').open('w',newline='',encoding='utf8') as f:
-        w = csv.writer(f)
+        w = csv.writer(f,lineterminator='\n')
         w.writerow(['trial','method','ka','unknowns','az_deg','el_deg','channel','weak','signed_dB','absolute_m'])
         public(text,baseline,w)
         text += ['','## Fixed approximating polyhedra','',
@@ -112,6 +144,7 @@ def write(release):
                      'Same translated sphere as the first table with the stabilized '
                      'solver explicitly selected. The residual is in scaled coordinates.']
             public(text,extra,w)
+            checks(text,extra)
     text += ['','## Reproduce from tools/FULL_WAVE','','~~~bash',
              'export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1',
              'for x in .3 .03 .003 .00051; do',
@@ -120,7 +153,7 @@ def write(release):
              '  done','done >results/long_wave.jsonl',
              'for n in 1 2; do nice -n 19 python -m checks.loop_trial "$n" || exit; done >results/loop_trial.jsonl']
     if release:
-        text += ['(',*[f"  nice -n 19 python -m checks.long_wave pec {r['ka']:g} {r['minimum']} --loop-tree || exit" for r in extra],
+        text += ['(',*[f"  nice -n 19 python -m checks.long_wave pec {r['ka']:g} {r['minimum']} --loop-tree --power || exit" for r in extra],
                  ') >results/loop_public.jsonl']
     text += ['python -m checks.loop_report'+(' --release' if release else ''),'~~~','']
     (ROOT/'LONG_WAVE.md').write_text('\n'.join(text),encoding='utf8')

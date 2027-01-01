@@ -101,6 +101,36 @@ Take the same electric current fluxes in each method. Keep one subdivision fixed
 | 2e-10 | project | 480 | 1.237 | 0.959 | 88.1 | 3.63e-10 | 4.26e-14 | 7.009 | 88.241 | 32.276 | 462/2 | 0.3559 | 3.63e-05 |
 | 2e-10 | split | 480 | 1.396 | 1.085 | 88.1 | 7.9e-06 | 1.37e-15 | 100.000 | 0.29958 | 0.30804 | 0/0 | 0.03382 | 4.29e-16 |
 
+## Production loop and tree basis
+
+Same translated sphere as the first table with the stabilized solver explicitly selected. The residual is in scaled coordinates.
+
+| k₀a | Model | Unknowns | Wall s | CPU s | MiB | Residual | Within 1 dB % | Worst dB | Weak dB | Over 3 dB | ΔF | Null |
+|---:|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.2 | release | 456 | 2.295 | 1.805 | 85.3 | 1.28e-15 | 100.000 | 0.23344 | 1.166 | 0/0 | 0.01603 | 0.000363 |
+| 0.03 | release | 456 | 3.477 | 2.511 | 85.8 | 1.24e-15 | 100.000 | 0.29366 | 1.053 | 0/0 | 0.01609 | 0.000337 |
+| 0.003 | release | 456 | 3.010 | 2.280 | 87.0 | 1.35e-15 | 100.000 | 0.29759 | 1.0269 | 0/0 | 0.01609 | 0.000337 |
+| 0.00051 | release | 456 | 3.325 | 2.659 | 85.2 | 1.71e-15 | 100.000 | 0.29763 | 1.0266 | 0/0 | 0.01609 | 0.000337 |
+| 2e-06 | release | 456 | 3.297 | 2.527 | 85.7 | 9.09e-16 | 100.000 | 0.29763 | 1.0266 | 0/0 | 0.01609 | 0.000337 |
+| 2e-08 | release | 456 | 2.630 | 1.977 | 85.3 | 9.25e-16 | 100.000 | 0.29763 | 1.0266 | 0/0 | 0.01609 | 0.000337 |
+| 2e-10 | release | 456 | 2.841 | 2.233 | 87.1 | 8.03e-16 | 100.000 | 0.29763 | 1.0266 | 0/0 | 0.01609 | 0.000337 |
+| 0.003 | release | 2,856 | 26.325 | 20.255 | 465.8 | 1.83e-15 | 100.000 | 0.073503 | 0.076171 | 0/0 | 0.008401 | 2.09e-11 |
+| 2e-08 | release | 2,856 | 24.184 | 18.794 | 465.4 | 1.55e-15 | 100.000 | 0.073504 | 0.076185 | 0/0 | 0.008401 | 5.38e-15 |
+
+Each calculation also requests lossless power balance. Power is the relative violation of the optical theorem on the two incident polarizations. Dipoles measures the spectral norm difference between the integrated radiation matrix and the one reconstructed from current moments, relative to the larger norm. The moment calculation omits higher multipoles and retardation. It tests the radiation calculation only. It cannot certify extinction, correct induced currents or an individual look. Keep the original optical test visible even when cancellation destroys its precision. E is the maximum interior field divided by incident amplitude. Plan gives the time and memory forecast. The last two rows use automatic resolution.
+
+| k₀a | k₀D | k₀h | Loops | Tree | Plan s | Plan MiB | E | Power | Dipoles | Alerts |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.2 | 0.4 | 0.05736 | 153 | 303 | 6.50 | 186.4 | 0.000136 | 2.651e-06 | 0.03571 | 2 |
+| 0.03 | 0.06 | 0.008603 | 153 | 303 | 6.50 | 186.4 | 0.000127 | 2.852e-06 | 0.0008326 | 2 |
+| 0.003 | 0.006 | 0.0008603 | 153 | 303 | 6.50 | 186.4 | 0.000126 | 6.648e-06 | 8.572e-06 | 2 |
+| 0.00051 | 0.00102 | 0.0001463 | 153 | 303 | 6.50 | 186.4 | 0.000126 | 2.827e-05 | 3.238e-07 | 1 |
+| 2e-06 | 4e-06 | 5.736e-07 | 153 | 303 | 6.50 | 186.4 | 0.000126 | 0.9777 | 3.879e-10 | 3 |
+| 2e-08 | 4e-08 | 5.736e-09 | 153 | 303 | 6.50 | 186.4 | 0.000126 | 1 | 3.845e-12 | 3 |
+| 2e-10 | 4e-10 | 5.736e-11 | 153 | 303 | 6.50 | 186.4 | 0.000126 | 1 | 3.858e-14 | 3 |
+| 0.003 | 0.006 | 0.0003439 | 953 | 1,903 | 34.04 | 1088.2 | 0.000101 | 2.005e-07 | 1.633e-05 | 0 |
+| 2e-08 | 4e-08 | 2.292e-09 | 953 | 1,903 | 34.04 | 1088.2 | 0.000101 | 1 | 5.909e-11 | 2 |
+
 ## Reproduce from tools/FULL_WAVE
 
 ~~~bash
@@ -111,5 +141,16 @@ for x in .3 .03 .003 .00051; do
   done
 done >results/long_wave.jsonl
 for n in 1 2; do nice -n 19 python -m checks.loop_trial "$n" || exit; done >results/loop_trial.jsonl
-python -m checks.loop_report
+(
+  nice -n 19 python -m checks.long_wave pec 0.2 300 --loop-tree --power || exit
+  nice -n 19 python -m checks.long_wave pec 0.03 300 --loop-tree --power || exit
+  nice -n 19 python -m checks.long_wave pec 0.003 300 --loop-tree --power || exit
+  nice -n 19 python -m checks.long_wave pec 0.00051 300 --loop-tree --power || exit
+  nice -n 19 python -m checks.long_wave pec 2e-06 300 --loop-tree --power || exit
+  nice -n 19 python -m checks.long_wave pec 2e-08 300 --loop-tree --power || exit
+  nice -n 19 python -m checks.long_wave pec 2e-10 300 --loop-tree --power || exit
+  nice -n 19 python -m checks.long_wave pec 0.003 0 --loop-tree --power || exit
+  nice -n 19 python -m checks.long_wave pec 2e-08 0 --loop-tree --power || exit
+) >results/loop_public.jsonl
+python -m checks.loop_report --release
 ~~~

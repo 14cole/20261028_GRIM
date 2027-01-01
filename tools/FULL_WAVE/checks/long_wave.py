@@ -50,10 +50,16 @@ def job(kind,x,minimum,mono=False):
                 azimuths=az,elevations=el,transmitter=tx,progress=None,options=cfg,**material)
 
 
-def run(kind,x,minimum,mono):
+def run(kind,x,minimum,mono,loop_tree=False,power=False):
     data = job(kind,x,minimum,mono)
+    if loop_tree:
+        data['options']['algorithm'] = 'loop_tree'
+    if power:
+        data['options']['power_check'] = 'lossless'
+    if minimum==0:
+        del data['options']['minimum']
     y = truth(kind,x,mono)
-    meta = dict(kind=kind,ka=x,mono=mono,minimum=minimum,ghz=data['frequencies'][0],
+    meta = dict(kind=kind,ka=x,mono=mono,minimum=minimum,ghz=data['frequencies'][0],loop_tree=loop_tree,
                 options=data['options'])
     start,cpu = perf_counter(),process_time()
     try:
@@ -73,4 +79,6 @@ if __name__=='__main__':
     parser.add_argument('x',type=float)
     parser.add_argument('minimum',type=int,nargs='?',default=300)
     parser.add_argument('--mono',action='store_true')
+    parser.add_argument('--loop-tree',action='store_true')
+    parser.add_argument('--power',action='store_true')
     run(**vars(parser.parse_args()))
