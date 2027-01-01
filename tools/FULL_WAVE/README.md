@@ -409,8 +409,8 @@ with impedance, sheets, volume grids or `prism_intervals` are refused.
 Supply measured dispersion over a band. The loader checks loss at
 the requested frequencies and does not test causality.
 
-If every material is nearly air and the model has only transmission
-interfaces, the solver computes a second field with air throughout.
+For transmission surfaces with every material nearly air, the
+solver computes a second field with air throughout.
 It subtracts the numerical leakage of that problem. The extra solve
 uses the same mesh, junctions and double-precision current basis.
 See [near-air tests](results/CONTRAST.md) for the large errors without
@@ -421,11 +421,25 @@ automatic threshold during a sweep. To keep the correction active
 at all frequencies on a purely dielectric or magnetic problem, set
 `"air_reference": true`. Interfaces identical to air still disappear.
 
-For bistatic measurements with weak transmission contrast,
-`air_reference.first_order_nulls` counts receive and transmit
+Small, weakly scattering bodies have an additional automatic
+choice for **bistatic** measurements. For one constant scalar
+material with |εᵣ−1| + |μᵣ−1| in (0, 0.01], use `minus` for
+the material and `plus` for air throughout. At k₀Dn ≤ 0.5
+across the whole frequency range, the solver tries
+[volume polarization with a mean static correction](results/WEAK_DISPATCH.md).
+D is the longest side of the enclosing box, and n is at least
+one. Check for `automatic_weak_volume` in the plan. This path
+requires at most 8,192 triangles and a feasible automatic grid
+of at most 512,000 cells with room for the sweep. A material
+table, a monostatic run or customized surface settings keep
+the usual surface method. Explicit `air_reference` also keeps
+the surface method. Use `volume_cells` for a specific grid.
+
+For weak bistatic measurements, `air_reference.first_order_nulls`
+or `static_mean.first_order_nulls` counts receive and transmit
 polarizations whose first-order scattering cancels for every
-active medium. A [warning](results/BORN_NULLS.md) gives the
-strongest such sample above 1e−12 of the computed peak. Its
+active medium. A [surface warning](results/BORN_NULLS.md) or
+volume diagnostic gives the strongest such sample above 1e−12 of the computed peak. Its
 zero-based look index runs through elevations first, then
 azimuths. The first polarization letter is the receiver.
 True multiple scattering can produce a finite signal here.
@@ -841,7 +855,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `chief_points` | Add interior electric field equations on a closed PEC or impedance skin. Defaults to zero. See the reciprocal surface option below. |
 | `volume_iteration` | Choose `"auto"`, `"gmres"` or `"compact"` for volume solves. This setting does not select a discretization. |
 | `volume_cells`, `volume_extrapolate` | Select a volume grid by count across the longest side and choose whether to extrapolate. Allow at least twelve cells per free-space wavelength. An explicit count overrides automatic material sizing. |
-| `air_reference` | Automatic for pure transmission when every non-air medium has abs(εr − 1) + abs(μr − 1) below 0.1. Choose true to force or false to disable. Requires double-precision dense, cyclic or low-frequency loop and tree factors without conductors, walls or sheets. Disk-backed dense factors are allowed. |
+| `air_reference` | Automatic on transmission surfaces when every non-air medium has abs(εr − 1) + abs(μr − 1) below 0.1. Choose true to force or false to disable. Requires double-precision dense, cyclic or low-frequency loop and tree factors without conductors, walls or sheets. Disk-backed dense factors are allowed. |
 
 For a large body, try one survey frequency with
 `{"quality":"survey","algorithm":"hierarchical","scratch_dir":"scratch"}`.

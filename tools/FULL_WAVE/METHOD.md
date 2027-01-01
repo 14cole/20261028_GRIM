@@ -1482,6 +1482,34 @@ were zeros at reference precision. Replacing these with zero
 would erase any genuine multiple scattering in the selected
 channels. Preserve the full complex result.
 
+For an automatic scalar bistatic request on a single weak
+uniform solid, try the [volume correction](#mean-polarization-of-weak-uniform-solids)
+before scheduling both surface solves. The input must have the
+same medium on the minus side and air on the plus side everywhere.
+Keep material tables, scalar reductions of tensor profiles and
+requests with surface controls on their original paths. A fixed
+transmitter needs only two incident polarizations for the entire
+receive grid. With a nondispersive property, the largest requested
+frequency bounds the electrical size, power rule and grid counts.
+Use this frequency to check the plan and reserve storage for all
+frequencies. Fall back to the surface method when either grid would
+exceed the memory budget or 512,000 cells, when the input exceeds
+the static integral budget, or when the volume domain cannot be
+prepared. Separate checkpoint keys so a RAM-dependent choice
+cannot mix the two approaches.
+
+On the [automatic weak bistatic study](results/WEAK_DISPATCH.md)
+the standard solve kept every finite sample on the sphere at
+k₀a = 0.02 within 0.21395 dB. Explicit surface selection with
+otherwise automatic settings missed 36 by more than 3 dB and
+reached 34.21 dB despite the air solve. Errors below the floor
+on the tilted rod reached 0.15514 dB with the new selection.
+In three additional prism tests the worst standard result
+including the series allowance was 0.071038 dB. For volume
+polarizations retain the same first-variation diagnostic as
+a note. Even a true zero of the smooth body may have a small
+nonzero field on a triangulation.
+
 #### Junction currents
 
 At each geometric edge represent its incident panels as directed links

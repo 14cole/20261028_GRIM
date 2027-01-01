@@ -6900,3 +6900,20 @@ controls at 1059fb6. Native Zig rebuild and bundle passed,
 as did 92 focused Linux tests. Next compare automatic
 bistatic routing against the previous surface behavior
 and preserve explicit method selections.
+
+## Use volume currents for small weak bistatic jobs
+
+The [automatic study](results/WEAK_DISPATCH.md) compares
+all channels on the two sphere sizes, six low-frequency
+ellipsoid tests and three new prisms. Standard on the sphere
+at k₀a = 0.02 reduced the worst weak error from 34.21 dB
+with the automatic surface grid and both solves to 0.21395.
+All three additional prisms stayed within 0.071038 dB
+including the remainder. Checked memory and grid caps
+before selection. Made the choice consistent over frequency
+and separated the resume files by method. The focused Linux
+selection and checkpoint suite passed. Windows on ab9c477
+passed 619 quick, 11 long and 125 older-wheel tests, plus
+native reproducibility (run 53166643182).
+Next test the new library paths on older processors and
+profile repeated work in direct volume frequency sweeps.

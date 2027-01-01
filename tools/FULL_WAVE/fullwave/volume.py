@@ -942,6 +942,16 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                         info['notes'].append("Power checks refer to the direct grids before extrapolation")
         else:
             info['alerts'].append("Experimental volume discretization. Check by increasing volume_cells")
+        if transmitter is not None and static:
+            material = distinct[thin]
+            if 'table' in material or not any(isinstance(x,dict) for x in material.values()):
+                from .transparent import polarization_nulls
+                law = bulk(material,ghz,root)
+                dark = polarization_nulls([law],r,pol,frame(*transmitter),fields[-1],cancel)
+                info['static_mean']['first_order_nulls'] = dark
+                if dark['above_numerical_floor']:
+                    info['notes'].append("Some bistatic samples have zero first-order scattering. "
+                                         "Check their dependence on faceting and higher-order fields")
         if transmitter is None:
             f = fields[-1]
             mismatch = float(abs(f[:,2]-f[:,3]).max()/max(abs(f).max(),1.e-100))

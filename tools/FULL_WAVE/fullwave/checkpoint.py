@@ -140,6 +140,10 @@ class Checkpoints:
             if (now.st_size, now.st_mtime_ns, now.st_ino) != (old.st_size, old.st_mtime_ns, old.st_ino):
                 raise ValueError(f"Material input {p.name} changed during the sweep. Restart with fixed inputs")
 
+    def distinguish(self,method):
+        """Separate automatic choices that depend on available system RAM."""
+        self.key = hashlib.sha256(_json((self.key,method))).hexdigest()
+
     def path(self, i):
         return self.folder / f'fw-{self.key}-{i}.grim'
 

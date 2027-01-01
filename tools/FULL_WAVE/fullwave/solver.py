@@ -1504,10 +1504,40 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             volume = False
             if progress:
                 progress("Every bounded bulk law is uniform and isotropic. Using the homogeneous surface solver.")
+    auto_volume = False
+    if not volume and not constant_laws and transmitter is not None and materials:
+        from . import mean_field
+        if mean_field.candidate(t,blocks,materials,root,opts,freq):
+            # Nondispersive. The largest frequency bounds both grid sizes
+            # and power samples. Test the complete sweep storage with it.
+            reserve = sweep_bytes(shape,opts.verify or opts.strict or extra)
+            if reserve<=initial_limit//3:
+                try:
+                    trial = solve_volume(t,labels,names,blocks,materials,root,opts,
+                                         np.array([freq.max()]),az,el,transmitter,
+                                         True,None,cancel,initial_limit,_compare,sweep=reserve)
+                except ValueError:
+                    # The ordinary surface solver can still handle some
+                    # domains that do not admit a useful Cartesian grid.
+                    trial = []
+                auto_volume = mean_field.feasible(trial,initial_limit)
+            if auto_volume:
+                volume,sweep = True,reserve
+                if checkpoints is not None:
+                    checkpoints.distinguish('weak-volume')
+                if progress:
+                    progress("Weak uniform medium at small electrical size. Using bistatic volume currents.")
+            elif progress:
+                progress("Automatic volume grid unavailable or too large. Keeping transmission surfaces.")
     if volume and (opts.projection_looks is not None or opts.defer_merges):
         raise ValueError("projection_looks and defer_merges require compressed surface solves")
 
     def include_grids(result):
+        if auto_volume:
+            for item in (result if plan else result.diagnostics):
+                item['automatic_weak_volume'] = True
+                item['notes'].append("Automatic volume method for weak bistatic scattering. "
+                                     "Set air_reference=true for a surface comparison")
         if constant_laws:
             for item in (result if plan else result.diagnostics):
                 item['constant_bulk_properties'] = constant_laws.copy()

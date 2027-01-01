@@ -86,6 +86,7 @@ GROUPS = [
         'CUT_WAVELENGTH':'Interface normals in four finite-frequency spatial material problems',
         'STATIC_CHARGE':'Surface estimates of static depolarization on prisms, foils and curved solids',
         'MEAN_FIELDS':'A constant-field correction to the volume integral operator against independent static limits',
+        'WEAK_DISPATCH':'Automatic bistatic grid selection on a sphere, tilted ellipsoids and unseen prisms',
         'WEAK_BOXES':'Search for errors below the first-order response of rotated weak dielectric and magnetic prisms',
         'CELL_DEPTH':'Mean thickness selection and the local grid-change test on triaxial bodies',
         'RADIAL_PRECISION':'Extended-precision radial and Cartesian angular checks at polarization zeros',

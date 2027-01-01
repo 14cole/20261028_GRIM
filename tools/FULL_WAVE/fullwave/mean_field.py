@@ -13,7 +13,7 @@ import numpy as np
 from scipy.fft import irfftn,next_fast_len,rfftn
 
 from .assembly import _parallel,_Rule,quadrature
-from .materials import bulk
+from .materials import C0,bulk
 from .native import I,mean_kernels
 from .spatial import _constant
 from .topology import check,signed_volume
@@ -21,6 +21,37 @@ from .topology import check,signed_volume
 
 CONTRAST = .01
 FACE_LIMIT = 8192
+AUTO_CELL_LIMIT = 80**3
+
+
+def candidate(t,blocks,materials,root,opts,freq):
+    """Can an automatic scalar bistatic job benefit from volume currents?"""
+    if (not materials or len(materials)!=1 or not isinstance(blocks,dict) or
+            not blocks or len(t)>FACE_LIMIT):
+        return False
+    # Only options with the same meaning for both methods, or explicit
+    # volume controls. In particular preserve a user-specified air solve,
+    # surface mesh, alignment or surface formulation.
+    allowed = ('quality','threads','memory_gb','symmetry','angular_interpolation',
+               'verify','strict','weld_m','power_check','volume_extrapolate','volume_iteration')
+    if opts!=type(opts)(**{k:getattr(opts,k) for k in allowed}):
+        return False
+    name,spec = next(iter(materials.items()))
+    if (name in ('pec','air') or not isinstance(spec,dict) or 'table' in spec or
+            any(s!={'minus':name,'plus':'air'} for s in blocks.values())):
+        return False
+    eps,mu = bulk(spec,freq[0],root)
+    if not 0.<abs(eps-1)+abs(mu-1)<=CONTRAST:
+        return False
+    size = float(np.ptp(t.reshape(-1,3),axis=0).max())
+    index = max(1.,np.sqrt(abs(eps)*abs(mu)))
+    return bool(2*np.pi*freq.max()*1.e9/C0*size*index<=.5)
+
+
+def feasible(records,budget):
+    return bool(records) and all(
+        r.get('static_mean',{}).get('enabled') and r['estimated_bytes']<=budget
+        and int(np.prod(r['shape']))<=AUTO_CELL_LIMIT for r in records)
 
 
 def strength(spec,ghz,root):
