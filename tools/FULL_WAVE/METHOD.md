@@ -186,6 +186,17 @@ the cost of larger errors. [Current runs](results/CURRENT.md)
 rescore the public defaults against the same archived fields.
 Use the threshold rows to decide which settings are comparable.
 
+The [second control comparison](results/CURRENT.md#sensitivity-to-the-control)
+separates samples that reach only one of the two floors. On the same
+Linux host the public defaults took 10.31, 56.66 and 113.65 seconds
+at 1.5, 3 and 4 GHz with 679, 1,713 and 3,246 MiB peak RSS. On both
+controls, at least 99% of the samples through each floor are within
+1 dB. The largest difference in any sample reaching either floor
+is 1.482 dB at 3 GHz. The two controls disagree by more than 6 dB
+at two weaker 3 GHz samples. At 4 GHz the default has four weak
+misses over 3 dB against the first control and none against the
+second. Both controls use the same method. Retain both scores.
+
 A later comparator, `e84b8b4638921963881225dba30fc8de76e9ad83`,
 changes the Python entry point. The native libraries match the
 first pin. Keep both data sets. The option `--revised` selects

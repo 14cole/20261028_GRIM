@@ -3760,3 +3760,24 @@ then the targeted tests again with cancellation. File capacity,
 bitwise regenerated fields, and ineligible oversized factors
 were checked. Next review the remaining 4 GHz fine comparison,
 then the circular contour sweeps and scratch experiments.
+
+## Score both fine controls, including when a sample changes sides of the floor
+
+[Current controls](results/CURRENT.md) include the 27,180, 94,488 and
+147,348 current sweeps. Rescored with
+`python -m checks.current_report --collect results/current_runs.jsonl results/current_tight.jsonl --external results/equal.jsonl`
+and repeated from the CSV with the catalog check. Count zero failures
+over 3 dB on the defaults if either control reaches the floor. Largest
+changes at weaker samples are 1.3083, 5.7462 and 3.4091 dB. At 3 GHz
+the controls differ by more than 6 dB on two weak samples. Look
+at the 49° HH phasor in the archived grids when testing other
+refinements. All comparisons use VV and HH on the symmetry plane.
+
+At 4 GHz, the four-thread Linux EPYC 9V74 fine sweep ran 479.73 s
+at 2,650 MiB with two weak misses over 3 dB against the first
+control. The default ran 113.65 s at 3,245.5 MiB, reaching 100%
+within 1 dB on both main bands, with four weak misses against
+the original control. The measured external default was 6.70
+times slower, relative to an accuracy threshold it missed itself.
+Next include the revised comparator and recompute the threshold
+search on both controls. Do not equate either control with truth.

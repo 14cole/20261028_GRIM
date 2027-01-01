@@ -49,6 +49,43 @@ def compare_crossings(lines,dominate,scores,g,name):
                         f"{r['weak_worst_dB']:.4f} | {short(m)} | {ratios} |")
 
 
+def control_differences(lines,old,data,gs):
+    valid = [g for g in gs if f'tight-{g:g}' in data]
+    if not valid:
+        return
+    lines += ['## Sensitivity to the control','',
+        'A sample can cross the floor just because the control changes. Apply '
+        'the −40 dB test to each control with its own joint peak. Divide the '
+        'samples according to whether they are above or at both floors, just '
+        'one, or neither. Compare the two control magnitudes directly in dB. '
+        'Where they differ by more than 6 dB no prediction can be within '
+        '3 dB of both. The last two columns show the worst public default '
+        'difference to either control among those samples. The weak group '
+        'is included. [Individual cases over 1 dB](current_controls.csv).','',
+        '| GHz | Floors met | Samples | Control >1 | >3 | >6 | Worst dB | Look | Default worst dB | Default >3 |',
+        '|---:|:---|---:|---:|---:|---:|---:|:---|---:|---:|']
+    with (ROOT/'current_controls.csv').open('w',encoding='ascii',newline='') as f:
+        w = csv.writer(f,lineterminator='\n')
+        w.writerow(['GHz','azimuth_deg','channel','original_through','tight_through',
+                    'tight_minus_original_dB','default_minus_original_dB','default_minus_tight_dB'])
+        for g in valid:
+            x,y,z = (abs(a[:,:2]) for a in (old[g,'reference'],data[f'tight-{g:g}'],data[f'default-{g:g}']))
+            a,b = x>=.01*x.max(),y>=.01*y.max()
+            db = [20*np.log10(np.maximum(v,max(x.max(),y.max())*1.e-15)) for v in (x,y,z)]
+            dif,first,last = db[1]-db[0],db[2]-db[0],db[2]-db[1]
+            err = np.maximum(abs(first),abs(last))
+            for i,j in np.argwhere(np.maximum(abs(dif),err)>1):
+                w.writerow([g,i,['VV','HH'][j],int(a[i,j]),int(b[i,j]),dif[i,j],first[i,j],last[i,j]])
+            for name,take in [('Both',a&b),('One',a^b),('Neither',~(a|b))]:
+                if not take.any():
+                    continue
+                mag = abs(dif[take])
+                i,j = divmod(int(np.argmax(np.where(take,abs(dif),-1))),2)
+                lines.append(f"| {g:g} | {name} | {len(mag)} | {sum(mag>1)} | {sum(mag>3)} | {sum(mag>6)} | "
+                             f"{mag.max():.4f} | {i}° {['VV','HH'][j]} | {err[take].max():.4f} | {sum(err[take]>3)} |")
+    lines += ['']
+
+
 def write(files,collect,external):
     new = [r for file in files for r in read(file)]
     plans = read(ROOT/'current_plans.jsonl')
@@ -65,8 +102,9 @@ def write(files,collect,external):
     assert all(r['cpu']==cases[0]['cpu'] and r['threads']==4 for r in base+extra+new)
     lines = ['# Current solver on the 100 inch finned body','',
         f"Linux x64 on {cases[0]['cpu']}, four-core quota, four native and BLAS workers. "
-        'Fresh process per sweep. Short lower-priority, single-threaded tests shared the host '
-        'during part of the default runs. Wall time covers the solve and scoring, including remeshing, '
+        'Fresh process per sweep. Short lower-priority numerical checks and report '
+        'generation shared the host for parts of the default and tight runs. Wall time '
+        'covers the solve and scoring, including remeshing, '
         'assembly, factorization and every field on a 360-azimuth cut at zero elevation. '
         'Peak memory is resident MiB. Each solver receives the same GRIM assembly example. '
         'Use the external default from [MATCHED](MATCHED.md) without changing its code. '
@@ -100,7 +138,7 @@ def write(files,collect,external):
                 target = old[g,'reference'] if ref_name=='original' else data[f'tight-{g:g}']
                 primary = next(r for r in base if r['ghz']==g)
                 members = [(dict(primary,tag='External'),old[g,'baseline'])]
-                members += [(r,data[label(r)]) for r in cases if r['ghz']==g]
+                members += [(r,data[label(r)]) for r in cases if r['ghz']==g and r['tag']!=ref_name]
                 pair = compare_to(members,target)
                 for (_,x),r in zip(members,pair):
                     d = r.get('details',r)
@@ -130,6 +168,7 @@ def write(files,collect,external):
                         pair += compare_to([(dict(cand,tag=f"×{cand['factor']:g}"),a)],target)
                 compare_crossings(speed,dominate,pair,g,ref_name)
             lines += ['']
+    control_differences(lines,old,data,gs)
     lines += ['## Resource estimates and diagnostics','',
         'Compare memory estimates in decimal GB with process RSS above. Disk is peak scratch '
         'in decimal GB, including factors where applicable. The projected residual and sampled '
