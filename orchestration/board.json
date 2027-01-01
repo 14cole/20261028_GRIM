@@ -29,7 +29,7 @@
       "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
       "area": "PO Solver",
       "branch": "claude/dazzling-clarke-601v96",
-      "doing": "All its updates are in `main`, the last ones UPD-274 to 279, approved by the owner: **Full wave**, in bare metal and with coatings. The trial before it stands [here](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PO_full_wave_trial/README.md).",
+      "doing": "Next, approved by the owner: the tab always shows up to which frequency the loaded mesh is fine enough, and the guide gets the table of mesh sizes. Its other updates are all in `main`, the last ones UPD-274 to 279: **Full wave**, in bare metal and with coatings. The trial before it stands [here](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PO_full_wave_trial/README.md).",
       "comment": 8136627906
     },
     {
@@ -4923,7 +4923,8 @@
     "**PO Solver, Full wave** (2026-12-31): with **Full wave** checked, the tab times full wave before PO, so that its time and memory show after 3 to 4 s instead of 18 to 23 s. It comes with the tab's next update.",
     "**Accuracy goal** (2026-12-31): results are judged against 3 dB down to a floor of -40 dBsm for whole vehicles 84 to 100 in long. Weaker looks only have to stay below it. Gaps and fasteners are judged by what they add to the vehicle ([figures](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/README.md)).",
     "**PO Solver, finer edges in Full wave** (2026-12-31): the PO Solver session builds finer triangles along sharp edges and at pointed tips into **Full wave**, with nothing new in the window. To solve only half of a vehicle whose left and right sides match waits until Codex's solver has been reviewed ([measurements](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/full_wave.md)).",
-    "**PO Solver, smaller share of the second equation in Full wave** (2027-01-01): the PO Solver session lowers it from 0.05 to 0.01, as a small update after the finer edges, with nothing new in the window ([measurements](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/full_wave.md))."
+    "**PO Solver, smaller share of the second equation in Full wave** (2027-01-01): the PO Solver session lowers it from 0.05 to 0.01, as a small update after the finer edges, with nothing new in the window ([measurements](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/full_wave.md)).",
+    "**PO Solver, how fine a mesh has to be** (2027-01-01): the tab always shows up to which frequency the loaded mesh is fine enough, and the PO Solver guide gets the table of mesh size and angle by frequency with its picture. Nothing else new in the window ([measurements](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/mesh_fineness.md))."
   ],
   "branch": "claude/pensive-thompson-qgtjro",
   "reviews": [

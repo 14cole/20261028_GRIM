@@ -1,0 +1,122 @@
+diff --git a/GRIM_Backend/po/calculation/mesh_estimate.py b/GRIM_Backend/po/calculation/mesh_estimate.py
+index 72bc1b251..e76a2c355 100644
+--- a/GRIM_Backend/po/calculation/mesh_estimate.py
++++ b/GRIM_Backend/po/calculation/mesh_estimate.py
+@@ -210,15 +210,41 @@ def _single_bends(turn, along, corners, face, other, least_deg, most_deg, drawn=
+     return found
+ 
+ 
+-def _sag(area, turn, length, sides):
++def _between_faces(turn, corners, face, other):
++    """Sides between two flat faces that the body really has.
++
++    A mesh has its corners on the skin, so none of them lies inside a flat piece of a round one:
++    where all triangles around a corner lie in one plane, that face is flat.
++    """
++    from scipy.sparse import coo_matrix
++    from scipy.sparse.csgraph import connected_components
++
++    flat = turn < math.radians(0.1)
++    count = int(max(face.max(), other.max())) + 1
++    patch = connected_components(
++        coo_matrix((np.ones(flat.sum()), (face[flat], other[flat])), shape=(count, count)), directed=False)[1]
++    least, most = np.full(corners.max() + 1, count), np.full(corners.max() + 1, -1)
++    for end in corners.T:
++        for beside in (patch[face], patch[other]):
++            np.minimum.at(least, end, beside)
++            np.maximum.at(most, end, beside)
++    level = np.zeros(count, bool)
++    level[least[least == most]] = True
++    return level[patch[face]] & level[patch[other]]
++
++
++def _sag(area, turn, length, sides, drawn=None):
+     """How far flat facets stray from the curved skin that they may stand for.
+ 
+-    ``sides`` are the arguments of ``_single_bends``. A facet much wider than the next one is
++    ``sides`` and ``drawn`` are the arguments of ``_single_bends``; with ``drawn`` the creases
++    between flat faces of the body are left out as well. A facet much wider than the next one is
+     a wall beside a rounding.
+     """
+     face, other = sides[-2:]
+     sag = np.zeros(len(area))
+     curved = ~_above(turn, _ROUND_DEG) & ~_single_bends(*sides, 1.0, _ROUND_DEG)
++    if drawn is not None:
++        curved &= ~(_single_bends(*sides, 1.0, _ROUND_DEG, drawn) | _between_faces(turn, *sides[-3:]))
+     width = 2.0 * area[np.stack([face, other])] / length
+     narrow = width.min(axis=0)
+     for side, wide in zip((face, other), width):
+@@ -513,6 +539,7 @@ class MeshShape:
+         sharp |= single
+         smooth = ~sharp
+         self.sag = _sag(self.area, turn, length, sides)
++        self._off_round = _sag(self.area, turn, length, sides, (triangles, head))
+         bends = first, second, np.where(inner, -turn, turn), sharp, single, alike
+         if coated_area is not None:
+             self._coat(_CoatedArea(np.asarray(coated_area, float), self.extent), cancel_check)
+@@ -666,11 +693,15 @@ class MeshShape:
+             open_[strip] = False
+ 
+     def coarse_above_ghz(self, share=0.05):
+-        """Frequency above which the facets of ``share`` of the skin are too flat."""
+-        order = np.argsort(self.sag)[::-1]
+-        reached = np.searchsorted(np.cumsum(self.area[order]), share * self.area.sum())
+-        sag = float(self.sag[order[min(reached, len(order) - 1)]])
+-        return math.inf if sag <= 0.0 else C0 / (16.0 * sag) / 1e9
++        """Frequency above which the facets of ``share`` of the round skin lie more than 1/100
++        wavelength below it. Infinite for a body without round skin."""
++        curved = self._off_round > 1e-7 * self.extent
++        if not curved.any():
++            return math.inf
++        sag, area = self._off_round[curved], self.area[curved]
++        order = np.argsort(sag)[::-1]
++        reached = np.searchsorted(np.cumsum(area[order]), share * area.sum())
++        return C0 / (100.0 * float(sag[order[min(reached, len(order) - 1)]])) / 1e9
+ 
+ 
+ def _split(triangles, owner, longest):
+diff --git a/GRIM_Backend/po/workspace.py b/GRIM_Backend/po/workspace.py
+index 9fb247992..c4d321889 100644
+--- a/GRIM_Backend/po/workspace.py
++++ b/GRIM_Backend/po/workspace.py
+@@ -55,6 +55,14 @@ _REMEMBERED = "po-solver/entries-v1"        # the key of the last entries in the
+ _BODY, _REST = "", "rest"
+ 
+ 
++def _two_digits(value):
++    """The value rounded down to two digits, so that what is shown holds."""
++    if not 0.0 < value < math.inf:
++        return value
++    digit = 10.0 ** (math.floor(math.log10(value)) - 1)
++    return float(f"{math.floor(value / digit * (1.0 + 1e-12)) * digit:.3g}")
++
++
+ def method_of(entries):
+     """What solves a run with these entries or this record, as its name says it."""
+     return "full_wave" if entries.get("full_wave") else "po_ghost" if entries.get("round_body") else "po"
+@@ -90,7 +98,7 @@ class MeshSurvey(Survey):
+     shown = ()                              # (triangles, closed, normal) of each block for the view
+     size = None                             # in units of the mesh
+     count = open_parts = 0
+-    good_to_ghz = math.inf                  # were the units meters
++    good_to_ghz = None                      # once the shape is known; were the units meters
+     round_body = None                       # as GHOST can solve it, or False if there is none
+     apart = None                            # or its parts lie apart: round_body.PartsApart
+     full_size = None                        # full_wave.Size of the shape, if that can solve it
+@@ -609,10 +617,12 @@ class PoSolverWorkspace(QWidget):
+             tip = f"The size along x, y and z. The mesh has {survey.count:,} triangles."
+             if survey.open_parts:
+                 said = "The mesh has holes. A closed one is safer."
+-            good_to = survey.good_to_ghz / UNIT_SCALE_M[self.units.currentData()]
+-            if max(self._entered("frequencies_ghz"), default=0.0) > good_to:
+-                said = f"{said} The flat triangles stand for a round shape up to about {good_to:.2g} " \
+-                       "GHz. Export the mesh finer for higher frequencies.".lstrip()
++            if survey.good_to_ghz is not None:
++                good_to = _two_digits(survey.good_to_ghz / UNIT_SCALE_M[self.units.currentData()])
++                size += ", good past 100 GHz" if good_to >= 100.0 else f", good to {good_to:g} GHz"
++                tip += " That many follow the round skin closely enough up to this frequency."
++                if max(self._entered("frequencies_ghz"), default=0.0) > good_to:
++                    said = f"{said} The mesh is too coarse above {good_to:g} GHz.".lstrip()
+             said = f"{said} {self._full_wave_plan()[2]}".strip()
+         elif survey is not None:
+             size = "Reading the mesh\u2026"
