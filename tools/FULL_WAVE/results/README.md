@@ -15,6 +15,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Weak-return checks on the full supplied angle grid](FAMILY_CHANGE.md) — Coherent extrapolation and missed warnings in the noncoplanar returns.
 * [Supplied sphere, can, disk and spindle](FAMILY.md) — Sphere series, round-body controls and the external dense solver.
 * [Cross-check with Bempp-cl](BEMPP.md) — Independent 3-D quadrature on folded sheets and nonmagnetic or magnetic bricks.
+* [A folded PEC sheet and a bistatic minimum](FOLD_GRID.md) — Two graded mesh sequences at a folded sheet bistatic minimum.
 * [Austin RCS Benchmark Suite](AUSTIN.md) — Published computations and measured RCS, separated by source.
 * [How much geometry could be missing between input vertices?](CHORD.md) — Curvature between straight input vertices compared to analytic surfaces and aircraft.
 * [How much does the supplied aircraft shape matter?](AIRFRAME.md) — Geometry sensitivity with fixed aircraft connectivity and finer source surfaces.

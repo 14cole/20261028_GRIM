@@ -696,6 +696,19 @@ warned. The standard solutions on the magnetic dielectric brick
 differed by at most 0.1005 dB in band and 0.21272 dB below it. All
 four channels and complex values for both cuts are retained.
 
+A [second experiment at the same direction](results/FOLD_GRID.md)
+moves the integration mesh toward the free edges in both programs.
+For the same 2,240 currents, an independent degree-six solution
+on the graded mesh differs by 1.2914 dB there from degree four
+on the uniform mesh, but by just 0.00035 dB from degree four on
+the graded mesh. Relative to that finer Bempp calculation, the
+public standard and fine solutions differ by at most 0.1468 and
+0.0816 dB across the whole bistatic cut. Continuing refinement
+to 5,088 currents in FULL_WAVE moved the minimum's magnitude
+by another 0.181 dB at the specified look. This points to edge
+resolution in the first control. Neither sequence proves convergence
+at other folds or angles.
+
 ## Production near-pair control
 
 Use analytic source moments for neighbors. For the source derivative

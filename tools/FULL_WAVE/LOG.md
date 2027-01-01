@@ -6529,3 +6529,19 @@ in the extracted directory as well as the exact metal and magnetic
 sphere checks. Those packaged calculations passed locally. Repeat
 `python -m unittest checks.test_standalone` on Windows as part of
 the quick set and recheck both reproducible library builds.
+
+## Resolve the external folded-sheet discrepancy
+
+The [fold study](results/FOLD_GRID.md) includes the exact commands
+and both cuts from each solver. The high integration orders on
+the same triangles agreed, but the earlier mesh sequence from
+the external calculation changed the magnitude at 112° by several
+dB. Grade toward all free rims in both programs. The finer
+independent integration changed the largest bistatic difference
+with the public fine mesh from 3.2144 to 0.081583 dB. A further
+change of discretization in FULL_WAVE moved that comparison to
+0.20769 dB. Keep the initial results and do not use either final
+grid as truth. The report catalog and the extracted distribution
+checks passed on Linux. Next use the saved loaded sector to
+separate product cost from other factor work. The main queue
+continues the repeated 6 GHz sweep comparisons.
