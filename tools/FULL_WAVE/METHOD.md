@@ -634,6 +634,16 @@ The stress depends on the discretized normal. The represented
 boundary can differ substantially from the intended one while
 the identity holds on that boundary. Keep the test experimental.
 
+On the same pairs compare the [normal stress jump](results/RADIUS.md)
+against a multipole derivative at fixed center positions. The two
+independent traces give the first variation with respect to motion
+of the material boundary. On the smaller grid the change toward
+the nearest input facets resolved all 13 main and 16 weak misses
+above 3 dB. The worst main error fell from 11.3254 to 1.75441 dB.
+Knowing the analytic surface reduced it further to 0.482567 dB.
+This family has smooth boundaries and no junctions. A normal
+displacement on a sharp edge cannot use the same argument.
+
 The later [single-grid tests at 1.5 GHz](results/INTERMEDIATE.md)
 closed the remaining six-metric gaps on these assembly comparisons.
 On both metal controls splitRim met all criteria for both later

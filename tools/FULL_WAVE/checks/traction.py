@@ -122,7 +122,7 @@ def restore(values,az,el,ghz,detail):
 
 
 @contextmanager
-def collect(media,values,stats):
+def collect(media,values,stats,*,observer=xyz):
     """Keep the exact current columns produced by the public driver."""
     current,blocks = solver._current,solver.solve_blocks
     def trial(p,r,pol,tx,opts,cancel,progress,**kw):
@@ -148,7 +148,7 @@ def collect(media,values,stats):
             inner = yes,filled[b,0],filled[b,1]
         else:
             inner = None
-        data,meta = xyz(p,r,pol,x,f,inner,opts.threads)
+        data,meta = observer(p,r,pol,x,f,inner,opts.threads)
         values.append(data)
         stats.append(meta)
         return f

@@ -7589,3 +7589,16 @@ reference array against the requested angle count and two co-polar
 channels. No held-out timings had run since the collision was
 introduced. Next finish the radius tests before using the panel
 stress to assess the aircraft cuts.
+
+## Differentiate the independent material controls
+
+[RADIUS](results/RADIUS.md) retains the two-step reference
+derivatives for 12 sphere pairs and the 24 two-current motion
+trials. A first variation back to the input facets resolved every
+3 dB miss on these grids, with worst main and weak errors
+1.75441 and 0.52229 dB. The known smooth boundary did better.
+Checks compare every original field, keep corrections separate
+and reduce the reaction to the PEC and air limits. The earlier
+general PEC test failed on sharp edges. Next test smooth shapes
+without rotational or mirror symmetry before deciding whether to
+offer this as a restricted option.
