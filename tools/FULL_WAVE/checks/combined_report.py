@@ -32,7 +32,9 @@ def render(rows):
         'Wall and process CPU seconds cover meshing, assembly, solution, far fields and '
         'built-in checks. Peak RSS in MiB is through scoring. Each case runs in its own '
         'process. Neither compiler invocation nor loading external controls is timed. '
-        'Some brief development checks shared the same host.', '',
+        'Low-priority geometry checks and smaller calculations shared the same host. '
+        'In particular, the last comparisons overlapped GHOST and CPU emulation checks. '
+        'Single elapsed times are sensitive to contention even for identical matrices.', '',
         'Use the [public remeshing order](CURRENT.md) for PEC. Skin is the historical '
         '[4 GHz impedance mesh](INVERSE.md) with a 100 + 15j Ω boundary, the '
         'corrected inverse and packed disk storage. The PEC control is the saved axial '
@@ -113,7 +115,9 @@ def render(rows):
             '| Label | Pairs | Tried | Used | Held | Locked | Width | Bound | Layout s | Trial s |',
             '|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|', *parity] if parity else []),
         '', '## Alerts', '', *(alerts or ['None.']), '', '## Repeat', '',
-        'Use Zig 0.13.0 and the full Git checkout. The isolated pair experiment reads '
+        'Use solver and experiment code at `057694d`, Zig 0.13.0 and the full Git checkout. '
+        'This revision predates integrating the new selectors and projections. '
+        'The isolated pair experiment reads '
         'the earlier kernel version in [SCATTER](SCATTER.md). Omit `--collect` from the '
         'last command for an offline replay.', '',
         '~~~bash', 'export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4',

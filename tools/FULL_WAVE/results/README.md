@@ -100,6 +100,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Parallel evaluation of damped waves](DAMPED.md) — Absorbing media and evanescent factors.
 * [Fine quadrature on x64](SIX.md) — Higher-order integration at different SIMD widths.
 * [Two-current integration profile](MATERIAL_KERNEL.md) — Avoiding repeated operations for coupled currents.
+* [Combining the CPU changes in a complete sweep](COMBINED.md) — Complete sweeps combining CPU optimizations on the same meshes.
 * [Selecting the scatter path and radial denominator](SCATTER.md) — Current specialization, signed destinations and reciprocal square roots.
 * [Sparse row windows for large systems](WINDOWS_MAPS.md) — Fixed and variable sparse row windows across native workers.
 * [Locating active triangle halves before integration](SELECTION.md) — Restricting current maps and finding active triangles before integration.

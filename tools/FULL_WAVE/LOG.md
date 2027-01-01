@@ -5381,3 +5381,19 @@ on the Linux EPYC 9V74 with one low priority worker sharing a
 four-core quota. Keep the geometry ordering. Next examine a thin
 slot in a single bare conductor. Permutation invariance cannot
 demonstrate a reliable field in it.
+
+## Whole solves with stacked CPU changes
+
+`python -m checks.combined_report --collect`, all 21 runs retained.
+Linux EPYC 9V74 on four shared cores. The 4 GHz impedance survey
+took 120.81 s with 1574.2 MiB in plain mode and 95.26 s with
+1580.4 MiB using combined joint dispatch. Worst differences
+from a same-mesh double control were 0.0004414 and 0.0004936 dB
+in band, 0.002029 and 0.002366 dB below. On 3 GHz standard PEC
+plain was 70.32 s and 1712 MiB with identical fields, combined
+divide 115.92 s and 1810.5 MiB, 0.0002425 dB in band and
+0.001097 dB below. Factor time varied substantially even under
+identical input. Keep the original far kernel, no sector parity
+compression by default. Next install the exact map, projection
+and paired-row shortcuts for large panels with fallback, measure
+the same blocks both ways. Comparator branch still at `852b41e`.
