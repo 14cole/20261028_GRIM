@@ -163,9 +163,10 @@ def write(files,store=False):
          'including those made at the start of each actual solve. Peak RAM for a disk '
          'run can equal the available ceiling. Min RAM assumes completed factors can '
          'move to disk. The undiminished disk forecast assumes no 24-bit packing. '
-         'A smaller cap can force recompression or a later refusal.','',
-         '| Run and GHz | Kind | Legacy | Step | Plan s | Plan MiB | Currents | Predicted s | RAM GB | Min RAM GB | Disk GB | Cap GB |',
-         '|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|']
+         'A smaller cap can force recompression or a later refusal. A plan can report '
+         'estimated RAM above the available limit. That solve would be refused.','',
+         '| Run and GHz | Kind | Legacy | Step | Plan s | Plan MiB | Currents | Predicted s | RAM GB | Min RAM GB | Limit GB | Disk GB | Cap GB |',
+         '|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     notices = []
     for r in rows:
         step = 'Plan' if r['plan'] else 'Solve'
@@ -176,13 +177,15 @@ def write(files,store=False):
         assert r['case']==('plan' if r['plan'] else 'production')
         d = r['plans'][0] if r['plan'] else r['details']
         h = d['hierarchy']
-        assert d['estimated_bytes']<=d['budget_bytes']
+        if d['estimated_bytes']>d['budget_bytes']:
+            assert r['plan'] and any('exceeds available budget' in m for m in d['alerts'])
         pred = h.get('forecast_disk',d['estimated_disk_bytes'])
         timing = f"{r['seconds']:.2f} | {r['peak_MiB']:.1f}" if r['plan'] else '– | –'
         flag = 'Yes' if r['legacy'] else 'No'
         lines.append(f"| {title(r)} | {r['kind']} | {flag} | {step} | {timing} | {d['dof']:,} | "
                      f"{d['estimated_seconds']:.1f} | {d['estimated_bytes']/1.e9:.3f} | "
-                     f"{h['minimum_with_disk']/1.e9:.3f} | {pred/1.e9:.3f} | {d['estimated_disk_bytes']/1.e9:.3f} |")
+                     f"{h['minimum_with_disk']/1.e9:.3f} | {d['budget_bytes']/1.e9:.3f} | "
+                     f"{pred/1.e9:.3f} | {d['estimated_disk_bytes']/1.e9:.3f} |")
         for msg in d['alerts']:
             notices.append(f"* {title(r)} ({step.lower()}) — {msg}")
     if live:

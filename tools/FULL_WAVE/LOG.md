@@ -3812,3 +3812,21 @@ Ran `python -m checks.band_example_report --collect` and the catalog
 checks. [Windows 50583b5](https://github.com/14cole/20261028_GRIM/actions/runs/53080162202)
 passed. Next check scratch costs and the 10 GHz estimates, especially
 those which exceed the host budget during a plan.
+
+## Bound the matrix file size for the previous ranks
+
+[Storage reconstruction](results/FOOTPRINT.md) from `python -m checks.footprint_report`
+attributes 35.2125 GB before merging and 23.9355 GB after merging
+to the original 10 GHz impedance matrix, before packing. At those
+ranks, today's triangular and packed storage would require at most
+26.5224 GB without early merges. That leaves 1.1776 GB at a 27.7 GB
+cap and falls short by 1.5701 GB with the old wave cache. Only
+4.76% extra off-diagonal storage would eliminate that margin. Allow
+for rank changes and demand for factor storage before choosing
+to defer merges. Check the calculation against the forthcoming
+4 GHz whole-sweep measurement.
+
+The desktop report now accepts plans exceeding available memory
+only when the preflight also warns. A real run must still fit.
+Tested both limits in a temporary report and reran the catalog.
+Next use the reversed-order transfer trials to choose a layout.
