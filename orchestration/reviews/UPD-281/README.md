@@ -31,6 +31,13 @@ Meshers such as Cubit and gmsh lay irregular triangles. Some of their sides take
 | Rear end cut at 45 degrees | 75.8 (45.3)% | 75.3 (46.0)% |
 | Nose cut to a chisel | 62.3 (30.5)% | 63.3 (33.5)% |
 
+- **One mesh for all frequencies.** The mesh by the row for 10 GHz, Delaunay, solved at lower frequencies, the same body. Looks above -40 dBsm within 3 dB (within 1 dB), largest miss. Measured with the closer limit below, which takes the same edges out there:
+
+| Frequency | Before | With it |
+|---|---|---|
+| 1 GHz | 99.6 (94.3)%, 6.7 dB | 100 (100)%, 0.8 dB |
+| 3 GHz | 97.2 (84.5)%, 9.4 dB | 100 (97.1)%, 2.8 dB |
+
 - **Tests:** on Windows 115 of 115 test files, 14 of 14 checks of the running window, 3,904 random actions without an error. Nine of 12 deliberate faults are noticed by its three new tests; the other three only move a limit ([`mutants.py`](mutants.py)).
 - **Cost:** 3 ms on a mesh of 24,034 triangles.
 
