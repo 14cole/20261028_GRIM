@@ -1,4 +1,4 @@
-"""edges_plot.py REFERENCE.npz TODAY.npz WITH.npz LABEL ELEVATION OUT.png TITLE [floor=-40]: level and difference over azimuth, Full wave as it is and with
+"""edges_plot.py REFERENCE.npz TODAY.npz WITH.npz LABEL ELEVATION OUT.png TITLE [floor=-40] [today=LABEL]: level and difference over azimuth, Full wave as it is and with
 finer triangles at edges. The files hold complex fields F in meters for 181 azimuths from the nose to the tail at elevations 0, 10, 20 and 30, VV and HH.
 Looks at which the reference lies below the floor are drawn faded.
 """
@@ -20,10 +20,11 @@ def level(field):
 
 def main():
     reference, today, better, label, elevation, out, title = sys.argv[1:8]
-    floor = float(dict(each.split("=") for each in sys.argv[8:]).get("floor", -40))
+    option = dict(each.split("=", 1) for each in sys.argv[8:])
+    floor = float(option.get("floor", -40))
     row = slice(181 * (int(elevation) // 10), 181 * (int(elevation) // 10 + 1))
     exact = level(np.load(reference)["F"][row])
-    ways = (("Full wave as it is", FULL, level(np.load(today)["F"][row])), (label, FINER, level(np.load(better)["F"][row])))
+    ways = ((option.get("today", "Full wave as it is"), FULL, level(np.load(today)["F"][row])), (label, FINER, level(np.load(better)["F"][row])))
     angle = np.arange(181.0)
     figure, axes = plt.subplots(2, 2, figsize=(14.5, 8.8), layout="constrained", sharex=True, sharey="row", height_ratios=(1.15, 1))
     high = np.ceil(exact.max() / 5) * 5

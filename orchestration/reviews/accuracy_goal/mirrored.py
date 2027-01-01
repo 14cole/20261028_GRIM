@@ -8,12 +8,12 @@ quarter (two planes) of the memory of the whole body's, and its solution a quart
 mirrored.py CHECKOUT MESH.npy GHZ [name=value …]
 mirrored.py CHECKOUT check
 
-CHECKOUT      ``main`` with finer_edges.diff
+CHECKOUT      ``main`` from UPD-278 on, or the one before with finer_edges.diff
 MESH.npy      closed triangles (n, 3, 3) in meters
 nose=z        the axis of the mesh that the nose points along: z (up is x, as in cad_*.npy) or y (as in the tab)
-side=0.22     length of the triangles' sides in wavelengths; ``tab`` as the PO Solver tab takes it today
-cuts=1        so often are the triangles beside sharp edges, tips and corners cut
-share=0.01    the share of the magnetic field equation on bare metal
+side=0.22     length of the triangles' sides in wavelengths; ``tab`` as the PO Solver tab takes it
+cuts=1        so often are the triangles beside sharp edges, tips and corners cut (with the diff only)
+share=0.01    the share of the magnetic field equation on bare metal; without it the checkout's own
 coat=OHM      coats the skin with this impedance, such as 1.4+65j
 within=M      coats only what lies within this distance of the body's axis (the fins stay bare)
 planes=2      at most so many mirror planes; 0 solves the body as a whole
@@ -156,7 +156,9 @@ def _cut_along(skin, axis, where, slack):
     more = points[begin] + at[:, None] * (points[end] - points[begin])
     more[:, axis] = where
     points = np.concatenate([points, more])
-    return fw._divided(skin._replace(points=points), points, new[number.ravel()].reshape(-1, 3))
+    new = new[number.ravel()].reshape(-1, 3).astype(np.int32)
+    skin = skin._replace(points=points)
+    return fw._divided(skin, new) if fw._divided.__code__.co_argcount == 2 else fw._divided(skin, points, new)
 
 
 def one_part(skin, side, planes):
@@ -443,18 +445,23 @@ def main():
         some = np.linalg.norm(corners[..., [0, 2]], axis=2).max(axis=1) < float(given.get("within", 1e9))
         area = np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1)
         skin, coated = skin._replace(coat=some.astype(np.int32)), area[some].sum() / area.sum()
-    fw._CUTS, fw._SHARE = int(given.get("cuts", 1)), float(given.get("share", 0.01))
+    if "share" in given:                                                    # else the checkout's own
+        fw._SHARE = float(given["share"])
+    if "cuts" in given:
+        if not hasattr(fw, "_CUTS"):
+            raise SystemExit("cuts=N needs a checkout with finer_edges.diff")
+        fw._CUTS = int(given["cuts"])
     side = given.get("side", "0.22")
     if side == "tab":
-        if coated:
-            raise SystemExit("side=tab is for bare bodies here")
-        edges, fw._AT_EDGES = fw._AT_EDGES, 10.0                            # as ``main`` has it
-        side = fw.Size.of(shape).side(ghz)
+        edges = fw._AT_EDGES
+        if hasattr(fw, "_CUTS"):                                            # the diff changes this number for the count only
+            fw._AT_EDGES = 10.0
+        side = fw.Size.of(shape, coated).side(ghz)                          # as the tab chooses it
         fw._AT_EDGES = edges
     else:
         side = float(side) * wave
     azimuth, elevation = (q.ravel() for q in np.meshgrid(np.arange(90.0, -91.0, -1.0), [0.0, 10.0, 20.0, 30.0]))
-    print(f"{os.path.basename(sys.argv[2])} at {ghz:g} GHz, sides of {side / wave:.3f} wavelengths, {fw._CUTS} cuts, share "
+    print(f"{os.path.basename(sys.argv[2])} at {ghz:g} GHz, sides of {side / wave:.3f} wavelengths, {getattr(fw, '_CUTS', int(hasattr(fw, '_finer_at_edges')))} cuts, share "
           f"{fw._SHARE:g}, {100.0 * coated:.0f}% coated: ", end="", flush=True)
     found, system = solved(skin, ghz, side, looks_of(azimuth, elevation), slack=5e-4, most=int(given.get("planes", 2)),
                            impedance=impedance, threads=int(given.get("threads", 4)), single="single" in given)
