@@ -1878,6 +1878,36 @@ side. The limit is a heuristic. A total fraction cannot reveal
 the orientation of a buried interface between two materials.
 Report a change of method across the frequency sweep.
 
+#### Resolving ties outside the gradient regime
+
+On the nearest-facet path, a single material against air can
+use an additional [geometry check](results/TIES.md). Limit
+the search to at most 8,192 faces and 262,144 occupied cells.
+Verify signed permutations of the grid about its center against
+the input vertices to within 256 machine epsilons times the
+maximum box span. Require a bijection and the same labeled
+triangles in cyclic order. Reverse the ordering for a reflection.
+Require closure of the accepted group. Skip the correction if
+there is only the identity or no fill below 1 − 1e−10 among
+active cells. Every occupied cell must map to an occupied cell
+under every retained operation and the absolute difference of
+their fill fractions must be below 5e−13.
+
+Average the fractions over this group. At a partial cell with
+the center more than a millionth of a cell width from the
+closest point, use the direction to that point when the
+absolute cosine with the selected facet normal exceeds 0.995.
+This removes dependence on the selected triangle at shared
+edges and vertices with small turns. Average unit vectors
+over the same orbit only when all transformed directions
+match the original to within 1e−8 per component up to sign.
+Normalize the sum. Larger discrepancies retain the local
+choice. The laminate is even in the normal. The procedure
+changes no property samples. Look reduction still requires a
+separate comparison of every resulting constitutive tensor.
+Use the geometry check even for direct angular and verification
+runs, so that disabling field reuse leaves the equation unchanged.
+
 ### Mean polarization of weak uniform solids
 
 Even an accurate fit to the main return can leave a large

@@ -78,7 +78,7 @@ class Cells:
     def put(self,info,value):
         # Copy diagnostic subtrees before a later residual or polarization
         # check can add frequency-dependent results to them.
-        fields = ('cell_fractions','static_mean')
+        fields = ('cell_fractions','static_mean','interface_projection')
         data = {k:deepcopy(info[k]) for k in fields if k in info}
         lost = info['volume_resolution'].get('ambiguous_normals')
         a,b = self.counts

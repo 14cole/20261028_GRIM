@@ -267,7 +267,16 @@ def _domain(mesh,pairs,media,shape,d,lower,samples,cancel,info,mean_cache,thread
     else:
         interface = t[np.array([a!=b and (a in media or b in media)
                                 for a,b in pairs])[mesh.block]]
-        normal = normals(interface)[project(interface,points)[1]]
+        nearest,faces = project(interface,points)
+        normal = normals(interface)[faces]
+        if len(fills)==1:
+            name = next(iter(fills))
+            if all(set(pair)=={name,'air'} for pair in pairs):
+                from .grid_boundary import refine
+                state = refine(mesh,lower+.5*d*np.array(shape),shape,active,
+                               fills[name][1],normal,points,nearest,d,cancel)
+                if state and info is not None:
+                    info['interface_projection'] = state
     external = _exterior(mesh,pairs,combined,shape,lower,d,samples,cancel)
     return active,points,fills,flat,normal,external
 

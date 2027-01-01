@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 ONLINE = 'https://github.com/14cole/20261028_GRIM/blob/codex/full-wave-solver/tools/FULL_WAVE/'
 MODULES = """
 __init__ __main__ agreement alignment angular assembly axial axis_cycle band_laws bevel blocked bonds boundary
-checkpoint classic coordinates correction cuts cyclic dihedral direct disk displacement exodus files forecast frequency grid_data grid_symmetry h5mesh hierarchy
+checkpoint classic coordinates correction cuts cyclic dihedral direct disk displacement exodus files forecast frequency grid_boundary grid_data grid_symmetry h5mesh hierarchy
 hybrid interior interpolation loop_tree lowrank materials mean_field miter native neighbors octant orbits power prism_laws prisms projection proximity
 reciprocal recurrence refinement regions remesh review screens selftest sheet_cells shield slots solver
 solids spatial subcell symmetry topology trace_law transmission_loops transparent volume volume_reuse

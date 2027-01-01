@@ -750,6 +750,13 @@ if a sweep changes interface methods. Recheck weak returns with
 the [independent transmission approach](results/DUAL_FIELDS.md)
 when the material is a single scalar dielectric or magnet.
 
+Where several triangles tie for closest on a single material
+against air, a [checked symmetry of the skin](results/TIES.md)
+can help resolve which direction to use. If present,
+`interface_projection` reports the number of geometric
+symmetries and the affected cells. This check works independently
+of `symmetry`. A spatial material can still prevent any field reuse.
+
 The volume solver skips empty padding during the Cartesian FFTs and
 applies the electric and magnetic Green tensors in the native library.
 See [performance and field checks](results/FFT.md) for the repeated

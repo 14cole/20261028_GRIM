@@ -7064,3 +7064,17 @@ of the radial case 4 co-polarized samples met 1 dB despite
 the recovered symmetry. Install a limited geometry-only rule
 with the same strict tensor check. Compare a moment expansion
 of incident waves and the automatic tilted grids separately.
+
+## Limit geometric corrections to resolved directions
+
+Installed the closest-point direction only within an absolute
+cosine of 0.995 to the chosen face normal. Retain facet normals
+for very short segments. Before averaging transformed directions,
+require agreement to 1e−8 up to sign. Test a signed permutation
+against the entire oriented and labeled skin and check every
+occupied cell fraction before changing the geometry. Apply before
+sampling the constitutive law on any single-material nearest-facet
+path within the documented limits, independently of look reduction.
+Save the projection diagnostic alongside the cached geometry.
+All 25 local geometry, symmetry, reuse and fraction checks passed.
+Repeat the analytic comparisons and check Windows.
