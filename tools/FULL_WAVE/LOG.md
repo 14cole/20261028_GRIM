@@ -4499,3 +4499,16 @@ suite. The larger 33-frequency benchmark in `checks.restart` also
 uses shared mesh sizing. The 17-frequency cut is too short for
 that policy. Windows run 53094255983 passed at `a9e0d3a`. Next
 prepare a separate paged aircraft verification trial.
+
+## Budget a separate reciprocal aircraft test
+
+Do not alter any mesh or material to fit the default verification
+plan at 10.25 GHz. Record all twelve default plans from the loop
+in `checks.prime_audit_report`. `python -m checks.prime_audit
+IVB 3 --mesh AA --paged --plan` keeps 39,606 and 69,282 unknowns,
+with 4.12 GB predicted peak and 5.90 GB scratch at the latter
+resolution instead of a 14.19 GB RAM estimate. See
+`results/prime_pageplan.jsonl`. Added a separate trial to the
+queue. Deduplicate the optional fallback in the aggregate. The
+default verification runs are still in progress. Next prepare
+performance improvements for the largest reciprocal problem.

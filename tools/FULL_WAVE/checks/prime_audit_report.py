@@ -8,7 +8,7 @@ import numpy as np
 from fullwave.review import read as read_grid
 from .austin import tables,compare
 from .austin_download import REV
-from .prime_audit import audit,flags
+from .prime_audit import audit,flags,PAGING
 from .prime_report import reload
 from .rocket_report import read
 
@@ -16,12 +16,15 @@ from .rocket_report import read
 ROOT = Path('results')
 PLANS = ROOT/'prime_auditplan.jsonl'
 RUNS = ROOT/'prime_audit.jsonl'
+PAGE_PLAN = ROOT/'prime_pageplan.jsonl'
+PAGE_RUN = ROOT/'prime_page.jsonl'
 FIELDS = ROOT/'verified_aircraft.csv'
 MISSES = ROOT/'verified_exceptions.csv'
 
 
 def key(r):
-    return f"{r['name']}-{r['mesh']}-{r['ghz']:g}"
+    end = '-paged' if r['options'].get('pack_scratch') else ''
+    return f"{r['name']}-{r['mesh']}-{r['ghz']:g}{end}"
 
 
 def store(solved):
@@ -65,10 +68,20 @@ def verify(r):
             np.testing.assert_allclose(v,r['check'][name][k],rtol=1.e-11,atol=1.e-11)
 
 
-def write(collect,check):
+def write(collect,check,paged=False):
     plans,runs = read(PLANS),read(RUNS)
     assert len(plans)==len(runs)==12 and [key(r) for r in plans]==[key(r) for r in runs]
     assert all(r['revision']==REV and r['options']=={'verify':True} for r in plans+runs)
+    if paged:
+        p, = read(PAGE_PLAN)
+        r, = read(PAGE_RUN)
+        assert p['options']==r['options']==dict(verify=True,**PAGING)
+        assert p['revision']==r['revision']==REV
+        assert key(p)==key(r)=='IVB-AA-10.25-paged'
+        idx, = [i for i,a in enumerate(runs) if key(a)==key(r).removesuffix('-paged')]
+        assert [d['dof'] for d in plans[idx]['details']]==[d['dof'] for d in p['details']]
+        plans.append(p)
+        runs.append(r)
     cpu, = {r['cpu'] for r in plans+runs}
     assert all(r['threads']==4 and r['system']=='linux' for r in plans+runs)
     solved = [r for r in runs if r['case']=='verified_grid']
@@ -83,7 +96,8 @@ def write(collect,check):
         'measurements give separate comparisons below. Neither is used to '
         'construct the runtime warnings. [University license](../checks/AUSTIN_LICENSE.txt).','',
         f'Linux x64, {cpu}, four native and BLAS workers on a four-core quota. '
-        'Run each case in a fresh process. Elapsed seconds start after reading '
+        'Run each case in a fresh process. The host also ran short file, build '
+        'and low priority solver checks. Elapsed seconds start after reading '
         'the control tables and cover aircraft input, meshing, both solves and '
         'runtime checks. MiB is process peak RSS including the subsequent `.grim` '
         'round trip, comparison and scoring. Plan seconds sum the two estimates. '
@@ -91,6 +105,11 @@ def write(collect,check):
         'all work up to that point.','',
         '| Case, GHz | Coarse | Fine | Plan s | Plan GB | s | MiB | Residual | Repeats ΔF / peak | Alerts |',
         '|:---|---:|---:|---:|---:|---:|---:|---:|---:|:---|']
+    if paged:
+        lines[-2:-2] = ['The separate **paged** row repeats the resin job with reciprocal '
+            'factors and packed temporary files to fit the available memory. '
+            'It keeps both meshes. Count it in the aggregates only if the original '
+            'job was refused. Its preliminary plan overlapped a longer solve.','']
     refused = []
     for p,r in zip(plans,runs):
         a = p.get('details',[])
@@ -118,6 +137,7 @@ def write(collect,check):
               'The residual and number of distinct alerts are from the returned fine '
               'result, including refinement alerts. The [raw records](prime_audit.jsonl) '
               'retain coarse diagnostics and every alert.','',*refused,
+              *(['','[Paged plan](prime_pageplan.jsonl) and [paged run](prime_page.jsonl).'] if paged else []),'',
         '## Coverage against the reference computation','',
         'A bad look differs by more than 3 dB from the published computation. '
         'Define the scoring floor from that computation, 40 dB below its peak. '
@@ -165,10 +185,13 @@ def write(collect,check):
     lines += ['','### Aggregate without counting both CAD meshes together','',
               '| Input | Grid | Range | Samples | Within 1 dB | Flags | Bad | Found | Missed | Worst quiet dB |',
               '|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|']
+    unique = {}
+    for row in solved:
+        unique.setdefault((row['name'],row['mesh'],row['ghz']),row)
     for mesh in ('AA','AB'):
         for name in ('coarse','fine'):
             for prefix,desc in (('','Through'),('weak_','Weak')):
-                group = [r['check'][prefix+name] for r in solved if r['mesh']==mesh]
+                group = [r['check'][prefix+name] for r in unique.values() if r['mesh']==mesh]
                 def total(k):
                     return sum(x[k] for x in group)
                 n = total('count')
@@ -194,8 +217,12 @@ def write(collect,check):
               '~~~bash','export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4']
     for path,which in [(PLANS,' --plan'),(RUNS,'')]:
         lines += ['(']+[f"  python -m checks.prime_audit {r['name']} {r['band']} --mesh {r['mesh']}{which} || exit"
-                        for r in runs]+[') >'+str(path)]
-    lines += ['python -m checks.prime_audit_report --collect --check','~~~','']
+                        for r in runs if not r['options'].get('pack_scratch')]+[') >'+str(path)]
+    if paged:
+        command = 'python -m checks.prime_audit IVB 3 --mesh AA --paged'
+        lines += [command+' --plan >'+str(PAGE_PLAN),command+' >'+str(PAGE_RUN)]
+    extra = ' --paged' if paged else ''
+    lines += ['python -m checks.prime_audit_report --collect --check'+extra,'~~~','']
     (ROOT/'PRIME_AUDIT.md').write_text('\n'.join(lines),encoding='utf8')
 
 
@@ -203,4 +230,5 @@ if __name__=='__main__':
     p = ArgumentParser()
     p.add_argument('--collect',action='store_true')
     p.add_argument('--check',action='store_true')
+    p.add_argument('--paged',action='store_true',default=PAGE_RUN.exists())
     write(**vars(p.parse_args()))

@@ -51,9 +51,14 @@ def audit(fine,coarse,ref):
                 peak_change_m=float(abs(s.delta).max()))
 
 
-def run(name,band,mesh,plan):
+PAGING = dict(algorithm="symmetric",scratch_dir="scratch",scratch_gb=26.5,pack_scratch=True)
+
+
+def run(name,band,mesh,plan,paged=False):
     ((ghz,(az,ref)),) = tables(name,band).items()
-    options = dict(verify=True)
+    if paged and name!='IVB':
+        raise ValueError("The reciprocal trial is for the resin body")
+    options = dict(verify=True,**(PAGING if paged else {}))
     args = dict(name=name,mesh=mesh,band=band,ghz=ghz,revision=REV,options=options)
     tic = perf_counter()
     t = surface(name,mesh)
@@ -66,7 +71,8 @@ def run(name,band,mesh,plan):
     if plan:
         return report('plan',tic,**args,details=out)
     elapsed = perf_counter()-tic
-    save = Path('scratch')/f'prime-check-{name}-{mesh}-{band}.grim'
+    suffix = '-paged' if paged else ''
+    save = Path('scratch')/f'prime-check-{name}-{mesh}-{band}{suffix}.grim'
     out.save(save)
     grid = read_grid(save,refined=True)
     fine,coarse = [x[:,0,0] for x in out.comparison()]
@@ -88,4 +94,5 @@ if __name__=='__main__':
     p.add_argument('band',type=int,choices=range(4))
     p.add_argument('--mesh',choices=['AA','AB'],default='AA')
     p.add_argument('--plan',action='store_true')
+    p.add_argument('--paged',action='store_true')
     run(**vars(p.parse_args()))
