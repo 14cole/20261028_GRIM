@@ -3919,3 +3919,14 @@ Rescoring with and without `--collect` reproduced the original
 numbers in [LOADED](results/LOADED.md). The catalog passed. Run
 the second impedance plan and its comparison after the queued
 bare-metal checks. Next prepare the full strip comparison.
+
+## Standalone module inventory
+
+[Windows run 53082388278](https://github.com/14cole/20261028_GRIM/actions/runs/53082388278)
+passed the long tests and failed one quick check. The explicit
+packaging list was missing `coordinates.py`. Include it. Keep the
+allowlist so unrelated local files cannot enter a release.
+`python -m unittest checks.test_standalone -q` now passes on Linux,
+including rebuilding the archive after extraction. This brief
+low-priority check shared the host with the revised 3 GHz timing.
+Check Windows again after this push.
