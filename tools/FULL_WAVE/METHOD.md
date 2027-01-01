@@ -1427,6 +1427,16 @@ The [sweep study](results/DEFECT.md) found speedups in memory at 3
 and 4 GHz. With packed disk storage, repeated operator reads could
 cost more than the saved factorization work.
 
+If the shortened inverse needs a contiguous leading part of a block,
+read only that prefix. The last partial group of a packed prefix
+keeps its original scale. Keep the current write order and measure
+the required width at factor time. In [14 replays](results/PREFIX.md)
+this reduced the 24-bit, 0.03 factor reads from 577.264 to 536.152 MB
+without changing any error measurement. The median work time ratio
+of 1.007 is too small to establish a speedup. Changing the write order
+and precomputing the width reduced those reads to 230.361 MB but
+increased measured time. The residual still read 1,222.286 MB.
+
 The sparse row permutations use signed lifts. Dense complex products
 inside the hierarchy use SciPy's BLAS, with strides checked before
 calling its Cython entry points. This avoids switching between the two

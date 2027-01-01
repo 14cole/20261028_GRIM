@@ -3830,3 +3830,19 @@ The desktop report now accepts plans exceeding available memory
 only when the preflight also warns. A real run must still fit.
 Tested both limits in a temporary report and reran the catalog.
 Next use the reversed-order transfer trials to choose a layout.
+
+## Measure file traffic and wall time together
+
+[Prefix trials](results/PREFIX.md) ran in both orders with an
+independent reload of the sector. Kept the contiguous reads, with
+no claim of a measurable speedup. Skipped the proposed write order
+and precomputed width combination. It saved over half the traffic
+during factorization at inverse tolerance 0.03 but gave a wall time
+ratio of 0.915, with ratios below one also at 0.002 and without
+packing. Retain both controls. `python -m checks.prefix_report`
+recomputed the per-column scores. The catalog checks pass.
+
+[Windows b537dd9](https://github.com/14cole/20261028_GRIM/actions/runs/53080601221)
+passed. Next measure the panel ordering trials and investigate
+a fixed-geometry current enrichment as a separate check on the
+effect of the element space.
