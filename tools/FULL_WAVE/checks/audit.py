@@ -165,6 +165,11 @@ def audit():
         for run in records(stem):
             if run['case'] == 'production':
                 metal(run['tag'], run, current[run['tag'] + f"-{run['ghz']:g}"])
+    if (RESULTS / 'delivery_runs.jsonl').exists():
+        latest = csv_fields('delivery_fields')
+        for run in records('delivery_runs'):
+            require(run['case'] == 'production', 'Incomplete delivery timing')
+            metal(run['tag'], run, latest[run['tag'] + f"-{run['ghz']:g}"])
     for version in ('revised', 'sharp'):
         if not (RESULTS / (version + '.jsonl')).exists():
             require(version == 'sharp', 'Missing second comparison')
@@ -267,6 +272,9 @@ def render(rows):
         'are chosen after measuring the fields, so this is a retrospective comparison.', '',
         '| Model | GHz | Run | s | MiB | ≤1 dB | >3 | Max dB | Weak >3 | Max weak dB | ΔF |',
         '|:---|---:|:---|---:|---:|---:|---:|---:|---:|---:|---:|']
+    if any(row['method'] == 'delivery' for row in rows.values()):
+        lines.insert(-3, 'See [the retimed public settings](DELIVERY.md) for the final comparison.')
+        lines.insert(-3, '')
     if any(row['method'] == 'sharp' for row in rows.values()):
         lines.insert(-3, 'See [the third pin](SHARP.md) for Sharp.')
         lines.insert(-3, '')

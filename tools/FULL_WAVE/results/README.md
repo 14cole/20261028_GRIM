@@ -101,6 +101,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Locating active triangle halves before integration](SELECTION.md) — Restricting current maps and finding active triangles before integration.
 * [Assigning integration work to CPU cores](WORKERS.md) — Splitting physical triangle work across rows, columns or disjoint panels.
 * [Writing all symmetry sectors from one physical panel](ORBITS.md) — Shared worker dispatch and direct writes to all symmetry sectors.
+* [Reusing a test on the other current](TWINS.md) — Reusing nonlocal electric current tests with signed magnetic source maps.
 * [Projecting physical rows into symmetry sectors](PROJECTIONS.md) — Symmetry projection, sparse maps and gathers.
 * [Hierarchical BLAS measurements](SHARED.md) — Dispatch through the SciPy BLAS worker pool.
 * [Worker pools in the rotational solve](POOL.md) — Cyclic residual and interior products plus mesh floor sensitivity.
@@ -109,6 +110,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 ## Compression, joins and storage
 
 * [Dividing the physical rectangle](PANELS.md) — Worker assignments and compressing exact and interpolated columns together.
+* [Can parity sectors share a compression?](PARITY.md) — Reusing paired sectors and transforming the repeated two-current block.
 * [Partly separated source intervals](SPLIT.md) — Separate the far part of an interval before integration.
 * [Compression after symmetry projection](FOLD.md) — Share a spatial basis across sectors.
 * [Projected strips in a complete sweep](COMPACT.md) — Recompress a projected basis after symmetry reduction.

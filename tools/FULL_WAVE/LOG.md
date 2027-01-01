@@ -5240,3 +5240,17 @@ A separate build with direct orbit projection, paired rows and sparse
 row windows passed 49 local tests. The timed comparison still uses
 the unmodified production code. Windows runs 53111431587 and
 53111864276 passed the volume changes.
+
+## Lock the comparison for retiming the delivered profiles
+
+Repeat the public default, lean and coarse PEC runs at 1.5, 3 and
+4 GHz on the same host after optimization. Use `python -m checks.current`
+with distinct labels delivery, deliveryRim and deliveryCoarse, and
+the matching explicit options from CURRENT. Keep the original
+controls. Match each external default only if all six criteria pass
+on both controls. Rehearsed `python -m checks.delivery_report --collect`
+in temporary storage with earlier fields. Checked 12,960 signed
+sample comparisons, no new simulation results. Follow with
+`python -m checks.audit --write` after the real measurements. The
+current `checks.audit` verified 161 comparisons and `checks.catalog
+--check` passed including the new parity and current reuse reports.

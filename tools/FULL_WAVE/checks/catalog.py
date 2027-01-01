@@ -11,6 +11,7 @@ DATA = ROOT/'results'
 INDEX = DATA/'README.md'
 GROUPS = [
     ('External controls and the comparison solver', {
+        'DELIVERY':'Final public solver and all three external defaults at matched accuracy',
         'ACCEPTANCE':'Rescore the main comparisons offline from retained complex amplitudes',
         'FAMILY':'Sphere series, round-body controls and the external dense solver',
         'BEMPP':'Independent 3-D quadrature on folded sheets and nonmagnetic or magnetic bricks',
