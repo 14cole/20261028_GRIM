@@ -48,6 +48,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Variable anisotropic media with known exterior fields](TENSORS.md) — Interior coordinate transformations with known external scattering.
 * [Nearly transparent bodies](CONTRAST.md) — Nearly transparent bodies against sphere fields and the weak cuboid limit.
 * [Directional and graded surface laws](DIRECTIONAL.md) — Surface tensors, local axes and circular or faceted geometry.
+* [Public prism option on physical spherical layers](PRISM_API.md) — Public prism and ordinary surface options against exact layered spheres.
 * [Phase and magnitude in a physical backed layer](PLANE.md) — Periodic prism pairs, oblique transfer, depth and angular resolution.
 * [Tetrahedral fields with an exterior boundary integral](FEM.md) — Tetrahedral edge elements with surface radiation and a Cartesian volume comparison.
 * [Rotations on noncircular bodies](LOBES.md) — Repeated noncircular sectors, axis welding and sharing reflected harmonics.

@@ -13,6 +13,33 @@ from .long_material import MaterialSweeps  # included in this suite
 
 class Long(unittest.TestCase):
     @unittest.skipUnless((ROOT/'GRIM_Backend').is_dir(), 'Needs the GRIM checkout')
+    def test_prism_command(self):
+        """Load a verified physical coating, including complex change data, with GRIM."""
+        import json
+        import os
+        import subprocess
+        import sys
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        sys.path[:0] = [str(ROOT),str(ROOT/'tools/GHOST')]
+        from GRIM_Backend.datasets.grid import RcsGrid
+        env = dict(os.environ,OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1')
+        args = [sys.executable,'-m','fullwave','examples/prism.json']
+        folder = ROOT/'tools'/'FULL_WAVE'
+        plans = json.loads(subprocess.check_output(args+['--plan'],env=env,cwd=folder,text=True))
+        self.assertEqual([r['prisms']['intervals'] for r in plans],[1,2])
+        with TemporaryDirectory() as tmp:
+            path = str(Path(tmp)/'layers.grim')
+            subprocess.run(args+['-o',path],env=env,cwd=folder,check=True)
+            grid = RcsGrid.load(path)
+            self.assertEqual(grid._storage_domain,'raw_field')
+            self.assertEqual(grid._complex.shape,(31,2,1,4))
+            np.testing.assert_array_equal(grid.polarizations,['VV','HH','VH','HV'])
+            with np.load(path,allow_pickle=False) as data:
+                np.testing.assert_array_equal(grid._complex,data['rcs_complex'])
+                np.testing.assert_allclose(grid.rcs_power,4*np.pi*abs(grid._complex)**2)
+
+    @unittest.skipUnless((ROOT/'GRIM_Backend').is_dir(), 'Needs the GRIM checkout')
     def test_mesh_order(self):
         """Check geometric ties in the production mesh against the Linux archive."""
         import json

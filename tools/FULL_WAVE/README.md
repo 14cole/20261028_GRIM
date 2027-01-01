@@ -330,6 +330,39 @@ large extensions along a sharp edge. Increase it only if the physical
 edge really extends to the intersection of the offset planes. For
 example, a setting of 12 allows a 2 mm layer to extend up to 24 mm.
 
+For a second calculation on a uniformly coated metal part, try
+[prism.json](examples/prism.json). Set `"prism_intervals": 1` or a
+larger positive integer. This uses Maxwell edge elements in each
+layer with two radiating currents at the outer boundary. The
+default method uses coupled surface equations at every interface.
+
+~~~text
+python -m fullwave examples/prism.json --plan
+python -m fullwave examples/prism.json -o prism.grim
+~~~
+
+The experimental prism path requires one closed PEC support with
+the same automatic stack everywhere. It uses matched triangles
+on both sides of every layer. Repeated adjacent identical media
+are combined. `verify` and `strict` refine the tangential mesh and
+double the interval count per remaining layer. The `prisms` record
+gives counts of cells and private field unknowns, volume checks,
+minimum Jacobian determinant, setup storage estimate and a
+`depth_check`. The latter compares the complex plane reflection
+of the stack with its linear approximation through the thickness.
+A maximum absolute discrepancy over 0.01 generates an alert.
+Increase `prism_intervals` for a phase or resonance problem.
+This screen omits curvature, the lateral mesh, diffraction and
+higher exterior modes. See the [oblique tests](results/PLANE.md).
+For a stronger check, compare with a separate surface transmission
+run on a finer mesh.
+
+Leave `prism_intervals` out for explicit interfaces, open or
+partially covered supports, bevels, cyclic modes or variable bulk
+materials. A twisted prism or a failed volume check stops the run.
+For complex mitered parts, inspect the modeled offset before relying
+on either method.
+
 For a uniformly coated part with a flat cap along each sharp convex
 ridge, try `"bevel_ratio": 3` in `options`. Supply a value from 2 to
 32. This selects the **shape** of the coating. An edge is capped
@@ -497,6 +530,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `near_tolerance` | Optional control of ordered near-panel integration, e.g. `0.0001`. Expect substantial extra cost. Look at `near_integrals`. |
 | `share` | Closed metal magnetic share. Zero enables an electric-only trial with a resonance warning. |
 | `algorithm` | `auto`, `dense`, `hierarchical`, `axial`, `symmetric`, `cyclic` or `dihedral`. Complete regular rings can use Fourier sectors. Long PEC bodies can use [automatic axial compression](results/CROSSOVER.md). Other in-memory surfaces normally start with dense LU when it fits. |
+| `prism_intervals` | Optional positive number of linear edge-element intervals per physical layer on a uniformly coated metal surface. See [the example](examples/prism.json). |
 | `smooth_rings` | False by default. Interpret complete regular rings as sampled circles. Requires in-memory cyclic symmetry and the same law around every strip. |
 | `memory_gb`, `scratch_dir` | RAM budget in decimal GB. Set a directory on a local drive for temporary factors. Use `algorithm: hierarchical` with scratch for compressed pieces. Always check the plan first. |
 | `precision` | `auto`, `double`, or `mixed`. Dense mixed LU checks and corrects solutions using the original double matrix. Compressed single factors have a separate projected residual test. |

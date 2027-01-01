@@ -207,6 +207,9 @@ def row_plan(blocks):
 
 def support_points(operator):
     """Center of the supporting triangle halves for each current coefficient."""
+    if hasattr(operator,'locations'):
+        # Nonradiating volume edges in a prism layer have no surface halves.
+        return operator.locations
     xyz = np.zeros((operator.size, 3))
     mass = np.zeros(operator.size)
     for op in getattr(operator, 'ops', [operator]):

@@ -83,6 +83,7 @@ class Options:
     correction_cache_gb: float | None = None
     tip_refine: bool = False
     geometry_tolerance: float | None = None
+    prism_intervals: int | None = None
 
     def settings(self):
         # Strings such as "false" are truthy in Python. Catch type mistakes
@@ -115,6 +116,13 @@ class Options:
                 raise ValueError(f"{name} must be a finite real number")
         if self.scratch_dir is not None and not isinstance(self.scratch_dir,(str,os.PathLike)):
             raise ValueError("scratch_dir must be a path")
+        if self.prism_intervals is not None:
+            if type(self.prism_intervals) is not int or self.prism_intervals<1:
+                raise ValueError("prism_intervals must be a positive integer per coating material")
+            if (self.bevel_ratio is not None or self.volume_cells is not None or self.air_reference
+                    or self.algorithm in ('cyclic','dihedral') or self.smooth_rings or self.mirror_rings):
+                raise ValueError("prism_intervals needs a uniform metal-backed stack without bevels, "
+                                 "volume cells, air subtraction or cyclic settings")
         if self.algorithm not in ('auto','dense','hierarchical','axial','symmetric','cyclic','dihedral'):
             raise ValueError("Algorithm must be auto, dense, hierarchical, axial, symmetric, cyclic or dihedral")
         if self.algorithm in ('cyclic','dihedral') and (
@@ -277,6 +285,7 @@ def _symmetries(mesh,kind,options,cancel):
         return Symmetry(np.zeros(3)),wedge
     profile = None
     if (options.symmetry and not options.tip_refine and options.geometry_tolerance is None and
+            options.prism_intervals is None and
             options.algorithm in ('auto','cyclic') and
             options.scratch_dir is None and options.precision!='mixed'):
         from .cyclic import detect_profile
@@ -307,6 +316,9 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
                                              bevel_ratio=options.bevel_ratio)
     elif options.bevel_ratio is not None:
         raise ValueError("bevel_ratio requires layers on a PEC support")
+    if options.prism_intervals is not None and coating is None:
+        raise ValueError("prism_intervals needs the same automatic layers on the entire PEC surface. "
+                         "Omit it for partial coverage, explicit interfaces or bare surfaces")
     if materials or any(spec.get('plus', 'air')!='air' or spec.get('minus','pec')!='pec'
                         for spec in specs if 'sheet' not in spec):
         # A bare sheet specification has the same meaning with or
@@ -453,6 +465,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     region = scene.kind=='region'
     free = np.array(['sheet' in spec for spec in scene.boundaries])
     attached = scene.kind=='sheet' and np.any(~free[scene.mesh.block])
+    if options.prism_intervals is not None and (not region or scene.coating is None or
+                                                free.any() or laws is not None):
+        raise ValueError("prism_intervals requires a nonempty physical coating on a PEC support")
     if options.chief_points and scene.kind not in ('pec','opaque') and not attached:
         raise ValueError("CHIEF currently requires a closed PEC or opaque impedance skin")
     ratio = (max(wave_factor((values*sheet_scale(scene))[free],True),wave_factor(values[~free],False))
@@ -587,7 +602,18 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     dev = geometry['mesh_to_input']['center_m']
     if attached:
         orient_skin(m,free)
+    prism = None
     def system(sym):
+        nonlocal prism
+        if options.prism_intervals is not None:
+            from .prisms import load_system
+            allowance = _memory_budget(options)
+            if memory_limit is not None:
+                allowance = min(allowance,memory_limit)
+            result,prism = load_system(m,sym,k,scene.coating,regions.sides(scene.boundaries),
+                                       scene.materials,options.prism_intervals,options.quality=='fine',
+                                       allowance-sweep,cancel,progress)
+            return result
         if region:
             return regions.transmission_system(m, sym, k, regions.sides(scene.boundaries),
                                                scene.materials, options.quality=='fine', cancel, screen, laws)
@@ -650,6 +676,14 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         rows = len(row_plan(parts)[0])
         mem = _dense_memory(n,rows,sizes,looks,options.threads)
     alerts = []
+    if prism is not None:
+        m.notes.append("Experimental prism layer. Check the surface and thickness separately "
+                       "against the transmission solver")
+        estimate = prism['depth_check']
+        if estimate['maximum']>estimate['threshold']:
+            alerts.append(f"The flat layer reflection changed by {estimate['maximum']:.3g} in complex "
+                          f"amplitude at {estimate['angle_deg']:g} degrees {estimate['polarization']}. "
+                          "Increase prism_intervals or use surface transmission")
     if laws is not None:
         if varying:
             m.notes.append("Spatial surface law in original axes. Coordinate alignment disabled")
@@ -788,7 +822,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if not cyclic:
         from .forecast import surface_seconds,pec_scale
         seconds = surface_seconds(n,rows,sizes,looks,options.threads,options.quality=='fine',
-                                  algorithm,options.precision,len(scene.materials) if region else 1)
+                                  algorithm,options.precision,len(scene.materials) if region and not prism else 1)
         if (not disk and scene.kind=='pec' and options.share and options.quality=='standard' and
                 options.precision=='auto' and options.rank_tolerance==1.e-5 and mono):
             spans = sorted(np.ptp(m.points,axis=0))
@@ -844,6 +878,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             extra = 3*options.chief_points
             mem_probes += 16*extra*(8*max(sizes)+4*looks+3*extra+3*count)
             seconds += 2.*extra*3.e-10*sum(len(q.lifts)*len(q.rows)**2 for q in parts)
+    if prism is not None:
+        mem_probes += operator.locations.nbytes
     load = getattr(operator,'load',None)
     if load is not None:
         mem_probes += load.indptr.nbytes+load.indices.nbytes+load.data.nbytes
@@ -883,6 +919,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 max_centroid_error_m=dev,
                 geometry_change=geometry,
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
+    if prism is not None:
+        info['prisms'] = prism
+        info['estimated_bytes'] = max(info['estimated_bytes'],prism['setup_bytes']+sweep)
     if h>survey_h*(1.+1.e-12):
         info['survey_target_m'] = survey_h
         alerts.append(COARSE_TARGET)
@@ -1269,6 +1308,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         from .materials import prepare_tables
         blocks,materials = prepare_tables(freq,blocks,materials,root,cancel)
     if volume:
+        if opts.prism_intervals is not None:
+            raise ValueError("prism_intervals requires homogeneous, isotropic layers on PEC")
         if opts.algorithm=='dihedral':
             raise ValueError("Dihedral reduction requires the triangle surface solver")
         if opts.tip_refine or opts.geometry_tolerance is not None:
@@ -1361,7 +1402,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         if opts.verify or opts.strict:
             spacing, grade, minimum = opts.settings()
             runs.append(replace(opts, spacing=max(.01, spacing*.77), minimum=min(300000, int(minimum*1.6)),
-                                grading=max(.15, grade*.9), quality='fine'))
+                                grading=max(.15, grade*.9), quality='fine',
+                                prism_intervals=2*opts.prism_intervals if opts.prism_intervals else None))
         fields = []
         records = []
         pending = []

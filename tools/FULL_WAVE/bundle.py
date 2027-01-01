@@ -13,13 +13,13 @@ ONLINE = 'https://github.com/14cole/20261028_GRIM/blob/codex/full-wave-solver/to
 MODULES = """
 __init__ __main__ agreement alignment angular assembly axial band_laws bevel blocked boundary
 checkpoint classic coordinates correction cuts cyclic dihedral direct disk displacement exodus files forecast frequency grid_data h5mesh hierarchy
-hybrid interior interpolation lowrank materials miter native power projection proximity
+hybrid interior interpolation lowrank materials miter native power prisms projection proximity
 reciprocal refinement regions remesh review screens sheet_cells shield solver
 spatial symmetry topology trace_law transparent volume
 """.split()
 EXAMPLES = """
 band.json box.facet box.json coated.json fabric.json graded.json plate.facet
-resistance.csv sheet.json
+prism.json resistance.csv sheet.json
 """.split()
 KERNEL = 'fields.c packed.c spatial.c batch.h near.h vector.h widths.h'.split()
 DOCS = ('README.md','SUPPORT.md','METHOD.md')

@@ -186,14 +186,20 @@ def compare(f,other,info,*,out=None,axes=None,progress=None):
                 check_phase_extra_count=int(extra.sum()),
                 check_phase_extra=examples(extra))
     if uncertain.any():
-        info['alerts'].append(f"{int(uncertain.sum())} samples differ by over 1 dB under refinement")
+        count = info['check_over_1db_count']
+        who = "1 sample differs" if count==1 else f"{count} samples differ"
+        info['alerts'].append(f"{who} by over 1 dB under refinement")
     if (visible & weak).any():
-        info['alerts'].append(f"{int((visible & weak).sum())} weak samples between 40 and 80 dB "
-                              "below peak differ by over 3 dB under refinement")
+        count = int((visible & weak).sum())
+        what,verb = ("sample","differs") if count==1 else ("samples","differ")
+        info['alerts'].append(f"{count} weak {what} between 40 and 80 dB "
+                              f"below peak {verb} by over 3 dB under refinement")
     if info['check_complex_peak']>.05:
         info['alerts'].append("Complex field changed by more than 5% of peak under refinement")
     if extra.any():
-        info['alerts'].append(f"{int(extra.sum())} additional samples passed the magnitude check "
+        count = info['check_phase_extra_count']
+        what = "sample" if count==1 else "samples"
+        info['alerts'].append(f"{count} additional {what} passed the magnitude check "
                               "but changed in phase enough to exceed the local complex tolerance")
     coarse = info.get('coarser')
     if ('mesh_comparison' not in info and coarse is not None and 'target_m' in info

@@ -58,6 +58,7 @@ GROUPS = [
         'DIRECTIONAL':'Surface tensors, local axes and circular or faceted geometry',
         'FRONTS':'Interior elimination on a tree of tetrahedral subdomains',
         'SPARSE_PRISMS':'Symmetric sparse prism loads on matched shells, including a finned body',
+        'PRISM_API':'Public prism and ordinary surface options against exact layered spheres',
         'PLANE':'Periodic prism pairs, oblique transfer, depth and angular resolution',
         'PRISMS':'Physical coating shells with a conforming prism interior and a radiating exterior',
         'FEM':'Tetrahedral edge elements with surface radiation and a Cartesian volume comparison',

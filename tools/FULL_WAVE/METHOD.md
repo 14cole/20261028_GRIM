@@ -1196,7 +1196,7 @@ tensors and uses pivoting only inside each eliminated set.
 
 ### Prisms for metal-backed layers
 
-[This experiment](checks/prisms.py) uses a common triangular
+[The prism formulation](fullwave/prisms.py) uses a common triangular
 connectivity from a PEC core to the air exterior. One prism maps
 a reference triangle times 0 ≤ w ≤ 1 by barycentric interpolation
 within each end triangle and linear interpolation between them.
@@ -1227,7 +1227,7 @@ self-intersection. Use only a known matched pair of embedded surfaces.
 See [element tests](checks/test_prisms.py) for a constant gradient,
 assembled curl nullspace, loss sign and an inverted map.
 
-A [second implementation](checks/prism_sparse.py) keeps the sparse
+The [public sparse path](fullwave/prisms.py) keeps the sparse
 interior terms in the same vector as the two boundary currents. In
 one slab the unknown count is two per surface edge plus one per
 surface vertex. The wave operator and incident fields see only J and
@@ -1242,11 +1242,33 @@ using any symmetry. [Tests](checks/test_prism_sparse.py) compare
 full and reduced products, and compare monostatic and bistatic
 fields against explicit elimination on a two-layer sphere.
 
-The test driver uses the paired coating remesh, so adjacent
-surfaces must share one triangulation. No beveled edges, changes
-of layer count or junctions are included. Tangential sampling
-with the exterior wavelength is an experiment for thin metal-backed
-layers. A short normal path does not eliminate guided waves.
+The public option `prism_intervals` uses the paired coating remesh,
+so adjacent surfaces share one triangulation. It keeps the shortest
+material wavelength for the surface target. It requires one closed
+metal body with the same complete layers everywhere. It excludes
+bevels, changes of layer count and junctions. Only the experiments
+include tangential sampling with the exterior wavelength. A short
+normal path does not eliminate guided waves.
+
+The [sphere comparison](results/PRISM_API.md) found a smaller worst
+magnitude error with surface transmission in all four cases, so
+it remains the default. Each survey sweep met the 1 dB co-polar
+target. The largest prism discrepancy was 0.7288 dB or 10.44%
+in complex amplitude on the dip case. This trial exposes the
+difference between the two metrics. It uses analytical fields
+for the smooth shape while the input consists of flat facets.
+See [the explicit Schur complement](checks/prisms.py) and the
+[complete API tests](checks/test_prism_api.py).
+
+For the public path prepare the sparse load in batches before
+planning dense or hierarchical factors. Budget for the local
+nine-by-nine terms, copies during sparse sums and verification
+of signed permutations. Check cancellation at every quadrature
+site in every batch. The flat-stack control below tests TE and
+TM from 0° to 85° in half-degree steps and reports an alert
+above 0.01 maximum absolute complex difference. It does not
+adjust the answer. Verification doubles intervals and refines
+the lateral mesh at the same time.
 
 #### Oblique transfer as an independent check of the prism interior
 

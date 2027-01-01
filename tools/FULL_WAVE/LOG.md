@@ -4870,3 +4870,26 @@ error. See results/PLANE.md for all timings, memory and errors.
 `python -m unittest checks.test_plane_prism` passed four tests.
 Next use the thickness calculation as a local screen for a
 sparse physical shell, keeping checks of the outer skin separate.
+
+## Make sparse prisms an explicit alternative for complete uniform stacks
+
+The standard surface formulation remains the default. Use
+`prism_intervals` for a closed PEC core with the same stack of scalar
+automatic layers everywhere. The solve checks geometry and sparse
+setup storage before allocating the load, reports a planar phase
+screen and doubles intervals during verification. Failure on
+unmatched, beveled or partial layers points to the surface method.
+Updated singular and plural forms of the refinement messages.
+
+`python -m unittest checks.test_prism_api checks.test_prism_sparse checks.test_plane_prism checks.test_prisms checks.test_collapsed checks.long.Long.test_prism_command`
+passed 21 tests. `python bundle.py` includes the module and example.
+The CLI output reloaded as raw complex amplitudes in RcsGrid.
+`python -m checks.prism_public_report` scored all channels for
+four exact controls. On the dip case, Linux AMD EPYC 9V74, one
+lower-priority worker during the fine coating job, surface
+transmission took 3.204 s and 83.2 MiB, worst 0.5922 dB. With
+one prism interval the times and errors were 0.988 s, 75.9 MiB
+and 0.7188 dB. Two intervals gave 1.844 s, 85.9 MiB and 0.7288 dB.
+See results/PRISM_API.md for phase-sensitive differences and cross
+leakage. Next assess non-spherical and large shells. The fine bevel
+has reached strip 48.

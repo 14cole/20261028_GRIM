@@ -11,7 +11,7 @@ import numpy as np
 
 from fullwave.materials import C0
 from .metrics import report
-from .prisms import element
+from fullwave.prisms import element,reflection
 
 WALL = 2.72-.08j,1.15-.02j
 STACKS = {
@@ -25,43 +25,6 @@ STACKS = {
     'matched':[(.036,2.7-1.4j,1.4-.5j),(.012,1.8-.08j,1.)],
     'cutoff':[(.043,.5-.001j,1.)],
 }
-
-
-def reflection(k,layers,degrees,depth=0):
-    """TE and TM tangential reflection, exact or with depth equal intervals.
-
-    Propagate (E_t, A E_t'/k) from the PEC, where A = 1/mu for TE
-    and A = eps/(eps mu - sin(theta)^2) for TM. Never divide by the
-    axial wavenumber, which may vanish at a critical angle.
-    """
-    angle = np.deg2rad(np.asarray(degrees,float).reshape(-1))
-    y = np.stack([np.cos(angle),1./np.cos(angle)],axis=1)
-    q2 = np.sin(angle)**2
-    field = np.zeros(y.shape,complex)
-    derivative = np.ones_like(field)
-    for d,eps,mu in layers:
-        kh = k*d/max(depth,1)
-        u = kh*np.stack([mu+0.*q2,mu-q2/eps],axis=1)
-        v = kh*np.stack([eps-q2/mu,eps+0.*q2],axis=1)
-        arg = u*v
-        if depth:
-            # Condensed transfer of a linear interval. Its denominator
-            # 1+arg/6 is common to E and D and cancels in reflection.
-            a,b,c = 1.-arg/3.,u,-v*(1.-arg/12.)
-        else:
-            z = np.sqrt(arg.astype(complex))
-            # Scale out exp(abs(Im z)) to avoid overflow in thick absorbers.
-            p = np.exp(1j*z-abs(z.imag))
-            m = np.exp(-1j*z-abs(z.imag))
-            s = np.ones_like(z)
-            np.divide(p-m,2j*z,where=abs(z)>1.e-9,out=s)
-            a,b,c = .5*(p+m),u*s,-v*s
-        for _ in range(max(1,depth)):
-            field,derivative = a*field+b*derivative,c*field+a*derivative
-            scale = np.maximum(abs(field),abs(derivative))
-            field /= scale
-            derivative /= scale
-    return (1j*y*field-derivative)/(1j*y*field+derivative)
 
 
 def symbols(k,h,theta,phi):
