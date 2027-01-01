@@ -3395,3 +3395,21 @@ restored the archived scores. The index check passed, as did
 including both byte comparisons. Next check the beveled assembly.
 Then extend the comparison with independent resolution choices
 for the external solver and a second, finer FULL_WAVE control.
+
+## Register the independent checks before the new measurements
+
+Prepare the shipped CLI sweep, the aircraft audit and the resource
+trials in `checks.band_example`, `checks.prime_audit` and
+`checks.large_cases`. Preserve the aircraft bands as holdouts. Use
+unchanged public verification settings. Compare the runtime flag
+on each co-polar sample against the published numerical error at
+that same angle, with laboratory data scored separately. Keep the
+complete complex results from both meshes. The CLI experiment runs
+the job entry point, checks every archived field in `RcsGrid.load`
+and separates interpolation from spatial sampling.
+
+`OPENBLAS_NUM_THREADS=1 python -m unittest checks.test_audit -v`
+passed both coverage checks. The report index passed. The latter
+checks and brief archive reads ran at low priority during the
+beveled layer tests. The first bevel run finished. Await the
+second run to compare the two edge profiles at both resolutions.
