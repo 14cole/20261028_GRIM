@@ -4313,3 +4313,15 @@ experimental. Catalog passed. Windows passed for the signed
 assembly, parity and geometry targeting commits. The DG runs
 are complete. Next audit those seams and compare a newer
 revision of the independent dense solver.
+
+## Nonmatching mesh seam study against GHOST
+
+Collected [DG.md](results/DG.md) and both CSVs using
+`python -m checks.dg_report --collect`. Exact seam subdivision
+and penalized central fluxes reached both thresholds on the metal
+and resistive disk. A central method at 486 unknowns passed on
+the sheet but had substantially larger cross-channel leakage than
+the 1,308-unknown conforming run. The jump penalty alone missed
+the 1 dB target throughout. Keep the geometrical overlay.
+The finer layered fin controls are running. Next check the
+comparison changes and the retained-field audit.

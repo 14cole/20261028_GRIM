@@ -561,6 +561,16 @@ used for production. The numerical flux study is for a planar
 interface between two sheet patches. It provides no stability
 guarantee at a general material junction.
 
+On the [disk](results/DG.md), central fluxes with a penalty of
+0.05 met the stated targets for the resistive case with 486
+unknowns. Exact connectivity first passed at 1,308. Both needed
+the same level of radial refinement on PEC, where the successful
+central penalty was 1 and the conforming solve used less memory.
+Simply suppressing transmission through the seam failed throughout.
+So did omitting the correction from the penalty method if the
+1 dB target is included. These results support further central
+flux work on sheets if meshes have to remain independent.
+
 ### Conductors in air
 
 On a closed PEC, M vanishes. Let Kᵣ test the curl field with f × n

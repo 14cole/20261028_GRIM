@@ -81,7 +81,9 @@ def write(collect):
     lines = ['# Two nonmatching halves of a circular sheet','',
         f"Linux x64 on {cpu}, four-core quota. GHOST uses one thread. "
         f"The 3-D process uses {next(r['threads'] for r in rows if r['case']=='disk')} native "
-        'and BLAS workers. Consider a 96 mm radius disk in the xy plane at 1.7 GHz. '
+        'and BLAS workers. Some runs shared the host with brief, low-priority '
+        'comparator meshing and report generation. Consider a 96 mm radius disk in '
+        'the xy plane at 1.7 GHz. '
         'The electric surface resistance is zero for PEC and the sheet impedance is '
         '85 + 15j ohms for sheet. Use 91 polar angles from the positive z axis, 0° '
         'to 90° inclusive. Compare each co-polar return at azimuths 0°, 31° and 90° '

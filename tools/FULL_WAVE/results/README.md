@@ -60,6 +60,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Interior constraints on the finned body](CHIEF.md) — Interior least squares with separate validation points.
 * [Energy budget for all incident polarizations](POWER.md) — Spherical integration, energy conservation and passivity.
 * [Multipole iteration on complete current systems](FMM.md) — Full matrix-vector products, iteration, storage and far-field errors.
+* [Two nonmatching halves of a circular sheet](DG.md) — Independent mesh halves, central flux, seam penalty and conforming overlay.
 * [Complementary low-rank transfer chains](BUTTERFLY.md) — Transfer costs, ranks and physical matrix tests.
 * [Interpolation on arbitrary surfaces](ANGLES.md) — Held-out illumination checks and comparison with direct fields.
 * [From a job file to GRIM](EXAMPLE.md) — Command line sweep through GRIM with same-mesh and finer controls.
