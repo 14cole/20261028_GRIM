@@ -7789,3 +7789,18 @@ at and above the floor. All GRIM archive loads, field digests, two
 independent threshold checks and the evidence index pass. Run 53196513217
 also passed the Windows native job. Still collecting the prescribed
 finer and paired grids. No solver changes.
+
+## Validate the frozen code while the large jobs run
+
+The Linux self-test, `python -m unittest discover -s checks -t . -p "test*.py" -v`
+and `python -m unittest checks.long -v` passed, 692 quick and 11 long
+tests. Used a single BLAS worker for the Linux regressions while a
+separate four-worker measurement ran. `python native/build.py` on
+Linux verified the same two native hashes as Windows. See [Windows
+native verification](https://github.com/14cole/20261028_GRIM/actions/runs/53197482537/job/164736731172)
+at `9753396` for both hashes, the 692 and 11 tests and 171 additional
+compatibility checks. `python -m checks.audit` verifies 205 earlier
+comparisons. The new checks run with `python -m checks.vehicle_report`.
+`git diff --exit-code e1b9fb5 -- fullwave native bundle.py` confirms
+the implementation is unchanged. Continue only the requested grids
+and handoff.
