@@ -37,7 +37,9 @@ Last updated 2027-01-01 01:23 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-278 | **PO Solver** · PO Solver: "Full wave" makes finer triangles along sharp edges and at pointed tips | [`9809ffae`](https://github.com/14cole/20261028_GRIM/commit/9809ffaeccaa3b6c3f21b8403b8a2e25cdcc5ae8) | In review | Checks on Linux and Windows |
 
 ## Skeptical review of `main`
 
