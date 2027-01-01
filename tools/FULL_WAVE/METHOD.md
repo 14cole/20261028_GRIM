@@ -3079,6 +3079,12 @@ field correction M per cell, also test n‖RMRᵀ − M‖_F ≤ 2e−13,
 where n is the number of active cells. This is the Frobenius norm
 of the change in the full rank-three term for one sector. A detail
 in the actual surface can break a symmetry of the cell tensors.
+Approximate tensor equality is not transitive. Before finding
+orbits require the accepted transformations to be closed under
+multiplication. If needed, grow a subgroup from the identity,
+accepting a generator only when every product it introduces also
+passed the cell tests. This covers the composition of the inverse
+frame of one image and the forward frame of another.
 See [the operator tests](checks/test_grid_symmetry.py).
 
 Use one actual requested frame per set of equivalent directions,

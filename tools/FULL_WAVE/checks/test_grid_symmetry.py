@@ -9,6 +9,21 @@ from .volume_orbits import job
 
 
 class GridSymmetry(unittest.TestCase):
+    def test_closure_near_tolerance(self):
+        # Two neighboring axis interchanges pass. Swapping the first
+        # and last axis fails, so it must not occur as a product either.
+        shape = (3,3,3)
+        a = np.argwhere(np.ones(shape))
+        chi = np.tile(np.diag([1.,1.+1.5e-13,1.+3.e-13]),(len(a),1,1,1))
+        ops,err = detect(shape,a,chi,None)
+        self.assertEqual(len(ops),16)
+        self.assertLessEqual(err,2.e-13)
+        for u in ops:
+            for v in ops:
+                w = u.T@v
+                self.assertTrue(np.any(np.all(w==ops,axis=(1,2))))
+                self.assertLessEqual(abs(w@chi@w.T-chi).max(),2.e-13)
+
     def test_constitutive(self):
         shape = (3,3,3)
         a = np.argwhere(np.ones(shape))

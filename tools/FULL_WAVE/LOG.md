@@ -7034,3 +7034,16 @@ frequency coincides with a training ray, keep only one copy in
 the history and solve that check cold. The 14 local prediction
 and geometry-reuse tests passed. Repeat the complete sweeps with
 the installed predictor. Preserve both coarse and fine counterexamples.
+
+## Close the accepted transformations under composition
+
+The angular predictor at bbf9f6a passed 638 quick, 11 long and
+149 compatibility checks on Windows in run 53172757823. During
+the nearest-direction study an intermediate rule gave 21 accepted
+transforms of a grid, a count incompatible with a subgroup of
+the 48 signed permutations. Two axis interchanges can each pass
+the local tolerance and fail it in combination. Require closure
+before finding equivalent rays. The new test checks every product
+near the tolerance boundary. All nine local symmetry tests passed.
+Next compare the complete boundary treatment against direct and
+series controls, with the angular predictor pinned separately.

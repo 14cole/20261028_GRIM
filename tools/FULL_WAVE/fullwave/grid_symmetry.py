@@ -6,6 +6,47 @@ import numpy as np
 from .topology import check
 
 
+def subgroup(group):
+    """Keep a subgroup of the individually accepted signed permutations.
+
+    Approximate equality is not transitive. Reusing a ray transformed by
+    R as one transformed by S actually needs the operation S.T @ R.
+    Enforce closure before selecting canonical directions. A finite set
+    of these invertible matrices closed under multiplication also
+    contains all its inverses.
+    """
+    if len(group) in (1,48):
+        return group
+    # A permutation of a vector with three different positive
+    # components, with arbitrary signs, uniquely identifies the action.
+    action = group.astype(np.int32)
+    images = action @ np.array([1,2,3])
+    lookup = {tuple(x):i for i,x in enumerate(images)}
+    table = np.array([[lookup.get(tuple(v),-1) for v in rays]
+                      for rays in (action @ images.T).transpose(0,2,1)])
+    if np.min(table)>=0:
+        return group
+    # Greedily extend the generated subgroup in detection order. The
+    # first member is always identity. A failed extension leaves all
+    # previously checked products intact.
+    selected = np.zeros(len(group),bool)
+    selected[0] = True
+    for i in range(1,len(group)):
+        if selected[i]:
+            continue
+        trial = selected.copy()
+        trial[i] = True
+        while True:
+            products = table[np.ix_(trial,trial)]
+            if np.min(products)<0:
+                break
+            if trial[products].all():
+                selected = trial
+                break
+            trial[products] = True
+    return group[selected]
+
+
 def detect(shape,index,chi,cancel,*,mean_update=None):
     """Compare the occupancy and *both* local constitutive tensors at every cell.
 
@@ -58,7 +99,7 @@ def detect(shape,index,chi,cancel,*,mean_update=None):
             else:
                 group.append(rot)
                 worst = max(worst,error)
-    return np.stack(group),worst
+    return subgroup(np.stack(group)),worst
 
 
 def representatives(group,r,pol,cancel):
