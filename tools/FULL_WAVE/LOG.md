@@ -5194,3 +5194,15 @@ A general callable can vary between probes. 17 tests passed
 with `python -m unittest checks.test_subcell checks.test_volume`.
 Next score the paired matrix kernels. Keep the public assembly
 unchanged until complete timings.
+
+## Compare four- and eight-lane scatter rewrites
+
+`python -m checks.pair_report results/pair_mini.jsonl results/pair_detail.jsonl`.
+Linux EPYC 9V74, shared four-core quota. On a loaded 10 GHz panel
+with four native workers and four lanes, original 1.1722 s at
+850.0 MiB, joint reciprocal and signed destination 0.7737 s at
+850.0 MiB. Maximum absolute difference 9.55e-18. Eight lanes
+gave 1.1327 s to 1.2406 s with 849.7 MiB peak and 2.47e-17
+maximum difference. No universal vector width or win. Measure
+joint on the complete metal geometry and signed alone on the
+impedance case before choosing a public path.

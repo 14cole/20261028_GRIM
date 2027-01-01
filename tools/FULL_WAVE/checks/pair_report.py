@@ -19,7 +19,7 @@ def write(files):
        'and two Newton steps for eight lanes, the Divide form for four. Joint uses '
        'both Newton and Signed. The tested ranges are finite. Neither roundoff nor '
        'cost outside them is established here.','',
-       'Use the 100 inch rocket, historical survey ordering, four-core quota on Linux x64. '
+       'Use the 100 inch rocket, historical survey ordering, four-core quota on Linux x64. The larger panels shared the host with low-priority development tests. '
        'Take a contiguous axial slab starting at the middle of the physical tests or '
        'evenly spaced rows from the whole body (sample). Use all source columns, or '
        'when a width is specified take that many starting at the middle. Loaded '
