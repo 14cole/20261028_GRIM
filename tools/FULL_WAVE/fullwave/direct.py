@@ -437,6 +437,8 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
             z.cfg.budget.enter('factorization',hierarchy.get('factor_allocate',hierarchy['allocate']))
             factor = z.factor(stats,cancel)
             z.cfg.budget.enter('substitution',hierarchy.get('solve_allocate',hierarchy['allocate']))
+            if hierarchy.get('correction_cache_bytes'):
+                factor.cache_bytes = hierarchy['correction_cache_bytes']
         if constraints is not None:
             constraints.begin(z,q,factor,stats,cancel,identity)
         if grouped:

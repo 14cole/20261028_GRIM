@@ -1456,6 +1456,24 @@ mesh were 0.0005344 and 0.0004414 dB and the weak maxima were
 0.005215 and 0.002029 dB. Grouping at full factor accuracy did
 little for total time. Both settings default to off.
 
+The optional `correction_cache_gb` keeps decoded blocks of the
+operator needed to check the solution. Claim space only after the
+projection group has been chosen. Leave room for the largest disk
+transfer and a correction on 128 columns. Read the diagonal triangles
+first, then packed strips and finally unpacked strips, with the
+smallest arrays first in each strip category. Release the disk extent
+only after a successful read. The allowance shrinks to fit available
+memory. The default is no cache.
+
+On the [same 4 GHz body](results/WARM.md), retaining 0.545 GB
+of decoded arrays for the all-directions deferred case brought reads
+down to 3.49 GB and solve time to 11.03 s. Peak RSS was 1,574.7 MiB
+and the whole run took 80.69 s with the same discrepancies. Combining
+the right factors of neighboring strips into larger arrays took 79.51 s
+at 1,573.6 MiB, with worst changes of 0.0004253 and 0.002123 dB.
+It also slowed two other complete sweeps. Keep individual arrays.
+These comparisons measure algebraic changes on a fixed mesh.
+
 At one internal node write A₁₂ = U₁ V₂ and A₂₁ = U₂ V₁. With child
 solvers form Yᵢ = Aᵢᵢ⁻¹ Uᵢ, F = V₂ Y₂ and G = V₁ Y₁. Factor I − F G.
 For a new right side the exact block correction for these represented

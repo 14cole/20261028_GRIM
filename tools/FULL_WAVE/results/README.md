@@ -101,6 +101,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Combining projected wave panels before substitution](SECTORS.md) — Projecting and solving multiple panels together with disk factors.
 * [What fits before merging the strips](FOOTPRINT.md) — Temporary storage with the same ranks before and after strip merging.
 * [Reading shortened inverse blocks](PREFIX.md) — Reading only the parts of the compressed blocks used by inverse factors.
+* [Disk transfers during defect correction](WARM.md) — Memory, scratch reads and substitution time with decoded residual blocks.
 * [A coarse inverse with current correction](DEFECT.md) — Coarse inverse on complete sweeps, full corrections and resource tradeoffs.
 * [Testing compressed child solves on complete sweeps](INVERSE.md) — Bounded low-rank child solves against direct sweeps and a full-row check.
 * [Strip boundaries and diagonal thresholds on complete problems](CUTS.md) — Diagonal thresholds and nonuniform partitions through all sectors.

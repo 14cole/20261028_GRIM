@@ -402,6 +402,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `memory_gb`, `scratch_dir` | RAM budget in decimal GB. Set a directory on a local drive for temporary factors. Use `algorithm: hierarchical` with scratch for compressed pieces. Always check the plan first. |
 | `precision` | `auto`, `double`, or `mixed`. Dense mixed LU checks and corrects solutions using the original double matrix. Compressed single factors have a separate projected residual test. |
 | `factor_tolerance` | Optional looser factor with iterative current correction against the retained hierarchical matrix. See [the sweeps](results/DEFECT.md). |
+| `correction_cache_gb` | Optional decimal GB of RAM for decoded operator blocks during current correction with disk storage. See [cache measurements](results/WARM.md). |
 | `projection_looks` | Maximum number of independent monostatic directions to group after projection. Optional with symmetric disk factors and no CHIEF constraints. |
 | `defer_merges` | Delay axial or symmetric disk compression of adjacent strips to factor time. Off by default. More scratch space may be needed. |
 | `rank_tolerance`, `leaf_size` | Local hierarchical approximation and subdivision controls. Tighter rank tolerances increase memory demand. The tolerance does not control RCS error. |
@@ -703,6 +704,17 @@ stops. Inspect `hierarchy.current_correction` for errors before and
 after correction. See [the dense controls](results/DEFECT.md).
 Keeping the original strips live costs memory. Additional operator
 products can slow a disk run. The time estimate uses ordinary factors.
+
+On a disk run with `factor_tolerance`, set `correction_cache_gb`
+to a positive RAM allowance in decimal GB to keep some or all of
+the original work arrays after the factor is complete. Omit it
+to reread them for each residual product. For instance,
+`"correction_cache_gb": 1` allows up to 1 GB within `memory_gb`,
+and may free some scratch space. Small batches with many right
+sides tend to benefit most. For a single large batch, restoring a
+cache can cost more than it saves. Check `operator_cache` under
+`hierarchy.current_correction` for the actual bytes retained per
+sector. See [the warm and cold solves](results/WARM.md).
 
 For long monostatic sweeps with `algorithm="symmetric"` and
 `scratch_dir`, try `"projection_looks": 181`. This groups projected

@@ -110,8 +110,11 @@ def sweep_lines(warm,cold,store):
     dense = load('disk-4',DENSE)
     lines = ['## Whole sweeps','',
         'Keep the mesh, sector sequence, magnetic currents, impedance and packed '
-        'scratch settings in [SECTORS](SECTORS.md). The comparison uses each '
-        'corresponding cold run there. Full wall time includes the 3-D radial '
+        'scratch settings in [SECTORS](SECTORS.md). Some warm sweeps shared '
+        'short lower-priority tests of meshing, file handling and small matrix '
+        'checks. Later plans in this series include the bidirectional geometry '
+        'check. The comparison uses each '
+        'corresponding cold run there. Full wall time includes the 3-D '
         'symmetry reduction, assembly, correction and field checks for 360 '
         'equatorial azimuths. Peak MiB is for the whole sweep. GB read includes '
         'assembly, factorization and waves. Cache GB is the largest decoded cache '

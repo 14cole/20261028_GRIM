@@ -79,6 +79,7 @@ class Options:
     factor_tolerance: float | None = None
     projection_looks: int | None = None
     defer_merges: bool = False
+    correction_cache_gb: float | None = None
 
     def settings(self):
         # Strings such as "false" are truthy in Python. Catch type mistakes
@@ -102,7 +103,8 @@ class Options:
             if type(value) is not int:
                 raise ValueError(f"{name} must be an integer")
         for name in ('memory_gb','miter_limit','share','rank_tolerance','scratch_gb',
-                     'spacing','grading','frequency_tolerance','near_tolerance','weld_m','bevel_ratio','factor_tolerance'):
+                     'spacing','grading','frequency_tolerance','near_tolerance','weld_m','bevel_ratio','factor_tolerance',
+                     'correction_cache_gb'):
             value = getattr(self,name)
             if value is None and name not in ('memory_gb','miter_limit','share','rank_tolerance'):
                 continue
@@ -121,6 +123,10 @@ class Options:
                                  "scratch_dir and chief_points=0")
         if self.defer_merges and (self.scratch_dir is None or self.algorithm not in ('symmetric','axial')):
             raise ValueError("defer_merges requires scratch_dir and the axial or symmetric algorithm")
+        if self.correction_cache_gb is not None and (not 0.<self.correction_cache_gb<=1024 or
+                self.scratch_dir is None or self.factor_tolerance is None):
+            raise ValueError("correction_cache_gb requires a positive size up to 1024 GB, "
+                             "scratch_dir and factor_tolerance")
         if self.factor_tolerance is not None:
             if (self.algorithm not in ('hierarchical','axial','symmetric') or self.precision=='double'
                     or self.rank_tolerance<5.e-6 or self.compress_joins
@@ -716,7 +722,6 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 if options.factor_tolerance is not None:
                     extra += max(64*len(q.rows)*min(128,2*length*len(q.lifts)) for q in parts)
                 hierarchy['projection_allowance'] = extra
-                hierarchy['estimate'] += extra
                 m.notes.append("Projected wave groups can shrink to fit RAM after each sector is factored")
             else:
                 m.notes.append("Projection limit fits a single physical wave batch. Using ordinary substitution")
@@ -820,6 +825,13 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                            hierarchy['forecast_disk']-disk)
             hierarchy['ram_retention_limit'] = max(0,int(retained))
             mem = hierarchy['estimate'] = min(budget,mem+hierarchy['ram_retention_limit'])
+        # Additional projection and caching space is optional. It shrinks
+        # before use and cannot force resident blocks into secondary storage.
+        if options.correction_cache_gb is not None:
+            hierarchy['correction_cache_bytes'] = int(1.e9*options.correction_cache_gb)
+        optional = hierarchy.get('projection_allowance',0)+hierarchy.get('correction_cache_bytes',0)
+        if optional and mem<=budget:
+            mem = hierarchy['estimate'] = min(budget,mem+optional)
     info = dict(ghz=float(ghz), target_m=h, algorithm=algorithm, hierarchy=hierarchy, dof=n, rows=rows,
                 budget_bytes=budget,
                 sectors=scene.profile.count if cyclic else sym.order, sizes=sizes,

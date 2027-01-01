@@ -179,6 +179,52 @@ def action(root,x,cfg,cancel):
     return y
 
 
+def retain(inverse,cap,cancel):
+    """Decode retained operator blocks once, after claiming wave group space.
+
+    Leave room for the transfer and largest work panel of the original
+    correction step. This avoids evicting factors just to fill a cache.
+    Releasing the file extents can free space for subsequent wave panels.
+    """
+    start = perf_counter()
+    guard = inverse.cfg.budget
+    work = inverse.transfer+128*inverse.n*64
+    room = int(min(cap,max(0,guard.room-work)))
+    info = dict(size=inverse.n,cap_bytes=cap,allowance=room,decoded_bytes=0,arrays=0)
+    candidates = []
+    for node in nodes(inverse.root):
+        check(cancel)
+        if isinstance(node.diag,Stored):
+            candidates.append((0,len(candidates),node,'diag'))
+        for piece in (*node.upper,*node.lower):
+            for key in ('q','v'):
+                block = getattr(piece,key)
+                if isinstance(block,Stored):
+                    candidates.append((1 if isinstance(block,Packed) else 2,block.nbytes,piece,key))
+    # First the diagonal triangles, then tightly packed arrays. Break
+    # ties in favor of smaller transfers to save more individual reads.
+    candidates.sort(key=lambda p:p[:2])
+    for _,_,obj,key in candidates:
+        check(cancel)
+        block = getattr(obj,key)
+        if block.nbytes>room:
+            continue
+        guard.add(block.nbytes)
+        try:
+            data = block.read()
+        except BaseException:
+            guard.add(-block.nbytes)
+            raise
+        setattr(obj,key,data)
+        block.release()
+        info['decoded_bytes'] += data.nbytes
+        info['arrays'] += 1
+        room -= data.nbytes
+    inverse.transfer = transfer(inverse.root)
+    info.update(seconds=perf_counter()-start,remaining_transfer=inverse.transfer)
+    return info
+
+
 class Inverse:
     """Act on the actual incident columns, including all polarization pairs."""
     def __init__(self,factor,root,cfg,stats,log):
@@ -187,6 +233,7 @@ class Inverse:
         self.pivot,self.largest_rank = factor.pivot,factor.largest_rank
         self.transfer = transfer(root)
         self.log = log
+        self.cache_bytes = 0
 
     def release_matrix(self):
         if self.root is None:
@@ -197,6 +244,10 @@ class Inverse:
     def solve(self,b,cancel=None):
         if self.root is None:
             raise ValueError("The residual operator has been released")
+        if self.cache_bytes:
+            record = retain(self,self.cache_bytes,cancel)
+            self.log.setdefault('operator_cache',[]).append(record)
+            self.cache_bytes = 0
         # Charge the simultaneous solution, defect, temporary matrix
         # products and any larger pair of physical scratch arrays. The
         # usual wave and factor workspaces remain reserved by the caller.

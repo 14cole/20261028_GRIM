@@ -61,3 +61,44 @@ class Reuse(unittest.TestCase):
                 guard.finish_factor(f)
                 self.assertEqual(guard.bytes,0)
                 self.assertEqual(h.cfg.spool.live,0)
+
+
+    def test_production_cache(self):
+        for sym,packed in ((True,True),(False,False)):
+            for cap in (0, 120000, 10000000):
+                with self.subTest(sym=sym,packed=packed,cap=cap),problem(sym,True,packed) as (h,A,rng):
+                    guard,stats = h.cfg.budget,Stats()
+                    h.cfg.factor_tolerance = .002
+                    f = h.factor(stats,None)
+                    f.cache_bytes = cap
+                    b = data(rng,(len(A),10))
+                    initial = guard.bytes
+                    guard.enter('substitution',guard.limit)
+                    x = h.solve(b,stats,None,f)
+                    read = h.cfg.spool.loaded
+                    again = h.solve(b,stats,None,f)
+                    np.testing.assert_array_equal(x,again)
+                    np.testing.assert_allclose(A@x[h.order],b[h.order],atol=2.e-5,rtol=1.e-4)
+                    if cap:
+                        info, = f.log['operator_cache']
+                        self.assertEqual(guard.bytes-initial,info['decoded_bytes'])
+                        self.assertLessEqual(info['decoded_bytes'],cap)
+                        self.assertGreater(info['decoded_bytes'],0)
+                    if cap>1000000:
+                        self.assertEqual(h.cfg.spool.loaded,read)
+                        self.assertEqual(f.transfer,0)
+                    else:
+                        self.assertGreater(h.cfg.spool.loaded,read)
+                    guard.finish_factor(f)
+                    self.assertEqual(h.cfg.spool.live,0)
+                    self.assertEqual(guard.bytes,0)
+
+    def test_public_options(self):
+        from fullwave import Options
+        base = dict(factor_tolerance=.03,correction_cache_gb=.5,scratch_dir='.',algorithm='symmetric')
+        Options(**base).settings()
+        for changes in (dict(correction_cache_gb=0),dict(correction_cache_gb=np.nan),
+                        dict(correction_cache_gb=True),dict(scratch_dir=None),
+                        dict(factor_tolerance=None)):
+            with self.subTest(opts=changes),self.assertRaisesRegex(ValueError,'correction_cache'):
+                Options(**{**base,**changes}).settings()

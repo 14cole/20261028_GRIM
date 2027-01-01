@@ -4096,3 +4096,22 @@ fourteen replays on a small loaded ball. The production 4 GHz
 PEC and impedance examples are queued for `checks.strip_report`.
 Windows checks from dcc8f43 are pending. Next finish measuring
 when an extra operator cache helps.
+
+## Reuse decoded blocks during defect correction
+
+Reproduce with `python -m checks.warm_report --collect` after
+the commands in [WARM](results/WARM.md). Twenty-two replays
+and eight new sweeps compare the same operator and tolerances.
+For the 4 GHz all-direction deferred case, reads fell from 6.13
+to 3.49 GB and solve time from 15.91 to 11.03 s at an additional
+503.6 MiB peak. The output maxima were unchanged. Stacking
+the strips helped one sweep by 1.18 s and hurt two. Keep the
+simpler optional `correction_cache_gb`. Account for its upper
+bound in plans and fit actual memory after factoring and reserving
+the current wave group. Small caps skip large arrays.
+
+Linux passed twelve tests with `python -m unittest checks.test_warm
+checks.test_sector_batch checks.test_correction -q`. Catalog
+validation passed. Windows dcc8f43 passed in run 53087636658.
+Next compare an external boundary integral discretization on
+aligned meshes and each remeshed run. Tip controls are running.

@@ -140,7 +140,8 @@ class Projected(TestCase):
             for sym,coarse in [(False,None),(True,.03)]:
                 with self.subTest(sym=sym,coarse=coarse):
                     opts = dict(cfg,projection_looks=192,defer_merges=True,
-                                symmetry=sym,factor_tolerance=coarse)
+                                symmetry=sym,factor_tolerance=coarse,
+                                correction_cache_gb=.07 if coarse else None)
                     if not sym:
                         ref = solve(**args,options=dict(cfg,symmetry=sym))
                     else:
@@ -152,6 +153,12 @@ class Projected(TestCase):
                     diag = actual.diagnostics[0]
                     h = diag['hierarchy']
                     self.assertNotIn('early_merge',h['axial'])
+                    if coarse:
+                        records = h['current_correction']['operator_cache']
+                        self.assertGreater(sum(v['decoded_bytes'] for v in records),0)
+                        self.assertLessEqual(max(v['decoded_bytes'] for v in records),70000000)
+                        actual.save(Path(folder)/'test.grim')
+                        (Path(folder)/'test.grim').unlink()
                     log = h['projection_groups']
                     self.assertEqual(len(log),len(diag['sizes']))
                     self.assertTrue(all(g['groups']<g['panels'] for g in log))
