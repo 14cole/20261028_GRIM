@@ -31,8 +31,10 @@ Sides of 1/12 wavelength at the highest frequency, 1/30 along the sharp edges, a
 
 ## How to compare
 
-`canards_GRIM_full_wave.grim` (follows) is GRIM's own result: **Full wave** as in `main` on 2027-01-01, from the larger
-mesh at 1, 1.5, 2 and 3 GHz, azimuth 0 to 360 in steps of 1 degree, elevations 0 and 20.
+`canards_GRIM_full_wave.grim` is GRIM's own result: **Full wave** as in `main` on 2027-01-01, from the larger mesh at 1,
+1.5, 2 and 3 GHz, azimuth 0 to 360 in steps of 1 degree, elevations 0 and 20. Against my finest triangles, looks above
+-40 dBsm within 3 dB (within 1 dB): 99.6 (97.8)% at 1.5 GHz and 99.6 (96.0)% at 3 GHz. The largest misses, 11.4 and
+11.0 dB, are single looks in narrow nulls, at -39.8 and -34.8 dBsm.
 
 In GRIM: load both files in **Plotting**, select SENTRi's and press **Dataset Operations**, then **SENTRi El→GRIM**. Select the
 new dataset and GRIM's, one polarization, one frequency, one elevation and all azimuths, and press **RF Compare**. Tried
