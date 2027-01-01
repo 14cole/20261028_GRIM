@@ -3265,3 +3265,20 @@ production volume solver are queued in `scratch/jobs6a.sh`. Include a
 volume-preserving radius perturbation separately from the inscribed
 triangles. Next collect the defect sweeps and check all archived
 fields against dense LU.
+
+## Inverse width versus total sweep cost
+
+The [defect comparison](results/DEFECT.md) archives every complex
+sweep and independently rechecks the full 4 GHz sector. On the
+four-core EPYC host with the 100 + 15j Ω wall, the 4 GHz in-memory
+sweep fell from 84.47 s and 2,302.9 MiB to 71.34 s and 2,315.6 MiB.
+Against same-mesh dense LU the largest difference in the latter run
+was 0.000432 dB through the floor and 0.002001 dB below it.
+With packed storage the loose inverse took longer. A low-priority
+single-thread test shared the host for part of that comparison.
+Keep the original default and check disk reads per group next.
+
+`python -m checks.defect_report` and `python -m checks.catalog --check`
+passed. The two bicone reference pairs and independent field comparisons
+started after the last stress test. Continue with the bevel comparison
+and the layered rocket sensitivity study.

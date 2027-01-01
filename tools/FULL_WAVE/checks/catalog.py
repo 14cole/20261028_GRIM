@@ -88,6 +88,7 @@ GROUPS = [
         'TREES':'Frozen physical sectors, full residuals and recompression timing',
         'RESPONSE':'Reduce distant inverse images while constructing a symmetric join',
         'STATIONARY':'Loose inverse, reaction correction and full-row iterative refinement',
+        'DEFECT':'Coarse inverse on complete sweeps, full corrections and resource tradeoffs',
         'INVERSE':'Bounded low-rank child solves against direct sweeps and a full-row check',
         'CUTS':'Diagonal thresholds and nonuniform partitions through all sectors',
         'EARLY':'Disk savings and extra work from merging before factorization',
