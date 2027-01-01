@@ -45,6 +45,30 @@ class Sensitivity(unittest.TestCase):
         with self.assertRaises(ValueError):
             nearby(abs(fine-coarse),[0.,359.,180.],[0.],-1.)
 
+    def test_publication_replay(self):
+        from .uncertainty_report import measure
+        from .blind_report import local
+        import csv
+        import io
+        # A separation seen in the fixed-source check only.
+        fine = np.zeros((2,4),complex)
+        fine[:,2] = [.002,1.]
+        old = fine.copy()
+        old[1,2] += .001
+        record = dict(ghz=1.3,tx=(24.,37.),details=dict(mesh_comparison=dict(edge_ratio=.65)))
+        err = np.zeros((2,4))
+        err[0,2] = -4.
+        mask = abs(fine)>=.01
+        job = ['case','name',fine,old,[0.,4.],[0.],10.,record,err,mask,local(fine,old)]
+        out = io.StringIO()
+        values,rows = measure([job],'angular',csv.writer(out))
+        self.assertEqual(len(rows),2)
+        self.assertEqual([r['weak']['missed'] for r in values['case']],[1,0])
+        self.assertIn('VH',out.getvalue())
+        record.pop('tx')
+        values,rows = measure([job],'angular',csv.writer(io.StringIO()))
+        self.assertEqual([r['weak']['missed'] for r in values['case']],[1,1])
+
     def test_mesh_ratio(self):
         fine = np.ones((2,2),complex)
         coarse = fine+.05j

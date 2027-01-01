@@ -5,7 +5,7 @@ from fullwave.refinement import compare_samples,MAIN,WEAK
 from .angular_max import nearby
 
 
-def rules(fine,coarse,az,el,kR,mesh):
+def rules(fine,coarse,az,el,kR,mesh,*,monostatic=True):
     """All candidates retain the existing pointwise magnitude and complex tests."""
     s = compare_samples(fine,coarse)
     change = abs(s.delta)
@@ -14,7 +14,7 @@ def rules(fine,coarse,az,el,kR,mesh):
     base = active & (db | (s.relative>np.where(s.main,MAIN,WEAK)))
     yield 'point',base
     r = mesh['edge_ratio']
-    angular = nearby(change,az,el,kR)
+    angular = nearby(change,az,el,kR,monostatic)
     def forecast(p):
         # An unchanged or inverted scale is already a global alert.
         return r**p/(1.-r**p) if 0.<r<1.-1.e-12 else 0.

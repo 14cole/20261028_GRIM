@@ -4748,3 +4748,15 @@ comparison with the homogeneous sphere series and a direct
 rotation check of the polarization transform. Next complete
 the two-control baseline study and register the evaluation
 of local flags on the earlier aircraft cases.
+
+## Separate warning evaluation from selection
+
+Registered `checks.uncertainty_report` to rescore the previously
+studied aircraft, checked rocket and final held-out shapes.
+The named rule must match the selection made using only the
+round-body calibration. Evaluate only that rule and the original
+pointwise test. No holdout data has been scored here yet.
+`python -m unittest checks.test_uncertainty` passed four tests
+including the differing angular neighborhoods for a fixed source
+and monostatic illumination. Next report the two controls for
+the dense size study when the 4 GHz job completes.
