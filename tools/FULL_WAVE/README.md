@@ -374,6 +374,14 @@ large extensions along a sharp edge. Increase it only if the physical
 edge really extends to the intersection of the offset planes. For
 example, a setting of 12 allows a 2 mm layer to extend up to 24 mm.
 
+For drawn and generated material interfaces check `acute_wedges` in
+the plan. If the smaller opening at an edge is below 60 degrees,
+the solver warns even when the offset passes the miter test. The
+diagnostic counts one edge per affected material and includes the
+total length and smallest angle. A local tip can dominate a weak
+return. Check the termination against the part and rerun on a
+different mesh. This applies to solid materials as well as coatings.
+
 For a second calculation on a uniformly coated metal part, try
 [prism.json](examples/prism.json). Set `"prism_intervals": 1` or a
 larger positive integer. This uses Maxwell edge elements in each

@@ -96,6 +96,56 @@ def incidence_sign(pair, name):
     return int(pair[1]==name)-int(pair[0]==name)
 
 
+def acute_wedges(mesh,pairs,cancel=None):
+    """Find material corners with a small opening on either side of the skin.
+
+    Each material has exactly two bordering surface halves per edge,
+    even at junctions shared by more than two regions. Equal-side
+    sheets do not define a volume. Count each incident material once.
+    """
+    check(cancel)
+    names = {name for a,b in pairs if a!=b for name in (a,b) if name not in ('air','pec')}
+    if not names:
+        return None
+    ids = {key:i for i,key in enumerate(sorted(names))}
+    index = np.array([[ids.get(a,-1),ids.get(b,-1)] if a!=b else [-1,-1]
+                      for a,b in pairs],int)[mesh.block]
+    face,side = np.nonzero(index>=0)
+    if not len(face):
+        return None
+    labels = index[face,side]
+    order = np.argsort(labels,kind='stable')
+    starts = np.r_[0,1+np.flatnonzero(np.diff(labels[order])),len(labels)]
+    used = total = 0
+    smallest = np.pi
+    length = 0.
+    for first,last in zip(starts[:-1],starts[1:]):
+        check(cancel)
+        group = order[first:last]
+        f = mesh.faces[face[group]]
+        edges,j,off = edge_index(f)
+        if np.any(np.diff(off)!=2):
+            raise ValueError("Each closed material must have two bordering faces at every edge")
+        ns = normals(mesh.points[f])*(1.-2.*side[group,None])
+        a,b = (j.reshape(-1,2)//3).T
+        # The supplement of the angle between outward normals measures
+        # the smaller of an interior angle and its exterior counterpart.
+        dot = -np.einsum('ij,ij->i',ns[a],ns[b])
+        selected = dot>.5+1.e-12
+        if not np.any(selected):
+            continue
+        used += 1
+        total += int(selected.sum())
+        idx = int(dot.argmax())
+        smallest = min(smallest,float(np.arctan2(norm(np.cross(ns[a[idx]],ns[b[idx]])),dot[idx])))
+        u,v = edges[selected].T
+        length += float(norm(mesh.points[u]-mesh.points[v]).sum())
+    if not total:
+        return None
+    return dict(minimum_deg=float(np.degrees(smallest)),threshold_deg=60.,
+                edges_by_material=total,regions=used,length_by_material_m=length)
+
+
 def orient_regions(mesh, pairs, cancel=None, *, validate=True):
     """Orient each material's induced skin; require one closed fan per region."""
     f, labels = mesh.faces, mesh.block

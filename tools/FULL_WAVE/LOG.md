@@ -5606,3 +5606,19 @@ limit on three finer trials. Retain every refusal. Preflight only
 at 3 and 10 GHz. Next retry double precision with tighter rank
 tolerance and no angular reconstruction. Review interior edge
 warnings separately from algebraic residuals.
+
+## Alert for real material wedges
+
+Windows quick and long completed at `5826a79`, Actions run
+53120572487. The earlier miter alert covers only large generated
+offsets. For drawn and generated material boundaries, calculate
+the smaller opening on either side of each edge of each actual
+volume. A unit offset extends more than two units below 60°.
+Fix this warning before looking at additional slopes. Existing
+long miter warnings take precedence. `python -m unittest
+checks.test_acute` passes on Linux. The pilot `edge_layer.jsonl`
+has the old alerts. On its slope 0.4, prism1 standard missed
+2.6626 dB and fine missed 2.8136 dB against GHOST 64 without
+warning. Next use `checks.acute_replay` on preflight only and
+`checks.edge_layer` on three reserved slopes. Continue integration
+checks and the cap retries.

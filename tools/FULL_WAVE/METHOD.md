@@ -1571,6 +1571,19 @@ errors from 0.67968 to 2.5617 dB and from 5.2723 to 18.153 dB.
 Changing the near tolerance alone to 0.001 left the latter plain
 mesh at 0.67157 and 5.1638 dB. Keep this an experiment.
 
+The [wedge diagnostic](fullwave/regions.py) examines each
+material separately on the actual remesh. With its outward face
+normals a, b, the cosine of the smaller opening α is −a · b.
+The intersection of planar unit offsets lies 1/sin(α/2) from
+the corner along the bisector. Warn below 60°, where this ratio
+exceeds two. This is a geometric risk criterion even on a drawn
+surface without an offset. Both concave and convex edges count.
+Skip equal material sheets. At shared edges include each affected
+nonmetal material once, so their summed lengths can exceed the
+length of unique edges. A longer miter already has its own alert.
+[Tests](checks/test_acute.py) check subdivision, junctions and
+reversal of one shared interface.
+
 #### Metal ridge at the base of a bevel
 
 A flat cap adds triangles to the outer surface. On each of these

@@ -729,8 +729,12 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             alerts.append("Reactive surface law. Check for surface waves at sharp edges")
     if scene.coating is not None and scene.coating.bevel is not None:
         alerts.append("Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh")
+    acute = regions.acute_wedges(m,regions.sides(scene.boundaries),cancel) if region else None
     if scene.coating is not None and norm(scene.coating.delta).max()>5.:
         alerts.append("Long coating miter at a sharp edge. Check the modeled tip against the physical part")
+    elif acute is not None:
+        alerts.append(f"An acute material edge opens to {acute['minimum_deg']:.3g} degrees. "
+                      "Refine near the edge and check against a different mesh or independent solution")
     displacement.warnings(geometry,alerts)
     if not options.chief_points and ((scene.kind=='pec' and options.share==0) or
                                      (scene.kind=='opaque' and magnetic is None and not operator.share) or
@@ -972,6 +976,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 max_centroid_error_m=dev,
                 geometry_change=geometry,
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
+    if acute is not None:
+        info['acute_wedges'] = acute
     if prism is not None:
         info['prisms'] = prism
         info['estimated_bytes'] = max(info['estimated_bytes'],prism['setup_bytes']+sweep)
