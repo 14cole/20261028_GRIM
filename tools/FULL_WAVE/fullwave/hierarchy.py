@@ -207,6 +207,9 @@ class Piece:
     # Q is the identity on a dense strip.
     q: np.ndarray | Stored | None
     v: np.ndarray | Stored
+    # A retained rank for an approximate inverse at a specific tolerance.
+    # Never used to shorten an operator product or a full-accuracy merge.
+    width_hint: tuple[float,int] | None = None
 
     @property
     def n(self):

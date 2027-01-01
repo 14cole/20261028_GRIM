@@ -12,9 +12,14 @@ from time import perf_counter
 import numpy as np
 
 from .blocked import product
-from .disk import Stored
+from .disk import Packed,Stored
 from .hierarchy import Piece,_array,_memory,_release
 from .topology import check
+
+
+def prefix_available(a,axis):
+    """A cut is contiguous along the leading physical dimension only."""
+    return type(a) in (Stored,Packed) and int(a.transpose)==axis
 
 
 class Borrowed(Stored):
@@ -41,6 +46,8 @@ class Borrowed(Stored):
     def read(self):
         if self.original is None:
             raise ValueError("Repeated read of a discarded preconditioner strip")
+        if self.shape!=self.original.shape and prefix_available(self.original,self.axis):
+            return self.original.read(self.shape[self.axis])
         a = _array(self.original)
         if isinstance(self.original,Stored) and self.shape==a.shape:
             return a
@@ -76,7 +83,8 @@ def borrow(node,cfg,log):
     reserve = 0
     def owner(a,axis=0,n=None):
         nonlocal reserve
-        if isinstance(a,Stored) and n is not None and n<a.shape[axis]:
+        if (isinstance(a,Stored) and n is not None and n<a.shape[axis] and
+                not prefix_available(a,axis)):
             # Loading the full on-disk strip can temporarily overlap a
             # shortened copy. Only one such reader is active at a time.
             reserve = max(reserve,a.nbytes)
@@ -86,8 +94,11 @@ def borrow(node,cfg,log):
         check(cfg.cancel)
         if p.q is None:
             return Piece(None,owner(p.v))
-        cfg.budget.need((p.v.nbytes if isinstance(p.v,Stored) else 0)+32*len(p.v))
-        n = row_cut(_array(p.v),cfg.tolerance,cfg.cancel)
+        if p.width_hint is not None and p.width_hint[0]==cfg.tolerance:
+            n = p.width_hint[1]
+        else:
+            cfg.budget.need((p.v.nbytes if isinstance(p.v,Stored) else 0)+32*len(p.v))
+            n = row_cut(_array(p.v),cfg.tolerance,cfg.cancel)
         log['original_width'] += len(p.v)
         log['retained_width'] += n
         return Piece(owner(p.q,1,n),owner(p.v,0,n))

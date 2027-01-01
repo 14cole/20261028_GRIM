@@ -3713,3 +3713,18 @@ set. Treat that shape as one stored row. Now all 19 tests in
 pass on Linux. These include reads crossing work file holes and chunk
 boundaries. No solver path requests a partial read yet. Next benchmark
 the traffic of the corrected inverse on the frozen 4 GHz sector.
+
+## Avoid a second full read for a shortened factor
+
+Use the new reader for cuts that are already contiguous. Charge
+the overlap of a full transfer and shortened buffer on every other
+path. A decision about retained width is valid only at the inverse
+tolerance where it was made. The solver still writes the original
+layout and computes widths on demand.
+
+Add `checks.prefix_trial` to measure five storage choices and
+`checks.prefix_report` to check the reactions. Linux passed
+`python -m unittest checks.test_defect checks.test_correction checks.test_prefix -q`.
+The report also ran on five small smoke trials. Check the effect on
+full 4 GHz sector traffic and the independent residual after
+`checks.band_example`. The 4 GHz fine mesh comparison continues.
