@@ -219,8 +219,9 @@ round body with GHOST** each does its part, in one run:
 2. PO solves the whole mesh, then the round body alone. The difference is what the fins add.
 3. GHOST solves the round body, and the fins are added to it, with their phase.
 
-For 10 GHz take the row for 18 GHz in [the table](#how-fine-the-mesh-has-to-be) of mesh sizes. On a plain round body
-99 instead of 96% of the looks above -40 dBsm are within 3 dB then. Up to 6 GHz a finer mesh changes nothing.
+For 10 GHz take the row for 18 GHz in [the table](#how-fine-the-mesh-has-to-be) of mesh sizes, and for 1 GHz the
+row for 3 GHz. On a plain round body 99 instead of 96% of the looks above -40 dBsm are within 3 dB at 10 GHz then,
+and 98 to 99 instead of 94% at 1 GHz.
 
 It can be checked when most of the skin lies around one straight axis, in any direction. Materials
 must go all the way around the body, such as a coated nose on a metal tube. Fins can have any.
