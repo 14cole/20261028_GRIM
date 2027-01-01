@@ -28,9 +28,9 @@ def label(r):
     return f"{r['name']}-{r['method']}-{r['quality']}-{r['sides']}{mirror}"
 
 
-def keep(rows):
+def keep(rows, archive=CONE_DATA):
     saved = {}
-    with CONE_DATA.open('w',encoding='ascii',newline='') as out:
+    with archive.open('w',encoding='ascii',newline='') as out:
         w = csv.writer(out,lineterminator='\n')
         w.writerow(['run','theta_deg']+[f'{p}_{q}_m' for p in ('VV','HH','VH','HV') for q in ('real','imag')])
         def put(name,data):
@@ -50,10 +50,12 @@ def keep(rows):
                     put(label(dict(r,panels=r['panels']//2)),a['old'])
             elif r['case']=='bevel':
                 put(label(r),np.load(r['save']))
+            elif r['case']=='wedge':
+                put(r['label'],np.load(r['save'],allow_pickle=False))
 
 
-def lookup(name):
-    with CONE_DATA.open(encoding='ascii') as f:
+def lookup(name, archive=CONE_DATA):
+    with archive.open(encoding='ascii') as f:
         a = np.array([[x for x in r[1:] if x] for r in csv.reader(f) if r[0]==name],float)
     np.testing.assert_array_equal(a[:,0],np.arange(181))
     return np.ascontiguousarray(a[:,1:]).view(complex)

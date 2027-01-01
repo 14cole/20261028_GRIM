@@ -4368,3 +4368,17 @@ above. The flat version differs by 0.090723 dB and 0.19621 dB.
 Do not use the bevel to remove a physical point. The models have
 very different returns. Catalog passed. Next study meridian grading
 and near quadrature there. The finite element trials have started.
+
+## Isolate a meridian meshing change at the edge of a buried conductor
+
+Added `checks.wedge` and `checks.wedge_report` to compare an
+explicit profile before and after projecting nearby material
+corners onto straight meridian strips. Hold the physical point
+fixed. Use both polygon sizes and test near quadrature and local
+grading separately. The plain, projected and flanked 72-sided
+point plans generated 30,024, 31,752 and 33,480 unknowns with
+`python -m checks.wedge point METHOD --threads 1 --plan`.
+No production change. Linux passed `python -m unittest checks.test_wedge`.
+The finite element checks reached the first 14,856-unknown system.
+Inspect the sparse condensation cost next. Queue the wedge solves
+after the projection and pair kernel trials.
