@@ -3300,3 +3300,23 @@ pair for each shape, further explicit meshes and a mirror option in
 the rocket coating is running. Next compare those fixed-surface
 tests with a change in global resolution. Include the beveled rocket
 sweeps in the report once complete.
+
+## Nonmatching open surface experiment
+
+`checks.discontinuous` splits a disk into two independently meshed
+halves. Its discontinuous trial space uses one integrated outward
+flux on each side of each seam interval. Lift the central numerical
+flux into a constant divergence correction on its adjacent triangle.
+Apply this correction to both the trial and the test in the scalar
+potential. Use a real jump penalty weighted by the harmonic mean
+edge length. Compare the same two halves with the lift removed,
+with an insulating slit and with exact subdivision on a common seam.
+
+All three `python -m unittest checks.test_discontinuous -v` cases
+passed on Linux. The coarse single-thread smoke test compared against
+the GHOST disk and overlapped the first stronger quadrature run.
+The full metal and loaded comparison will use fresh processes at
+four sizes, with GHOST 24 and 48-panel controls. `scratch/jobs6a.sh`
+also contains the CLI sweep, projected groups, higher bicone checks,
+tetrahedral study, Cartesian checks and the aircraft verification
+audit. Continue tracking the layered rocket tests.
