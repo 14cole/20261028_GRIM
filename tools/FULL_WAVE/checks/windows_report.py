@@ -8,14 +8,10 @@ import re
 import numpy as np
 
 from .audit import compare,independent,require,RESULTS as ROOT
-from .windows_sweeps import TASKS,reference,linux,decode,key,SHARP
+from .windows_sweeps import TASKS,reference,linux,decode,key,SHARP,external_limit
 
 
-DATA = ROOT/'windows_sweeps.jsonl'
-FIELDS = ROOT/'windows_fields.npz'
-
-
-def parse(lines):
+def parse(lines,tasks):
     rows,blocks = [],{}
     for line in lines:
         if m:=re.search(r'\bFW_CASE (\{.*\})\s*$',line):
@@ -24,7 +20,7 @@ def parse(lines):
             k = m[1],int(m[2])
             require(k not in blocks,'Duplicate field packet')
             blocks[k] = m[3]
-    require([r['tag'] for r in rows]==[key(*t) for t in TASKS],'Missing or reordered timing entries')
+    require([r['tag'] for r in rows]==[key(*t) for t in tasks],'Missing or reordered timing entries')
     fields = {}
     for r in rows:
         if r['case'] in ('plan','refused'):
@@ -40,31 +36,42 @@ def assert_score(record,actual):
         np.testing.assert_allclose(record[k],v,rtol=1.e-9,atol=2.e-10)
 
 
-def run(source,run_id,version):
+def run(source,run_id,version,repeat):
+    tasks = TASKS[::-1] if repeat else TASKS
+    prefix = 'windows_repeat' if repeat else 'windows'
+    data = ROOT/(prefix+'_sweeps.jsonl')
+    fields = ROOT/(prefix+'_fields.npz')
+    misses = ROOT/(prefix+'_misses.csv')
+    option = ' --repeat' if repeat else ''
+    replay = '' if repeat else ' --first'
     if source:
         require(run_id and version,'Supply the Actions run and commit')
-        rows,x = parse(source.read_text(encoding='utf8').splitlines())
+        rows,x = parse(source.read_text(encoding='utf8').splitlines(),tasks)
         for r in rows:
             r.update(version=version,run_id=run_id)
     else:
-        rows = [json.loads(l) for l in DATA.read_text(encoding='utf8').splitlines()]
-        with np.load(FIELDS) as f:
+        rows = [json.loads(l) for l in data.read_text(encoding='utf8').splitlines()]
+        with np.load(fields) as f:
             x = {k:f[k] for k in f.files}
         version, = {r['version'] for r in rows}
         run_id, = {r['run_id'] for r in rows}
-    require([r['tag'] for r in rows]==[key(*t) for t in TASKS],'Incomplete Windows timings')
+    require([r['tag'] for r in rows]==[key(*t) for t in tasks],'Incomplete Windows timings')
     cpu, = {r['cpu'] for r in rows}
     threads, = {r['threads'] for r in rows}
     observed = rows[0]
     require(threads==4 and all(r['system']=='win32' for r in rows),'Unexpected platform')
     details,errors,hosts,omitted,match = [],[],[],[],[]
     tests = {}
-    for r,(method,g) in zip(rows,TASKS,strict=True):
+    for r,(method,g) in zip(rows,tasks,strict=True):
         label = r['tag']
         require((r['method'],r['ghz'])==(method,g),'Wrong setting')
         external = method.startswith('sharp')
         if external:
             require(r['revision']==SHARP,'Different external version')
+            cap = external_limit(r['total_bytes'],r['available_bytes'],first=not repeat)
+            np.testing.assert_allclose(r['limit_GiB'],cap)
+            if label in x:
+                require(r['estimate_GiB']<=cap,'Exceeded the external guard')
         elif label in x:
             require(r['loaded'],'Loader test missing')
         if label not in x:
@@ -112,9 +119,9 @@ def run(source,run_id,version):
                  f"{other['peak_MiB']/r['peak_MiB']:.2f}×") if passed else '– | –'
         match.append(f"| {label} | {ref} | {'Yes' if passed else 'No'} | {ratio} |")
     if source:
-        DATA.write_text(''.join(json.dumps(r,allow_nan=False)+'\n' for r in rows),encoding='utf8')
-        np.savez_compressed(FIELDS,**x)
-    with (ROOT/'windows_misses.csv').open('w',encoding='ascii',newline='') as out:
+        data.write_text(''.join(json.dumps(r,allow_nan=False)+'\n' for r in rows),encoding='utf8')
+        np.savez_compressed(fields,**x)
+    with misses.open('w',encoding='ascii',newline='') as out:
         w = csv.writer(out,lineterminator='\n')
         w.writerow(['case','control','azimuth_deg','channel','weak','signed_dB','error_m'])
         for r in rows:
@@ -131,7 +138,7 @@ def run(source,run_id,version):
 
 # The printed log contains only computed fields and public process metrics.
     lines = [
-        '# Windows comparison on a single runner','',
+        '# Windows '+('reverse order trial' if repeat else 'comparison on a single runner'),'',
         f'[Windows Server 2022 x64, Actions run {run_id}](https://github.com/14cole/20261028_GRIM/actions/runs/{run_id})',
         f'at `{version}`, Python 3.11,',
         f"NumPy {observed['numpy']}, SciPy {observed['scipy']}. {cpu},",
@@ -147,7 +154,7 @@ def run(source,run_id,version):
         f'`{SHARP}`. See [SHARP](SHARP.md),',
         '[CURRENT](CURRENT.md), [LOADED](LOADED.md) and [INTERMEDIATE](INTERMEDIATE.md)',
         'for the controls and exact settings. Skin and sharpSkin have the',
-        'same impedance. The other rows are PEC. See [records](windows_sweeps.jsonl)',
+        f'same impedance. The other rows are PEC. See [records]({data.name})',
         'for options, estimates, warnings and counters. Timings are single samples.',
         '',
         '| Setting | Unknowns | Wall s | CPU s | Peak MiB | Residual | Alerts |',
@@ -157,7 +164,7 @@ def run(source,run_id,version):
         'For each control, the band covers co-polar returns down to 40 dB below',
         'its peak. The weaker returns are scored separately. Complex error is',
         'the largest co-polar field difference divided by the control peak.',
-        'Cross is peak cross-polar amplitude. See [all misses](windows_misses.csv)',
+        f'Cross is peak cross-polar amplitude. See [all misses]({misses.name})',
         'for every absolute dB error above one, including weak looks. Both',
         'controls are numerical estimates. Agreement cannot certify truth.',
         '',
@@ -177,18 +184,18 @@ def run(source,run_id,version):
         '|---|---:|---:|---:|---:|---:|---|',*hosts,'',
         '## Repeat','',
         'Use the assembly-times job of `.github/workflows/full-wave-windows.yml`.',
-        'It runs `python -m checks.windows_sweeps` with the pinned comparison',
+        f'Replay with `python -m checks.windows_sweeps{replay}` with the pinned comparison',
         'object available locally. Save just lines starting with `FW_CASE` or',
         '`FW_DATA` from the timing step to `scratch/runner.log` in UTF-8.',
         'To collect a new job, substitute its run number and commit below.',
-        'To score the [retained fields](windows_fields.npz) offline, use only the last command.',
+        f'To score the [retained fields]({fields.name}) offline, use only the last command.',
         '',
         '```sh',
-        f'python -m checks.windows_report --source scratch/runner.log --run-id {run_id} --version {version}',
-        'python -m checks.windows_report',
+        f'python -m checks.windows_report{option} --source scratch/runner.log --run-id {run_id} --version {version}',
+        f'python -m checks.windows_report{option}',
         '```','',
     ]
-    (ROOT/'WINDOWS.md').write_text('\n'.join(lines),encoding='utf8')
+    (ROOT/(prefix.upper()+'.md')).write_text('\n'.join(lines),encoding='utf8')
     print('\n'.join([*details,*omitted,*match]))
 
 
@@ -197,5 +204,6 @@ if __name__=='__main__':
     p.add_argument('--source',type=Path)
     p.add_argument('--run-id',type=int)
     p.add_argument('--version')
+    p.add_argument('--repeat',action='store_true')
     a = p.parse_args()
-    run(a.source,a.run_id,a.version)
+    run(a.source,a.run_id,a.version,a.repeat)

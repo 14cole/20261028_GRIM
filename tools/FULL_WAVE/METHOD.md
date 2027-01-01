@@ -542,6 +542,18 @@ git fetch --depth=1 --filter=blob:none --no-tags --no-write-fetch-head origin bc
 git diff --exit-code 852b41e3eb7cfc5d68d114abf6c00bdba8b81469 bc50e0177e60ebcc4102780ed4033744d435ffe8 -- ../../GRIM_Backend/po/calculation/{full_wave.py,native/full_wave.linux-x86_64.so,native/full_wave.windows-amd64.dll}
 ~~~
 
+The [first Windows run](results/WINDOWS.md) and [reverse order
+replay](results/WINDOWS_REPEAT.md) both used the sharp version of
+the comparison. Each pair ran on a common runner with four workers.
+The runner changed from EPYC to Xeon between jobs, so no inference
+about order alone is possible. On both hosts the smaller 3 GHz grid
+beat the external code in wall time and process peak working set at
+matched accuracy on both controls. Each host declined the external
+4 GHz solve because of the free-memory guard. No comparison can use a
+declined time. The reports include reproducing commands, complex fields,
+every miss and a separate cross-platform comparison. Do not infer
+bitwise equality of fields from bitwise reproducibility of binaries.
+
 [Repeating with the revised default](results/REVISED.md) changes the
 accuracy comparison. The following runs use four native workers and
 BLAS threads on the same Linux EPYC 9V74. The slower external times

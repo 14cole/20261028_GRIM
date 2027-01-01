@@ -7690,3 +7690,14 @@ ran a mesh and a JSON case, then exported all 48 samples with
 and two star-fit tests pass. Next replay the diagnostic on the
 paired spheres and the smooth asymmetric controls, and continue
 the desktop and Windows timing runs.
+
+## Repeat Windows assembly comparisons in reverse order
+
+[WINDOWS_REPEAT](results/WINDOWS_REPEAT.md) retains the complete
+second four-core job on Xeon Platinum 8573C, including independent
+RcsGrid loads. All common 3 GHz comparisons passed the six accuracy
+checks. Lean wall speedup 7.18×, process peak ratio 5.23×, compared
+with 11.07× and 5.07× on the first EPYC. The second 4 GHz external
+run stopped at 12.443 GiB, just short of its estimate of 12.546 GiB.
+Try a focused 4 GHz comparison with a smaller additional reserve and
+the same minimum total reserve. The first two declines remain recorded.

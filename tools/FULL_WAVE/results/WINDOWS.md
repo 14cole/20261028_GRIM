@@ -93,7 +93,7 @@ three columns locate the largest complex field change over all channels.
 ## Repeat
 
 Use the assembly-times job of `.github/workflows/full-wave-windows.yml`.
-It runs `python -m checks.windows_sweeps` with the pinned comparison
+Replay with `python -m checks.windows_sweeps --first` with the pinned comparison
 object available locally. Save just lines starting with `FW_CASE` or
 `FW_DATA` from the timing step to `scratch/runner.log` in UTF-8.
 To collect a new job, substitute its run number and commit below.

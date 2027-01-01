@@ -11,6 +11,7 @@ DATA = ROOT/'results'
 INDEX = DATA/'README.md'
 GROUPS = [
     ('External controls and the comparison solver', {
+        'WINDOWS_REPEAT':'Repeat four-core Windows assembly benchmark in reverse order',
         'WINDOWS':'Same-runner Windows wall time, process peak and retained cross-platform fields',
         'DELIVERY':'Final public solver and all three external defaults at matched accuracy',
         'INTERMEDIATE':'Single-grid edge and grading changes on bare and loaded fins at 1.5 GHz',
