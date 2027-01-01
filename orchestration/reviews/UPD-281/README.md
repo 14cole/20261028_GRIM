@@ -98,3 +98,12 @@ It takes the closer limit, written its own way. Only the rule in `round_body.py`
 - **The guide's new sentences** are right: the cover 0.5 in wide and 0.09 in high goes from 95.8 to 99.7% at 1 GHz, and by the row for 10 GHz it keeps its edges.
 - **Its four new tests** notice 14 of 18 deliberate faults, among them the first commit's 60 degrees, a rule without the largest angle and one without the turn of the skin. The other four only move a limit: the depth at the middle of a triangle, one corner on the outline being enough, ten times the allowance for flat sides, and 25 degrees as the largest angle ([`mutants.py`](mutants.py)).
 - **Windows** ([run 53207176063](https://github.com/14cole/20261028_GRIM/actions/runs/53207176063)): 115 of 115 test files, 14 of 14 checks of the running window, 2,665 random actions without an error.
+- **Linux:** all 129 files of the complete run (115 test files and 14 checks of the running window), and the 28 tests of the round body on Python 3.13, too.
+- **Near the nose**, average difference from GHOST's exact solution from 0 to 3 degrees off it, VV / HH in dB, over three irregular meshes each ([`irregular_rims.py`](../PO_rim/irregular_rims.py)):
+
+| Body | Frequency | Before | With it |
+|---|---|---|---|
+| Ogive nose and tube | 1 GHz | 0.0 / 0.0 | 0.0 / 0.0 |
+| Ogive nose and tube | 3 GHz | +0.3 / 0.0 | +0.2 / +0.1 |
+| Cone and tube | 1 GHz | 0.0 / 0.0 | 0.0 / 0.0 |
+| Cone and tube | 3 GHz | +0.6 / -0.8 | -0.2 / -0.2 |

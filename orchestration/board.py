@@ -153,10 +153,15 @@ def take(state, number, title, revises=None):
         state['enrolled'] = [e for e in state['enrolled'] if e['branch'] != entry['branch']] + [entry]
         print('enrolled', entry['session'], 'on', entry['branch'])
     elif kind == 'SUBMIT' or (kind == 'REVISE' and (revises or title)):  # with a title: more work on a merged update
-        # Without these fields: "Commit `ID`, one commit on top of ... reachable from my branch `claude/a-branch`" in the text.
+        # Without these fields: "Commit `ID`, one commit on top of ... reachable from my branch `claude/a-branch`" in the text,
+        # or "Branch `claude/a-branch`, new commit **ID** on top of ID2".
         for key, form in (('Commit', r'[Cc]ommit\s+`?([0-9a-f]{40})\b'), ('Branch', r'\b(claude/[\w.-]+)')):
             if key not in data and re.search(form, comment['body']) and (key == 'Commit') <= ('Branch' not in data):
                 data[key] = re.search(form, comment['body'])[1]
+        if 'Commit' not in data and not re.search(r'\b(?=\d*[a-f])[0-9a-f]{7,40}\b', data.get('Branch', '').split('`')[-1]):
+            new = re.search(r'\bnew commit\s+[`*]*([0-9a-f]{7,40})\b', comment['body'])
+            if new:
+                data['Commit'] = new[1]
         # "Commit: ID", or a numbered list of commits, each line with its ID first, or the ID on the line of the branch.
         said = data['Commit'].splitlines()[0] if 'Commit' in data else ' '.join(re.findall(r'(?m)^\d+\. `?([0-9a-f]{7,40})\b', comment['body'])) or data['Branch']
         branch, sha = data['Branch'].split()[0].strip('`,'), re.findall(r'\b[0-9a-f]{40}\b', said.lower())
