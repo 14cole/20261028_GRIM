@@ -14,7 +14,7 @@ def write(files):
         'rocket. The rectangle has one test leaf. Source leaves start in the middle. '
         'Use the historical survey order and 100 + 15j Ω for loaded. All measurements '
         'are on Linux x64 under a four-core quota. Mini shared the host at low priority '
-        'during the 4 GHz revised external timing. The other measurements are serial.','',
+        'during the 4 GHz revised external timing. Detail processes ran one at a time, sharing the host with development tests.','',
         'Current restricts a CSR map by column and locates active faces by scanning all '
         'triangles. Col takes a CSC copy and extracts active faces from each slice before '
         'returning a CSR map. Keep reuses a source selection after exact index comparison. '

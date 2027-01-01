@@ -5127,3 +5127,16 @@ threads and a shared quota, the 10 GHz loaded panel with 949 by
 input panels. No matrix entry differences. CPU work improved 2.173×.
 This excludes physical quadrature. Keep the general path until
 end-to-end measurements. Volume pilot results are now in b4f9ec2.
+
+## Time selecting the signed basis functions for a rectangle
+
+`python -m checks.pick_report results/pick_mini.jsonl results/pick_detail.jsonl`.
+Linux EPYC 9V74 in a shared four-core quota, one logical worker
+emulating four selections. At 10 GHz with impedance and 117,800
+source columns, median work in the selection loop fell from
+1049.471 ms to 89.627 ms by using compressed sparse columns and
+keeping the last selection. Setup 13.871 ms for the latter,
+319.6 MiB peak, zero changes to faces or basis maps. At 7,368
+columns the simpler column version wins on total CPU. Test
+whether a fixed test map saves more, then measure complete solves.
+The thin-layer volume change is still in development.
