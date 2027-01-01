@@ -7503,3 +7503,19 @@ The comparator moved to bc50e0177e60ebcc4102780ed4033744d435ffe8.
 Git diff and ls-tree confirmed identical driver and two binaries
 to 852b41e. Commands in METHOD.md. Next check the intermediate
 meshes against both comparator pins and finish the stress audit.
+
+## Compare two-current translation with oblique sphere-pair controls
+
+The [stress experiment](results/TRACTION.md) uses electric and
+magnetic traces with normal and tangential contributions. Rebuilt
+the tensor from independent quadrature and recovered the PEC
+formula. For the coarse 12 mm bulk pair the discrepancy relative
+to peak fell from 0.1433 normal only to 0.01505 including
+tangential stress, 21.358 s with 95.6 MiB on Linux EPYC 9V74
+one worker. Main error 1.3278 dB, weak 1.9536 dB. The 3 dB
+longitudinal check missed 12 of 13 in-band errors across the
+small cases. Reserve the thresholds in the new ten planned
+aircraft and assembly tests. Windows Actions 53187661556 job
+164705516621 at e7acce3 passed 671 quick, 11 long and 171
+compatibility tests with the native rebuild. Score the completed
+intermediate runs, continue the delivery timings and desktop tests.

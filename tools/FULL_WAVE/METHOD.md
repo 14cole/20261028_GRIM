@@ -613,6 +613,15 @@ flagged 1,622 main and 50 weak samples within 1 dB. That is
 promising for locating trouble but requires further tests on
 asymmetric assemblies.
 
+[Exterior Maxwell stress](results/TRACTION.md) gives the
+two-current version of the same check. Both the normal and the
+tangential traction matter. With the same longitudinal 3 dB test
+it missed 12 of 13 main errors on the smallest two-sphere meshes.
+At 1 dB with all three Cartesian components it missed 2 of 13.
+The stress depends on the discretized normal. The represented
+boundary can differ substantially from the intended one while
+the identity holds on that boundary. Keep the test experimental.
+
 ## Decisions from the prototypes
 
 See [the complete experiment tables](results/INVESTIGATION.md) and raw

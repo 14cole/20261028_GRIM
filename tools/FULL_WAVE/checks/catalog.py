@@ -143,6 +143,7 @@ GROUPS = [
     }),
     ('Model decisions and numerical checks', {
         'ENRICHMENT':'Larger current spaces on fixed faces and warnings against independent fields',
+        'TRACTION':'Independent exterior Maxwell stress and penetrable boundary identities',
         'TRANSLATION':'Testing a translation identity on each PEC co-polar response',
         'NORMAL_MOTION':'Surface shape derivatives with full currents and signed remeshing distances',
         'INVESTIGATION':'Initial equation, basis, quadrature and linear algebra choices',
