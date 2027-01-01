@@ -18,3 +18,5 @@ Importers of GRIM don't write such a declaration, so the owner's files are hardl
 - **GRIM's own example files** declare no sign, so nothing of GHOST, the PO Solver and Assembly is refused by mistake.
 - **In the running window** ([`window.py`](window.py)): **Coherent -** takes the second selected file off the first in both orders, and refuses two files with opposite signs, with both declarations in the message.
 - **The guide's example** for scripts runs as printed and gives the same numbers as `coherent_subtract` ([`guide_example.py`](guide_example.py)). Its new sentence is right: different calibration IDs or measurement geometries stop the script call and not **Coherent -**.
+- **Names and paths:** the two places of **SENTRi El→GRIM** are found in the window now, and no button **Support Ref -** is left in the guide.
+- **Its two changed test files**, 24 and 9 tests, pass on Python 3.11 and 3.13.

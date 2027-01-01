@@ -7,7 +7,7 @@ For the new session that reviews Codex's solver. The owner wants to keep one in 
 | **Full wave**, in the PO Solver tab | `GRIM_Backend/po/calculation/full_wave.py` on `main` | `7ddeb487` or newer |
 | **Codex's solver**, runs without GRIM | `tools/FULL_WAVE/` on the branch `codex/full-wave-solver` | `a1811dae`, with [`HANDOFF.md`](https://github.com/14cole/20261028_GRIM/blob/a1811dae6320b2eb417298e8dfd7bee7c9331fcb/tools/FULL_WAVE/HANDOFF.md) |
 
-Codex has finished. The figures in its handoff, and those on our pages, are claims to check. Read a script before you run it. The compiled libraries are safe to use: I built both again from their source with Zig 0.13.0, and they are the same to the last byte. Change nothing in `main` or on Codex's branch. The general [rules for reviewers](README.md) hold.
+Codex has finished. The figures in its handoff, and those on our pages, are claims to check. Read a script before you run it. The compiled libraries come from the source beside them: I built both again with Zig 0.13.0, and they are the same to the last byte. Change nothing in `main` or on Codex's branch. The general [rules for reviewers](README.md) hold.
 
 ## What the owner needs
 
