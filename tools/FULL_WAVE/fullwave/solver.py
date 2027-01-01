@@ -709,6 +709,11 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             alerts.append(f"The flat layer reflection changed by {estimate['maximum']:.3g} in complex "
                           f"amplitude at {estimate['angle_deg']:g} degrees {estimate['polarization']}. "
                           "Increase prism_intervals or use surface transmission")
+        shear = prism['shear_check']
+        if shear['maximum_change']>shear['threshold']:
+            alerts.append(f"Tilted prism edges can change normal reflection by "
+                          f"{shear['maximum_change']:.3g} in complex amplitude on a flat stack. "
+                          "Check the miter and compare with surface transmission")
     if laws is not None:
         if varying:
             m.notes.append("Spatial surface law in original axes. Coordinate alignment disabled")

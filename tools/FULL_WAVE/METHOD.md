@@ -1528,6 +1528,15 @@ independent linear transfer and the discrete periodic test was
 possible source of miter error. Oblique, nonperiodic and edge
 fields need further checks.
 
+On a user prism grid the solver measures the ratio of tangential
+to normal motion for each vertex of each paired face using both
+end normals. For 65 slopes from zero through the observed maximum
+it evaluates the above normal-incidence transfer for the nominal
+layers and their actual interval counts. Compare with zero slope
+at the same discretization. Add an alert for a change above 0.01
+in absolute reflection. This is a sensitivity test. Actual slopes
+can vary within an element and a local field need not be normal.
+
 [Three higher-order trials](results/GRADIENT.md) test the effect
 of giving the transverse field a linear dependence on w. Add
 λᵢ(1 − 2w)∇w, its curl-free completion ∇[λᵢ w(1 − w)], or

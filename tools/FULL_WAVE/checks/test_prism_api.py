@@ -67,6 +67,33 @@ class PrismAPI(TestCase):
         self.assertGreater(record['prisms']['depth_check']['maximum'],1.)
         self.assertTrue(any('prism_intervals' in x for x in record['alerts']))
 
+    def test_tilted_stack(self):
+        from .bevel_wave import surface
+        from .plane_prism import STACKS,cell
+        theta = np.zeros(3)
+        phi = np.array([0.,90.,45.])
+        for name in ('air','matched','middle'):
+            stack = STACKS[name]
+            slopes = [0.,2.3,10.]
+            for depth in (1,3):
+                answer = prisms.tilted_transfer(2.*np.pi,stack,depth,slopes)
+                for s,expected in zip(slopes,answer):
+                    a,_ = cell(2.*np.pi,stack,theta,phi,.05,depth,shear=s)
+                    np.testing.assert_allclose(a[0,1,1],expected,atol=1.e-10)
+                    np.testing.assert_allclose(a[2,0,1],.5*(answer[0]-expected),atol=1.e-10)
+        with self.assertRaises(InterruptedError):
+            prisms.tilted_transfer(1.,STACKS['thin'],1,slopes,lambda:True)
+        point,spec = surface('point',24,False)
+        record, = solve(point,[1.7],[0.],options=dict(OPT,miter_limit=12.),
+                        **spec,plan=True,progress=None)
+        check = record['prisms']['shear_check']
+        self.assertGreater(check['maximum_slope'],9.)
+        self.assertGreater(check['maximum_change'],check['threshold'])
+        self.assertLess(record['prisms']['depth_check']['maximum'],.01)
+        self.assertTrue(any('Tilted prism edges' in msg for msg in record['alerts']))
+        small, = solve(cube(),[.3],[0.],options=OPT,**model('layer'),plan=True,progress=None)
+        self.assertFalse(any('Tilted prism edges' in msg for msg in small['alerts']))
+
     def test_refusals(self):
         def run(data,**extra):
             solve(cube(),[.3],[13.],options=dict(OPT,**extra),progress=None,plan=True,**data)

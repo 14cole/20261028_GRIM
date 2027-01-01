@@ -5541,3 +5541,16 @@ checks.test_gradient checks.test_prisms checks.test_prism_sparse`
 passed 14 tests including nested spaces and independent full lifts.
 Next score the sharp point, check air between the two surfaces,
 and guard against shear in user-specified prism meshes.
+
+## Screen tilted generators in the public prism path
+
+Use both end normals of each matched triangle and sample the range
+of slope magnitudes in the normal-incidence transfer from SHEAR.
+A change from the untilted element above 0.01 adds an alert, even
+when the nominal thickness test passes. Ordinary pressure and
+memory checks still apply. This adds a local sensitivity test.
+The study of higher-order elements did not justify changing the
+released shape functions. Linux `python -m unittest checks.test_prism_api
+checks.test_gradient checks.test_prism_sparse checks.test_prisms
+checks.test_stacks` passed 21 tests. Compare the sharp points
+and the air-filled diagnostic next.

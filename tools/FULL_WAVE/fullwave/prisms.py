@@ -320,6 +320,58 @@ def depth_check(k,layers,intervals,cancel=None):
                 samples=error.size,threshold=.01)
 
 
+def tilted_transfer(k,layers,intervals,slopes,cancel=None):
+    """Normal incidence on a uniform stack sheared in the direction of E.
+
+    In each interval the transverse coefficient removes the mean of
+    s E_t. The leftover squared variation contributes s²/12 times the
+    squared difference of the tangential traces to the mass form.
+    Keep the transfer homogeneous to avoid dividing by small pivots.
+    """
+    slope2 = np.square(np.asarray(slopes,dtype=float))
+    value = np.zeros_like(slope2,dtype=complex)
+    flux = np.ones_like(value)
+    for d,eps,mu in layers:
+        h = k*d/intervals
+        u,v = h*mu,h*eps
+        alpha = 1.-u*v*slope2/12.
+        a,b,c = alpha-u*v/3.,u,-v*(alpha-u*v/12.)
+        for _ in range(intervals):
+            check(cancel)
+            value,flux = a*value+b*flux,c*value+a*flux
+            scale = np.maximum(abs(value),abs(flux))
+            value /= scale
+            flux /= scale
+    return (1j*value-flux)/(1j*value+flux)
+
+
+def shear_check(dom,k,layers,intervals,cancel=None):
+    """Screen the range of generator slopes at the two ends of a matched stack."""
+    maximum = 0.
+    faces = dom.boundary.faces
+    for start in range(0,len(faces),4096):
+        check(cancel)
+        f = faces[start:start+4096]
+        a,b = dom.x[0,f],dom.x[-1,f]
+        step = b-a
+        for x in (a,b):
+            n = np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0])
+            normal = np.sum(step*n[:,None,:],axis=2)
+            if np.any(normal<=0.):
+                raise ValueError("A layer edge does not advance out of its end face. Check the miter")
+            tangent = np.linalg.norm(np.cross(step,n[:,None,:]),axis=2)
+            maximum = max(maximum,float(np.max(tangent/normal)))
+    slopes = np.linspace(0.,maximum,65)
+    with np.errstate(all='ignore'):
+        reflected = tilted_transfer(k,layers,intervals,slopes,cancel)
+        change = abs(reflected-reflected[0])
+    if not np.isfinite(change).all():
+        raise ValueError("Tilted prism check is singular. Use surface transmission")
+    i = int(change.argmax())
+    return dict(maximum_slope=maximum,maximum_change=float(change[i]),
+                worst_slope=float(slopes[i]),samples=len(slopes),threshold=.01)
+
+
 def load_system(mesh,sym,k,stack,pairs,materials,intervals,high,budget,cancel,progress):
     """Attach an edge-element interior to the exterior operator on the offset skin.
 
@@ -359,5 +411,6 @@ def load_system(mesh,sym,k,stack,pairs,materials,intervals,high,budget,cancel,pr
     check(cancel)
     args,stats = system(dom,sym,k,properties,high,rows,len(mesh.faces),cancel=cancel)
     stats.update(intervals=intervals,materials=levels-1,depth_check=estimate,
+                 shear_check=shear_check(dom,k,layers,intervals,cancel),
                  setup_bytes=setup_bytes,thickness_m=np.diff(depths).tolist())
     return args,stats

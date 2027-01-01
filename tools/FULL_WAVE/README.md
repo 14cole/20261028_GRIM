@@ -401,6 +401,14 @@ higher exterior modes. See the [oblique tests](results/PLANE.md).
 For a stronger check, compare with a separate surface transmission
 run on a finer mesh.
 
+The separate `shear_check` measures how far the prism edges
+tilt away from the normals of the first and last surfaces.
+For slopes from zero to the largest observed ratio of lateral to
+normal motion, it compares discrete normal reflection with the
+untilted result at the same thickness. A change above 0.01
+raises a tilt alert. It samples a flat model. A fine mesh along
+each surface and the correct rim profile still matter.
+
 On a [finned body with long miters](results/SPARSE_PRISMS.md)
 two prism grids agreed within 1.47 dB above the floor. The finer
 one differed by up to 11.73 dB from a more resolved transmission
