@@ -6739,3 +6739,17 @@ The 48-cell repeat with central differences gave 0.237 dB.
 The C code in `checks/section.c` is an optional Linux experiment.
 Check nonspherical and finite-frequency cases before choosing
 an installed method.
+
+## Verify the installed rotation projection
+
+[Public repeats](results/DUAL_ORBITS.md#public-solver-check)
+of all 11 material probes agree with the matching pilot to
+1.14e−16 of reference peak. At the coarse minimum of 180,
+one backed layer missed by 1.3424 dB in the main returns,
+two layers by 3.7205 dB. Raising the two-layer minimum to 650
+reduced the latter to 1.1757 dB. The near-transparent weak
+channel at k₀a = 0.02 still missed by 64.954 dB.
+Windows [run 53160313926](https://github.com/14cole/20261028_GRIM/actions/runs/53160313926)
+for ef69694 passed 604 quick, 11 long and 125 compatibility
+tests and both Zig binary comparisons. Continue the independent
+triaxial and finite-size volume comparison.

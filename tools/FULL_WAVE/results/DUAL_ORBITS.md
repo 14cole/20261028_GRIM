@@ -22,6 +22,23 @@ Linux x64, AMD EPYC 9V74 80-Core Processor, one BLAS and native worker on a shar
 
 Three frames remove most of the main-return error attributable to axis choice in this study. More frames lower leakage in deep minima but cannot rescue the weak-contrast example at k₀a = 0.02. Even the larger projected space misses main samples for the coarsest double layer. Retain the three-frame test and a warning when the projection changes a return substantially. Verify a new object with finer panels and consider a volume comparison for low contrast.
 
+## Public solver check
+
+Use three frames only if the full oriented, labeled input has this exact proper rotation and the remeshed interfaces lose it. The run includes power and interior checks. Count changes above the local complex-field thresholds. Give leakage at numerical zeros, maximum complex error and discrepancy from the corresponding pilot relative to reference peak. Roundoff in different solve batches can affect very deep ratios.
+
+| case | frames | main/weak dB | changed main/weak | leakage | error | vs pilot | wall s | CPU s | MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| weak / 0.02 / 180 | 3 | 0.31046/64.954 | 0/58 | 3.678e-07 | 0.03511 | 1.929e-17 | 46.13 | 11.50 | 93.6 |
+| weak / 2e-08 / 180 | 3 | 0.31045/– | 0/63 | 3.475e-07 | 0.03511 | 0 | 50.13 | 12.35 | 94.1 |
+| matched / 2e-08 / 180 | 3 | 0.31065/0.31093 | 0/74 | 2.093e-06 | 0.03504 | 0 | 30.04 | 9.77 | 92.1 |
+| magnetic / 2e-08 / 180 | 3 | 0.3079/– | 0/61 | 5.163e-06 | 0.03481 | 0 | 31.17 | 10.30 | 92.2 |
+| strong / 2e-08 / 180 | 3 | 0.31016/0.3114 | 1/28 | 7.709e-07 | 0.03436 | 0 | 46.19 | 9.02 | 92.1 |
+| solid / 2e-08 / 180 | 3 | 0.31073/– | 0/28 | 1.684e-06 | 0.03493 | 0 | 21.54 | 6.93 | 91.9 |
+| shell / 2e-08 / 180 | 3 | 1.3424/1.5857 | 32/30 | 1.277e-06 | 0.06382 | 0 | 31.55 | 8.02 | 86.3 |
+| double / 2e-08 / 180 | 3 | 3.7205/– | 9/29 | 9.551e-07 | 0.1339 | 0 | 28.29 | 6.55 | 83.5 |
+| double / 2e-08 / 650 | 3 | 1.1757/– | 4/28 | 9.087e-07 | 0.02379 | 0 | 98.53 | 27.86 | 186.6 |
+| shell / 0.2 / 500 | 3 | 0.83862/0.56348 | 0/19 | 7.83e-06 | 0.02049 | 1.136e-16 | 45.55 | 15.79 | 131.4 |
+| weak / 0.02 / 500 | 3 | 0.094092/61.308 | 0/64 | 1.727e-07 | 0.01077 | 1.929e-17 | 122.83 | 32.82 | 190.3 |
 
 ## Repeat from the tool directory
 
@@ -32,5 +49,8 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 for i in {0..10}; do
   nice -n 19 python -m checks.dual_orbits "$i" || exit
 done >results/dual_orbits.jsonl
-python -m checks.dual_orbits_report
+for c in "weak 0.02 180" "weak 2e-08 180" "matched 2e-08 180" "magnetic 2e-08 180" "strong 2e-08 180" "solid 2e-08 180" "shell 2e-08 180" "double 2e-08 180" "double 2e-08 650" "shell 0.2 500" "weak 0.02 500"; do
+  nice -n 19 python -m checks.dual_series $c || exit
+done >results/dual_projected.jsonl
+python -m checks.dual_orbits_report --public
 ```
