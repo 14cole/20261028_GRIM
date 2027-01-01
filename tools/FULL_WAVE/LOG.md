@@ -4773,3 +4773,21 @@ including exact native matrix comparison under one and four
 workers. Next time these options in randomized orders on the large
 meshes, including setup, memory and worker startup. The second
 baseline is processing 31,953 currents at 4 GHz.
+
+## Repeat the revised dense solver at six other mesh spacings
+
+`python -m checks.revised_report --collect results/revised.jsonl results/revised_scale.jsonl`
+and `python -m checks.audit --write` give both comparisons and
+the offline checks. The latter rescored 97,744 direct VV and HH
+pairs. All six comparative criteria must match on both controls
+individually. On Linux AMD EPYC 9V74, four cores, the ×1.22 external
+case at 4 GHz used 651.32 s and 8747.1 MiB. Through-floor maxima
+were 2.5517/2.3073 dB and weak maxima 9.4617/8.9456 dB. Default
+FULL_WAVE used 113.65 s and 3245.5 MiB with 0.7673/0.8440 dB and
+3.4091/2.8290 dB respectively. At 3 GHz the 33,045-current ×0.87
+external run improved some individual statistics and no tested
+configuration matched all of them. At 1.5 GHz none matched the
+revised external default on all criteria. Neither numerical control
+is ground truth. Next run the fine bevel at 1e−5 compression.
+The first job specified a scratch precision incompatible with
+5e−6 and was refused at option validation.

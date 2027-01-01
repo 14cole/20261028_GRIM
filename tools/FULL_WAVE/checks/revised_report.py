@@ -104,6 +104,10 @@ def write(files,store,checked=False,sharp=False):
     else:
         changes = 'It changes edge sizing and the magnetic share, keeping both native binaries. '
     ordinal = 'third' if sharp else 'second'
+    timing = '' if sharp or len(files)==1 else (
+        'In particular the ×1.3 trial at 3 GHz shared the CPU quota with a packaged '
+        'test and the ×0.87 trial with small numerical checks. These are wall times '
+        'under that load. ')
     history = [r for r in read(ROOT/'matched.jsonl') if r['case']=='baseline']
     sources = ['current_runs','current_tight']+(['checked_runs'] if checked else [])
     core = [r for k in sources for r in read(ROOT/(k+'.jsonl'))
@@ -128,7 +132,7 @@ def write(files,store,checked=False,sharp=False):
         'per process, 360 equatorial azimuths, all polarizations. Wall time includes '
         'remeshing and final scoring and excludes imports and file I/O for the retrieved '
         'fields. Peak is process RSS in MiB. Timing can include brief lower-priority '
-        f'development checks. See the [updated amplitudes]({prefix}_fields.csv) and '
+        f'development checks. {timing}See the [updated amplitudes]({prefix}_fields.csv) and '
         f'[each change over 1 dB against the original control]({prefix}_misses.csv).','',
         '**The absolute error is unknown.** Both original and tight controls are '
         'FULL_WAVE solutions and may share bias. See [CURRENT](CURRENT.md) for their '

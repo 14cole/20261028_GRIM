@@ -1,6 +1,6 @@
 # Offline check of the headline comparisons
 
-Rescored 93,424 complex VV and HH samples in 120 comparisons to their original controls. All recorded counts, both maximum errors, percentage within 1 dB and peak-normalized complex error agree. 29 additional comparisons reuse the same fields with a different control. See the [full table](audit_scores.csv), including cross-channel magnitudes where available. A zero in that column for a two-channel record only means that no other channels were supplied.
+Rescored 97,744 complex VV and HH samples in 126 comparisons to their original controls. All recorded counts, both maximum errors, percentage within 1 dB and peak-normalized complex error agree. 35 additional comparisons reuse the same fields with a different control. See the [full table](audit_scores.csv), including cross-channel magnitudes where available. A zero in that column for a two-channel record only means that no other channels were supplied.
 
 Run `python -m checks.audit` in `tools/FULL_WAVE`. Only Python and NumPy are needed. It reads the real and imaginary components, takes separate logarithms for test and control amplitudes and checks the saved records before checking these tables. It neither imports the solver nor reruns a simulation. This establishes that the scores follow from the saved fields. Shared physical or numerical errors remain possible.
 
