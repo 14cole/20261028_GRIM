@@ -47,6 +47,7 @@ Both solve the currents on the whole skin with nearly the same equations: the el
 | Materials | bare metal, coatings as impedance tables | those, and uniform dielectric and magnetic layers and bodies; graded and directional ones as a trial |
 | Shapes | closed solids that don't touch each other | also touching solids and open sheets |
 | Size | 1,800 lines | 23,800 lines, and 233 MB of records on its branch |
+| Needs | NumPy, SciPy, a compiled library | the same; I built its libraries again from their source, the same to the last byte |
 | Checked | four finned vehicles, bare and coated, and 21 exact round bodies, reviewed | its own tests, not reviewed |
 
 Neither solver has been compared with SENTRi or CST.

@@ -4186,11 +4186,11 @@
       "id": "UPD-282",
       "area": "Plotting, ISAR",
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
-      "title": "Main guide: names the tabs and buttons that the window has",
+      "title": "Main guide: names what the window has; coherent operations refuse files that declare opposite phase signs",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "e30a0a3403f4acd90806e2b41f65195808185ec4",
-      "state": "Submitted",
-      "next": "Checks",
+      "state": "In review",
+      "next": "Orchestrator: complete tests",
       "comment": 8293696644,
       "base": "7ddeb487e8779178d87efbc969203eee0d201e4a"
     }

@@ -7,7 +7,7 @@ For the new session that reviews Codex's solver. The owner wants to keep one in 
 | **Full wave**, in the PO Solver tab | `GRIM_Backend/po/calculation/full_wave.py` on `main` | `7ddeb487` or newer |
 | **Codex's solver**, runs without GRIM | `tools/FULL_WAVE/` on the branch `codex/full-wave-solver` | `a1811dae`, with [`HANDOFF.md`](https://github.com/14cole/20261028_GRIM/blob/a1811dae6320b2eb417298e8dfd7bee7c9331fcb/tools/FULL_WAVE/HANDOFF.md) |
 
-Codex has finished. The figures in its handoff, and those on our pages, are claims to check. Read a script before you run it, and build the compiled library from its source instead of trusting the one on the branch. Change nothing in `main` or on Codex's branch. The general [rules for reviewers](README.md) hold.
+Codex has finished. The figures in its handoff, and those on our pages, are claims to check. Read a script before you run it. The compiled libraries are safe to use: I built both again from their source with Zig 0.13.0, and they are the same to the last byte. Change nothing in `main` or on Codex's branch. The general [rules for reviewers](README.md) hold.
 
 ## What the owner needs
 
@@ -39,7 +39,7 @@ From Codex's saved fields, recomputed in our [first look](../reviews/codex_full_
 7. **Time and memory**, both on the same computer, one run at a time: 360 looks at 1, 1.5, 3 and 5 GHz, bare and coated all over; 14,400 looks at one frequency; 360 looks at 41 frequencies. What does each tell before the run, and is it true?
 8. **Difficult meshes:** solids that touch or run into each other, open skins, very thin triangles, parts of very different size, inside-out faces ([`odd.py`](../reviews/UPD-274/odd.py)). Each must be right or refused in plain words.
 9. **Behavior in a window:** cancel at each stage, too little memory or disk, closing during a run, two runs after each other, no scratch files left behind. On Windows too.
-10. **Upkeep:** 23,800 lines against 1,800, its tests, compiled parts that can be built again from their source, packages beyond NumPy and SciPy, and code from elsewhere with its license. The branch also holds 233 MB of records, which can't go into `main`.
+10. **Upkeep:** 23,800 lines against 1,800, its tests, and code from elsewhere with its license. It needs only NumPy and SciPy. The branch also holds 233 MB of records, which can't go into `main`.
 
 ## What it would take to exchange them
 

@@ -39,7 +39,7 @@ Last updated 2027-01-01 22:08 UTC.
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
 | UPD-281 | **PO Solver** · PO Solver: "Solve the round body with GHOST" leaves out false creases on the round skin | [`34b804e7`](https://github.com/14cole/20261028_GRIM/commit/34b804e7a3c175b1899e1ffd6fa76eb7b1a4aaaf) | In review | Orchestrator: check the corrected version |
-| UPD-282 | **Plotting, ISAR** · Main guide: names the tabs and buttons that the window has | [`721cef9b`](https://github.com/14cole/20261028_GRIM/commit/721cef9b99f619384ef1a1913da37e1ede0cea98) | Changes requested | Plotting session: one more commit, files with opposite range-phase signs are refused |
+| UPD-282 | **Plotting, ISAR** · Main guide: names the tabs and buttons that the window has | [`e30a0a34`](https://github.com/14cole/20261028_GRIM/commit/e30a0a3403f4acd90806e2b41f65195808185ec4) | Submitted | Checks |
 
 ## Skeptical review of `main`
 
