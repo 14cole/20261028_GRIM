@@ -3530,3 +3530,24 @@ The replay audit passed the tiny archived inputs. The report
 index and local links passed `python -m checks.catalog --check`.
 Next investigate why disk compaction consumes so much time in
 the largest two-current assembly.
+
+## Avoid duplicate triangle work across worker and slab boundaries
+
+The assembly time in [LARGE_SKIN](results/LARGE_SKIN.md) includes
+repeated integration when different workers or slabs need different
+edges of the same triangle. `checks.tiling_trial` counts native
+triangle pairs independently from the current matrix entry count.
+Test clustering the test rows, parallel source columns with exactly
+one writer per element, splitting large panels on whole source
+leaves, and both changes to panel order together. Time the native
+integration and orbit sum separately. Compare every projected entry
+and the independent sketch with the unmodified assembly.
+
+`OPENBLAS_NUM_THREADS=1 python -m unittest checks.test_tiling -v`
+passed the three groups. The small loaded trial
+`python -m checks.tiling_trial --ghz .25 --leaf 192 --cap 65000 --threads 2`
+reproduced all projected entries. Both short jobs used low priority
+while the external resolution sweep continued. The next queue now
+includes six physical panel comparisons, with row controls before
+and after. No change to the distributed solver. Next add complete
+sweep scoring and check the other large costs.
