@@ -5490,3 +5490,24 @@ covers the slot, fin rejection, cancellation and distribution.
 Next compare the selected version on the original profiles and
 the unseen radial, twin and stepped cases. Do not select rules
 using the reserved scores. Then evaluate the sparse prism pairs.
+
+## Sparse prism controls and the source of a skew-element error
+
+`python -m checks.prism_sweep_report` reads 18 shell runs, six
+finned sweeps including two residual refusals and nine plans.
+With the 2 mm miter at 1.5 GHz the two one-interval grids
+agreed to 1.4647 dB in band. Against closer transmission,
+the standard prism run differed by 11.7314 dB in band and
+13.1775 dB below it. Linux EPYC 9V74 shared four-core quota,
+four threads, 251.92 s and 1067.1 MiB including a repeated
+solve. Preserve the refusal on the largest default grid.
+
+`python -m checks.shear_report` and `results/SHEAR.md` isolate
+the transverse interpolation error. In 200 cases a separate
+normal-incidence formula reproduced the discrete periodic
+cell to 8.07e−13. The wall reflection is independent of shear
+in the continuum. At slope 10 the 4 GHz normal error reached
+0.85613. Next test a curl-free nodal enrichment and compare
+against the cost and accuracy of simply dividing the elements.
+Linux catalog checks passed. Windows run 53118668962 passed
+both suites and byte reproduction on `2dc346e`.

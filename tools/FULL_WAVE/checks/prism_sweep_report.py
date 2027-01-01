@@ -30,9 +30,11 @@ def scores(r):
             np.testing.assert_allclose(s,r['scores'][tag][k],atol=1.e-11)
         yield tag,y,v
     if r['depth']:
-        d, = r['prisms']
-        assert d['dof']==r['details']['dof']
-        assert d['min_det']>0.
+        attempts = 1+int(r['details'].get('angular',{}).get('fallback',False))
+        assert len(r['prisms'])==attempts
+        for d in r['prisms']:
+            assert d['dof']==r['details']['dof']
+            assert d['min_det']>0.
 
 
 def command(r):
@@ -87,7 +89,8 @@ def report():
         '## Resource use and diagnostics','',
         'The private edges contribute to the total unknown count. Boundary-only runs '
         'set these to zero. Interior denotes maximum interior field relative to incident '
-        'amplitude at the continuation probes, where enabled.','',
+        'amplitude at the continuation probes, where enabled. The setup and total time '
+        'include a repeat for a failed angular interpolation check. See the last section.','',
         '| Job | Unknowns | Private | s | MiB | Prism setup s | Sparse entries | Residual | Interior | Cross m |',
         '|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     warnings = []
@@ -100,11 +103,15 @@ def report():
         warnings.extend(f"* {k}. {s}" for s in d['alerts'])
         if r['case']=='plan':
             continue
-        p = r['prisms'][0] if r['prisms'] else {}
+        p = r['prisms'][-1] if r['prisms'] else {}
+        setup = sum(v['setup_s'] for v in r['prisms'])
+        if d.get('angular',{}).get('fallback',False):
+            warnings.append(f"* {k} repeated the solve on the requested grid after spending "
+                            f"{d['angular']['attempt_s']:.2f} s on an angular trial.")
         peak = d.get('interior',{}).get('max_field')
         show = '—' if peak is None else f'{peak:.5g}'
         lines.append(f"| {k} | {d['dof']:,} | {p.get('private',0):,} | {r['elapsed']:.2f} | "
-                     f"{r['peak_MiB']:.1f} | {p.get('setup_s',0.):.3f} | {p.get('load_nnz',0):,} | "
+                     f"{r['peak_MiB']:.1f} | {setup:.3f} | {p.get('load_nnz',0):,} | "
                      f"{d['relative_residual']:.4g} | {show} | {r['cross_m']:.3g} |")
     lines += ['','## Every co-polar sample','',
         'The first 40 dB of each reference form the main group. [All exceptions over 1 dB]'
@@ -129,6 +136,23 @@ def report():
                     a,b = divmod(i,len(r['el']))
                     w.writerow([key(r),tag,r['az'][a],r['el'][b],('VV','HH')[j],e[i,j],
                                 int(abs(y[i,j])<.01*abs(y).max()),abs(x[i,j]-y[i,j])])
+    lines += ['','## Does the prism sequence move closer to the transmission sequence?','',
+        'Use the standard one-interval finned calculation as a second comparator. Its own row '
+        'against the finer transmission control appears above. Agreement between two prism '
+        'calculations can conceal a common error. Compare on identical directions.','',
+        '| Job | Standard prism | Within 1 dB | >3 | Worst dB | Weak >3 | Weak dB | ΔF / peak |',
+        '|:---|:---|---:|---:|---:|---:|---:|---:|']
+    runs = [r for r in records['prism_rocket'] if r['case']=='sweep']
+    ref, = [r for r in runs if r['quality']=='standard']
+    y = np.asarray(ref['values']).view(complex)[:,:2]
+    for r in runs:
+        if r is ref:
+            continue
+        assert r['az']==ref['az'] and r['el']==ref['el']
+        v = score(np.asarray(r['values']).view(complex)[:,:2],y)
+        lines += [f"| {key(r)} | {key(ref)} | {v['pct_1dB']:.3f}% | {v['over_3dB']} | "
+                  f"{v['worst_dB']:.4f} | {v['weak_over_3dB']} | {v['weak_worst_dB']:.4f} | "
+                  f"{v['relative_complex_peak']:.5g} |"]
     lines += ['','## Larger system preflights','',
         'Measured plan time and peak RSS. These runs have no field result. '
         'The remaining columns are forecasts and are especially uncertain on this new '

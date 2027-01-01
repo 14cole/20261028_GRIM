@@ -1441,6 +1441,18 @@ for the smooth shape while the input consists of flat facets.
 See [the explicit Schur complement](checks/prisms.py) and the
 [complete API tests](checks/test_prism_api.py).
 
+The [sparse prism sweeps](results/SPARSE_PRISMS.md) show a
+failure on a long miter. Two grids with one interval through
+a 2 mm layer on the finned body agreed within 1.4647 dB in
+band at 1.5 GHz. Against the finer transmission calculation
+the standard prism result missed 50 of 716 in-band samples
+by over 3 dB and all four weaker ones. The maximum in-band
+change was 11.7314 dB. The calculation took 251.92 s and
+1067.1 MiB peak RSS on the four-core Linux EPYC 9V74 quota,
+including a repeated solve after angular checks failed.
+Keep surface transmission as the default. Even that control
+has a substantial mesh dependence here.
+
 For the public path prepare the sparse load in batches before
 planning dense or hierarchical factors. Budget for the local
 nine-by-nine terms, copies during sparse sums and verification
@@ -1484,6 +1496,27 @@ discretization itself produced large error even with eight intervals
 through the thickness. This test deliberately omits coupling to
 higher exterior diffraction orders. Its role is to check the
 element and to expose risk in the phase.
+
+#### Slanted layer edges
+
+In a [tilted periodic prism](results/SHEAR.md), move the top
+laterally by s times the interval thickness d. For E parallel
+to the shift at normal incidence the covariant field has an
+extra vertical component C − s E(w). Testing with the vertical
+degree of freedom removes the mean. The mass term retains a
+variance s² (E(1) − E(0))²/12. The coefficient multiplying the
+difference term in the dimensionless transfer is consequently
+(1 − εᵣ μᵣ (k d s)²/12)/(μᵣ k d). The other polarization
+retains the unsheared coefficient. This splitting creates
+spurious mixing in a rotated basis.
+
+At 4 GHz on the 2 mm example, one interval gave normal-incidence
+complex reflection error 0.000067842 for s = 0 and 0.85613
+for s = 10. The maximum matrix entry discrepancy between the
+independent linear transfer and the discrete periodic test was
+8.07e−13. The physical answer is independent of s. This is one
+possible source of miter error. Oblique, nonperiodic and edge
+fields need further checks.
 
 #### Metal ridge at the base of a bevel
 

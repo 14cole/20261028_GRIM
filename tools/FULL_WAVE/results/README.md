@@ -59,7 +59,9 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Passive materials with a nonpositive real coefficient](NEGATIVE.md) — Lossy sign-changing scalar solids, layers and interface waves.
 * [Nearly transparent bodies](CONTRAST.md) — Nearly transparent bodies against sphere fields and the weak cuboid limit.
 * [Directional and graded surface laws](DIRECTIONAL.md) — Surface tensors, local axes and circular or faceted geometry.
+* [Keeping the transverse edges in the system](SPARSE_PRISMS.md) — Symmetric sparse prism loads on matched shells, including a finned body.
 * [Public prism option on physical spherical layers](PRISM_API.md) — Public prism and ordinary surface options against exact layered spheres.
+* [Effect of tilted prism edges on the reflection of a flat layer](SHEAR.md) — A slanted physical element can distort phase at fixed normal thickness.
 * [Phase and magnitude in a physical backed layer](PLANE.md) — Periodic prism pairs, oblique transfer, depth and angular resolution.
 * [Physical coatings with a prism interior](PRISMS.md) — Physical coating shells with a conforming prism interior and a radiating exterior.
 * [Tetrahedral fields with an exterior boundary integral](FEM.md) — Tetrahedral edge elements with surface radiation and a Cartesian volume comparison.

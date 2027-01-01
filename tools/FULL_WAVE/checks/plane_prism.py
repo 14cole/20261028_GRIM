@@ -47,7 +47,7 @@ def symbols(k,h,theta,phi):
     return trace,wall,vertical
 
 
-def cell(k,layers,theta,phi,h,depth):
+def cell(k,layers,theta,phi,h,depth,*,shear=0.):
     """One Bloch-periodic cell. Restrict the top trace to two incident plane waves.
 
     The interior is the same linear edge element as in the curved shell.
@@ -55,6 +55,10 @@ def cell(k,layers,theta,phi,h,depth):
     remove the lower tangential traces. All internal tangential edges,
     including diagonals, are free. Two radiation admittances close the
     tested problem. No additional Floquet orders are attached to the top.
+
+    An optional horizontal offset per unit height slants the generators
+    of each prism. This changes neither periodic lattice vector. The
+    common plane-wave phase at the top cancels in the reflection ratio.
     """
     trace,wall,vertical = symbols(k,h,theta,phi)
     count = len(theta)
@@ -66,7 +70,7 @@ def cell(k,layers,theta,phi,h,depth):
     mesh = h*np.array([[0,0,0],[1,0,0],[1,1,0],[0,1,0]],float)
     lower = mesh[[[0,1,2],[0,2,3]]]
     for i,(d,eps,mu) in enumerate(layers):
-        upper = lower+[0.,0.,d/depth]
+        upper = lower+[shear*d/depth,0.,d/depth]
         local,volume,_ = element(lower,upper,k,eps,mu,3)
         np.testing.assert_allclose(volume,h*h*d/depth,rtol=1.e-13,atol=0.)
         for level in range(i*depth,(i+1)*depth):

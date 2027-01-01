@@ -401,6 +401,13 @@ higher exterior modes. See the [oblique tests](results/PLANE.md).
 For a stronger check, compare with a separate surface transmission
 run on a finer mesh.
 
+On a [finned body with long miters](results/SPARSE_PRISMS.md)
+two prism grids agreed within 1.47 dB above the floor. The finer
+one differed by up to 11.73 dB from a more resolved transmission
+calculation. Both grids can share an error. [Tilted edges](results/SHEAR.md)
+can distort reflection even when the flat thickness test passes.
+Use the actual edge profile and compare both formulations.
+
 Leave `prism_intervals` out for explicit interfaces, open or
 partially covered supports, bevels, cyclic modes or variable bulk
 materials. A twisted prism or a failed volume check stops the run.
