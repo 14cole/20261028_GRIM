@@ -75,6 +75,8 @@ GROUPS = [
         'TENSORS':'Interior coordinate transformations with known external scattering',
         'FLUX_FIELDS':'Repeat transformed dielectric and magnetic tensor tests with clipped cell geometry',
         'MOVED':'Shifting the same narrow band relative to two volume grids',
+        'KRYLOV':'Volume iteration, memory use and short recurrences',
+        'RECURRENCE':'High contrast and near cancellation in volume iteration',
         'ELECTRICAL':'Setting volume resolution by the wavelength in the material',
         'PULSE':'Double cube integration and the gap between energy balance and field accuracy',
         'VOLUME_ORBITS':'Reflections and axis permutations verified cell by cell for both material tensors',

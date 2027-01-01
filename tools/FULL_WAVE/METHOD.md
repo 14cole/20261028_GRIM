@@ -1541,6 +1541,33 @@ through `fullwave.review --correction`. Keep the original two-grid
 test for detecting sensitivity. When the correction is applied,
 warnings on either participating grid count for strict refusal.
 
+### Short recurrences for volume polarizations
+
+[Six volume iterations](results/KRYLOV.md) reuse the same field
+interaction. Matrix products took between 80.35 and 93.26 percent
+of iteration CPU time in the baseline. Across twelve trials GMRES
+with restart 30 needed 860 system products for two incident columns
+per problem. Restarts of 12 and 20 each needed over 1,000 products.
+BiCGSTAB needed 1,165. The conjugate orthogonal iterations COCG
+and COCR needed 827 and 809. The largest change relative to GMRES
+was under 0.0005 dB in all five alternatives after excluding
+analytical nulls. Differences in the speed of individual runs on
+the shared processor were larger than most savings.
+
+Let K = sI + K′ split off the scalar self term. In field variables
+the response is H = (I − sχ)⁻¹χ and p = H u. Solve
+
+    (I − K′H) u = u_inc.
+
+The off-diagonal electric and magnetic curl operators have
+opposite signs. Reciprocity gives WK′ = (WK′)ᵀ for
+W = diag(I, −I). The local H is symmetric and commutes with W,
+so the field equation is symmetric in the transpose form with
+weight WH. No inverse of a zero or rank-deficient χ is needed.
+The physical polarization residual is χ times the field residual.
+In particular the smallness of a bilinear form in this indefinite
+metric does not establish convergence.
+
 ### Independent tensor controls
 
 [The anisotropy experiment](results/TENSORS.md) has a known exterior

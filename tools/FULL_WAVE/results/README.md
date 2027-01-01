@@ -70,6 +70,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Variable anisotropic media with known exterior fields](TENSORS.md) — Interior coordinate transformations with known external scattering.
 * [Spatially varying magnetic and dielectric spheres with clipped cell geometry](FLUX_FIELDS.md) — Repeat transformed dielectric and magnetic tensor tests with clipped cell geometry.
 * [Translating a narrow band through a fixed grid](MOVED.md) — Shifting the same narrow band relative to two volume grids.
+* [Volume polarization iteration](KRYLOV.md) — Volume iteration, memory use and short recurrences.
 * [Volume resolution in internal wavelengths](ELECTRICAL.md) — Setting volume resolution by the wavelength in the material.
 * [Volume pulse integration and energy balance](PULSE.md) — Double cube integration and the gap between energy balance and field accuracy.
 * [Volume look symmetries and checked sampling](VOLUME_ORBITS.md) — Reflections and axis permutations verified cell by cell for both material tensors.

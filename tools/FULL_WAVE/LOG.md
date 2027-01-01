@@ -6205,3 +6205,18 @@ no new misses over 3 dB on the first 20 cases. Retain a separate
 review. All 33 focused checks, catalog, audit and bundle passed.
 Next measure short-recurrence memory and convergence, including
 situations where an indefinite bilinear reaction can vanish.
+
+## Compare six volume iterations on the same discretization
+
+`python -m checks.krylov_report cocg cocr bicgstab gm12 gm20`
+recomputed the scores on 72 profiles. GMRES, COCG and COCR used
+860, 827 and 809 system products. On this shared four-core host
+the median COCR CPU ratio was 0.979 and peak RSS ratio 0.953.
+All raw complex fields and smooth references are in
+`results/krylov_*.jsonl`. Check the per-case table for absolute
+errors, peak memory and times. A shorter restart lost on product
+count. Next stress the transpose reaction in nearly dual media,
+larger grids and higher contrast. Implement a guarded compact
+choice if the residuals survive the checks. Windows run
+53140258476 at `3219a9e` passed 545 quick, 11 long and 72
+compatibility tests. Linux catalog and JSON checks passed.
