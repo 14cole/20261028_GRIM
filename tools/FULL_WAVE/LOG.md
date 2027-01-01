@@ -4791,3 +4791,18 @@ revised external default on all criteria. Neither numerical control
 is ground truth. Next run the fine bevel at 1e−5 compression.
 The first job specified a scratch precision incompatible with
 5e−6 and was refused at option validation.
+
+## Check geometric and algebraic dihedral reduction independently
+
+`python -m unittest checks.test_lobes` passed three tests. See
+`python -m checks.lobe_report` and results/LOBES.md for the
+threefold conductor with a 36 mm target. The relative rotation
+defect on a fully assembled matrix went from 6.7387e−6 to
+9.8109e−16 after restoring the group on the welded vertices.
+The paired solve on AMD EPYC 9V74 Linux, one lower priority worker
+during another run, took 0.336 s and 72.3 MiB with a maximum
+complex difference of 6.94e−17 m from dense. The same discrete
+control cannot bound physical error. Next add an explicit option
+with refusal on broken symmetry and run the finer tests.
+The restart sweep has finished computing its six records. Its
+queue resumes after the new fine beveled coating job.

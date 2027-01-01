@@ -1509,6 +1509,36 @@ amplification by the inverse. At fixed frequency a fixed bistatic
 transmitter needs just two polarized incident fields. In a disk-backed
 sweep, repeated batches can reuse stored plane-wave integrals.
 
+#### Discrete rotations on noncircular surfaces
+
+[Same-mesh controls](results/LOBES.md) test a generalization to a
+dihedral group. In principal coordinates form z = x + iy in the
+transverse plane and integrate zⁿ over the entire surface relative
+to its area centroid. On a flat triangle its mean is the complete
+homogeneous symmetric polynomial of degree n in the three complex
+vertex positions divided by (n+1)(n+2)/2. The generating function
+∏(1−zᵢt)⁻¹ gives a three-term recurrence. Nonzero coefficients give
+candidate orders and mirror phases arg(∫zⁿ)/n. Check the rotation
+and reflection of each block at vertices, edge midpoints and face
+centers before cutting a wedge. Reject faces on a cut and require a
+bijective action after welding. Average inverse images over the
+group to keep points on their symmetry axes and planes.
+
+An electric current transforms as a polar vector and a magnetic one
+as an axial vector. Suppose reflection maps generator j to generator
+p(j) at shift ℓⱼ with sign sⱼ. Its action from harmonic −m to m is
+Pₘ[p(j),j] = sⱼ exp(2πimℓⱼ/n). Test the full pair ZₘPₘ and PₘZ₋ₘ
+before sharing a factor. Solve the negative order with
+Pₘ* Zₘ⁻¹ Pₘ b₋ₘ and check the residual on Z₋ₘ.
+
+On the threefold metal case at 36 mm, restoring the axis reduced
+the full relative rotation error from 6.74e−6 to 9.81e−16.
+Even before restoration the paired modal residual was below 1e−12.
+A reduced residual alone cannot detect a broken group action.
+The test compares currents and radiated fields with direct dense
+assembly on the same mesh. Both paths share the elements and
+quadrature.
+
 #### Oblique four-channel holdouts
 
 For an independent monostatic control on a tilted round body, express

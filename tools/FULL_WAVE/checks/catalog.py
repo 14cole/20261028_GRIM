@@ -60,6 +60,7 @@ GROUPS = [
         'SPARSE_PRISMS':'Symmetric sparse prism loads on matched shells, including a finned body',
         'PRISMS':'Physical coating shells with a conforming prism interior and a radiating exterior',
         'FEM':'Tetrahedral edge elements with surface radiation and a Cartesian volume comparison',
+        'LOBES':'Repeated noncircular sectors, axis welding and sharing reflected harmonics',
         'RINGS':'Meridian Galerkin method with a different basis from the 3-D code',
         'FLANGE':'Junction between an opaque wall and a conducting or resistive sheet',
         'EMBEDDED':'Radial transfer for a sheet in a homogeneous host',

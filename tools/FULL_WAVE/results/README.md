@@ -49,6 +49,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Nearly transparent bodies](CONTRAST.md) — Nearly transparent bodies against sphere fields and the weak cuboid limit.
 * [Directional and graded surface laws](DIRECTIONAL.md) — Surface tensors, local axes and circular or faceted geometry.
 * [Tetrahedral fields with an exterior boundary integral](FEM.md) — Tetrahedral edge elements with surface radiation and a Cartesian volume comparison.
+* [Rotations on noncircular bodies](LOBES.md) — Repeated noncircular sectors, axis welding and sharing reflected harmonics.
 * [Independent Fourier check of round surfaces](RINGS.md) — Meridian Galerkin method with a different basis from the 3-D code.
 * [A sheet meeting an impedance cylinder](FLANGE.md) — Junction between an opaque wall and a conducting or resistive sheet.
 * [Current sheet inside one dielectric](EMBEDDED.md) — Radial transfer for a sheet in a homogeneous host.
