@@ -6725,3 +6725,17 @@ on Linux, as did the two new orientation and translated
 transmission tests. Current public reruns through the coarse
 double layer agree with the orbit pilot. Complete the comparison
 and the independent volume grid study next.
+
+## Isolate a volume polarization error
+
+[Six interface choices and two iteration tolerances](results/INTERFACE.md)
+separate the effect of the closest triangle from the volume and
+linear solves. The 18-cell grid, k₀a = 0.02 and εᵣ = 1.0001−1e−5i
+gave a 45.00 dB maximum weak error. Asking for a residual of
+1e−13 kept 44.98 dB. A central difference of cell fractions
+gave 0.387 dB, and direct cell clipping for the vector area
+gave 0.476 dB. Both restored the contrast tensor symmetry.
+The 48-cell repeat with central differences gave 0.237 dB.
+The C code in `checks/section.c` is an optional Linux experiment.
+Check nonspherical and finite-frequency cases before choosing
+an installed method.

@@ -79,6 +79,7 @@ GROUPS = [
         'HIGH_CONTRAST':'The volume grid against both sphere theory and surface transmission',
         'LONG_WAVE':'Charge cancellation and conditioning at small electrical sizes',
         'DUAL_ORBITS':'Projecting material responses on verified input rotations at small electrical size',
+        'INTERFACE':'Six local material normal rules near a weak polarization zero',
         'RADIAL_PRECISION':'Extended-precision radial and Cartesian angular checks at polarization zeros',
         'COUPLED_LIMIT':'Separating charge and curl leakage on an electrically small material sphere',
         'SHEET_LIMIT':'Comparing loaded cycle bases on sheets and a three-way conductor edge',
