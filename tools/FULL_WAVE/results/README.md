@@ -8,6 +8,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 
 ## External controls and the comparison solver
 
+* [Retiming the public settings after optimization](DELIVERY.md) — Final public solver and all three external defaults at matched accuracy.
 * [Do intermediate meshes match the independent implementations?](INTERMEDIATE.md) — Single-grid edge and grading changes on bare and loaded fins at 1.5 GHz.
 * [Offline check of the headline comparisons](ACCEPTANCE.md) — Rescore the main comparisons offline from retained complex amplitudes.
 * [Four-channel holdouts](BLIND.md) — Held-out shape and material tests with independent controls.

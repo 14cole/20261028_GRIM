@@ -575,6 +575,18 @@ again favors that solver over our default by worst error at
 at 4 GHz the defaults do. See [the independent rescore](results/ACCEPTANCE.md)
 before interpreting the time ratios. Host load varied.
 
+All nine [public retimings](results/DELIVERY.md) on the Linux
+EPYC 9V74 with four workers reproduced the archived complex
+values in all four channels exactly. Under heavier contention,
+the lean setting at 3 GHz took 87.61 s and 1,357.3 MiB with
+1.3078 and 1.5062 dB maximum in-band errors and 4.9817 and
+5.7423 dB weak. At 4 GHz the default took 310.08 s and
+3,381.1 MiB with 0.7673 and 0.8440 dB in-band and 3.4091 and
+2.8290 dB weak. Both still met the six comparison criteria.
+Relative to the stored sharp run the time ratios fell to
+7.01 and 6.96. A time comparison between separate virtual
+machines or at different loads is particularly uncertain.
+
 The [two-grid experiment](results/CHECKED.md) used `verify=true`
 at 1.5, 3 and 4 GHz on the same 100 inch metal assembly, with
 four workers on the Linux EPYC 9V74 under competing load. Every

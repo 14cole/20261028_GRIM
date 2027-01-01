@@ -7566,3 +7566,16 @@ changing the working tree. Keep any preflight refusal in the
 record. Tested both preflights and lossless data transport on
 all ten Linux controls. Next recover and independently score the
 Windows job and finish the fresh Linux comparisons.
+
+## Retest the released assembly paths
+
+[DELIVERY](results/DELIVERY.md) repeats nine metal cuts after
+optimization. All four channels are bitwise unchanged. The
+four-worker Linux EPYC 9V74 took 87.61 s and 1,357.3 MiB at
+3 GHz lean and 310.08 s and 3,381.1 MiB at 4 GHz default.
+Worst main/weak errors across the two controls were 1.5062/5.7423
+and 0.8440/3.4091 dB. The slower run times matter. These ratios
+use the earlier baseline jobs. The independent audit now checks
+205 comparisons, 148 directly against timing records. Windows
+same-worker timing is running, as are the fixed-radius derivative
+test and the 10 GHz same-grid PEC trial with cached plane waves.

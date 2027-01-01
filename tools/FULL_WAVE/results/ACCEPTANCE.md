@@ -1,6 +1,6 @@
 # Offline check of the headline comparisons
 
-Rescored 107,104 complex VV and HH samples in 139 comparisons to their original controls. All recorded counts, both maximum errors, percentage within 1 dB and peak-normalized complex error agree. 48 additional comparisons reuse the same fields with a different control. See the [full table](audit_scores.csv), including cross-channel magnitudes where available. A zero in that column for a two-channel record only means that no other channels were supplied.
+Rescored 113,584 complex VV and HH samples in 148 comparisons to their original controls. All recorded counts, both maximum errors, percentage within 1 dB and peak-normalized complex error agree. 57 additional comparisons reuse the same fields with a different control. See the [full table](audit_scores.csv), including cross-channel magnitudes where available. A zero in that column for a two-channel record only means that no other channels were supplied.
 
 Run `python -m checks.audit` in `tools/FULL_WAVE`. Only Python and NumPy are needed. It reads the real and imaginary components, takes separate logarithms for test and control amplitudes and checks the saved records before checking these tables. It neither imports the solver nor reruns a simulation. This establishes that the scores follow from the saved fields. Shared physical or numerical errors remain possible.
 
@@ -22,6 +22,8 @@ Count VV and HH separately. Band starts at −40 dB from each reference peak. Th
 Linux x64 on AMD EPYC 9V74 80-Core Processor, four-core quota with four BLAS and native workers. Wall seconds include meshing and solving 360 monostatic directions. MiB is peak process RSS. Host load varied. Concurrent work included lower-priority volume sweeps and development tests during the later comparator runs. The metal controls are original and tight. The surface impedance controls are fine and highRim. **None is an independent truth.** Each pair uses the same 100 inch geometry and distinct mesh settings. Changes in weak returns can be much larger than the target, even between controls. For individual angles and reruns see [first](MATCHED.md), [revised](REVISED.md), [current](CURRENT.md) and [impedance](LOADED.md).
 
 Show the less favorable score across controls for each statistic. This can combine different controls in one row. For each external default also find the fastest FULL_WAVE setting with at least as high a fraction within 1 dB and no larger worst error, count over 3 dB, weak maximum, weak count over 3 dB or ΔF. Check those six comparisons separately against **both** controls. Settings are chosen after measuring the fields, so this is a retrospective comparison.
+See [the retimed public settings](DELIVERY.md) for the final comparison.
+
 See [the single-grid study](INTERMEDIATE.md) for the additional 1.5 GHz meshes.
 
 See [the third pin](SHARP.md) for Sharp.
