@@ -3413,3 +3413,20 @@ passed both coverage checks. The report index passed. The latter
 checks and brief archive reads ran at low priority during the
 beveled layer tests. The first bevel run finished. Await the
 second run to compare the two edge profiles at both resolutions.
+
+## Different coating terminations on the 100 inch assembly
+
+[BEVEL](results/BEVEL.md) now includes the flat 2 mm fin cap on
+the four-core EPYC. Survey took 118.449 s and 1,693.2 MiB and
+differed from the survey pointed model by up to 8.2579 dB through
+the floor. Standard took 247.879 s and 2,752.1 MiB with 6.3651 dB
+against pointed standard. Changing only the resolution on the flat
+model moved no through-floor look by more than 3 dB and moved two
+weak looks by up to 3.2034 dB. The pointed model had 56 through-floor
+changes over 3 dB. The two physical models cannot be interchanged.
+
+`python -m checks.bevel_report` and `python -m checks.catalog --check`
+passed. Add the finer GHOST meridians with `--larger` after that
+series finishes. Check a third flat assembly mesh. The external
+resolution sweep is running. Meanwhile isolate the sharp nose and
+check the interior cancellation on fixed physical probes.

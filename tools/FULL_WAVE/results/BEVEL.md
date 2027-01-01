@@ -4,7 +4,7 @@ Linux x64 on AMD EPYC 9V74 80-Core Processor, a four-core quota. Each run uses f
 
 ## Bicone with a known meridian
 
-The circular core has radius 96 mm with slope 0.1. Move both faces normally by 2 mm. Their ideal intersection lies 20.1 mm beyond the rim. The flat model cuts it at 98 mm, leaving a rectangular section 3.62 mm high in the meridian. See [the exact profiles](../checks/bevel_wave.py). Use 1.7 GHz and polar angles 0° to 180° every degree at azimuth 0°. G16 and G32 are independent round-body controls at two meridian resolutions. G32 time and memory include G16. The 3-D time covers meshing, solution and diagnostics. Automatic generates the coating from the core. Flat allows a bevel above three thicknesses. Point explicitly relaxes the miter limit to twelve. Drawn uses the specified outer profile as a second mesh with angular mirror planes. The final number in a 3-D label gives the input polygon sides.
+The circular core has radius 96 mm with slope 0.1. Move both faces normally by 2 mm. Their ideal intersection lies 20.1 mm beyond the rim. The flat model cuts it at 98 mm, leaving a rectangular section 3.62 mm high in the meridian. See [the exact profiles](../checks/bevel_wave.py). Use 1.7 GHz and polar angles 0° to 180° every degree at azimuth 0°. G denotes an independent GHOST round-body control. Each time and memory measurement covers a pair of meridian resolutions. The 3-D time covers meshing, solution and diagnostics. Automatic generates the coating from the core. Flat allows a bevel above three thicknesses. Point explicitly relaxes the miter limit to twelve. Drawn uses the specified outer profile as a second mesh with angular mirror planes. The final number in a 3-D label gives the input polygon sides. Mirror adds angular mirror planes to the automatic case.
 
 | Run | Currents | Wall s | MiB | Relative residual | Cross m |
 |:---|---:|---:|---:|---:|---:|
@@ -35,7 +35,7 @@ The second field sets the joint co-polar peak and the −40 dB floor. The weak c
 | flat-automatic-fine-144 | flat-G32 | 337 | 100.00% | 0 | 0.44078 | 60° HH | 0 | 0.22443 | 0.005395 |
 | flat-G32 | point-G32 | 333 | 61.86% | 46 | 13.698 | 55° HH | 5 | 40.591 | 0.06567 |
 
-The termination alone changes 46 samples by over 3 dB through the pointed model’s floor. The largest change there is 13.698 dB. The two GHOST grids test convergence of the independent control. Flat and pointed results must each be scored against their own profile. The weak pointed result changes by over 3 dB between GHOST resolutions. Treat its weak differences as unresolved. The automatic point case also leaks cross polarization, even on the finer mesh. The explicit drawing with mirror planes largely removes this.
+The termination alone changes 46 samples by over 3 dB through the pointed model’s floor. The largest change there is 13.698 dB. Successive GHOST grids test convergence of the independent control. Flat and pointed results must each be scored against their own profile. The weak pointed result changes by over 3 dB between G16 and G32. Treat its weak differences as unresolved. The automatic point case also leaks cross polarization, even on the finer mesh. The explicit drawing with mirror planes largely removes this.
 
 ## Bicone alerts
 
@@ -46,6 +46,29 @@ The termination alone changes 46 samples by over 3 dB through the pointed model�
 * point-automatic-fine-72. Long coating miter at a sharp edge. Check the modeled tip against the physical part
 * point-automatic-fine-72. Cross-polar leakage above −80 dB of peak at 80 mirror-plane directions. Try mirror_rings=true to preserve angular symmetry
 * flat-automatic-fine-144. Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh
+
+## Finned rocket at 1.5 GHz
+
+Use the 100 inch rocket and all 360 equatorial azimuths. This model has no independent field control. Compare with the [miter study](MESH_LAYER.md) using the same legacy mesh order. All 3-D runs are end to end. Differences include the changes to geometry and basis. Inspect the [flat cap fields](bevel_rocket.csv).
+
+| Run | Currents | Wall s | MiB | Relative residual | Interior max | Cross m |
+|:---|---:|---:|---:|---:|---:|---:|
+| flat-survey | 58,356 | 118.449 | 1693.2 | 1.28e-05 | 0.004833 | 2.38e-16 |
+| flat-standard | 88,896 | 247.879 | 2752.1 | 1.31e-05 | 0.001484 | 2.7e-16 |
+
+| Test | Reference | Through | Within 1 dB | >3 | Worst dB | Angle and channel | Weak >3 | Weak dB | ΔF / peak |
+|:---|:---|---:|---:|---:|---:|:---|---:|---:|---:|
+| flat-survey | point-survey | 718 | 54.60% | 78 | 8.2579 | 237° HH | 2 | 12.351 | 0.04425 |
+| flat-standard | point-standard | 718 | 85.52% | 10 | 6.3651 | 46° HH | 2 | 6.7375 | 0.01987 |
+| point-standard | point-survey | 718 | 72.42% | 56 | 10.678 | 232° HH | 2 | 8.827 | 0.02833 |
+| flat-standard | flat-survey | 714 | 99.44% | 0 | 1.1919 | 132° HH | 2 | 3.2034 | 0.004357 |
+
+The sensitivity to remeshing depends on the termination. Moving from survey to standard changes 56 samples by over 3 dB through the floor on the pointed model and 0 on the flat model. The largest weak change on the flat model is 3.203 dB. Agreement between these two grids cannot determine the actual shape of the ridge. Use drawings or measurements to choose it and check another resolution.
+
+### Rocket alerts
+
+* flat-survey. Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh
+* flat-standard. Beveled coating at sharp edges. Check the modeled ridge and refine the current mesh
 
 ## Repeat
 
@@ -65,6 +88,11 @@ export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
   python -m checks.bevel_wave point automatic --ghz 1.7 --sides 72 --panels 32 --quality fine --threads 4 || exit
   python -m checks.bevel_wave flat automatic --ghz 1.7 --sides 144 --panels 32 --quality fine --threads 4 || exit
 ) >results/bevel_cones.jsonl
-python -m checks.bevel_report --cones-only --collect
-python -m checks.bevel_report --cones-only
+python -c "import numpy as np; from checks.large_pec import load; np.save('scratch/layer-survey-rocket-1.5.npy',load('layer-survey-rocket-1.5','cut_fields.csv')); np.save('scratch/layer-standard-rocket-1.5.npy',load('standard','mesh_layer_fields.csv'))"
+(
+  python -m checks.legacy_measure rocket 1.5 --options '{"quality":"survey","algorithm":"symmetric","threads":4,"bevel_ratio":3}' --model '{"blocks":{"*":{"minus":"pec","plus":"air","layers":[{"material":"outer","thickness_m":0.002}]}},"materials":{"outer":{"eps":[2.72,-0.08],"mu":[1.15,-0.02]}}}' --save scratch/bevel-survey-rocket-1.5.npy --compare scratch/layer-survey-rocket-1.5.npy || exit
+  python -m checks.legacy_measure rocket 1.5 --options '{"quality":"standard","algorithm":"symmetric","threads":4,"bevel_ratio":3}' --model '{"blocks":{"*":{"minus":"pec","plus":"air","layers":[{"material":"outer","thickness_m":0.002}]}},"materials":{"outer":{"eps":[2.72,-0.08],"mu":[1.15,-0.02]}}}' --save scratch/bevel-standard-rocket-1.5.npy --compare scratch/layer-standard-rocket-1.5.npy || exit
+) >results/bevel_rocket.jsonl
+python -m checks.bevel_report --collect
+python -m checks.bevel_report
 ~~~

@@ -15,6 +15,7 @@ from .rocket_suite import detail
 
 ROOT = Path('results')
 CONES = ROOT/'bevel_cones.jsonl'
+LARGER = ROOT/'bevel_checks.jsonl'
 CONE_DATA = ROOT/'bevel_fields.csv'
 ROCKET = ROOT/'bevel_rocket.jsonl'
 ROCKET_DATA = 'bevel_rocket.csv'
@@ -23,14 +24,20 @@ ROCKET_DATA = 'bevel_rocket.csv'
 def label(r):
     if r['method']=='ghost':
         return f"{r['name']}-G{r['panels']}"
-    return f"{r['name']}-{r['method']}-{r['quality']}-{r['sides']}"
+    mirror = '-mirror' if r.get('mirror') else ''
+    return f"{r['name']}-{r['method']}-{r['quality']}-{r['sides']}{mirror}"
 
 
 def keep(rows):
+    saved = {}
     with CONE_DATA.open('w',encoding='ascii',newline='') as out:
         w = csv.writer(out,lineterminator='\n')
         w.writerow(['run','theta_deg']+[f'{p}_{q}_m' for p in ('VV','HH','VH','HV') for q in ('real','imag')])
         def put(name,data):
+            if name in saved:
+                np.testing.assert_allclose(saved[name],data,atol=1.e-11,rtol=1.e-10)
+                return
+            saved[name] = data
             for i,row in enumerate(data):
                 # GHOST supplies co-polar fields only. Leave missing columns empty.
                 w.writerow([name,i,*np.ascontiguousarray(row).view(float),*['']*(8-2*len(row))])
@@ -75,7 +82,7 @@ def cone_cmd(r):
         cmd += 'OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 '
     cmd += (f"python -m checks.bevel_wave {r['name']} {r['method']} --ghz {r['ghz']:g} "
             f"--sides {r['sides']} --panels {r['panels']} --quality {r['quality']} --threads {r['threads']}")
-    return cmd
+    return cmd+(' --mirror' if r.get('mirror') else '')
 
 
 def cones(rows,w):
@@ -84,6 +91,7 @@ def cones(rows,w):
     peak = profile[0][1][4][1][0]
     depth = profile[3]
     tip = geometry('flat')[0][1][4][1]
+    top = max(r['panels'] for r in rows)
     lines = ['# The material at a sharp edge','',
         f"Linux x64 on {rows[0]['cpu']}, a four-core quota. Each run uses four native and BLAS "
         'threads except each single-thread GHOST pair. MiB is process peak resident memory. '
@@ -96,28 +104,30 @@ def cones(rows,w):
         f"rim. The flat model cuts it at {1000*tip[0]:g} mm, leaving a rectangular section "
         f"{2000*tip[1]:.5g} mm high in the meridian. See [the exact profiles](../checks/bevel_wave.py). "
         'Use 1.7 GHz and polar angles 0° to 180° every degree at azimuth 0°. '
-        'G16 and G32 are independent round-body controls at two meridian resolutions. '
-        'G32 time and memory include G16. The 3-D time covers meshing, solution and diagnostics. '
+        'G denotes an independent GHOST round-body control. Each time and memory '
+        'measurement covers a pair of meridian resolutions. The 3-D time covers meshing, '
+        'solution and diagnostics. '
         'Automatic generates the coating from the core. Flat allows a bevel above three '
         'thicknesses. Point explicitly relaxes the miter limit to twelve. Drawn uses '
         'the specified outer profile as a second mesh with angular mirror planes. The final '
-        'number in a 3-D label gives the input polygon sides.','',
+        'number in a 3-D label gives the input polygon sides. Mirror adds '
+        'angular mirror planes to the automatic case.','',
         '| Run | Currents | Wall s | MiB | Relative residual | Cross m |',
         '|:---|---:|---:|---:|---:|---:|']
     fields,errors,remarks = {},[],[]
     for r in rows:
         key = label(r)
-        assert r['ghz']==1.7 and r['panels']==32 and r['system']=='linux' and r['cpu']==rows[0]['cpu']
+        assert r['ghz']==1.7 and r['panels'] in (32,64) and r['system']=='linux' and r['cpu']==rows[0]['cpu']
         assert r['threads']==(1 if r['method']=='ghost' else 4)
         if r['case']=='refused':
             lines.append(f"| {key} | refused | {r['seconds']:.3f} | {r['peak_MiB']:.1f} | – | – |")
             remarks.append(f"* {key}. {r['reason']}")
             continue
         x = fields[key] = lookup(key)
-        ref = r['name']+'-G32'
+        ref = f"{r['name']}-G{r['panels']}"
         if r['method']=='ghost':
-            lines.append(f"| {key} and G16 | – | {r['seconds']:.3f} | {r['peak_MiB']:.1f} | – | – |")
-            key = r['name']+'-G16'
+            lines.append(f"| {key} and G{r['panels']//2} | – | {r['seconds']:.3f} | {r['peak_MiB']:.1f} | – | – |")
+            key = label(dict(r,panels=r['panels']//2))
             x = fields[key] = lookup(key)
         else:
             d = r['details']
@@ -126,7 +136,13 @@ def cones(rows,w):
                          f"{d['relative_residual']:.3g} | {abs(x[:,2:]).max():.3g} |")
             remarks += [f"* {key}. {a}" for a in d['alerts']]
         errors.append(compare(w,key,ref,x,fields[ref],r))
-    a,b = 'flat-G32','point-G32'
+    # Reevaluate every older 3-D run on the finer control.
+    for r in rows:
+        if r['case']=='bevel' and r['panels']<top:
+            key = label(r)
+            ref = f"{r['name']}-G{top}"
+            errors.append(compare(w,key,ref,fields[key],fields[ref]))
+    a,b = f'flat-G{top}',f'point-G{top}'
     change = score(fields[a],fields[b])
     lines += ['','## Every co-polar sample','',
         'The second field sets the joint co-polar peak and the −40 dB floor. '
@@ -138,9 +154,9 @@ def cones(rows,w):
         *table(),*errors,compare(w,a,b,fields[a],fields[b]),'',
         f"The termination alone changes {change['over_3dB']} samples by over 3 dB through "
         f"the pointed model’s floor. The largest change there is {change['worst_dB']:.5g} dB. "
-        'The two GHOST grids test convergence of the independent control. Flat and pointed '
+        'Successive GHOST grids test convergence of the independent control. Flat and pointed '
         'results must each be scored against their own profile. The weak pointed result '
-        'changes by over 3 dB between GHOST resolutions. Treat its weak differences '
+        'changes by over 3 dB between G16 and G32. Treat its weak differences '
         'as unresolved. The automatic point case also leaks cross polarization, even '
         'on the finer mesh. The explicit drawing with mirror planes largely removes this.','',
         '## Bicone alerts','',*(remarks or ['None.'])]
@@ -179,15 +195,29 @@ def rocket(rows,w,store):
         a,b = shape+'-standard',shape+'-survey'
         if a in fields and b in fields:
             errors.append(compare(w,a,b,fields[a],fields[b]))
-    return lines+['',*table(),*errors,'','### Rocket alerts','',*(remarks or ['None.'])]
+    lines += ['',*table(),*errors,'']
+    if 'flat-standard' in fields and 'flat-survey' in fields:
+        flat = detail(fields['flat-standard'],fields['flat-survey'])
+        sharp = detail(fields['point-standard'],fields['point-survey'])
+        lines += [
+            'The sensitivity to remeshing depends on the termination. Moving from '
+            f"survey to standard changes {sharp['over_3dB']} samples by over 3 dB through "
+            f"the floor on the pointed model and {flat['over_3dB']} on the flat model. "
+            f"The largest weak change on the flat model is {flat['weak_worst_dB']:.4g} dB. "
+            'Agreement between these two grids cannot determine the actual shape of the '
+            'ridge. Use drawings or measurements to choose it and check another resolution.','']
+    return lines+['### Rocket alerts','',*(remarks or ['None.'])]
 
 
-def write(store,cones_only):
-    rows = read(CONES)
+def write(store,cones_only,larger):
+    first = read(CONES)
+    extra = read(LARGER) if larger else []
+    rows = first+extra
+    if len(first)!=9 or (larger and len(extra)!=7):
+        raise ValueError('The bicone series is incomplete')
+    assert len({label(r) for r in rows})==len(rows)
     if store:
         keep(rows)
-    if len(rows)!=9:
-        raise ValueError('The bicone series is incomplete')
     with (ROOT/'bevel_misses.csv').open('w',newline='',encoding='ascii') as f:
         w = csv.writer(f,lineterminator='\n')
         w.writerow(['test','reference','polar_or_az_deg','channel','signed_dB','weak','complex_change_m'])
@@ -199,13 +229,16 @@ def write(store,cones_only):
     lines += ['','## Repeat','',
         'Use the full GRIM checkout. The final command rescores the retained fields.','',
         '~~~bash','mkdir -p scratch','export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4',
-        '(',*['  '+cone_cmd(r)+' || exit' for r in rows],') >'+str(CONES)]
+        '(',*['  '+cone_cmd(r)+' || exit' for r in first],') >'+str(CONES)]
+    if extra:
+        lines += ['(',*['  '+cone_cmd(r)+' || exit' for r in extra],') >'+str(LARGER)]
     if not cones_only:
         lines += ['python -c "import numpy as np; from checks.large_pec import load; '
                   "np.save('scratch/layer-survey-rocket-1.5.npy',load('layer-survey-rocket-1.5','cut_fields.csv')); "
                   "np.save('scratch/layer-standard-rocket-1.5.npy',load('standard','mesh_layer_fields.csv'))\"",
                   '(',*['  '+command(r)+' || exit' for r in other],') >'+str(ROCKET)]
     cmd = 'python -m checks.bevel_report'+(' --cones-only' if cones_only else '')
+    cmd += ' --larger' if larger else ''
     lines += [cmd+' --collect',cmd,'~~~','']
     (ROOT/'BEVEL.md').write_text('\n'.join(lines),encoding='utf8')
 
@@ -214,4 +247,5 @@ if __name__=='__main__':
     p = ArgumentParser()
     p.add_argument('--collect',action='store_true',dest='store')
     p.add_argument('--cones-only',action='store_true')
+    p.add_argument('--larger',action='store_true')
     write(**vars(p.parse_args()))
