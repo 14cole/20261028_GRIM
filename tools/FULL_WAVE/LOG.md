@@ -3320,3 +3320,22 @@ four sizes, with GHOST 24 and 48-panel controls. `scratch/jobs6a.sh`
 also contains the CLI sweep, projected groups, higher bicone checks,
 tetrahedral study, Cartesian checks and the aircraft verification
 audit. Continue tracking the layered rocket tests.
+
+## Reuse nearby factors and interpolate the operator
+
+The dense comparison in `checks.operator_trials` keeps a fixed mesh
+and forms f Z on selected frequencies. Recompute physical rows of
+the operator and apply them to every solved column. Rebuild on a failed
+row or current check. A separate option attempts stationary refinement
+using an LU from a nearby frequency, checking every row of the new
+matrix. It falls back to fresh LU. No change to the production policy.
+
+`OPENBLAS_NUM_THREADS=1 python -m unittest checks.test_operator_band -v`
+passed four Linux tests including forced rejection, cancellation,
+memory and symmetry. Checked common-mesh plans for five bands and
+ran a short six-method box sweep. Include all five bands in the timed
+comparison in `scratch/jobs6a.sh`. The first two fixed-grid layer
+controls are complete. The next global resolution is running with
+128,736 currents. A few lower-priority one-thread tests shared this
+four-core host. The [Windows FEM run](https://github.com/14cole/20261028_GRIM/actions/runs/53071520921)
+passed every step.
