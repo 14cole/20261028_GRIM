@@ -9,6 +9,8 @@ For the new session that reviews Codex's solver. The owner wants to keep one in 
 
 Start when `HANDOFF.md` is there. Its figures, and those on our pages, are claims to check. Read a script before you run it. Change nothing in `main` or on Codex's branch. The general [rules for reviewers](README.md) hold.
 
+A [first look](../reviews/codex_full_wave/README.md) on 2027-01-01 held the fields of both on one rocket side by side. They agree there, and Codex's solver is faster and smaller. But that rocket has four equal fins, which it makes use of. So measure also **one vehicle with a fin removed**, where only one mirror plane is left.
+
 ## What the owner needs
 
 - **Vehicles:** finned, 84 to 100 in long, bare metal and coated, all azimuths, from about 1 GHz up as far as it goes. The computer is a Windows PC with 32 GB and no graphics card, so about 26 GB are free.
