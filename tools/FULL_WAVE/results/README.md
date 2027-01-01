@@ -76,6 +76,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Parallel evaluation of damped waves](DAMPED.md) — Absorbing media and evanescent factors.
 * [Fine quadrature on x64](SIX.md) — Higher-order integration at different SIMD widths.
 * [Two-current integration profile](MATERIAL_KERNEL.md) — Avoiding repeated operations for coupled currents.
+* [Locating active triangle halves before integration](SELECTION.md) — Restricting current maps and finding active triangles before integration.
 * [Writing all symmetry sectors from one physical panel](ORBITS.md) — Shared worker dispatch and direct writes to all symmetry sectors.
 * [Projecting physical rows into symmetry sectors](PROJECTIONS.md) — Symmetry projection, sparse maps and gathers.
 * [Hierarchical BLAS measurements](SHARED.md) — Dispatch through the SciPy BLAS worker pool.

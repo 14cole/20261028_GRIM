@@ -3961,3 +3961,17 @@ These short, low-priority checks shared the host with the dense
 results/orbit_mini.jsonl` and catalog passed. Keep experimental
 until the four-worker profiles. Next measure the work above the
 quadrature, including selecting native row and column maps.
+
+## Selection before the panel kernel
+
+[SELECTION](results/SELECTION.md) times every source and test
+map for one rectangle, simulating the worker selections in order.
+On the EPYC 9V74 with one worker, the 4 GHz loaded case went from
+57.786 ms to 19.595 ms CPU at 111.7 MiB using column access and
+the last source selection. All entries and active faces agree.
+At 3 GHz PEC, caching alone lost time. No change to the public
+solver yet. Scripts `checks.pick` and `checks.pick_report`. These
+brief low-priority timings overlapped the long revised 4 GHz
+external run. Validate on larger selections before adopting.
+Catalog passed. Next profile the map arithmetic inside the
+native integrator.
