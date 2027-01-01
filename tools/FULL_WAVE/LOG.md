@@ -5439,3 +5439,23 @@ Linux EPYC 9V74 one low-priority worker sharing four cores.
 Keep the three additional profiles in `checks.slot_hold` for
 validation alone. After the single-slot trials, select the local
 spacing before testing those cases.
+
+## Compare local meridian grading and an air patch screen
+
+`python -m checks.groove_report --initial --trials` includes 27
+one-factor or combined trials. Linux EPYC 9V74, shared four-core
+quota and one low-priority worker. A near tolerance of 1e−4
+did not address the spatial error (3.19316 dB, 26.3048 s,
+630.3 MiB high-water mark). Start at a quarter of the slot
+width, grow by 1.8 and cap the wall spacing near twice the
+width. At 1.2 GHz and 2 mm this gave 1.10351 dB maximum
+and 99.18% within 1 dB with 13,824 currents, 18.5829 s
+wall, 4.6427 s CPU and 268.1 MiB. Going to one width took
+6.2027 s CPU and 339.7 MiB, worst 1.03208 dB. Fine circular
+with lip and wall grading reached 0.515041 dB at 27.4991 s
+and 630.3 MiB. `python -m checks.slot_survey_report` includes
+26 geometric tests. The centroid scan found the flat notch at
+2.7 μm, maximum area discrepancy below 4.9e−13, 4.703 s
+planning time, 82.5 MiB. No false air gap in a single plate or
+fin. Next automate profile detection and test without changing
+the selected rule on the additional shapes.

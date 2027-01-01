@@ -49,6 +49,8 @@ Use GHOST from the pinned GRIM checkout. P is the absolute panel setting in the 
 
 Standard retains the input polygon. Smooth resamples ideal circles at standard settings. Fine includes circular resampling. Compare the maximum magnitude of VH or HV to the control peak in the cross column. Symmetry calls for zero. A leakage alert does not identify co-polar errors.
 
+The [experiment](../checks/groove_experiment.py) modifies only the trial grid or equation at 1.2 GHz. Use the original polygon unless the name starts with smooth or fine. Aligned starts meridian strips from both lips. Shifted reverses the strip on the outer channel wall. Quarter, half and single place one extra ring on each side of each lip at that multiple of the width. Paired also adds one at 1.5 widths. Fixed uses one eighth of the bulk target. Grading starts at one quarter width and grows the steps by 1.8. Depth and double combine grading with extra wall samples spaced at most two widths and one width, respectively, except at the bottom. Bottom also divides the end wall in half. Even samples both walls uniformly. Mirror uses four triangles per trapezoid. Edge-grade changes the global ratio to 0.22. Shorter increases minimum to 10,000. Electric, partial and strong set the magnetic share to 0, 0.002 and 0.05. Filaments requests 1e−4 near integration tolerance.
+
 ## Standard and finer grids
 
 [All fields and diagnostics](groove_initial.jsonl). Alerts counts messages at each frequency.
@@ -98,6 +100,40 @@ Standard retains the input polygon. Smooth resamples ideal circles at standard s
 | fine | 0.0027 | 0.83 | 26496 | 22.6939 | 12.1597 | 401.3 | 0 | 100.00% | 0 | 0.00333302 | 0 | -54° VV | 0.00044939 | 9.49e-06 |
 | fine | 0.0027 | 1.2 | 26496 | 32.3539 | 15.6616 | 401.3 | 0 | 100.00% | 0 | 0.0340259 | 0 | 15° VV | 0.0022636 | 2.55e-05 |
 
+## Near-resonance changes at 2 mm
+
+[All fields and diagnostics](groove_trial.jsonl). Alerts counts messages at each frequency.
+
+| Method | mm | GHz | DOF | s | CPU s | MiB | Alerts | ≤1 dB | >3 | Worst dB | Weak dB | Location | Complex | Cross |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---|---:|---:|
+| aligned | 2 | 1.2 | 9408 | 4.0380 | 3.1613 | 186.6 | 0 | 98.36% | 1 | 3.19079 | 0 | 18° VV | 0.069155 | 7.05e-05 |
+| shifted | 2 | 1.2 | 9408 | 3.1886 | 2.4335 | 199.4 | 0 | 98.36% | 1 | 3.31008 | 0 | 18° VV | 0.066764 | 9.27e-05 |
+| quarter | 2 | 1.2 | 10176 | 5.1557 | 3.9848 | 207.5 | 0 | 98.36% | 0 | 1.69033 | 0 | 18° VV | 0.0202 | 6.81e-05 |
+| half | 2 | 1.2 | 10176 | 4.6599 | 3.4562 | 213.6 | 0 | 98.36% | 0 | 1.82322 | 0 | 18° VV | 0.023308 | 6.85e-05 |
+| single | 2 | 1.2 | 9984 | 2.8845 | 2.4781 | 213.6 | 1 | 98.36% | 0 | 2.19793 | 0 | 18° VV | 0.034372 | 0.000106 |
+| paired | 2 | 1.2 | 10368 | 4.2267 | 3.4892 | 213.6 | 1 | 98.36% | 0 | 1.92908 | 0 | 18° VV | 0.024561 | 0.000103 |
+| fixed | 2 | 1.2 | 10176 | 2.5598 | 2.5344 | 214.0 | 0 | 98.36% | 0 | 1.82052 | 0 | 18° VV | 0.023238 | 6.85e-05 |
+| grading | 2 | 1.2 | 11904 | 5.2793 | 3.7677 | 235.3 | 0 | 98.36% | 0 | 1.55272 | 0 | 18° VV | 0.017913 | 6.5e-05 |
+| depth | 2 | 1.2 | 13824 | 18.5829 | 4.6427 | 268.1 | 0 | 99.18% | 0 | 1.10351 | 0 | 18° VV | 0.01072 | 6.46e-05 |
+| bottom | 2 | 1.2 | 12096 | 5.2608 | 3.1595 | 268.1 | 0 | 98.36% | 0 | 1.5473 | 0 | 18° VV | 0.017865 | 6.5e-05 |
+| even | 2 | 1.2 | 16704 | 6.6951 | 5.2586 | 321.1 | 0 | 98.36% | 0 | 1.88748 | 0 | 18° VV | 0.051704 | 6.92e-05 |
+| double | 2 | 1.2 | 17664 | 10.1381 | 6.2027 | 339.7 | 0 | 99.18% | 0 | 1.03208 | 0 | 18° VV | 0.0098673 | 6.47e-05 |
+| strong | 2 | 1.2 | 9408 | 5.9402 | 3.9086 | 339.7 | 1 | 96.72% | 1 | 4.49228 | 0 | 18° VV | 0.073809 | 0.00013 |
+| partial | 2 | 1.2 | 9408 | 2.6485 | 2.1910 | 339.7 | 0 | 96.72% | 0 | 1.65526 | 0 | 18° VV | 0.067162 | 7.82e-05 |
+| electric | 2 | 1.2 | 9408 | 2.5429 | 1.9069 | 339.7 | 1 | 96.72% | 0 | 1.55469 | 0 | 18° VV | 0.067233 | 7.72e-05 |
+| edge-grade | 2 | 1.2 | 13440 | 12.5713 | 3.7895 | 339.7 | 0 | 98.36% | 0 | 1.89636 | 0 | 18° VV | 0.02893 | 3.72e-05 |
+| smooth-grade | 2 | 1.2 | 23808 | 8.2096 | 5.9213 | 375.7 | 0 | 99.18% | 0 | 1.04105 | 0 | 18° VV | 0.016133 | 3.24e-05 |
+| smooth-half | 2 | 1.2 | 20352 | 5.2142 | 4.7309 | 375.7 | 0 | 99.18% | 0 | 1.28937 | 0 | 18° VV | 0.021393 | 3.41e-05 |
+| smooth-depth | 2 | 1.2 | 27648 | 7.2864 | 6.1731 | 414.1 | 0 | 100.00% | 0 | 0.60985 | 0 | 18° VV | 0.00892 | 3.19e-05 |
+| smooth-double | 2 | 1.2 | 35328 | 13.8077 | 10.1054 | 494.8 | 0 | 100.00% | 0 | 0.518791 | 0 | 18° VV | 0.0076101 | 3.19e-05 |
+| mirror | 2 | 1.2 | 18624 | 21.0056 | 9.0554 | 494.8 | 0 | 99.18% | 0 | 1.45297 | 0 | 18° VV | 0.036858 | 1.81e-15 |
+| shorter | 2 | 1.2 | 34176 | 22.2364 | 14.0662 | 630.3 | 0 | 99.18% | 0 | 1.40542 | 0 | 18° VV | 0.03037 | 2.65e-05 |
+| mirrored-grade | 2 | 1.2 | 23616 | 12.2465 | 9.5227 | 630.3 | 0 | 100.00% | 0 | 0.701683 | 0 | 18° VV | 0.0053688 | 2.44e-15 |
+| fine-grade | 2 | 1.2 | 31104 | 62.4282 | 22.1338 | 630.3 | 0 | 100.00% | 0 | 0.674153 | 0 | 18° VV | 0.010497 | 2.13e-05 |
+| fine-quarter | 2 | 1.2 | 28032 | 16.1785 | 12.7831 | 630.3 | 0 | 100.00% | 0 | 0.75205 | 0 | 18° VV | 0.01182 | 3.14e-05 |
+| fine-depth | 2 | 1.2 | 34176 | 27.4991 | 15.1346 | 630.3 | 0 | 100.00% | 0 | 0.515041 | 0 | 18° VV | 0.0078809 | 2.09e-05 |
+| filaments | 2 | 1.2 | 9408 | 26.3048 | 11.5793 | 630.3 | 0 | 98.36% | 1 | 3.19316 | 0 | 18° VV | 0.068914 | 0.000102 |
+
 [All signed differences and normalized complex errors](groove_samples.csv).
 
 ## Repeat in tools/FULL_WAVE
@@ -110,5 +146,6 @@ nice -n 19 python -m checks.groove 18 36 --ghz .83 1.2 >results/groove_control.j
 nice -n 19 python -m checks.groove 54 72 108 144 --ghz 1.2 --width 2 >results/groove_tight.jsonl
 nice -n 19 python -m checks.groove 216 288 --ghz 1.2 --width 2 0 >results/groove_peak.jsonl
 nice -n 19 python -m checks.groove standard smooth fine >results/groove_initial.jsonl
-python -m checks.groove_report --initial
+nice -n 19 python -m checks.groove_experiment aligned shifted quarter half single paired fixed grading depth bottom even double strong partial electric edge-grade smooth-grade smooth-half smooth-depth smooth-double mirror shorter mirrored-grade fine-grade fine-quarter fine-depth filaments >results/groove_trial.jsonl
+python -m checks.groove_report --initial --trials
 ~~~
