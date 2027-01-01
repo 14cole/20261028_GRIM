@@ -6688,3 +6688,15 @@ CPU ratios were 0.979 for PEC and 0.999 for the loaded body.
 The single-branch PEC ratio was 1.290. Verified the full catalog.
 The first 6 GHz loaded comparison is complete. Continue with
 repeat factors and the weak-volume cross-check.
+
+## Repeat long products outside the factor
+
+In the [single-worker shape trials](results/PRODUCT_SHAPES.md)
+a balanced output at the 503 by 503 join lowered median CPU time
+from 0.536 to 0.383 s. With a 59,301-term inner product, balance
+instead increased it from 3.937 to 4.070 s. Every variant was
+checked against eight double-precision directions. Wrote
+`checks.product_sweeps` to test complete loaded sweeps, in addition
+to the four-worker shape repeats. The plan recovered all 75,024
+currents. No production change yet. Next compare laminate normals
+and verify anisotropic static polarizabilities on tilted bodies.

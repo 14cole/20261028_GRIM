@@ -172,6 +172,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Recompressing spatially ordered columns](BANDS.md) — Approximate the distant columns first and handle the near end separately.
 * [Spatial bands through a join and substitution](CHAIN.md) — Effects of column bands on the parent rank and factor.
 * [Replaying a full physical symmetry sector](TREES.md) — Frozen physical sectors, full residuals and recompression timing.
+* [Matrix products with long reductions](PRODUCT_SHAPES.md) — Repeat long inner products with double-precision witness checks.
 * [Multiplication in a physical surface factor](PRODUCT_TILES.md) — Complex matrix products inside a physical sector factorization.
 * [Eliminate interior combinations before joining siblings](NESTED.md) — Symmetric elimination on interpolated exterior currents and full-operator corrections.
 * [Low-rank incident fields within a direct factor](RESPONSE.md) — Reduce distant inverse images while constructing a symmetric join.
