@@ -7180,3 +7180,20 @@ of the generating curve touches the axis. Keep this recorded
 and construct a separate transmission control for this case
 without changing the hole. Do not run the 3-D solver against
 the ten cases until the production changes are settled.
+
+## Test independent illumination starts and the tilted automatic grids
+
+See [MOMENTS](results/MOMENTS.md) for exact controls, pilot code at
+bbf9f6a, full fields and missed angles. With one low-priority Linux
+EPYC 9V74 worker the 24-frequency, 360-azimuth automatic ellipsoid
+run went from 9,940 FFT products, 653.0 CPU s and 256.0 MiB to
+4,726 products, 341.7 CPU s and 262.9 MiB. Wall times were
+2,334.714 and 1,375.052 s under competing loads. Worst errors
+after extrapolation stayed at 0.28516 dB in band and 0.50998 dB
+below. The change on individual weak samples did not exceed
+4.872e−6 dB. Direct fine values still missed 3 dB on 48 weak
+samples. Retain individual grids and alerts. A second pilot with
+tighter pivot tolerances is still running. Next install the
+single-product start check and capped direction basis, repeat on
+current geometry, and measure whether retaining the full pivot
+images is worth their memory.

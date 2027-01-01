@@ -95,6 +95,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Retaining an input symmetry in weak returns](AXIS_CYCLE.md) — Which exact isometries to average before scoring weak returns.
 * [Automatic low-frequency solution with an axis symmetry check](CYCLE_FIELDS.md) — Automatic recheck of weak dipole minima and current heating.
 * [Repeated work in direct volume frequency sweeps](VOLUME_SERIES.md) — Direct volume sweeps with repeated grids, phase shifts and current prediction.
+* [Independent volume illuminations on an angular cut](MOMENTS.md) — Predict compact volume currents from independent incident directions.
 * [New frequency, repeated monostatic direction](VOLUME_CUTS.md) — Repeated monostatic directions across frequencies with sphere and ellipsoid controls.
 * [Volume polarization iteration](KRYLOV.md) — Volume iteration, memory use and short recurrences.
 * [Volume time forecast](VOLUME_TIME.md) — Forecasting iteration counts before allocating the volume grid.
