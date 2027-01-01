@@ -4566,3 +4566,17 @@ frequency modules passed 30 tests. The wall run agrees with
 separate one-frequency inputs. Next check the consequences of
 material equivalence on a volume sweep and the memory guard for
 large sampled grids. The 7 GHz resin aircraft is assembling.
+
+## Budget the real size of sampled constitutive data
+
+Added `fullwave/grid_data.py` to the runtime and portable bundle.
+Reserve decoded volumes and axis vectors, share an interpolator per
+path and property, and check between bounded reads. An over-budget
+compressed file was refused before decoding. An initial scalar
+comparison used a different coordinate alignment from the spatial
+surface law. Holding alignment fixed isolates the grid and matches
+both frequencies. Six `checks.test_grid_data` tests passed and 17
+grid, material and preflight checks passed with the second NumPy
+and SciPy installation. The bundle builds with the new module.
+The default aircraft audit has two jobs left. Next examine remaining
+field discrepancies and queue the large sweep comparisons.

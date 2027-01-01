@@ -106,15 +106,10 @@ def sampler(spec,ghz,root,key):
         x,data = _gradient(spec)
         evaluate = _interpolator((x,),data,['xyz'.index(spec['axis'])],key)
     elif isinstance(spec,dict) and set(spec)=={'grid'}:
-        try:
-            with np.load(Path(root)/spec['grid'],allow_pickle=False) as grid:
-                axes = tuple(_coordinates(grid[name]) for name in ('x_m','y_m','z_m'))
-                values = grid[key]
-                if values.dtype.kind not in 'iufc' or not np.isfinite(values).all():
-                    raise ValueError(f"Supply finite numeric grid data for {key}")
-                evaluate = _interpolator(axes,np.asarray(values,complex),[0,1,2],key)
-        except (KeyError,TypeError) as exc:
-            raise ValueError(f"Expected an NPZ grid with x_m, y_m, z_m and {key}") from exc
+        from .grid_data import GridInput
+        ref = spec['grid']
+        grid = ref if isinstance(ref,GridInput) else GridInput(root,ref,key,None)
+        evaluate = grid.evaluator()
     else:
         a = _constant(spec)
         def evaluate(p):

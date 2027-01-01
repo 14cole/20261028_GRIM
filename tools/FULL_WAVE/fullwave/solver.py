@@ -1205,6 +1205,26 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             from .checkpoint import Checkpoints
             checkpoints = Checkpoints(resume_dir,(t,labels,names),blocks,materials,opts,
                                       (az,el,freq),transmitter,root,cancel,progress)
+    from .grid_data import prepare_grids
+    blocks,materials,grid_bytes = prepare_grids(blocks,materials,root,cancel)
+    if grid_bytes:
+        sweep += grid_bytes
+        if sweep>=initial_limit:
+            raise ValueError(f"Material grids and sweep storage need {sweep/1e9:.3g} GB before assembly. "
+                             "Reduce the property grids or increase available memory")
+        if progress:
+            progress(f"Reserved {grid_bytes/1e6:.3g} MB for sampled material grids.")
+
+    def include_grids(result):
+        if grid_bytes:
+            for item in (result if plan else result.diagnostics):
+                if item.get('shielded_bulk'):
+                    continue
+                item['material_grid_bytes'] = grid_bytes
+                if 'coarser' in item:
+                    item['coarser']['material_grid_bytes'] = grid_bytes
+        return result
+
     policy = None
     if opts.frequency_tolerance is not None or opts.band_mesh:
         from .band_laws import inspect
@@ -1231,9 +1251,10 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             raise ValueError(f"{name} is available only for the surface solver")
         if opts.chief_points:
             raise ValueError("CHIEF requires a closed PEC or opaque impedance skin")
-        return solve_volume(t, labels, names, blocks, materials or {}, root, opts, freq, az, el, transmitter,
-                            plan, progress, cancel, min(initial_limit,_memory_budget(opts)), _compare,
-                            sweep=sweep, checkpoints=checkpoints)
+        result = solve_volume(t, labels, names, blocks, materials or {}, root, opts, freq, az, el, transmitter,
+                              plan, progress, cancel, min(initial_limit,_memory_budget(opts)), _compare,
+                              sweep=sweep, checkpoints=checkpoints)
+        return include_grids(result)
     from .alignment import align
     if isinstance(blocks,dict) and spatial(blocks.values()):
         opts = replace(opts,align=False)
@@ -1375,4 +1396,5 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     if not plan and progress and changes is None and any(d['dof'] for d in diagnostics):
         how = "Omit frequency_tolerance and use" if opts.frequency_tolerance is not None else "Use"
         progress(f"Single grid. Discretization error is unknown. {how} --verify to check every requested look")
-    return diagnostics if plan else Result(az, el, freq, data, diagnostics, transmitter, changes, difference)
+    result = diagnostics if plan else Result(az, el, freq, data, diagnostics, transmitter, changes, difference)
+    return include_grids(result)

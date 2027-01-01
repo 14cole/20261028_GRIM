@@ -390,6 +390,13 @@ of shape `(3,3)`. Cover the occupied cell centers. In Python a callable
 per point. A high-contrast or unresolved model can be refused. Inspect
 the field changes before using the extrapolated amplitude.
 
+A plan checks each NPZ header for array shape, type and uncompressed
+length. It includes the decoded values, coordinates and a temporary
+read buffer in `sweep_bytes`. The separate `material_grid_bytes` entry
+shows that contribution. Each file and property pair has one shared
+interpolator in a run. A plan can still miss errors in the values
+or their coverage until the solver evaluates the material.
+
 Use real numeric coordinates and finite numeric arrays for spatial
 grids. Equivalent constant scalar, diagonal and full tensors cancel
 across a redundant internal boundary. Linear gradients must agree

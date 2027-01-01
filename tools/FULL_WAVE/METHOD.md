@@ -998,6 +998,16 @@ Toeplitz embedding at least 2n−1 along each axis and retain only the
 occupied targets. The FFT avoids periodic images. Check the convolution
 against a direct sum independently of the Krylov solve.
 
+For NPZ laws read the coordinate and property headers before
+allocating any field. Require the payload size to match the product
+of dimensions and item size. Reserve real double coordinates and
+complex double values independent of source precision or ZIP ratio.
+Read the numeric arrays in bounded chunks with cancellation checks,
+including column-major storage and byte order conversion. Retain one
+interpolator per file path and property for the sweep. The
+[grid data tests](checks/test_grid_data.py) cover decoder reuse,
+malformed records and stopping before allocation.
+
 Before evaluating fractions, compare constant material tensors entry by
 entry, including the identity when a property is omitted. Compare
 linear laws by axis, all coordinates and all tensor values. Remove

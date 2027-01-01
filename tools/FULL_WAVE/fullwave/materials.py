@@ -170,8 +170,13 @@ def prepare_tables(frequencies, blocks, materials, root, cancel):
 
 def source_laws(specs):
     """Restore file names for the public entry point after a shielding reduction."""
-    return [{key:(value.name if isinstance(value,TableInput) else value)
-             for key,value in spec.items()} for spec in specs]
+    def original(v):
+        if isinstance(v,TableInput):
+            return v.name
+        if isinstance(v,dict) and set(v)=={'grid'}:
+            return dict(grid=str(Path(v['grid'])))
+        return v
+    return [{key:original(value) for key,value in spec.items()} for spec in specs]
 
 
 def impedance(v, ghz, root):
