@@ -188,9 +188,9 @@ error threshold, with the reference named.
 | Closed PEC | The smallest electric modal pivot was 5.34e−6 over the size sweep. A magnetic share of 0.03 raised it to 0.03. The exact spherical radiation factor also vanishes at an interior mode and can conceal the problem. Use a small combined-field share on closed PEC and check actual fields across resonance. No jump term from a fictitious interior on open sheets. |
 | Material interface | In the modal perturbation test at ε = 12, PMCHWT, Müller and phase-weighted traces had worst errors of 0.30, 1.35 and 0.41 dB. At ε = 1.05 all three missed 3 dB. Use two independent electric and magnetic currents. Cancel identical regions explicitly and flag small contrast. The test perturbs matrices and does not prove superiority on general meshes. |
 | Layer treatment | At 0.05 free-space wavelengths, a normal-incidence input impedance in place of a physical shell missed by 19.4 dB for ε = 3−0.03j. Keep shell and impedance models distinct. |
-| Discontinuous elements | Driving the jump below 1e−4 with a broken half-function penalty took a condition number above a million compared with 35.2 for exact connectivity. Keep conforming fluxes, repair the geometry first. This was only a penalty trial, not a full nonmatching DG method. |
+| Discontinuous elements | Driving the jump below 1e−4 with a broken half-function penalty took a condition number above a million compared with 35.2 for exact connectivity. Keep conforming fluxes, repair the geometry first. This first penalty trial led to a [nonmatching seam experiment](#nonmatching-sheet-trial). |
 | Near integration | At a gap of 0.02 base lengths the tensor rule of order 5 missed by 0.479 in relative Frobenius norm. Graded testing with analytic source moments missed by 0.000105, dropping to 0.00000106 at order 8. The same tensor rule at unit separation missed by only 2.76e−8. Switch by separation and electrical size. |
-| FE with boundary integral | Radial condensation at ε = 12 missed by 15.6 dB with 12 cells and 0.13 dB with 192 cells. This is a useful independent check. A conforming 3-D volume mesh would be needed to generalize it. |
+| FE with boundary integral | Radial condensation at ε = 12 missed by 15.6 dB with 12 cells and 0.13 dB with 192 cells. This is a useful independent check. The [tetrahedral experiment](#tetrahedral-interior-with-a-boundary-integral) tests the coupling in three dimensions. |
 | Frequency shortcuts | For the dielectric trial, even a cubic spline at every fourth point missed by 15.97 dB. Testing midpoints exposed this failure. Use separate solves by default. Checked band interpolation is optional. A nearby factor did precondition the small test, with 24 to 80 GMRES iterations total over eight incident waves. |
 
 ### How to interpret the equation experiments
@@ -228,9 +228,10 @@ panels and ordinary tensor rules between distinct panels. Neighbor errors
 there are mixed with basis errors. The solver study isolates algebra by
 reusing the same matrix and incident field for all methods. Reported
 factor fractions exclude input and temporary allocations, so inspect
-the measured resident sets before judging actual memory use. No full
-nonmatching discontinuous Galerkin, hierarchical butterfly, multilevel
-multipole or 3-D finite-element code is implied by the prototype rows.
+the measured resident sets before judging actual memory use. The
+initial entries above cover simplified prototypes. The later seam,
+butterfly, multipole and tetrahedral experiments address more of the
+complete scattering problem.
 
 ### Complete plane-wave iteration
 
@@ -374,6 +375,39 @@ direction and polarization, including the minus sign on hᵢ. Apply
 −jk₀/(4π) to its transpose product with the solved coefficients.
 There is no complex conjugation. In the combined-field case the
 receive reaction still uses the original electric test.
+
+### Nonmatching sheet trial
+
+[The disk experiment](checks/discontinuous.py) cuts an open conducting
+or resistive sheet along a diameter. Mesh each side independently
+with a different number of radial rings. Let uᵢ denote the integral of
+the outward normal component of a surface current on one of the seam
+intervals. It has length ℓᵢ and is incident on one triangle. Let sᵢⱼ
+be the length of its overlap with interval j on the opposite side.
+The two independent piecewise constant outward flux densities on that
+overlap are uᵢ/ℓᵢ and uⱼ/ℓⱼ. Consistent current requires their sum to
+vanish. The discontinuous Galerkin trial uses their signed central
+flux. Replace the contribution of the seam to the cell's integrated
+divergence by
+
+~~~text
+uᵢ + (B u)ᵢ = ½ Σⱼ sᵢⱼ (uᵢ/ℓᵢ − uⱼ/ℓⱼ)
+Bᵢⱼ = −½ (δᵢⱼ + sᵢⱼ/ℓⱼ).
+~~~
+
+Both sides then contribute equal and opposite numerical flux. Lift
+the correction as a constant divergence on that triangle by dividing
+by area. Apply this change on trial and test sides of the divergence
+term of T. Ordinary vector terms and the tested sheet law act on
+the discontinuous half functions. Add a penalty bilinear form in the
+normalized impedance matrix. For outward jump Jᵢⱼ(u) = uᵢ/ℓᵢ + uⱼ/ℓⱼ
+use p Σᵢ<ⱼ sᵢⱼ hᵢⱼ Jᵢⱼ(u) Jᵢⱼ(v), hᵢⱼ = 2ℓᵢℓⱼ/(ℓᵢ+ℓⱼ).
+The trials also set B to zero with the penalty retained, block both
+fluxes, or split intervals at the union of all endpoints and connect
+ordinary basis functions. The latter is the geometric strategy
+used for production. The numerical flux study is for a planar
+interface between two sheet patches. It provides no stability
+guarantee at a general material junction.
 
 ### Conductors in air
 
@@ -857,6 +891,71 @@ variants share the original virtual field outside the sphere. In
 particular, mapped air must be invisible. The solver sees the sampled
 tensors and triangles only. The faceted sphere and finite cut cells
 break the mathematical invariance slightly.
+
+### Tetrahedral interior with a boundary integral
+
+The [independent edge-element experiment](checks/edge_fem.py)
+uses a conforming tetrahedral mesh for the inhomogeneous interior.
+It shares the Galerkin free-space Green operator with the surface
+solver. The volume discretization and linear solution differ from
+the FFT volume scheme. This control constructs nested tetrahedra for
+a spherical test geometry. It has no general tetrahedral CAD mesher.
+
+For each oriented edge ab the first-family lowest-order Nédélec shape
+is N = λₐ ∇λᵦ − λᵦ ∇λₐ, with barycentric coordinates λ. Its curl is
+2∇λₐ × ∇λᵦ. Match signs to give unit line integral along the global
+directed edge. Assemble the reciprocal complex symmetric sparse form
+
+~~~text
+Aᵢⱼ = ∫ (∇×Nᵢ) · μ⁻¹(∇×Nⱼ) − k₀² Nᵢ · ε Nⱼ .
+~~~
+
+Evaluate both tensors at four equal-weight tetrahedral quadrature
+points. This integrates the mass term exactly for a constant tensor.
+The outward normal points into air. Number surface edges first.
+Let P select these components from the electric field coefficients
+e. Orient a boundary N so its tangential trace is R f, with f the
+unit-flux basis and R = n×. Then Pe are the flux coefficients of
+M = −n×E. With J = n×h, integration by parts gives
+A e + j k₀ Pᵀ C J = 0. Insert this relation into the second exterior
+equation above to obtain
+
+~~~text
+[ T                (K + C/2) P         ] [ J ]   [ b_E    ]
+[ Pᵀ(K − C/2)    −Pᵀ D P + (j/k₀) A ] [ e ] = [ Pᵀ b_H ].
+~~~
+
+Here b_E tests Eᵢ and b_H tests −hᵢ. The opposite half jumps
+ensure symmetry since Cᵀ = −C. An equivalent scattered-field
+formulation replaces both right sides. Use zero on the first
+row and the volume load
+
+~~~text
+ℓᵢ = ∫ j k₀ Nᵢ · (ε−I) E_inc + (∇×Nᵢ) · (I−μ⁻¹) h_inc
+~~~
+
+on the second. This forcing vanishes identically for unmapped
+air. Factor the interior-only block of A by sparse LU. Condense
+its action in column panels onto the boundary. Solve the dense
+coupled boundary system for the two sets of sources with one LU.
+Restore every interior coefficient and check the original equations.
+This condensation needs a nonsingular interior block. The trial
+offers no remedy for an interior Dirichlet resonance.
+
+As a separate radiation calculation reconstruct E and
+B = (j/k₀) ∇×E, adding the incident pair when solving for scattered
+fields. The volume reaction toward s with polarization p is
+
+~~~text
+F = k₀²/(4π) ∫ [p · (ε−I)E − (p×s) · (I−μ⁻¹)B] exp(j k₀ s·x).
+~~~
+
+Compare this reaction with the surface reaction for each source.
+For a monostatic pair, the total-field volume result and scattered-field
+surface result should be transposes in the polarization indices.
+[The tests](checks/test_edge_fem.py) also check edge integrals, volume,
+reciprocity, transparent air, changes of cell orientation and convergence
+toward the Bessel solution. These tests keep the imposed media passive.
 
 ### Coupled conductor and variable volume
 

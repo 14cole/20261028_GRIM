@@ -3480,3 +3480,19 @@ the first completed resolution points in a temporary directory.
 Do not commit the incomplete external records. The seam rescore
 recovered all the local single-thread controls. Next finish the
 3-D FEM comparison and profile the remaining large-run costs.
+
+## Equations and independent postprocessing for DG and FEM
+
+Added the nonmatching divergence lift and the tetrahedral
+curl-curl coupling to METHOD. The former changes both test and
+trial divergence. The latter uses opposite half jumps, a sparse
+interior condensation and two independent source and radiation
+choices. `checks.dg_report` regenerated the small disk pilot
+in a temporary directory. `checks.fem_report` reloaded a prior
+tensor holdout and recovered its errors. The full comparisons
+are in the next serial queue. The link check passed.
+
+[Windows 6bb0877](https://github.com/14cole/20261028_GRIM/actions/runs/53075053932)
+passed. Continue the external resolution trials. Next examine
+the previous large impedance cost profile for avoidable work in
+the factor or the corrected products.
