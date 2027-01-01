@@ -38,6 +38,19 @@ class GridSymmetry(unittest.TestCase):
         chi[0,1,1,1] += 1.e-15
         self.assertEqual(len(detect(shape,a,chi,None)[0]),1)
 
+    def test_uniform_update_breaks_grid_symmetry(self):
+        shape = (4,4,4)
+        a = np.argwhere(np.ones(shape))
+        chi = np.tile(np.eye(3),(len(a),2,1,1))*1.e-5
+        def order(b):
+            return len(detect(shape,a,chi,None,mean_update=b/len(a))[0])
+        self.assertEqual(order(.1*np.eye(3)),48)
+        self.assertEqual(order(np.diag([.04,-.03,-.01])),8)
+        # A very small difference per cell can accumulate coherently.
+        b = np.array([[.04,.003,.02],[.003,-.03,-.01],[.02,-.01,-.01]])
+        self.assertEqual(order(b*1.e-10),2)
+        self.assertEqual(order(b*1.e-14),48)
+
     def test_turn(self):
         shape = (4,4,4)
         a = np.argwhere(np.ones(shape))

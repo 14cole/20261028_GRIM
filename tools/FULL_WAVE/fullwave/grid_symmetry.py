@@ -6,7 +6,7 @@ import numpy as np
 from .topology import check
 
 
-def detect(shape,index,chi,cancel):
+def detect(shape,index,chi,cancel,*,mean_update=None):
     """Compare the occupancy and *both* local constitutive tensors at every cell.
 
     A polar vector transforms with R, an axial vector with det(R) R.
@@ -33,6 +33,15 @@ def detect(shape,index,chi,cancel):
             # A single outlier is enough to disallow this operation. In
             # particular, using the occupancy alone misses a graded law.
             error = 0.
+            if mean_update is not None:
+                # The exact boundary can be less symmetric than its
+                # rasterization. The uniform-field term is 11^T ⊗ M.
+                # Bound the induced operator change by its Frobenius
+                # norm before testing the two local material tensors.
+                change = rot@mean_update@rot.T-mean_update
+                error = float(len(index)*np.linalg.norm(change))
+                if not error<=2.e-13:
+                    continue
             for start in range(0,len(index),8192):
                 check(cancel)
                 part = slice(start,start+8192)

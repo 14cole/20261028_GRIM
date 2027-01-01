@@ -914,13 +914,15 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 from .hybrid import Coupled
                 conductor = Coupled(wall,points,d,chi.shape[1]*3,choice,info,cancel)
             conv = Convolution(shape,k*d,active,chi.shape[1]==2,cancel)
+            update = None
             if info.get('static_mean',{}).get('applied'):
-                conv.mean_update = np.asarray(info['static_mean']['per_cell'])
+                update = np.asarray(info['static_mean']['per_cell'])
+                conv.mean_update = update
             info['spectrum_bytes'] = conv.spectrum.nbytes
             group = None
             if can_fold:
                 from .grid_symmetry import detect,fields as reduce_looks
-                group,error = detect(shape,active,chi,cancel)
+                group,error = detect(shape,active,chi,cancel,mean_update=update)
                 info['volume_symmetry'] = dict(order=len(group),tensor_error=error,batches=[])
             tolerance = 2.e-7 if sampling is None else 2.e-8
             if static:

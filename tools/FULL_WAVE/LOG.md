@@ -6995,3 +6995,13 @@ Rerun the full Windows suite. The third external comparator
 run has reached 4 GHz. No changes to its full_wave.py or
 native binaries from 852b41e through 966524b on its branch.
 Keep testing under the pinned main MeshShape definition.
+
+## Require the added static term to share each symmetry
+
+A symmetry of clipped cells alone does not imply symmetry
+of an integral over the original triangles. Test the full
+rank-three operator as well as the local electric and magnetic
+tensors. A synthetic test exercises both large and small
+per-cell changes. All 19 symmetry, mean response and file
+tests passed. Continue the long angular comparisons on the
+original predictor commit. Those materials never use this term.

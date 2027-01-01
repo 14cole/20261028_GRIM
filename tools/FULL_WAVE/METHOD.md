@@ -3062,7 +3062,12 @@ times the larger local maximum. Magnetic vectors transform with
 det(R)R so that the determinant signs cancel in the material law.
 The curl blocks carry one change of parity. The symmetric cubic
 source, transverse projector and scalar Green function are invariant
-under this change of coordinates.
+under this change of coordinates. For a weak solid with a uniform
+field correction M per cell, also test n‖RMRᵀ − M‖_F ≤ 2e−13,
+where n is the number of active cells. This is the Frobenius norm
+of the change in the full rank-three term for one sector. A detail
+in the actual surface can break a symmetry of the cell tensors.
+See [the operator tests](checks/test_grid_symmetry.py).
 
 Use one actual requested frame per set of equivalent directions,
 keeping the first frame for the power check. If U maps the incident
