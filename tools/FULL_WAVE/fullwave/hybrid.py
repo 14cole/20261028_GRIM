@@ -99,15 +99,45 @@ def skin(mesh,pairs,k,opts,cancel,cell=None,*,specs=None,root=None,ghz=None):
     return Skin(m,fluxes(m)[0],h,k,order)
 
 
-def _taps(t,points,d,order=2):
+def _wall_distance(t,x,q,i,outer,tolerance,cancel):
+    """Signed distance from points to a closed, outward-oriented wall.
+
+    Projection returns just one face. At an edge or corner it can be
+    tangent to the point displacement, or even give the opposite sign.
+    Resolve non-normal projections by winding, after a cheap box test.
+    Signs within the caller's exclusion distance do not affect its mask.
+    """
+    from .topology import winding
+    v = x-q
+    distance = norm(v)
+    component = np.einsum('ni,ni->n',v,outer[i])
+    signed = np.copysign(distance,component)
+    ids = np.flatnonzero((distance>=tolerance)&(abs(component)<(1.-1.e-10)*distance))
+    if len(ids):
+        low,high = t.min((0,1)),t.max((0,1))
+        outside = np.any((x[ids]<low)|(x[ids]>high),axis=1)
+        signed[ids] = distance[ids]
+        ids = ids[~outside]
+        batch = max(1,100000//len(t))
+        for j in range(0,len(ids),batch):
+            check(cancel)
+            k = ids[j:j+batch]
+            number = winding(t,x[k])
+            if not np.all(np.minimum(abs(number),abs(number-1.))<1.e-4):
+                raise ValueError("Cannot classify the bulk cells beside a metal edge. "
+                                 "Check the closed surface or refine the mesh")
+            signed[k[number>.5]] *= -1.
+    return signed
+
+
+def _taps(t,points,d,order=2,cancel=None):
     """Average off-surface fields on the exterior part of cells cut by metal."""
     closest,index = project(t,points)
-    distance = norm(points-closest)
     outer = normals(t)
-    direction = np.einsum('ni,ni->n',points-closest,outer[index])
-    if np.any(direction<-.95*d):
+    distance = _wall_distance(t,points,closest,index,outer,.88*d,cancel)
+    if np.any(distance<-.95*d):
         raise ValueError("Bulk cells appear inside metal. Check the conductor surface location and nesting")
-    near = (distance<.88*d)|(direction<=0)
+    near = distance<.88*d
     far = np.flatnonzero(~near)
     if not near.any():
         return points,far,np.ones(len(points)),0,0
@@ -117,7 +147,8 @@ def _taps(t,points,d,order=2):
     ids = np.flatnonzero(near)
     x = (points[ids,None]+shifts).reshape(-1,3)
     y,tri = project(t,x)
-    ok = (np.einsum('ni,ni->n',x-y,outer[tri])>1.e-6*d).reshape(len(ids),-1)
+    side = _wall_distance(t,x,y,tri,outer,1.e-6*d,cancel)
+    ok = (side>1.e-6*d).reshape(len(ids),-1)
     measure = ok*np.prod(w[idx],axis=1)[None]
     hits = measure.sum(axis=-1)
     # A sliver of dielectric can occupy less than the closest Gauss
@@ -126,7 +157,7 @@ def _taps(t,points,d,order=2):
     patch = closest[empty]+.04*d*outer[index[empty]]
     if len(empty):
         q,j = project(t,patch)
-        if np.any(np.einsum('ni,ni->n',patch-q,outer[j])<1.e-6*d):
+        if np.any(_wall_distance(t,patch,q,j,outer,1.e-6*d,cancel)<1.e-6*d):
             raise ValueError("Volume cell straddles closely spaced PEC walls. Refine the volume grid")
     i,j = np.nonzero(ok)
     taps = np.concatenate([points[far],x[i*len(shifts)+j],patch])
@@ -222,7 +253,7 @@ class Coupled:
             taps = average(s,points,d,cancel)
             solid = solid[s.closed]
         else:
-            taps = _taps(solid,points,d,s.order)
+            taps = _taps(solid,points,d,s.order,cancel)
         x = np.empty((0,3))
         if len(solid):
             x,clearance = locations(solid,max(d,s.spacing),proposed,cancel)

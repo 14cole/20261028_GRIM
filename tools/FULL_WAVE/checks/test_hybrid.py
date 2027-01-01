@@ -54,6 +54,37 @@ class Hybrid(unittest.TestCase):
             thin = np.concatenate([t,.96*t]),shape[1],shape[2]
             solve(**dict(args,mesh=thin),options=opts,plan=True)
 
+    def test_ties_on_a_metal_edge(self):
+        from fullwave.topology import normals
+        from fullwave.hybrid import _taps
+        # Three cells lie in the continuation of the y=0 face but are
+        # four cell widths away along x. Force each possible tie order.
+        t = box([0.]*3,[1.]*3)
+        x = np.array([[-.5,0.,z] for z in (.25,.5,.75)])
+        for axis in (0,1):
+            face_order = np.argsort(abs(normals(t)[:,axis]))
+            wall = t[face_order]
+            for surfaces in (wall,np.vstack([wall,t-2.])):
+                q,owner,w,cut,patch = _taps(surfaces,x,.125)
+                self.assertEqual((cut,patch),(0,0))
+                np.testing.assert_array_equal(q,x)
+                np.testing.assert_array_equal(owner,np.arange(len(x)))
+                np.testing.assert_array_equal(w,np.ones(len(x)))
+
+    def test_inner_and_outer_corner(self):
+        from fullwave.hybrid import _taps,_wall_distance
+        from fullwave.topology import normals
+        from fullwave.native import project
+        a = box([0.]*3,[2.,1.,1.])
+        b = box([0.,1.,0.],[1.,2.,1.])
+        t = prepare_pec(np.vstack([a,b])).triangles
+        x = np.array([[.8,.8,.5],[1.2,1.2,.5],[.8,1.,.5]])
+        q,i = project(t,x)
+        distances = _wall_distance(t,x,q,i,normals(t),.001,None)
+        np.testing.assert_allclose(distances,[-np.sqrt(.08),.2,-.2],atol=1.e-13)
+        with self.assertRaisesRegex(ValueError,'inside metal'):
+            _taps(t,x,.25)
+
     def test_separated_reciprocity(self):
         t = box([-.04]*3,[.04]*3)
         shape = np.concatenate([t,t+[.14,.01,.02]]),np.repeat([0,1],len(t)),('a','m')

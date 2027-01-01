@@ -2050,6 +2050,17 @@ Reject thinner under-resolved combinations. The mean depth
 indicator 2V/S approaches thickness for a thin slab, but can miss
 one small detail attached to a large region.
 
+At a sharp edge the nearest point can belong to several faces.
+Selecting one normal can classify a point beside the edge as
+inside because it lies in the continuation of a face. Use the
+signed normal distance on perpendicular projections and the
+Euclidean distance with the solid-angle winding sign otherwise.
+Exclude points outside the bounding box from the winding work.
+Apply this test both at cell centers and at integration points,
+including the metal near a sheet. See `checks.test_hybrid` for
+face-order ties, reentrant corners and the separated reciprocal
+pair that exposed this issue on the older Windows wheels.
+
 For an exterior volume fraction v, form the laminate on the exterior
 part of the cell and multiply its contrast by v. Call this χₑ.
 Approximate the exterior as a prism of dimensions 1 × 1 × v along

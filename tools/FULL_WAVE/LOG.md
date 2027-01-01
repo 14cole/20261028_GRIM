@@ -6143,3 +6143,18 @@ trial driver for replay after changes to automatic selection.
 Git transport briefly lost authentication, then accepted the
 previous push. The remote and local commits matched. Next close
 the internal resolution trials and review the point comparisons.
+
+## Resolve tied closest faces in the conductor coupling
+
+Windows job 164549817878 at `8c33384` passed 535 quick, 11 long,
+archive validation and both rebuilds. On the older wheels the
+separated reciprocity check found three cut cells instead of zero.
+Reproduced with the continuation of the y face of a box. An equal
+closest point on the x face gave a perpendicular normal and no
+false cuts. Use the winding number for ambiguous projections
+inside the box, including Gauss points near neighboring sheets.
+Retain the original assertion. Added both triangle orders, a
+second disconnected body and a concave corner. Both Linux
+wheel sets passed all 13 checks with `python -m unittest
+checks.test_hybrid checks.test_sheet_cells`. Next confirm the
+repair on Windows and score the independent point comparisons.

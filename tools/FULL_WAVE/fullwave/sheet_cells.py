@@ -111,13 +111,13 @@ def average(s,points,d,cancel):
     excitation, reception and fields at interior controls. Keep the far
     prefix intact. Within each near cell all samples are contiguous.
     """
-    from .hybrid import _taps
+    from .hybrid import _taps,_wall_distance
     t = s.mesh.triangles
     solid,sheet = t[s.closed],t[~s.closed]
     near = norm(points-project(sheet,points)[0])<.88*d
     far = np.flatnonzero(~near)
     if len(solid) and len(far):
-        old,owners,w,cut,slivers = _taps(solid,points[far],d,s.order)
+        old,owners,w,cut,slivers = _taps(solid,points[far],d,s.order,cancel)
         before = old,far[owners],w
     else:
         before = points[far],far,np.ones(len(far))
@@ -147,7 +147,7 @@ def average(s,points,d,cancel):
             valid = (side==0)|(side*v>1.e-6*d)
             if len(solid):
                 q,i = project(solid,x)
-                valid &= np.einsum('ij,ij->i',x-q,metal[i])>1.e-6*d
+                valid &= _wall_distance(solid,x,q,i,metal,1.e-6*d,cancel)>1.e-6*d
             weights = valid.reshape(len(batch),-1)*quadrature
             total = weights.sum(axis=1)
             missing = total<=0.
