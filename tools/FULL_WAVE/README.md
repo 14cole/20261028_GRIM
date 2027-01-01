@@ -53,7 +53,9 @@ mesh, its estimate includes `next_grid_bytes`. Otherwise the solver
 releases that mesh and prepares it again when needed. A run can
 still stop later if memory, free disk space or numerical ranks change.
 Plan a whole band with `--plan` before committing to long sweeps.
-The solve itself checks one frequency at a time.
+The solve itself checks one frequency at a time. See the
+[aircraft refusal replay](results/PRIME_AUDIT.md) for a case
+where preparing the second grid early saved a complete first solve.
 
 The final plan line on standard error sums solve time over every
 planned grid, including both grids for verification. It gives peak

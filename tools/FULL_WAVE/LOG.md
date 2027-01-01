@@ -4922,3 +4922,13 @@ Compared with standard, worst main and weak differences were
 differences over 3 dB with worst 6.1448 dB. See results/BEVEL.md
 for changed physical terminations and independent bicone checks.
 Next verify savings from the two-pass memory check.
+
+## Reject a pair that will not fit before factoring either mesh
+
+Rescored the earlier refusal beside `python -m checks.before_assembly`
+with the reported 13.30 GB ceiling, then `python -m checks.prime_audit_report`.
+Linux AMD EPYC 9V74, four threads, shared host. IVB AA at 10.25 GHz
+stopped for the same 14.19 GB estimate after 9.372 s and 123.2 MiB
+instead of 303.318 s and 5529.0 MiB. Zero calls to the solve routine.
+No returned field to score. The packed scratch comparison is queued.
+Next select a warning rule using only the round-body calibration data.

@@ -110,6 +110,19 @@ def write(collect,check,paged=False):
             'factors and packed temporary files to fit the available memory. '
             'It keeps both meshes. Count it in the aggregates only if the original '
             'job was refused. Its preliminary plan overlapped a longer solve.','']
+    replay, = read(ROOT/'before_assembly.jsonl')
+    old, = [r for r in runs if key(r)==key(replay)]
+    assert old['case']=='refused' and replay['case']=='pair preflight'
+    assert replay['cpu']==cpu and replay['threads']==4 and replay['system']=='linux'
+    assert replay['revision']==REV and replay['solves']==0
+    assert old['reason']==replay['reason']
+    assert (old['seconds'],old['peak_MiB'])==(replay['previous_seconds'],replay['previous_MiB'])
+    saved = (f"The first {key(old)} refusal cost {old['seconds']:.3f} s and "
+             f"{old['peak_MiB']:.1f} MiB. After preflighting **both** grids the "
+             f"[repeat](before_assembly.jsonl) with the same {replay['options']['memory_gb']:.2f} GB "
+             f"budget took {replay['seconds']:.3f} s and {replay['peak_MiB']:.1f} MiB. A guard "
+             "checked that neither current solve started. Both stopped for the same reason "
+             "before a field was available. There is no accuracy comparison for the refusals.")
     refused = []
     for p,r in zip(plans,runs):
         a = p.get('details',[])
@@ -136,7 +149,7 @@ def write(collect,check,paged=False):
               'the same angles. The verification run disables angular interpolation. '
               'The residual and number of distinct alerts are from the returned fine '
               'result, including refinement alerts. The [raw records](prime_audit.jsonl) '
-              'retain coarse diagnostics and every alert.','',*refused,
+              'retain coarse diagnostics and every alert.','',*refused,'',saved,
               *(['','[Paged plan](prime_pageplan.jsonl) and [paged run](prime_page.jsonl).'] if paged else []),'',
         '## Coverage against the reference computation','',
         'A bad look differs by more than 3 dB from the published computation. '
@@ -213,11 +226,16 @@ def write(collect,check,paged=False):
                                  f"{s['looks']-s['above_floor']} | {s['weak_over_3dB']} | {s['weak_worst_dB']:.4f} |")
     lines += ['','## Repeat in tools/FULL_WAVE','',
               'Fetch the same archives as [PRIME](PRIME.md). Run the final command '
-              'without either switch to rebuild the report from the committed files.','',
+              'without either switch to rebuild the report from the committed files. '
+              'To repeat the historical refusal use code at `13ee4ac` for the initial '
+              '12 pairs and the same memory limit. The solver now checks the two '
+              'plans together. Run `before_assembly` on current code with the archived '
+              'initial refusal. Its test assumes that particular memory ceiling.','',
               '~~~bash','export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4']
     for path,which in [(PLANS,' --plan'),(RUNS,'')]:
         lines += ['(']+[f"  python -m checks.prime_audit {r['name']} {r['band']} --mesh {r['mesh']}{which} || exit"
                         for r in runs if not r['options'].get('pack_scratch')]+[') >'+str(path)]
+    lines += ['python -m checks.before_assembly >results/before_assembly.jsonl']
     if paged:
         command = 'python -m checks.prime_audit IVB 3 --mesh AA --paged'
         lines += [command+' --plan >'+str(PAGE_PLAN),command+' >'+str(PAGE_RUN)]

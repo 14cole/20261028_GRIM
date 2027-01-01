@@ -23,6 +23,8 @@ Repeats compares all four coarser fields to the original AA defaults on the same
 
 * IVB-AA-10.25 — Estimated 14.19 GB exceeds available budget 13.30 GB
 
+The first IVB-AA-10.25 refusal cost 303.318 s and 5529.0 MiB. After preflighting **both** grids the [repeat](before_assembly.jsonl) with the same 13.30 GB budget took 9.372 s and 123.2 MiB. A guard checked that neither current solve started. Both stopped for the same reason before a field was available. There is no accuracy comparison for the refusals.
+
 ## Coverage against the reference computation
 
 A bad look differs by more than 3 dB from the published computation. Define the scoring floor from that computation, 40 dB below its peak. The solver sees only its own fields. It uses the larger of the two computed magnitudes and the finer grid’s peak to classify a sample. Through its own floor flag a magnitude change over 1 dB. Below the floor use 3 dB and exclude values more than 80 dB below peak. A complex change divided by the larger amplitude can also flag a sample at the corresponding amplitude tolerance even if the magnitudes agree. This is the per-sample test, independent of run-wide warnings.
@@ -112,7 +114,7 @@ Use the authors’ equivalent s1 frequency and sample tables for each available 
 
 ## Repeat in tools/FULL_WAVE
 
-Fetch the same archives as [PRIME](PRIME.md). Run the final command without either switch to rebuild the report from the committed files.
+Fetch the same archives as [PRIME](PRIME.md). Run the final command without either switch to rebuild the report from the committed files. To repeat the historical refusal use code at `13ee4ac` for the initial 12 pairs and the same memory limit. The solver now checks the two plans together. Run `before_assembly` on current code with the archived initial refusal. Its test assumes that particular memory ceiling.
 
 ~~~bash
 export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
@@ -144,5 +146,6 @@ export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
   python -m checks.prime_audit IVC 3 --mesh AA || exit
   python -m checks.prime_audit IVB 3 --mesh AA || exit
 ) >results/prime_audit.jsonl
+python -m checks.before_assembly >results/before_assembly.jsonl
 python -m checks.prime_audit_report --collect --check
 ~~~
