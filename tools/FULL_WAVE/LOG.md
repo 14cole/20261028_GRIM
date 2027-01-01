@@ -6220,3 +6220,19 @@ larger grids and higher contrast. Implement a guarded compact
 choice if the residuals survive the checks. Windows run
 53140258476 at `3219a9e` passed 545 quick, 11 long and 72
 compatibility tests. Linux catalog and JSON checks passed.
+
+## Test the automatic wavelength rule on reserved media
+
+`python -m checks.electrical_report --release` scored all ten
+materials and `python -m checks.extrapolation_review --release`
+checked 6,720 returned complex samples and corresponding direct
+solutions. For the five reserved media the worst through −40 dB
+was 0.90193 dB on the low-loss sphere. The largest weaker error
+was 2.2008 dB for the magnetic sphere. No finite sample escaped
+3 dB in these ten automatic jobs. The dense sphere still came
+within 0.009 dB of the weak limit. Do not transfer these results
+to arbitrary shapes. A separately tested high-contrast case has
+large errors on a fixed coarse grid. Next compare it with
+automatic sizing and a separate surface calculation. Windows run
+53140649825 at `5e9bc9f` passed 547 quick, 11 long and 72
+compatibility tests.

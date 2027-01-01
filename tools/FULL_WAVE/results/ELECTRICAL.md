@@ -9,6 +9,13 @@ Use the same translated sphere triangulation for all jobs. The spheres have exac
 | dense | 2.73 | 3.75 | 1.0 | 1.9365 |
 | loss | 2.21 | (4.5-0.16j) | (1.12-0.035j) | 2.2463 |
 | mixed | 2.42 | 1.76 | 1.61 | 1.6833 |
+| lossy_pair | 1.82 | (3.1-0.21j) | (1.31-0.1j) | 2.0204 |
+| low_loss | 2.06 | 4.15 | 1.02 | 2.0574 |
+| magnetic_high | 2.37 | 1.06 | 2.9 | 1.7533 |
+| higher | 1.55 | (5.47-0.011j) | 1.0 | 2.3388 |
+| faint | 2.91 | 1.18 | 1.07 | 1.1237 |
+
+Release uses automatic settings, the packaged single-octant FFT and the target chosen on the first five media. The last five materials were reserved for this comparison.
 
 Incident azimuth and elevation 23° and 17°, 24 receive azimuths by 7 elevations and all four channels. The maximum series change between orders 18 and 28 was 0 m. Report the actual resolution of the coarser grid in cells per internal wavelength. Zero for the request means a minimum of 16 cells across the diameter and 12 per external wavelength. The other trials increase the count if needed to meet the internal request as well. Multiply by 1.6 and round up for the second grid. Extrapolate linearly in cell width subject to the public correction check.
 
@@ -45,6 +52,16 @@ Within 1 dB and worst use reference amplitudes down to 40 dB below peak. Weak in
 | electric | 24 | 24.55 | 32 → 52 | 31.71 | 31.49 | 472.6 | 100.000 | 0.090697 | 0 | 0.099096 | 0 | 6.757e-05 | 0.002232 |
 | mixed | 24 | 24.68 | 32 → 52 | 49.93 | 49.24 | 737.0 | 100.000 | 0.090806 | 0 | 0.17782 | 0 | 1.773e-05 | 0.002949 |
 | loss | 24 | 24.05 | 38 → 61 | 254.26 | 213.72 | 1205.3 | 100.000 | 0.28492 | 0 | 0 | 0 | 0.0001869 | 0.005782 |
+| electric | release | 24.55 | 32 → 52 | 32.13 | 30.48 | 380.2 | 100.000 | 0.090697 | 0 | 0.099096 | 0 | 6.757e-05 | 0.002232 |
+| magnetic | release | 24.01 | 34 → 55 | 64.60 | 63.89 | 745.7 | 100.000 | 0.18356 | 0 | 0.23781 | 0 | 7.356e-05 | 0.003263 |
+| dense | release | 24.36 | 41 → 66 | 158.59 | 149.09 | 717.5 | 100.000 | 0.61651 | 0 | 2.9919 | 0 | 0.0003564 | 0.004394 |
+| loss | release | 24.05 | 38 → 61 | 335.46 | 239.77 | 993.0 | 100.000 | 0.28492 | 0 | 0 | 0 | 0.0001869 | 0.005782 |
+| mixed | release | 24.68 | 32 → 52 | 85.78 | 63.17 | 598.7 | 100.000 | 0.090806 | 0 | 0.17782 | 0 | 1.773e-05 | 0.002949 |
+| lossy_pair | release | 24.78 | 29 → 47 | 147.88 | 58.88 | 508.2 | 100.000 | 0.2608 | 0 | 0.026405 | 0 | 3.708e-05 | 0.002543 |
+| low_loss | release | 24.46 | 33 → 53 | 227.11 | 111.59 | 706.6 | 100.000 | 0.90193 | 0 | 0 | 0 | 0.0002372 | 0.008084 |
+| magnetic_high | release | 24.19 | 32 → 52 | 238.19 | 88.50 | 671.3 | 100.000 | 0.24931 | 0 | 2.2008 | 0 | 0.0001124 | 0.003876 |
+| higher | release | 24.27 | 28 → 45 | 61.70 | 46.89 | 289.8 | 100.000 | 0.083718 | 0 | 0 | 0 | 4.411e-05 | 0.005068 |
+| faint | release | 24.02 | 25 → 40 | 71.33 | 19.04 | 291.4 | 100.000 | 0.11832 | 0 | 0.17901 | 0 | 2.514e-06 | 0.001732 |
 
 ## Direct fields, extrapolation and the local warning
 
@@ -77,6 +94,16 @@ Each pair is maximum absolute error in dB through the floor and in the weaker gr
 | electric | 24 | 1.073 / 1.021 | 0.617 / 0.5828 | 0.0907 / 0.0991 | 28 | 0 | 0 | 1.54e-07 |
 | mixed | 24 | 0.2588 / 0.994 | 0.1518 / 0.6463 | 0.09081 / 0.1778 | 24 | 0 | 0 | 1.53e-07 |
 | loss | 24 | 1.247 / 0 | 0.7723 / 0 | 0.2849 / 0 | 28 | 0 | 0 | 1.6e-07 |
+| electric | release | 1.073 / 1.021 | 0.617 / 0.5828 | 0.0907 / 0.0991 | 28 | 0 | 0 | 1.54e-07 |
+| magnetic | release | 1.248 / 0.803 | 0.6731 / 0.4516 | 0.1836 / 0.2378 | 28 | 0 | 0 | 9.61e-08 |
+| dense | release | 6.797 / 11.17 | 3.645 / 8.07 | 0.6165 / 2.992 | 75 | 0 | 0 | 1.95e-07 |
+| loss | release | 1.247 / 0 | 0.7723 / 0 | 0.2849 / 0 | 28 | 0 | 0 | 1.6e-07 |
+| mixed | release | 0.2588 / 0.994 | 0.1518 / 0.6463 | 0.09081 / 0.1778 | 24 | 0 | 0 | 1.53e-07 |
+| lossy_pair | release | 0.4928 / 0.1511 | 0.3196 / 0.1049 | 0.2608 / 0.02641 | 28 | 0 | 0 | 1.68e-07 |
+| low_loss | release | 5.032 / 0 | 2.515 / 0 | 0.9019 / 0 | 46 | 0 | 0 | 1.96e-07 |
+| magnetic_high | release | 1.882 / 7.923 | 1.133 / 2.804 | 0.2493 / 2.201 | 36 | 0 | 0 | 1.02e-07 |
+| higher | release | 0.3778 / 0 | 0.2353 / 0 | 0.08372 / 0 | 28 | 0 | 0 | 1.97e-07 |
+| faint | release | 0.2382 / 0.6093 | 0.1563 / 0.3994 | 0.1183 / 0.179 | 27 | 0 | 0 | 2.93e-08 |
 
 ## Reproduce from tools/FULL_WAVE
 
@@ -90,5 +117,8 @@ done >results/electrical_cells.jsonl
 for name in dense magnetic electric mixed loss; do
   nice -n 19 python -m checks.electrical_cells "$name" 24 || exit
 done >results/electrical_finer.jsonl
-python -m checks.electrical_report --finer
+for name in electric magnetic dense loss mixed lossy_pair low_loss magnetic_high higher faint; do
+  nice -n 19 python -m checks.electrical_cells "$name" --release || exit
+done >results/electrical_release.jsonl
+python -m checks.electrical_report --release
 ~~~

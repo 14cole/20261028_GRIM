@@ -33,6 +33,17 @@ Direct counts local flags on the fine and coarse fields. Correction compares the
 | mixed 24 | 672 | 6 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 | loss 24 | 672 | 28 | 31 | 3 | 0 | 0 | 0 | 0 | 0 |
 | **electrical_finer** | 3360 | 165 | 185 | 37 | 0 | 0 | 0 | 0 | 0 |
+| electric release | 672 | 28 | 23 | 0 | 0 | 0 | 0 | 0 | 0 |
+| magnetic release | 672 | 28 | 22 | 0 | 0 | 0 | 0 | 0 | 0 |
+| dense release | 672 | 75 | 108 | 33 | 0 | 0 | 0 | 0 | 0 |
+| loss release | 672 | 28 | 31 | 3 | 0 | 0 | 0 | 0 | 0 |
+| mixed release | 672 | 6 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| lossy_pair release | 672 | 26 | 25 | 0 | 0 | 0 | 0 | 0 | 0 |
+| low_loss release | 672 | 45 | 111 | 66 | 0 | 0 | 0 | 0 | 0 |
+| magnetic_high release | 672 | 36 | 45 | 13 | 0 | 0 | 0 | 0 | 0 |
+| higher release | 672 | 28 | 28 | 0 | 0 | 0 | 0 | 0 | 0 |
+| faint release | 672 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **electrical_release** | 6720 | 300 | 394 | 116 | 0 | 0 | 0 | 0 | 0 |
 
 Review the size and phase of the correction separately. Large extrapolation changes can improve a weak answer, so their presence does not establish an accuracy failure. The direct-grid flags, large-correction rejection and any warnings specific to either participating grid are still relevant.
 
@@ -41,5 +52,5 @@ Review the size and phase of the correction separately. Large extrapolation chan
 Regenerate the inputs with [ELECTRICAL](ELECTRICAL.md).
 
 ~~~sh
-python -m checks.extrapolation_review
+python -m checks.extrapolation_review --release
 ~~~
