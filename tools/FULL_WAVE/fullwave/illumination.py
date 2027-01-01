@@ -19,7 +19,7 @@ def degree(radius,tol):
             return p
 
 
-def plan(item,k,looks,budget):
+def plan(item,k,looks,budget,*,images=True):
     """Limit storage by the largest eligible batch and full, six-vector grid."""
     if item['volume_iteration']['first']!='gmres':
         return
@@ -37,9 +37,35 @@ def plan(item,k,looks,budget):
     if rank<3:
         return
     reserve = matrix+col*(2*rank+4)
+    # Retain both polarizations of A u only when this fits in the
+    # same allowance. Do not reduce the number of independent waves.
+    image_limit = min(rank,(space-reserve)//(2*col)) if images else 0
+    if image_limit<3:
+        image_limit = 0
+    reserve += 2*col*image_limit
     item['estimated_bytes'] += reserve
     item['direction_basis'] = dict(rank_limit=int(rank),direction_limit=int(count),
-                                   reserved_bytes=int(reserve),batches=[])
+                                   image_limit=int(image_limit),reserved_bytes=int(reserve),batches=[])
+
+
+class ImageMismatch(ArithmeticError):
+    """Discard the sweep if the empirical roundoff check ever fails."""
+
+
+def _margin(chi,conv,rank):
+    """Roundoff allowance per unit of weighted current norm.
+
+    Bound the material and convolution operators by their largest
+    entries and block sizes. FFT padding and extraction have norm one.
+    The multiplier for roundoff is empirical, checked during the solve.
+    """
+    peak = max(np.max(abs(part)) for part in conv.spectrum)
+    field = conv.components*peak
+    if conv.mean_update is not None:
+        field += len(chi)*np.linalg.norm(conv.mean_update)
+    bound = 1.+3.*np.max(abs(chi))*field
+    steps = 16.+rank+math.log2(math.prod(conv.shape))
+    return float(256*np.finfo(float).eps*steps*bound)
 
 
 def _coefficients(r,pol,magnetic,p):
@@ -75,6 +101,56 @@ class Directions:
         self.stats = stats
         self.values = (np.empty((2,self.rank,size),complex)
                        if source is None else source.values)
+        self.images = None
+        self.offer = None
+        if source is not None and source.images is not None:
+            self.images,self.norms,self.margin = source.images,source.norms,source.margin
+
+    def prepare_images(self,chi,conv,limit):
+        if self.rank and self.rank<=limit:
+            self.margin = _margin(chi,conv,self.rank)
+            if not 0.<self.margin<1.:
+                return
+            self.images = np.empty_like(self.values)
+            self.norms = np.empty((2,self.rank))
+        if self.images is not None:
+            self.seen = [0,0]
+            self.stats.update(eligible=0,direct_checks=0,roundoff_ratio=0.,
+                              image_bytes=int(self.images.nbytes))
+
+    def destination(self,i,j):
+        if self.images is not None and i<self.rank:
+            return self.images[j,i]
+
+    def test(self,i,j,a,seed,rhs,norm,tol):
+        """Use linear combinations only for this batch's own guesses."""
+        offer,self.offer = self.offer,None
+        if self.images is None or offer is not seed:
+            return first_product(a,seed,rhs,norm,tol,save=self.destination(i,j))
+        c = self.mix[:,i-self.rank]
+        image = c@self.images[j]
+        margin = self.margin*float(abs(c)@self.norms[j])
+        scale = max(norm,1.e-100)
+        estimate = (float(np.linalg.norm(image-rhs))+margin)/scale
+        eligible = estimate<.95*tol
+        if eligible:
+            self.stats['eligible'] += 1
+            self.seen[j] += 1
+            if (self.seen[j]-1)%16:
+                return None,estimate
+        # Check the first and every sixteenth eligible prediction per
+        # polarization and every candidate too close to the tolerance.
+        full = a.matvec(seed)
+        gap = float(np.linalg.norm(full-image))
+        self.stats['direct_checks'] += 1
+        ratio = gap/max(margin,1.e-100)
+        self.stats['roundoff_ratio'] = max(self.stats['roundoff_ratio'],ratio)
+        if not ratio<=1.:
+            raise ImageMismatch("The direct FFT exceeded the residual roundoff allowance")
+        operator,error = first_product(a,seed,rhs,norm,tol,image=full)
+        if eligible and operator is not None:
+            raise ImageMismatch("A predicted residual failed its direct FFT check")
+        return operator,error
 
     @staticmethod
     def phase(r,k,d,center):
@@ -149,6 +225,7 @@ class Directions:
         return type(self)(np.arange(len(r)),np.asfortranarray(mix),None,stats,source=self)
 
     def guess(self,i,j,norm):
+        self.offer = None
         if i<self.rank:
             return
         x = self.mix[:,i-self.rank]@self.values[j]
@@ -156,11 +233,15 @@ class Directions:
             self.stats['rejected'] += 1
             return
         self.stats['installed'] += 1
+        if self.images is not None:
+            self.offer = x
         return x
 
     def save(self,i,j,u):
         if i<self.rank:
             self.values[j,i] = u
+            if self.images is not None:
+                self.norms[j,i] = np.linalg.norm(u)
 
 
 def partition(direct,r,pol,limit,cancel):
@@ -178,16 +259,19 @@ def partition(direct,r,pol,limit,cancel):
     return result,iterations,err
 
 
-def first_product(a,seed,rhs,rhs_norm,tol):
+def first_product(a,seed,rhs,rhs_norm,tol,*,image=None,save=None):
     """Check the actual equation once before entering GMRES.
 
     If necessary give GMRES the product it will need for the initial
     residual. Match the entire vector. Never reuse a product for a
     changed iterate or for a different direction.
     """
-    image = a.matvec(seed)
+    if image is None:
+        image = a.matvec(seed)
     error = float(np.linalg.norm(image-rhs)/max(rhs_norm,1.e-100))
     if np.isfinite(error) and error<=tol:
+        if save is not None:
+            save[:] = image
         return None,error
     def product(x):
         nonlocal image

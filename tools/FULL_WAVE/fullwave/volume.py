@@ -472,6 +472,7 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
             conv.direction_source = None
             independent = Directions.select(points,count==6,k,d,r,pol,tolerance,info,cancel)
         if independent is not None:
+            independent.prepare_images(chi,conv,info['direction_basis']['image_limit'])
             r,pol = r[independent.order],pol[independent.order]
     def iterate(field,rhs,steps,history,carrier,look,j):
         nonlocal response
@@ -485,8 +486,11 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
             source_stats = info['volume_prediction']
         attempts = [(scheme['first'],None),(scheme['backup'],None)]
         if seed is not None:
-            from .illumination import first_product
-            start_operator,relative = first_product(a,seed,rhs,norm_rhs,tolerance)
+            if independent is not None:
+                start_operator,relative = independent.test(look,j,a,seed,rhs,norm_rhs,tolerance)
+            else:
+                from .illumination import first_product
+                start_operator,relative = first_product(a,seed,rhs,norm_rhs,tolerance)
             if start_operator is None:
                 info['prechecked'] = info.get('prechecked',0)+1
                 return seed,relative
@@ -518,11 +522,17 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
                                  callback=steps.append,callback_type='pr_norm',**params)
                 reason = 'GMRES failed to converge' if status else None
             if u is not None:
-                residual = float(np.linalg.norm(matvec(u)-rhs)/max(norm_rhs,1.e-100))
+                image = matvec(u)
+                residual = float(np.linalg.norm(image-rhs)/max(norm_rhs,1.e-100))
                 if reason is None and np.isfinite(residual) and residual<=tolerance*1.05:
                     if method=='cocr':
                         scheme['recurrence_solved'] += 1
+                    if independent is not None:
+                        save = independent.destination(look,j)
+                        if save is not None:
+                            save[:] = image
                     return u,residual
+                del image
                 reason = reason or 'failed independent residual check'
             counts = scheme['reasons']
             counts[reason] = counts.get(reason,0)+1
@@ -900,7 +910,7 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 and allow_prediction and not (opts.strict or opts.verify or opts.power_check)):
             from .illumination import plan as direction_plan
             for info in records:
-                direction_plan(info,k,len(r),budget)
+                direction_plan(info,k,len(r),budget,images=opts.volume_images)
         for info in records:
             mem,seconds = info['estimated_bytes'],info['estimated_seconds']
             if progress:

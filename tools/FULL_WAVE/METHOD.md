@@ -2262,8 +2262,8 @@ Solve the pivots first. Reject a new candidate with norm above
 four times its right-hand side norm. A rejected start can still use
 the previous frequencies. Return the fields in the original order.
 
-For guesses from either mechanism first apply the actual operator
-to the proposed current and test the true residual. On success
+For frequency guesses and uncached direction guesses first apply the
+actual operator to the proposed current and test the residual. On success
 the solve is complete. Otherwise allow GMRES to reuse that one
 product only on its first multiplication and only if every
 input component agrees exactly. Recompute the residual for the
@@ -2284,6 +2284,41 @@ were misleading. The fine field still missed the 3 dB criterion
 on 48 weaker samples. The extrapolation improved the dB result
 but increased the peak-relative complex error from 0.007404
 to 0.008849. All frequencies had warnings.
+
+#### Combining the verified operator responses
+
+At the accepted pivot iterates uᵢ, save both uᵢ and the full
+polarization products A uᵢ from their final FFT checks. This also
+covers pivots initially solved by frequency prediction. With
+u = Σ cᵢ uᵢ the residual is Σ cᵢ A uᵢ − b in exact arithmetic.
+Test against the actual right side b including cell averages
+and spatial contrast. The Taylor polynomial only selected cᵢ.
+Store the products for both polarizations only if space remains
+in the same direction budget. Keep one grid's products at a time.
+
+Let q be the component count, n the active cell count, N the
+padded grid size, C the optional mean correction and P the FFT
+multiplier. The padding and extraction have unit norm. Fourier
+normalizations cancel. A q by q multiplier has spectral norm at
+most q times its largest absolute entry, and each local contrast
+block has three rows. Use the empirical roundoff allowance g
+
+~~~text
+L = 1 + 3 max|χ| (q max|P| + n ‖C‖F)
+g = 256 ε (16 + pivot count + log₂ N) L Σ |cᵢ| ‖uᵢ‖₂
+e = (‖Σ cᵢ A uᵢ − b‖₂ + g) / ‖b‖₂
+~~~
+
+Here ε is double machine epsilon. L is a norm bound in exact
+arithmetic. The numerical margin depends on FFT and BLAS behavior.
+Require e below 0.95 times tolerance before skipping a product.
+Test the first eligible candidate per polarization in each batch,
+every sixteenth thereafter and every less certain candidate with
+the full operator. If a checked difference exceeds g, or an
+eligible candidate fails its direct test, recompute **all**
+frequencies with direct products. This also discards the frequency
+histories. The returned residual includes e on skipped products.
+Use `volume_images=false` to disable this optimization.
 
 ### Short recurrences for volume polarizations
 

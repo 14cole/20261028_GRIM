@@ -90,6 +90,7 @@ class Options:
     volume_prediction: bool = True
     volume_basis: bool = True
     dual_wall: bool = False
+    volume_images: bool = True
 
     def settings(self):
         if not isinstance(self.volume_iteration,str) or self.volume_iteration not in ('auto','gmres','compact'):
@@ -104,7 +105,7 @@ class Options:
         # here, before a flag can change the geometry or the solution method.
         for name in ('symmetry','align','angular_interpolation','fit','gap_refine',
                      'verify','strict','pack_scratch','smooth_rings','compress_joins','mirror_rings','ring_extrapolate',
-                     'defer_merges','tip_refine','volume_prediction','volume_basis','dual_wall'):
+                     'defer_merges','tip_refine','volume_prediction','volume_basis','dual_wall','volume_images'):
             if type(getattr(self,name)) is not bool:
                 raise ValueError(f"{name} must be true or false")
         for name in ('cache_waves','band_mesh','compress_rhs','volume_extrapolate','fin_refine','air_reference'):
@@ -1591,9 +1592,27 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             raise ValueError(f"{name} is available only for the surface solver")
         if opts.chief_points:
             raise ValueError("CHIEF requires a closed PEC or opaque impedance skin")
-        result = solve_volume(t, labels, names, blocks, materials or {}, root, opts, freq, az, el, transmitter,
-                              plan, progress, cancel, min(initial_limit,_memory_budget(opts)), _compare,
-                              sweep=sweep, checkpoints=checkpoints, allow_prediction=resume_dir is None)
+        from .illumination import ImageMismatch
+        def integrate(settings):
+            return solve_volume(t,labels,names,blocks,materials or {},root,settings,freq,az,el,transmitter,
+                                plan,progress,cancel,min(initial_limit,_memory_budget(settings)),_compare,
+                                sweep=sweep,checkpoints=checkpoints,allow_prediction=resume_dir is None)
+        try:
+            result = integrate(opts)
+        except ImageMismatch as exc:
+            # A skipped check anywhere in the sweep could be affected.
+            # Leave the except block before reallocating the volume grid.
+            if not opts.volume_images or resume_dir is not None or plan:
+                raise
+            warning = str(exc)+". Repeating every frequency with direct residual checks"
+        else:
+            return include_grids(result)
+        if progress:
+            progress(warning)
+        result = integrate(replace(opts,volume_images=False))
+        for item in result.diagnostics:
+            item['alerts'].append(warning)
+            item['volume_image_retry'] = True
         return include_grids(result)
     from .alignment import align
     if isinstance(blocks,dict) and spatial(blocks.values()):

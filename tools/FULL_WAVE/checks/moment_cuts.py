@@ -39,6 +39,8 @@ def run(name,mode,trial=None):
     c = prepare(name)
     if mode=='without':
         c['options']['volume_basis'] = False
+    if mode=='stride':
+        c['options']['volume_images'] = False
     history = {}
     with ExitStack() as stack:
         if trial is not None:
@@ -68,5 +70,5 @@ def run(name,mode,trial=None):
 if __name__=='__main__':
     p = ArgumentParser()
     p.add_argument('name',choices=CASES)
-    p.add_argument('mode',choices=TRIAL+('release','without'))
+    p.add_argument('mode',choices=TRIAL+('release','without','stride','transfer'))
     run(**vars(p.parse_args()))

@@ -7322,3 +7322,21 @@ previous native wall release 0107104 passed the Windows rebuild,
 archive, quick, long and compatibility jobs (654, 11 and 158
 tests in run 53182485308). Next add bounded residual reuse and
 remeasure both changes.
+
+## Retain the left side at verified volume pivots
+
+Add `volume_images` within the budget already capped for incident
+directions. Combine independently checked operator products with
+the same weights as the currents. Test the residual using the real
+incident vector plus a roundoff margin. Recheck outside the
+acceptance region and periodically on accepted samples. If an
+audit fails, discard every result and history and repeat with
+direct products. The prototype results in `results/moment_allcheck.jsonl`
+and `results/moment_images.jsonl` are being scored with the direct
+controls. Linux passed `python -m unittest checks.test_volume_images
+checks.test_direction_batches checks.test_illumination
+checks.test_volume_start` (20 tests). The corruption injection
+forced a clean rerun and returned the same fields. The storage test
+accounts for the independent fraction of total memory as well as
+the space remaining. The standalone bundle built. Next measure
+the shipped method and the direct alternative on identical batches.

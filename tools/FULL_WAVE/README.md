@@ -897,6 +897,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `chief_points` | Add interior electric field equations on a closed PEC or impedance skin. Defaults to zero. See the reciprocal surface option below. |
 | `volume_iteration` | Choose `"auto"`, `"gmres"` or `"compact"` for volume solves. This setting does not select a discretization. |
 | `volume_basis` | Use independent incident directions to start compact volume solves. Default true. |
+| `volume_images` | Store and combine the corresponding FFT responses with direct checks. Default true when space permits. |
 | `volume_prediction` | Start eligible direct volume solves from previous frequencies. Default true. No frequencies are skipped. |
 | `volume_cells`, `volume_extrapolate` | Select a volume grid by count across the longest side and choose whether to extrapolate. Allow at least twelve cells per free-space wavelength. An explicit count overrides automatic material sizing. |
 | `air_reference` | Automatic on transmission surfaces when every non-air medium has abs(εr − 1) + abs(μr − 1) below 0.1. Choose true to force or false to disable. Requires double-precision dense, cyclic or low-frequency loop and tree factors without conductors, walls or sheets. Disk-backed dense factors are allowed. |
@@ -1505,8 +1506,8 @@ all directions directly on both volume grids.
 For electrically compact bodies the volume solver can select
 independent incident waves and use their currents to start other
 directions. This applies inside the iterative solver, including on
-sampled cuts. Each requested column there must pass the true residual
-test. Inspect `direction_basis.batches` to compare `rank` with
+sampled cuts. Each column has to pass the residual test for its own
+incident wave. Inspect `direction_basis.batches` to compare `rank` with
 `looks`. A batch records the number of proposed starts in `installed`,
 the number requiring further iteration in `solves` and any failed
 predictions retried from zero in `cold_retries`. The grid's
@@ -1521,6 +1522,19 @@ Large batches are split by stride to keep each group within the
 storage estimate. If `reused` appears in a batch, it gives the number
 of previously solved directions used on the same grid at this
 frequency. See [the four batching schedules](results/RAYS.md).
+
+With `volume_images` enabled, the solver may retain the FFT response
+of each independent current. It combines them to test predicted
+currents against the actual incident wave. The memory plan includes
+these arrays. In each batch the solver checks the first eligible
+prediction of each polarization directly, then one in sixteen,
+plus every prediction outside its acceptance margin. A failed
+roundoff check discards the entire sweep and repeats it using direct
+checks. Look for `volume_image_retry`. Set `"volume_images": false`
+to require a fresh FFT for every predicted current. The reported
+`relative_residual` includes a roundoff allowance for predictions
+that used stored responses. This allowance is empirical. Use
+`--verify` for a separate grid check.
 
 Set `"volume_basis": false` to turn off the direction predictor.
 For isolated direct iterations at every monostatic volume angle,
