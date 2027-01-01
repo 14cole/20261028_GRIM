@@ -9,6 +9,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 ## External controls and the comparison solver
 
 * [Offline check of the headline comparisons](ACCEPTANCE.md) — Rescore the main comparisons offline from retained complex amplitudes.
+* [All four polarizations on the supplied round-body angles](FAMILY_ANGLE.md) — All four channels at original fixture angles with independently refined meridians.
 * [Supplied sphere, can, disk and spindle](FAMILY.md) — Sphere series, round-body controls and the external dense solver.
 * [Austin RCS Benchmark Suite](AUSTIN.md) — Published computations and measured RCS, separated by source.
 * [Can one mesh comparison warn about a missed null?](CALIBRATION.md) — Choosing a local warning rule on round bodies.

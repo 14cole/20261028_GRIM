@@ -5581,3 +5581,17 @@ integration did little there. Keep the rule for experiments
 only. Check acute material edges in explicit as well as offset
 geometries. Continue conical caps, real-material control cases
 and full polarization rescores.
+
+## Direct controls on the supplied noncoplanar angles
+
+The supplied script calls the GRIM round-body module. At the base
+commit that requests 12 panels per wavelength despite the script
+comment mentioning 20. Requesting 12 directly repeated the supplied
+co-polar fields within 2e−8 of peak. Preserve the original comparison.
+`python -m checks.family_angle_report` adds 39 GHOST runs at 12,
+20 and 40. Each resolves every distinct angle and applies both basis
+changes for VV, HH, VH and HV. See `results/FAMILY_ANGLE.md` for all
+commands. Count exact symmetry zeros separately. Next double
+the reference resolution again and compare all channels on four
+3-D mesh choices. Continue the intermediate miter study and cap
+calculations.
