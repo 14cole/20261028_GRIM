@@ -53,6 +53,39 @@ def fastest(rows):
     return lines
 
 
+def coherent(rows):
+    """A good magnitude can hide poor complex fields on a resonant target."""
+    lines = ['## Joint magnitude and complex limits','',
+             'Keep every co-polar magnitude within 1 dB, including weak samples. '
+             'Also limit the maximum absolute field error in any of the four channels, '
+             'normalized by the control peak. The two cross channels vanish by symmetry '
+             'in the smooth controls. The complex limits are additional experiment criteria. '
+             'For each limit use the measured fastest passing case of each method.','',
+             '| Case | Complex limit | Method | Job | s | MiB | Worst dB | ΔF / peak |',
+             '|:---|---:|:---|:---|---:|---:|---:|---:|']
+    for name in [*SPHERES,'can']:
+        for limit in (.02,.01,.005):
+            for method in ('prism','surfaces'):
+                good = []
+                for row in rows:
+                    if (row['name']!=name or row['method']!=method or
+                            max(row['worst_dB'],row['weak_worst_dB'])>1.):
+                        continue
+                    x = np.asarray(row['values']).view(complex)
+                    y = np.asarray(row['control']).view(complex)
+                    err = max(float(abs(x[:,:2]-y).max()),float(abs(x[:,2:]).max()))/abs(y).max()
+                    if err<=limit:
+                        good.append((row,err))
+                prefix = f'| {name} | {limit:.1%} | {method} |'
+                if not good:
+                    lines.append(prefix+' no pass | — | — | — | — |')
+                    continue
+                row,err = min(good,key=lambda q:q[0]['elapsed'])
+                lines.append(prefix+f" {key(row)} | {row['elapsed']:.3f} | {row['peak_MiB']:.1f} | "
+                             f"{max(row['worst_dB'],row['weak_worst_dB']):.5g} | {err:.5g} |")
+    return lines
+
+
 def write():
     records = read(DATA)
     assert len(records)==len(set(map(key,records)))==48
@@ -70,8 +103,9 @@ def write():
         f'Linux x64, {cpu}. Four native and BLAS workers on a four-core quota, '
         'fresh process per job. Wall time covers the interior and boundary matrix, '
         'all incident and receive waves, solution and residual evaluation. It excludes '
-        'preparing matched geometries and controls. MiB is process peak RSS. Short '
-        'checks, builds and analysis share this host. [All controls and complex fields](prisms.jsonl).','',
+        'preparing matched geometries and controls. MiB is process peak RSS. Other '
+        'low-priority calculations, tests and builds shared the host. Compare wall times '
+        'with that qualification. [Controls and fields](prisms.jsonl).','',
         '## Targets and meshes','',
         'Core radius 0.1 m on the spheres. Give each layer by outer radius in meters, '
         'relative permittivity and relative permeability. Each shell continues all the way '
@@ -89,7 +123,7 @@ def write():
         'the surface equation. Levels and materials are in '
         '[the case generator](../checks/prism_cases.py). Use both VV and HH at '
         'all elevations and azimuths. Preserve cross channels in the raw file.','']
-    lines += fastest(rows)
+    lines += fastest(rows)+['']+coherent(rows)
     lines += ['','## Full solves','',
         'Dense counts the final boundary unknowns. Total includes the eliminated '
         'field coefficients. Boundary, condensation, solution and total costs are '

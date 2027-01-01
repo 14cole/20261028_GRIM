@@ -5459,3 +5459,17 @@ and 630.3 MiB. `python -m checks.slot_survey_report` includes
 planning time, 82.5 MiB. No false air gap in a single plate or
 fin. Next automate profile detection and test without changing
 the selected rule on the additional shapes.
+
+## Compare finite elements and transmission at joint accuracy
+
+`python -m checks.prism_report`. 48 physical-shell comparisons at
+four threads on a shared Linux EPYC 9V74 quota. All co-pols
+within 1 dB and all four absolute errors within 2% of peak on
+the thin case. The fastest qualifying prism trial took 6.626 s
+and 118.4 MiB, worst 0.12481 dB and 1.8267%. Transmission took
+39.307 s and 168.9 MiB, worst 0.02708 dB and 1.3758%.
+The stronger shell favored surfaces at the same thresholds.
+Keep the actual corner/phase sensitivity, avoid declaring a
+universal winner. Next check the frequency sweeps and the
+paired 3-D rocket grids. Windows run 53116896437 passed both
+suites and rebuild including signed projection at `e287b9c`.

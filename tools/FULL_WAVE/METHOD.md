@@ -1383,6 +1383,20 @@ bevels, changes of layer count and junctions. Only the experiments
 include tangential sampling with the exterior wavelength. A short
 normal path does not eliminate guided waves.
 
+In the [matched mesh trials](results/PRISMS.md), compare speed at
+both a magnitude limit and a field limit. One coarse prism solve
+of the stronger shell passed a 0.25 dB magnitude test with a 20.88%
+complex error relative to peak. Requiring all co-polar returns to
+stay within 1 dB and all four fields within 2% of peak changed the
+choice. The fastest passing stronger-shell prism and transmission
+solutions took 31.711 and 29.655 s respectively, errors 1.4539%
+and 1.3064%, peak RSS 836.5 and 168.9 MiB. On the thin shell
+the corresponding times were 6.626 and 39.307 s, errors 1.8267%
+and 1.3758%, peak RSS 118.4 and 168.9 MiB. All four runs used the
+Linux EPYC 9V74 on a shared four-core quota. The test includes
+assembly and solution and excludes geometry preparation. The
+optimum depends on the coating and the acceptable phase error.
+
 The [sphere comparison](results/PRISM_API.md) found a smaller worst
 magnitude error with surface transmission in all four cases, so
 it remains the default. Each survey sweep met the 1 dB co-polar
