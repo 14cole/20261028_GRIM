@@ -5798,3 +5798,13 @@ the fine surface result by 2.6813 dB and the survey result by
 a residual warning. Leave the collapsed basis experimental and
 use the explicit physical surface for beveled user geometry.
 Next check the end-to-end tensor controls and round estimates.
+
+## Fitted tensor layers through the Python API
+
+`python -m checks.transformed_layer_report --public --extra`
+compares all six spatial laws on standard meshes with a
+single interval. All in-band errors were below 1.18 dB.
+One weak sample on the long stretch still missed 3 dB at
+standard quality. Next compare two intervals with further
+surface refinement, and check whether angular changes and
+motion from the drawn geometry help identify unstable looks.
