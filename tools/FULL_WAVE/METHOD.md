@@ -2397,3 +2397,17 @@ laboratory comparisons include possible physical and calibration
 differences as well as numerical error. Raw unthresholded controls,
 each look over 3 dB and exact repeat commands are linked in the
 report. None of these aircraft was used to fit a discretization rule.
+
+[Two-grid checks on the same aircraft](results/PRIME_AUDIT.md)
+distinguish noticing a problem somewhere on a run from identifying
+each affected direction. At 7 GHz for the resin body, the computed
+co-polar fine-grid linear system residual was below 1e-5. Only two
+of the co-polar samples triggered the local tests. Against the
+reference computation, five of the six misses over 3 dB through
+the floor were quiet. Both weak misses were quiet, including one
+at 31.106 dB. On the open duct at the high band, fourteen of
+seventeen misses through the floor were quiet. The second grid
+uses the same input geometry. At 5.12 GHz, changing the supplied
+tessellation from AA to AB reduced the fine-grid worst through-floor
+resin discrepancy from 3.391 to 1.163 dB. This also changed the
+solver mesh. The comparison alone cannot separate these effects.

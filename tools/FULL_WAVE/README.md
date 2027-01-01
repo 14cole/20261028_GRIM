@@ -16,8 +16,11 @@ material, [METHOD.md](METHOD.md) for the equations and the
 
 The [UT Austin aircraft holdouts](results/PRIME.md) show a practical
 limit. Six of nine higher-frequency runs had no alert despite errors
-above 3 dB against a published computation. Use `--verify` on a new
-geometry and review the errors even if the residual is small.
+above 3 dB against a published computation. [Two-grid verification](results/PRIME_AUDIT.md)
+warned on every completed run, yet a 31.11 dB weak discrepancy on
+the resin aircraft had no local warning. Use `--verify` on a new
+geometry and check the input surface against a better tessellation
+where possible. A small residual only tests the equation solved.
 
 ## First run
 

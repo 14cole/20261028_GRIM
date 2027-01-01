@@ -4580,3 +4580,17 @@ grid, material and preflight checks passed with the second NumPy
 and SciPy installation. The bundle builds with the new module.
 The default aircraft audit has two jobs left. Next examine remaining
 field discrepancies and queue the large sweep comparisons.
+
+## Check aircraft warnings one direction at a time
+
+`python -m checks.prime_audit_report --collect --check` verified
+11 pairs of meshes, 361 azimuths each, all four complex fields in
+`results/verified_aircraft.csv`. Against the UT calculation, 25
+of the 51 AA fine-grid misses through the floor were quiet.
+The largest quiet weak error was 31.106 dB. IVB at 10.25 GHz ran
+the coarse solve but refused fine assembly at 14.19 GB versus
+13.30 GB available. Preserve this refusal in PRIME_AUDIT even
+after the planned disk-backed trial. The final four Windows checks
+through `b5514d8` all passed. Next test warning alternatives on
+independent round body controls and isolate input shape uncertainty.
+The finned-body tip sweep has started.
