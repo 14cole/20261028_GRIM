@@ -70,6 +70,21 @@ def remainder_kernel():
     return kernel
 
 
+@lru_cache(maxsize=1)
+def mean_kernels():
+    """Load the two static polarization operations only when requested."""
+    lib = library()
+    try:
+        prep,charge = lib.fw_mean_faces,lib.fw_mean_charge
+    except AttributeError as error:
+        raise ValueError("Restore the matching fullwave/lib for the mean polarization operator") from error
+    prep.argtypes = [I,P,P,P]
+    prep.restype = I
+    charge.argtypes = [I,I,I,P,P,I,P,P]
+    charge.restype = I
+    return prep,charge
+
+
 def multiply_spectrum(operator,data,*,octant=False):
     """In-place product of a padded 3-D Fourier grid and its Green dyad."""
     if (not isinstance(data,np.ndarray) or not isinstance(operator,np.ndarray) or

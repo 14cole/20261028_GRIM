@@ -20,16 +20,19 @@ Ordinary object code SHA-256 `e06864c1a3c10bb9123df924609e4dc493c45e1c8aab0efeea
 Use a checkout containing `1a37856`, Zig on PATH and GNU objcopy. The earlier C implementation for comparison is reconstructed in a temporary directory.
 
 ```sh
-mkdir -p scratch
+mkdir -p scratch/gradient_control
+git archive 1059fb6 -- fullwave | tar -xf - -C scratch/gradient_control
+export PYTHONPATH="$PWD/scratch/gradient_control:$PWD"
 git show 1a37856:tools/FULL_WAVE/fullwave/lib/wave.so >scratch/wave-prior.so
 python -m checks.remainder_build --combined
 python -m checks.remainder_build >results/remainder_object.jsonl
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 for k in pec loaded; do
-  nice -n 19 python -m checks.remainder_panels "$k" --combined || exit
+  nice -n 19 python -P -m checks.remainder_panels "$k" --combined || exit
 done >results/remainder_panels.jsonl
 for k in pec loaded; do
-  nice -n 19 python -m checks.remainder_panels "$k" || exit
+  nice -n 19 python -P -m checks.remainder_panels "$k" || exit
 done >results/remainder_retest.jsonl
+unset PYTHONPATH
 python -m checks.remainder_report
 ```

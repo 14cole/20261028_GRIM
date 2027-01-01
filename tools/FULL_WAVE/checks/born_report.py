@@ -109,12 +109,16 @@ def run(surface,volume):
         'The sphere check requires the stored radial coefficients and projected '
         'fields.','', '```bash']
     if surface or volume:
-        text += ['export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1']
+        text += ['export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1',
+                 'mkdir -p scratch/gradient_control',
+                 'git archive 1059fb6 -- fullwave | tar -xf - -C scratch/gradient_control',
+                 'export PYTHONPATH="$PWD/scratch/gradient_control:$PWD"']
         for name,enabled in [('surface',surface),('volume',volume)]:
             if enabled:
                 text += ['for i in {0..11}; do',
-                         f'  nice -n 19 python -m checks.weak_ellipsoid {name} "$i" || exit',
+                         f'  nice -n 19 python -P -m checks.weak_ellipsoid {name} "$i" || exit',
                          f'done >results/weak_{name}.jsonl']
+        text += ['unset PYTHONPATH']
     text += ['python -m checks.born_report'+(' --surface' if surface else '')+
              (' --volume' if volume else ''),'```','']
     (ROOT/'BORN_NULLS.md').write_text('\n'.join(text),encoding='utf-8')

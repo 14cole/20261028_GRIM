@@ -714,6 +714,20 @@ and inspect `volume_resolution.interface_normal` and
 `mean_thickness_cells`. A thin feature can still be much
 smaller than this average.
 
+A weak, uniform volume material in this size range gets an
+additional check. For 0 < ‖εᵣ−I‖₂ + ‖μᵣ−I‖₂ ≤ 0.01, the
+solver tightens the iterative tolerance. With up to 8,192
+triangles it also computes the mean static response on the
+actual boundary and adjusts the grid operator. Inspect
+`static_mean.applied` and `relative_shift` after a solve.
+If the integral fails a trace or positivity check, the
+solver warns and keeps the cell response. Such a warning
+matters most in a polarization where the first scattering
+term vanishes. See the [tilted prism checks](results/WEAK_BOXES.md).
+Neither this correction nor its trace test certifies a weak
+look. Very small fields can depend on roundoff, faceting and
+higher orders of scattering.
+
 Larger bodies, multiple bulk materials, mixed conductor problems
 and properties whose index bound is unknown use nearest facets.
 This includes an NPZ file with an explicit grid count when

@@ -1850,6 +1850,47 @@ side. The limit is a heuristic. A total fraction cannot reveal
 the orientation of a buried interface between two materials.
 Report a change of method across the frequency sweep.
 
+### Mean polarization of weak uniform solids
+
+Even an accurate fit to the main return can leave a large
+error when the first variation vanishes. Let s be the sum
+of the spectral norms of the two relative contrast tensors.
+For a uniform material under the same electrical size
+restriction with 0 < s ≤ 0.01 use the smaller of the normal
+residual target and max(1e−14, 2e−7 s). Warn below 1e−9.
+Use the [static energy integral](results/STATIC_CHARGE.md)
+to compute the mean depolarization tensor N of the actual
+polyhedron, without an ellipsoid assumption. For each of
+the two polarizations P (electric or magnetic, including
+fill fraction) add the same real reciprocal term to the
+local field at every active cell,
+
+~~~text
+W = Σ fᵢ
+Nₕ = (Σ fᵢ(1−fᵢ)nᵢnᵢᵀ − Σ fᵢ Hᵢⱼ fⱼ) / W
+ΔEᵢ = (Nₕ − N) Σ Pⱼ / W .
+~~~
+
+H is the static part of the convolution including its
+diagonal. With contrast X, the second-order static mean
+polarization for uniform drive changes from −X Nₕ X to
+−X N X times the drive. [Derivation and comparisons](results/MEAN_FIELDS.md)
+include an example at higher contrast where this correction
+still missed by more than 3 dB. Keep all dynamic and curl terms.
+Evaluate the double sum using one real FFT autocorrelation.
+Compute N once per geometry. Start at quadrature level 1,
+retry at level 2 for a nonpositive tensor or trace defect
+above 1e−5, and start at level 2 for fine quality. Skip the
+correction with a warning above 8,192 triangles, on a
+nonpositive result or if the final trace defect exceeds
+1e−4. Otherwise normalize by the trace. Warn if the norm of
+the change exceeds 0.1. These thresholds are diagnostics.
+The [weak prisms](results/WEAK_BOXES.md) include cases where
+tighter residuals alone missed by 26.792 dB. The installed
+solver stayed within 0.19176 dB on the reported samples
+including the series allowance. This allowance excludes
+numerical integration and roundoff.
+
 A tabulated volume law can change *inside* a homogeneous geometry
 cell. Test every supplied knot for passivity, reciprocity, positive
 real principal values and contrast before averaging. For a profile

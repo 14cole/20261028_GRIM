@@ -6884,3 +6884,19 @@ combined maximum with allowance was 0.055866 dB. Comparison
 orders and high-water marks are in the table. Next install
 the combined method for weak uniform regions. Limit the
 surface cost and preserve user-selected surface algorithms.
+
+## Match the mean volume response for weak uniform regions
+
+Installed the rank-three static update per sector with
+frequency and grid reuse of the geometry integral. Limited
+it to small electrical sizes and contrast through 0.01.
+Retained the tighter solve when the face budget or tensor
+checks prevent the correction. The installed
+[tilted prism runs](results/WEAK_BOXES.md) gave worst
+0.001456 dB near zero frequency and 0.051983 dB on the
+finite sweep. With the series allowance these rose to
+0.19176 and 0.054338. Preserve the pre-update
+controls at 1059fb6. Native Zig rebuild and bundle passed,
+as did 92 focused Linux tests. Next compare automatic
+bistatic routing against the previous surface behavior
+and preserve explicit method selections.

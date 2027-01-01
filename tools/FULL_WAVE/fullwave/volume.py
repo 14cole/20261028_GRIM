@@ -130,6 +130,7 @@ class Convolution:
     """Block Toeplitz dyad with a circulant embedding and no periodic images."""
     def __init__(self, shape, kd, active, magnetic, cancel=None):
         self.shape = tuple(next_fast_len(2*s-1) for s in shape)
+        self.mean_update = None
         self.components = 6 if magnetic else 3
         self.index = tuple(np.asarray(active).T)
         self.cancel = cancel
@@ -153,7 +154,11 @@ class Convolution:
         for block,axis in ((data,3),(data[:,:,:,:z],2),(data[:,:,:y,:z],1)):
             check(self.cancel)
             block[:] = ifft(block,axis=axis,overwrite_x=True)
-        return data[(slice(None),*self.index)].T
+        field = data[(slice(None),*self.index)].T
+        if self.mean_update is not None:
+            # The static diagonal kernels act identically on P and M.
+            field += (u.sum(0).reshape(-1,3)@self.mean_update).ravel()
+        return field
 
 
 def _exterior(mesh,pairs,combined,shape,lower,d,samples,cancel):
@@ -223,7 +228,8 @@ def _fraction_normals(f,flat,active,cancel):
     return normals,ambiguous
 
 
-def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel,info=None):
+def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel,info=None,
+          *,mean_cache=None,threads=1):
     fills = {}
     combined = np.zeros(shape)
     t = mesh.triangles
@@ -251,6 +257,11 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel,info=N
     if resolution.get('interface_normal')=='fraction_gradient':
         normal,lost = _fraction_normals(combined,flat,active,cancel)
         resolution['ambiguous_normals'] = lost
+        if info.get('static_mean',{}).get('enabled'):
+            from .mean_field import measure
+            if len(fills)!=1 or mean_cache is None:
+                raise ValueError("Mean polarization requires one fixed uniform volume boundary")
+            measure(info,skin,combined,active,normal,mean_cache,threads,cancel)
         if lost:
             info['alerts'].append(f"Unresolved interface direction in {lost} partial cells. "
                                   "Used a volume average there. Increase volume_cells")
@@ -621,6 +632,7 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
     extent = np.ptp(domain,axis=0)
     center = (domain.min(0)+domain.max(0))/2
     depths = _depths(mesh,pairs,distinct)
+    mean_cache = {}
     thin = min(depths,key=depths.get)
     if depths[thin]<=0:
         raise ValueError(f"No enclosed positive volume for material {thin!r}")
@@ -657,6 +669,10 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
         # Keep the usual rule when the internal wavelength is unknown.
         compact = (not hybrid and len(depths)==1 and not unknown and
                    float(extent.max())*k*index_est<=.5)
+        static = None
+        if compact:
+            from . import mean_field
+            static = mean_field.plan(distinct[thin],ghz,root,len(mesh.faces),opts.quality)
         depth_target = {'survey':2,'standard':4,'fine':6}[opts.quality] if compact else 1
         if automatic:
             needed = max(needed,depth_target*float(extent.max())/depths[thin],target*index_est*waves)
@@ -732,6 +748,10 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 seconds += power_plan['samples']*math.prod(shape)*1.2e-7
                 if hybrid:
                     seconds += power_plan['samples']*wall.current.shape[1]*3.8e-7*4/min(opts.threads,4)
+            if static:
+                extra,charge_seconds = mean_field.estimate(static,opts.threads,padded)
+                mem += extra
+                seconds += charge_seconds
             scheme,mem = recurrence.plan(opts.volume_iteration,hybrid,math.prod(shape),mem,budget)
             info = dict(ghz=float(ghz),method='hybrid' if hybrid else 'volume',cell_m=d,shape=shape,estimated_bytes=mem,
                         estimated_seconds=seconds, budget_bytes=budget, sweep_bytes=sweep, alerts=[], notes=[])
@@ -750,6 +770,13 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             if compact:
                 info['notes'].append("Single material at small electrical size. "
                                      "Interface directions from centered cell fractions")
+            if static:
+                info['static_mean'] = static.copy()
+                if not static['enabled']:
+                    info['alerts'].append("Too many input triangles for the static surface correction. "
+                                          "Weak returns may be dominated by the cell approximation")
+                if static['contrast']<1.e-9:
+                    info['alerts'].append("Near-zero volume contrast. Higher-order terms can be below roundoff")
             if unknown:
                 info['notes'].append("Wavelength planning omits callable and NPZ properties. "
                                      "Check the sampled resolution after solving")
@@ -815,7 +842,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             if hybrid and wall is None:
                 wall = make_wall(choice,d)
             lower = center-.5*d*np.array(shape)
-            active,points,chi = _grid(mesh,pairs,distinct,ghz,root,shape,d,lower,4,cancel,info)
+            extra = dict(mean_cache=mean_cache,threads=opts.threads) if static else {}
+            active,points,chi = _grid(mesh,pairs,distinct,ghz,root,shape,d,lower,4,cancel,info,**extra)
             principal = np.max(np.linalg.norm(chi+np.eye(3),ord=2,axis=(2,3)),axis=0)
             index = np.sqrt(np.prod(principal))
             ppw = 2*np.pi/(k*d*index)
@@ -839,6 +867,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 from .hybrid import Coupled
                 conductor = Coupled(wall,points,d,chi.shape[1]*3,choice,info,cancel)
             conv = Convolution(shape,k*d,active,chi.shape[1]==2,cancel)
+            if info.get('static_mean',{}).get('applied'):
+                conv.mean_update = np.asarray(info['static_mean']['per_cell'])
             info['spectrum_bytes'] = conv.spectrum.nbytes
             group = None
             if can_fold:
@@ -846,6 +876,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 group,error = detect(shape,active,chi,cancel)
                 info['volume_symmetry'] = dict(order=len(group),tensor_error=error,batches=[])
             tolerance = 2.e-7 if sampling is None else 2.e-8
+            if static:
+                tolerance = min(tolerance,static['tolerance'])
             def direct(directions,polarization):
                 return _fields(points,chi,k*d,d,conv,directions,polarization,transmitter,
                                tolerance,cancel,progress,conductor,info)
@@ -928,7 +960,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
     if checkpoints is not None:
         checkpoints.check()
     check(cancel)
-    if len({d['volume_resolution']['interface_normal'] for d in diagnostics})>1:
+    if len({(d['volume_resolution']['interface_normal'],
+             d.get('static_mean',{}).get('enabled',False)) for d in diagnostics})>1:
         message = ("The volume interface rule changes across the sweep. "
                    "Check for artificial steps by increasing volume_cells")
         for info in diagnostics:

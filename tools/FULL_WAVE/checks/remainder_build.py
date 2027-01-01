@@ -53,14 +53,16 @@ def combined(output):
         previous(folder)
         subprocess.run(['git','apply','--unidiff-zero',str(HERE/'remainder_branch.patch')],
                        cwd=tmp,check=True)
-        source = build.ROOT
+        source,exports = build.ROOT,build.EXPORTS
         try:
             build.ROOT = folder
+            # This historical kernel predates the static polarization module.
+            build.EXPORTS = [key for key in exports if not key.startswith('fw_mean_')]
             output.mkdir(parents=True,exist_ok=True)
             path = build.build(['zig'],'linux',output.resolve())
             return dict(combined=build.digest(path))
         finally:
-            build.ROOT = source
+            build.ROOT,build.EXPORTS = source,exports
 
 
 if __name__=='__main__':

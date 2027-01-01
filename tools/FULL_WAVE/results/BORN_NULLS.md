@@ -71,11 +71,15 @@ The sphere check requires the stored radial coefficients and projected fields.
 
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+mkdir -p scratch/gradient_control
+git archive 1059fb6 -- fullwave | tar -xf - -C scratch/gradient_control
+export PYTHONPATH="$PWD/scratch/gradient_control:$PWD"
 for i in {0..11}; do
-  nice -n 19 python -m checks.weak_ellipsoid surface "$i" || exit
+  nice -n 19 python -P -m checks.weak_ellipsoid surface "$i" || exit
 done >results/weak_surface.jsonl
 for i in {0..11}; do
-  nice -n 19 python -m checks.weak_ellipsoid volume "$i" || exit
+  nice -n 19 python -P -m checks.weak_ellipsoid volume "$i" || exit
 done >results/weak_volume.jsonl
+unset PYTHONPATH
 python -m checks.born_report --surface --volume
 ```
