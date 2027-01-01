@@ -5887,3 +5887,16 @@ All values agreed exactly. The can, spindle and cone gained one
 alert each. The ogive has none on either run. Times, CPU model,
 peak process memory and controls are in `results/RING_CUT.md`.
 Next check the six nested trials, then tighten their rank limits.
+
+## Nested inverse on a physical loaded sector
+
+`python -m unittest checks.test_nested_inverse`, `python -m
+checks.nested_report --extra` and `python -m checks.catalog --check`.
+The twelve Linux trials are in `results/NESTED.md`. The tighter
+Gram method at 0.002 used 234.853 MB of factors on the 4 GHz sector
+and met both independent checks. It took 31.111 s wall, 28.821 s CPU
+at 1,288.6 MiB peak with one EPYC worker and concurrent work. Maximum
+weak contribution change 0.001615 dB. Prefix truncation needed only
+21.680 CPU s and 1,192.0 MiB. Keep the nested inverse experimental.
+Next compare user-ordered overlapping materials against explicit
+interfaces, including air cuts and variable materials.

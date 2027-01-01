@@ -3113,6 +3113,38 @@ all rows of the frozen strips. These row products include the strip
 compression error in the operator itself. Compare the separate
 projected and unprojected residuals to see the distinction.
 
+### Nested elimination on the same physical sector
+
+Use an independent approximate factor to solve for all columns.
+Pass two signed random bucket maps down the tree, adding each
+sibling contribution to the interaction with the rest of the tree.
+On the resulting exterior rows select a subset s that spans their
+action and interpolate the remaining rows c by a matrix Z. Reserve
+the second map to test the approximation. In the bilinear reaction
+use an ordinary transpose. Apply the same row subtraction to the
+columns. With B = A_cs − Z A_ss factor
+
+    D = A_cc − Z A_sc − B Zᵀ
+    Y = D⁻¹ B
+    S = A_ss − Bᵀ Y.
+
+Reduce the RHS by r = b_c − Z b_s and g = b_s − Yᵀ r. Send the
+Schur complement S, selected physical indices and g to the parent.
+Given its solution u recover x_c = D⁻¹r − Y u and x_s = u − Zᵀ x_c.
+The approximation consists of dropping residual exterior interactions
+of c. Correct the solution against the original strips, including all
+discarded rows.
+
+In [the 4 GHz trials](results/NESTED.md) the partial-pivot version
+diverged. Even the complex pivoted QR at tolerance 0.01 missed the
+required residual. The real Gram method at 0.002 kept 234.85 MB
+of factors against 627.53 MB for the ordinary factor. Its maximum
+error in weak sector contributions was 0.00162 dB or less. It took
+28.82 CPU s compared with 21.68 CPU s for truncating existing strip
+factors, and required more peak working memory. This excludes the
+common assembly and is insufficient to justify switching methods.
+The trial stays in `checks`.
+
 ### Lossless storage of reciprocal diagonal blocks
 
 The reciprocal assembly path compares a diagonal block with its
