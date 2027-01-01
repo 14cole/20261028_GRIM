@@ -5206,3 +5206,10 @@ gave 1.1327 s to 1.2406 s with 849.7 MiB peak and 2.47e-17
 maximum difference. No universal vector width or win. Measure
 joint on the complete metal geometry and signed alone on the
 impedance case before choosing a public path.
+
+## Make review reports easier to find
+
+Move the three new bulk law comparisons beside the other material
+experiments in the evidence index. Regenerated `python -m checks.tables`
+and `python -m checks.catalog`. Cleaned trailing blank lines found by
+the branch-wide whitespace check. No changes to numerical results.

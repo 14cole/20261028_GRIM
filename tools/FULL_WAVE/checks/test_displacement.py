@@ -106,4 +106,3 @@ class Displacement(TestCase):
         for side in ('input_to_mesh', 'mesh_to_input'):
             self.assertEqual(d[0]['geometry_change'][side],d[1]['geometry_change'][side])
         json.dumps(d, allow_nan=False)
-

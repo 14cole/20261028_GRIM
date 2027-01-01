@@ -189,4 +189,3 @@ class Subcell(unittest.TestCase):
             expected[axis,axis] = 1./(.8+.2/(2.-.1j))
             for x,t in zip(p,result):
                 np.testing.assert_allclose(t,expected if x[axis]>0 else np.eye(3),atol=1.e-8)
-

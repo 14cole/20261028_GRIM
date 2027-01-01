@@ -75,4 +75,3 @@ def surfaces(dom,k,media,az,el,tx=None,*,threads=4):
         raise ValueError('Failed a surface residual')
     return out,dict(volume_m3=dom.volume,dof=op.size,dense=op.size,residual=float(residual.max()),
                     boundary_s=done-start,solution_s=end-done,check_s=perf_counter()-end)
-

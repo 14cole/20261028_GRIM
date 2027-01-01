@@ -101,7 +101,7 @@ def investigation():
             'new LU on the same triangles, excluding assembly.',
             rows('sweeps'), case+[('eps','ε'), ('kind','body'), ('stride','stride'),
                                  ('max_probe_rel','probe error'), ('relative_frequency','Δf/f'), ('steps','iterations')])
-    Path('results/INVESTIGATION.md').write_text('\n\n'.join(sections)+'\n', encoding='utf-8')
+    Path('results/INVESTIGATION.md').write_text('\n\n'.join(sections).rstrip()+'\n', encoding='utf-8')
 
 
 if __name__=='__main__':
