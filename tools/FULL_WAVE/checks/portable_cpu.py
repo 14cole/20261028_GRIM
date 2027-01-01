@@ -52,6 +52,11 @@ def check(model,expect,reference):
     if expect and lanes!=expect:
         raise RuntimeError(f'Expected {expect} lanes, API returned {lanes}')
     entries,checks = projected()
+    from .cell_measure import problem,evaluate
+    tri,shape,truth,_ = problem('simplex',11)
+    cell_error = float(np.max(abs(evaluate(tri,shape,0)-truth)))
+    if not cell_error<2.e-12:
+        raise ValueError('Cell integration on an inclined tetrahedron failed')
     # Eight or more consecutive sources outside the near region.
     t = box([0.,0.,0.],[.012,.009,.016])
     m = prepare_pec(np.concatenate([t,t+[.135,.08,.13],t+[.26,-.2,.007]]))
@@ -89,7 +94,8 @@ def check(model,expect,reference):
         raise ValueError(f'Dispatch changed the full field by {change:.5g} times peak')
     report('portable',start,model=model,lanes=lanes,python='.'.join(map(str,sys.version_info[:3])),
            dof=out.diagnostics[0]['dof'],native_threads=1,relative_frobenius=cases,
-           relative_residual=residual,field_change=change,entries=entries,checks=checks)
+           relative_residual=residual,field_change=change,entries=entries,checks=checks,
+           cell_error=cell_error)
 
 
 if __name__=='__main__':

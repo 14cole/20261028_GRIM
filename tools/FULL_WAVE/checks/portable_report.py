@@ -30,15 +30,17 @@ def main():
         'Frobenius difference. Then remesh and solve a small metal sphere with '
         f"{host['dof']} unknowns, three azimuths and all four polarization channels. "
         "Normalize the maximum change of complex field by the native peak. This checks "
-        "processor dependence of the same discretization.",'',
-        '| CPU profile | Selected lanes | Wall s | MiB | Matrix difference | Residual | Field change / peak |',
-        '|:---|---:|---:|---:|---:|---:|---:|']
+        "processor dependence of the same discretization. Also integrate the clipped "
+        "cell volumes of the inclined tetrahedron from [CELL_FLUX](CELL_FLUX.md) on "
+        "an 11 by 11 by 11 grid. Give maximum absolute error in the fraction of one cell.",'',
+        '| CPU profile | Selected lanes | Wall s | MiB | Matrix difference | Residual | Field change / peak | Cell error |',
+        '|:---|---:|---:|---:|---:|---:|---:|---:|']
     for r in rows:
         assert r['cpu']==host['cpu'] and r['threads']==r['native_threads']==1
         assert r['dof']==host['dof']
         text.append(f"| {r['model']} | {r['lanes']} | {r['seconds']:.2f} | "
                     f"{r['peak_MiB']:.1f} | {max(r['relative_frobenius']):.4g} | "
-                    f"{r['relative_residual']:.4g} | {r['field_change']:.4g} |")
+                    f"{r['relative_residual']:.4g} | {r['field_change']:.4g} | {r['cell_error']:.4g} |")
     text += ['','## Reproduce on x64 Linux in tools/FULL_WAVE','',
         'Install QEMU user-mode separately for the test. The measurement used the '
         'Debian trixie qemu-user build of QEMU 10.0.13. No emulator is included or '

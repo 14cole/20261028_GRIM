@@ -5947,3 +5947,13 @@ All 49 tests in checks.test_cells, test_volume, test_grid_data,
 test_subcell, test_hybrid, test_sheet_cells and test_solids passed.
 Windows passed at 2fe335d (53130174259). Next run the new kernel
 on older virtual processors and against exact exterior fields.
+
+## New cell kernel on processors without AVX2
+
+Reran `checks.portable_cpu` with the bb5cee9 library and added an
+inclined tetrahedron with analytic cell fractions. `python -m
+checks.portable_report` regenerated `results/PORTABLE.md`. Native
+and emulated Nehalem, Sandy Bridge and Haswell all had maximum
+fraction error 8.327e−16. The largest relative change in scattered
+field was 3.14e−16. The matrix and field tests passed. Next check
+the end-to-end tensor sweep and profile volume iteration.
