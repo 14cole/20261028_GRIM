@@ -4512,3 +4512,17 @@ resolution instead of a 14.19 GB RAM estimate. See
 queue. Deduplicate the optional fallback in the aggregate. The
 default verification runs are still in progress. Next prepare
 performance improvements for the largest reciprocal problem.
+
+## Paired current range checks through complete factors
+
+Extended the trial to complete sweeps, including the cases where
+sharing fails. Reorder only the smooth rows by energy for one trial
+so a shortened inverse retains the local exceptions. No change to
+public settings. `OPENBLAS_NUM_THREADS=1 python -m checks.paired_sweep`
+uses 9,408 currents on the small impedance test. Eleven attempts
+of twelve passed. Peak-relative complex change from ordering only
+to ordered sharing was 4.16e-7. This is an algebra check. The four
+`checks.test_sector_parity` tests pass. Windows passed at `bd457d7`.
+Next test whether the approximate inverse can use a more efficient
+range than a prefix of the randomized projections. Full paired
+sweep timings are queued with the combined trials.

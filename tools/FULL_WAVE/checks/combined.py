@@ -14,9 +14,10 @@ from .coated_suite import model
 from .coordinate_trial import short_path
 from .large_pec import load
 from .mesh_trace import order
+from .paired_sweep import POLICIES, activate
 from .metrics import report, score
 
-VARIANTS = ['plain', 'maps', 'orbits', 'twins', 'cluster', 'combined', 'short']
+VARIANTS = ['plain', 'maps', 'orbits', 'twins', 'cluster', 'combined', 'short'] + POLICIES
 
 
 @contextmanager
@@ -48,7 +49,9 @@ def active(kind, variant, kernel, lib, batch, tile):
         if variant != 'plain':
             stack.enter_context(patch.object(assembly.Operator, '_select', selection))
         records = []
-        if variant in ('orbits', 'twins', 'cluster', 'combined', 'short'):
+        if variant in POLICIES:
+            stats['parity'] = stack.enter_context(activate(variant))
+        if variant in ('orbits', 'twins', 'cluster', 'combined', 'short') or variant in POLICIES:
             if kind == 'skin' and variant != 'orbits':
                 records = stack.enter_context(twins.active(lib, variant=='cluster', tile))
             else:
@@ -79,10 +82,10 @@ def cfg(kind, quality, ghz):
 
 
 def run(kind, variant, ghz, quality, kernel, tile):
-    if kind != 'skin' and variant in ('twins','cluster'):
+    if kind != 'skin' and variant in ['twins','cluster']+POLICIES:
         raise ValueError('Only the impedance case has paired currents')
     if kernel is None:
-        kernel = ('joint' if kind=='skin' else 'divide') if variant in ('combined','short') else 'original'
+        kernel = ('joint' if kind=='skin' else 'divide') if variant in ['combined','short']+POLICIES else 'original'
     label = f'{kind}-{ghz:g}-{quality}-{variant}-{kernel}-{tile}'
     cfgs, truth = cfg(kind, quality, ghz)
     inputs = {} if kind=='pec' else model('loaded')

@@ -51,6 +51,18 @@ class SectorParity(TestCase):
                 self.assertLess(np.linalg.norm(p.full()-v),tol*np.linalg.norm(v))
             np.testing.assert_array_equal(two.full()[victims],b[victims])
 
+    def test_prefix(self):
+        from fullwave.hierarchy import Piece
+        from .paired_sweep import reorder
+        a,b = self.low(57,23,6),self.low(23,98,5)
+        b[6] = 0.
+        for locked in (0,6,23):
+            out = reorder(Piece(a,b),locked)
+            np.testing.assert_allclose(out.full(),a@b,atol=1.e-12)
+            np.testing.assert_array_equal(out.q[:,:locked],a[:,:locked])
+            np.testing.assert_array_equal(out.v[:locked],b[:locked])
+            self.assertTrue(np.all(np.diff(np.linalg.norm(out.v[locked:],axis=1))<=0.))
+
     def test_repeated(self):
         rows,cols = self.relabel(220,True),self.relabel(316,True)
         i,s = rows

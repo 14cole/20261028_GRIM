@@ -17,10 +17,10 @@ from fullwave.topology import check
 from .twins import Pairs
 
 
-def aligned(op,blocks,count,symmetric=True):
+def aligned(op,blocks,count,symmetric=True,*,layout=axial._layout):
     """Cut between paired currents. Reorder every physical and reduced map together."""
     n = Pairs(op).n
-    raw,_,parts,x,_,_ = axial._layout(op,blocks,count,symmetric)
+    raw,_,parts,x,_,_ = layout(op,blocks,count,symmetric)
     lookup = np.full(2*n,-1,int)
     lookup[raw] = np.arange(len(raw))
     e = raw[raw<n]

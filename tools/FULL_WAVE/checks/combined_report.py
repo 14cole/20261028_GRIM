@@ -50,7 +50,7 @@ def render(rows):
         '[far-pair kernel](SCATTER.md) and its orbit tile size. Zero selects the full width.', '',
         '| Label | DOF | Wall s | CPU s | MiB | Speed | Band dB | Weak dB | ΔF | Cross m | Residual | Interior |',
         '|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
-    stages, changes, alerts = [], [], []
+    stages, changes, alerts, parity = [], [], [], []
     for r in rows:
         name, d, v = r['label'], r['details'], r['changes']
         ref = first[key(r)]
@@ -78,6 +78,11 @@ def render(rows):
         changes.append(f"| {name} | {v['source_calls']} | {v['test_calls']} | "
                        f"{v['shortcut']}/{v['rectangles']} | {100*red:.3f}% | "
                        f"{diff['worst_dB']:.5g} | {diff['weak_worst_dB']:.5g} | {abs(x-base).max():.4g} |")
+        if 'parity' in v:
+            p = v['parity']
+            parity.append(f"| {name} | {p['pairs']} | {p['attempts']} | {p['accepted']} | "
+                          f"{p['held']} | {p['locked']} | {p['width']} | {p['bound']:.4g} | "
+                          f"{p['aligned_s']:.3f} | {p['seconds']:.3f} |")
         alerts.extend(f"* {name}. {alert}" for alert in d['alerts'])
     lines.extend(['', '## Selected phases in seconds', '',
         '| Label | Integrate | Project | Compress | Interpolate | Expand | Factor | Solve |',
@@ -90,6 +95,23 @@ def render(rows):
         'complex change in any channel.', '',
         '| Label | Source maps | Test maps | Pairs | Saved entries | Band dB | Weak dB | Max m |',
         '|:---|---:|---:|---:|---:|---:|---:|---:|', *changes,
+        *( ['', '## Sharing direct off-diagonal ranges between symmetry sectors', '',
+            'All these cases start with Combined. Ordered then changes the permutation '
+            'to align electric and magnetic currents and cuts between pairs. '
+            'Mates reuses a range between two sectors related by a signed permutation. '
+            'Self rotates the paired rows of one sector into sums and differences. '
+            'Paired tries both. Energy sorts the smooth right-factor rows by energy '
+            'before the coarse inverse chooses a prefix. The accurate operator retains '
+            'all rows. Only direct rectangles, including expanded intervals, use this '
+            'trial. See the [matrix checks](PARITY.md).', '',
+            'Held counts rank or workspace skips. Locked counts exceptional rows '
+            'stored directly. Width includes them. Bound is the largest estimated '
+            'relative approximation error among accepted trials before disk encoding. '
+            'Time the layout and attempted compressions separately. The latter '
+            'includes writing accepted pieces. The total cost, including failed '
+            'attempts, remaining strips and effects on later factors, is above.', '',
+            '| Label | Pairs | Tried | Used | Held | Locked | Width | Bound | Layout s | Trial s |',
+            '|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|', *parity] if parity else []),
         '', '## Alerts', '', *(alerts or ['None.']), '', '## Repeat', '',
         'Use Zig 0.13.0 and the full Git checkout. The isolated pair experiment reads '
         'the earlier kernel version in [SCATTER](SCATTER.md). Omit `--collect` from the '
