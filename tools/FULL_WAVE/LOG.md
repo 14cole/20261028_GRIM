@@ -3245,3 +3245,23 @@ in `scratch/jobs5b.sh`. The eight variants in `scratch/jobs6a.sh`
 follow them, with a cap of 12 physical directions per wave panel,
 testing groups and deferring merges. Next finish the complete
 defect report before considering a public option.
+
+## Tetrahedral interior with exact free-space radiation
+
+Added an independent three-dimensional edge-element experiment to
+complement the radial finite-element comparison. For edge unknowns e
+and boundary fluxes J, use the oriented trace M = P e and test the
+exterior equations with both traces. Eliminate all interior edges in
+blocks. Check the full residual after recovering them. Test both a
+total field and a scattered field, with trace and volume reactions for
+each. They share one exterior and one condensed factorization.
+
+Linux passed `OPENBLAS_NUM_THREADS=1 python -m unittest
+checks.test_edge_fem -v`, including signed line integrals, reciprocal
+mixed reactions, tetrahedron permutations and Bessel convergence.
+Brief low-priority runs shared the CPU with the end of the 4 GHz
+defect work. Full comparisons with the mapped-sphere series and the
+production volume solver are queued in `scratch/jobs6a.sh`. Include a
+volume-preserving radius perturbation separately from the inscribed
+triangles. Next collect the defect sweeps and check all archived
+fields against dense LU.
