@@ -7277,3 +7277,19 @@ checks.test_sheet_cells` passed on Linux. These include the local
 jump, scalar and tensor agreement, four-polarization exchange including
 bistatic fields, and unchanged sheet and film results. Next compare
 against the entire integrated-load experiment and finer meshes.
+
+## Keep full angular coverage in each incident wave batch
+
+[Bounded batches](results/RAYS.md) compares four schedules with
+the full FFT equation as a check on each start. On the two-frequency
+direct tilt test, oversize batches skipped the basis and took
+17,304 products, 244.107 s wall and 73.0 MiB. Reusing a basis
+from the first half on the opposite half still took 9,580.
+Distribute the directions by stride and reuse succeeds with
+1,660 products, 8.317 s and 72.5 MiB. Linux EPYC 9V74, one
+low-priority worker on a shared four-core quota. All four still
+miss by up to 10.163 dB in band and 10.9662 dB weak with only
+eight cells along the longest side. On the transformed sphere
+the count falls from 15,266 to 3,462 and the worst error stays
+at 0.11164 dB. Carry forward the stride candidate, keeping the
+gain and representation checks. Next test operator image reuse.
