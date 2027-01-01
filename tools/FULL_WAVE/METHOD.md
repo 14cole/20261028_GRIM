@@ -1348,6 +1348,14 @@ changing only the radiation term reached 5.1271 dB. For the denser
 dielectric even a power imbalance of 1.7e−8 accompanied 22.624 dB
 error. Do not choose the kernel by energy agreement alone.
 
+On the 16 and 26 cell grids the same magnetic case gave 0.15178
+dB maximum in-band error for the center test, 0.29008 dB for two
+cube integrals and 0.16635 dB for changing only the radiation term.
+For the denser dielectric at k₀a = 2.73 on the 24 and 39 cell
+grids, the center rule missed by 2.0771 dB in band and 9.4766 dB
+below it. Integrating both cubes gave 2.6398 and 8.9502 dB. Keep
+the point receiver and investigate the grid count separately.
+
 For NPZ laws read the coordinate and property headers before
 allocating any field. Require the payload size to match the product
 of dimensions and item size. Reserve real double coordinates and

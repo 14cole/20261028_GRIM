@@ -101,6 +101,64 @@ For the two-grid methods, score the delivered field after any accepted extrapola
 | radial | 2.2 | 16 | scaled | 16,368 | 1.556 | 1.492 | 93.2 | 1.8e-07 | 0 | 3.1743 | 92.969 | 1 | 4.7688 | 2 | 0.027759 | 3 |
 | radial | 2.2 | 16 | center | 16,368 | 1.819 | 1.817 | 93.6 | 1.97e-07 | 0 | 2.6751 | 94.375 | 0 | 4.1858 | 2 | 0.026291 | 3 |
 
+## Standard grids
+
+| Medium | ka | Grid | Form | DOF | Wall s | CPU s | MiB | Residual | Balance | Worst dB | % ≤1 dB | >3 | Weak dB | Weak >3 | ΔF / peak | Alerts |
+|:---|---:|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| electric | 1.48 | 16 / 26 | center | 32,160 | 4.142 | 4.092 | 133.8 | 1.43e-07 | 0.00247 | 0.18772 | 100.000 | 0 | 0.12511 | 0 | 0.0027039 | 1 |
+| electric | 1.48 | 16 / 26 | radiation | 32,160 | 2.521 | 2.513 | 134.2 | 1.43e-07 | 7.27e-09 | 0.1961 | 100.000 | 0 | 0.13962 | 0 | 0.0026839 | 1 |
+| electric | 1.48 | 16 / 26 | cell | 32,160 | 3.203 | 3.183 | 133.9 | 1.41e-07 | 7.64e-09 | 0.168 | 100.000 | 0 | 0.14257 | 0 | 0.0033804 | 2 |
+| magnetic | 1.48 | 16 / 26 | cell | 64,320 | 4.186 | 4.171 | 168.1 | 1.53e-07 | 1.85e-08 | 0.29008 | 100.000 | 0 | 0.50997 | 0 | 0.0055279 | 3 |
+| magnetic | 1.48 | 16 / 26 | radiation | 64,320 | 4.815 | 4.780 | 168.0 | 1.55e-07 | 1.93e-08 | 0.16635 | 100.000 | 0 | 0.34577 | 0 | 0.0044388 | 2 |
+| magnetic | 1.48 | 16 / 26 | center | 64,320 | 22.438 | 7.588 | 167.7 | 1.55e-07 | 0.00253 | 0.15178 | 100.000 | 0 | 0.32506 | 0 | 0.0044765 | 2 |
+| dense | 1.48 | 16 / 26 | center | 32,160 | 15.933 | 6.074 | 133.4 | 1.63e-07 | 0.00225 | 0.959 | 100.000 | 0 | 0.36742 | 0 | 0.011649 | 3 |
+| dense | 1.48 | 16 / 26 | radiation | 32,160 | 8.709 | 5.810 | 134.6 | 1.63e-07 | 6.85e-09 | 0.93766 | 100.000 | 0 | 0.37195 | 0 | 0.011663 | 3 |
+| dense | 1.48 | 16 / 26 | cell | 32,160 | 24.313 | 4.509 | 134.0 | 1.6e-07 | 5.85e-09 | 1.3612 | 99.219 | 0 | 0.50667 | 0 | 0.01501 | 3 |
+| radial | 1.32 | 16 / 26 | cell | 64,320 | 21.176 | 8.776 | 167.0 | 5.83e-08 | 0 | 0.41581 | 100.000 | 0 | 1.3209 | 0 | 0.0021151 | 4 |
+| radial | 1.32 | 16 / 26 | radiation | 64,320 | 15.004 | 8.982 | 167.3 | 5.77e-08 | 0 | 0.37504 | 100.000 | 0 | 1.273 | 0 | 0.001667 | 4 |
+| radial | 1.32 | 16 / 26 | center | 64,320 | 16.174 | 7.968 | 166.7 | 5.77e-08 | 0 | 0.37324 | 100.000 | 0 | 1.2642 | 0 | 0.0016254 | 4 |
+| mapped | 1.32 | 16 / 26 | center | 64,320 | 17.052 | 8.684 | 167.1 | 9.6e-08 | 0 | 0.20742 | 100.000 | 0 | 0.30343 | 0 | 0.0032242 | 4 |
+| mapped | 1.32 | 16 / 26 | radiation | 64,320 | 23.594 | 9.160 | 167.9 | 9.59e-08 | 0 | 0.20803 | 100.000 | 0 | 0.32657 | 0 | 0.0032552 | 4 |
+| mapped | 1.32 | 16 / 26 | cell | 64,320 | 16.818 | 6.717 | 167.1 | 9.7e-08 | 0 | 0.12881 | 100.000 | 0 | 0.35306 | 0 | 0.0039274 | 4 |
+| electric | 2.73 | 16 / 26 | cell | 32,160 | 7.241 | 5.686 | 133.9 | 1.25e-07 | 1.25e-07 | 0.74345 | 100.000 | 0 | 0.5311 | 0 | 0.019022 | 3 |
+| electric | 2.73 | 16 / 26 | radiation | 32,160 | 22.410 | 5.472 | 133.9 | 1.36e-07 | 1.43e-07 | 0.50524 | 100.000 | 0 | 0.46977 | 0 | 0.013834 | 3 |
+| electric | 2.73 | 16 / 26 | center | 32,160 | 4.259 | 3.960 | 134.1 | 1.36e-07 | 0.00665 | 0.52985 | 100.000 | 0 | 0.55676 | 0 | 0.014442 | 3 |
+| magnetic | 2.73 | 16 / 26 | center | 64,320 | 12.278 | 8.426 | 166.9 | 9.58e-08 | 0.00667 | 1.1011 | 99.518 | 0 | 1.3431 | 0 | 0.019898 | 4 |
+| magnetic | 2.73 | 16 / 26 | radiation | 64,320 | 10.185 | 8.878 | 167.8 | 9.69e-08 | 1.73e-07 | 1.2179 | 99.839 | 0 | 1.5089 | 0 | 0.019529 | 4 |
+| magnetic | 2.73 | 16 / 26 | cell | 64,320 | 14.915 | 9.066 | 166.8 | 8.39e-08 | 1.04e-07 | 1.5488 | 98.553 | 0 | 1.9748 | 0 | 0.026309 | 4 |
+| dense | 2.73 | 16 / 26 | cell | 32,160 | 22.439 | 10.898 | 133.9 | 1.89e-07 | 1.22e-07 | 4.5432 | 73.899 | 11 | 12.196 | 7 | 0.04762 | 5 |
+| dense | 2.73 | 16 / 26 | radiation | 32,160 | 12.311 | 7.958 | 134.2 | 1.95e-07 | 1.21e-07 | 4.9848 | 84.748 | 4 | 11.338 | 6 | 0.038655 | 5 |
+| dense | 2.73 | 16 / 26 | center | 32,160 | 15.348 | 10.234 | 134.7 | 1.94e-07 | 0.00175 | 4.8509 | 86.164 | 4 | 11.079 | 5 | 0.03706 | 5 |
+| mapped | 2.2 | 16 / 26 | center | 64,320 | 40.046 | 9.751 | 166.9 | 1.84e-07 | 0 | 0.28402 | 100.000 | 0 | 0.29399 | 0 | 0.010243 | 5 |
+| mapped | 2.2 | 16 / 26 | radiation | 64,320 | 32.716 | 9.536 | 167.7 | 1.83e-07 | 0 | 0.32289 | 100.000 | 0 | 0.26849 | 0 | 0.0096346 | 5 |
+| mapped | 2.2 | 16 / 26 | cell | 64,320 | 31.200 | 10.151 | 166.8 | 1.9e-07 | 0 | 0.329 | 100.000 | 0 | 0.30984 | 0 | 0.012085 | 5 |
+| radial | 2.2 | 16 / 26 | cell | 64,320 | 54.623 | 13.781 | 167.8 | 8.63e-08 | 0 | 0.93066 | 100.000 | 0 | 1.1705 | 0 | 0.010585 | 6 |
+| radial | 2.2 | 16 / 26 | radiation | 64,320 | 15.785 | 9.804 | 167.5 | 9.23e-08 | 0 | 0.6218 | 100.000 | 0 | 1.0636 | 0 | 0.0080734 | 6 |
+| radial | 2.2 | 16 / 26 | center | 64,320 | 35.529 | 11.305 | 166.9 | 9.23e-08 | 0 | 0.56923 | 100.000 | 0 | 1.1352 | 0 | 0.0084235 | 6 |
+
+## Fine grids
+
+| Medium | ka | Grid | Form | DOF | Wall s | CPU s | MiB | Residual | Balance | Worst dB | % ≤1 dB | >3 | Weak dB | Weak >3 | ΔF / peak | Alerts |
+|:---|---:|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| electric | 2.73 | 24 / 39 | center | 103,929 | 48.322 | 21.386 | 224.4 | 1.57e-07 | 0.00366 | 0.21383 | 100.000 | 0 | 0.2453 | 0 | 0.0055572 | 2 |
+| electric | 2.73 | 24 / 39 | radiation | 103,929 | 78.658 | 27.549 | 224.5 | 1.57e-07 | 1.94e-08 | 0.19404 | 100.000 | 0 | 0.22766 | 0 | 0.0051366 | 2 |
+| electric | 2.73 | 24 / 39 | cell | 103,929 | 42.161 | 22.747 | 224.9 | 1.51e-07 | 1.62e-08 | 0.34196 | 100.000 | 0 | 0.33779 | 0 | 0.007943 | 1 |
+| magnetic | 2.73 | 24 / 39 | cell | 207,858 | 177.762 | 41.244 | 378.7 | 9.01e-08 | 1.94e-08 | 0.66193 | 100.000 | 0 | 0.83862 | 0 | 0.011425 | 3 |
+| magnetic | 2.73 | 24 / 39 | radiation | 207,858 | 83.546 | 39.144 | 375.7 | 9.67e-08 | 2.37e-08 | 0.46096 | 100.000 | 0 | 0.57262 | 0 | 0.007607 | 3 |
+| magnetic | 2.73 | 24 / 39 | center | 207,858 | 161.422 | 35.220 | 378.5 | 9.62e-08 | 0.00369 | 0.45915 | 100.000 | 0 | 0.52618 | 0 | 0.0080009 | 3 |
+| dense | 1.48 | 24 / 39 | center | 103,929 | 113.985 | 19.492 | 224.0 | 8.65e-08 | 0.00116 | 0.30919 | 100.000 | 0 | 0.12871 | 0 | 0.0037567 | 3 |
+| dense | 1.48 | 24 / 39 | radiation | 103,929 | 36.927 | 17.880 | 222.7 | 8.65e-08 | 4.07e-08 | 0.29548 | 100.000 | 0 | 0.12588 | 0 | 0.0037307 | 3 |
+| dense | 1.48 | 24 / 39 | cell | 103,929 | 39.586 | 19.537 | 224.1 | 8.56e-08 | 4e-08 | 0.56663 | 100.000 | 0 | 0.19605 | 0 | 0.0055976 | 3 |
+| dense | 2.73 | 24 / 39 | cell | 103,929 | 73.184 | 44.729 | 238.4 | 2e-07 | 7.27e-08 | 2.6398 | 95.912 | 0 | 8.9502 | 5 | 0.025951 | 3 |
+| dense | 2.73 | 24 / 39 | radiation | 103,929 | 68.410 | 47.466 | 236.9 | 1.99e-07 | 1.12e-07 | 2.1645 | 97.327 | 0 | 9.9242 | 3 | 0.019123 | 3 |
+| dense | 2.73 | 24 / 39 | center | 103,929 | 68.933 | 46.712 | 238.5 | 1.99e-07 | 0.00171 | 2.0771 | 97.484 | 0 | 9.4766 | 3 | 0.018453 | 3 |
+| mapped | 2.2 | 24 / 39 | center | 207,858 | 26.773 | 23.147 | 368.8 | 1.97e-07 | 0 | 0.11434 | 100.000 | 0 | 0.30468 | 0 | 0.0037097 | 4 |
+| mapped | 2.2 | 24 / 39 | radiation | 207,858 | 23.083 | 22.631 | 366.4 | 1.97e-07 | 0 | 0.11492 | 100.000 | 0 | 0.23418 | 0 | 0.0035076 | 4 |
+| mapped | 2.2 | 24 / 39 | cell | 207,858 | 40.062 | 33.057 | 369.6 | 1.92e-07 | 0 | 0.11503 | 100.000 | 0 | 0.14643 | 0 | 0.004884 | 3 |
+| radial | 2.2 | 24 / 39 | cell | 207,858 | 19.842 | 19.798 | 365.1 | 1.06e-07 | 0 | 0.29593 | 100.000 | 0 | 0.62479 | 0 | 0.0042655 | 4 |
+| radial | 2.2 | 24 / 39 | radiation | 207,858 | 29.016 | 22.797 | 366.8 | 1.07e-07 | 0 | 0.20653 | 100.000 | 0 | 0.54559 | 0 | 0.0028929 | 4 |
+| radial | 2.2 | 24 / 39 | center | 207,858 | 20.357 | 20.052 | 367.2 | 1.07e-07 | 0 | 0.22511 | 100.000 | 0 | 0.57895 | 0 | 0.0028751 | 4 |
+
 ## Reproduce in tools/FULL_WAVE
 
 ~~~bash
@@ -148,5 +206,57 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
   nice -n 19 python -m checks.cell_pulse radial 2.2 16 scaled --order 8 --subdivision 4 || exit
   nice -n 19 python -m checks.cell_pulse radial 2.2 16 center --order 8 --subdivision 4 || exit
 ) >results/pulse_small.jsonl
-python -m checks.pulse_report
+(
+  nice -n 19 python -m checks.cell_pulse electric 1.48 standard center --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse electric 1.48 standard radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse electric 1.48 standard cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse magnetic 1.48 standard cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse magnetic 1.48 standard radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse magnetic 1.48 standard center --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse dense 1.48 standard center --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse dense 1.48 standard radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse dense 1.48 standard cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse radial 1.32 standard cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse radial 1.32 standard radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse radial 1.32 standard center --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse mapped 1.32 standard center --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse mapped 1.32 standard radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse mapped 1.32 standard cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse electric 2.73 standard cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse electric 2.73 standard radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse electric 2.73 standard center --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse magnetic 2.73 standard center --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse magnetic 2.73 standard radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse magnetic 2.73 standard cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse dense 2.73 standard cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse dense 2.73 standard radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse dense 2.73 standard center --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse mapped 2.2 standard center --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse mapped 2.2 standard radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse mapped 2.2 standard cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse radial 2.2 standard cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse radial 2.2 standard radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse radial 2.2 standard center --order 8 --subdivision 4 || exit
+) >results/pulse_normal.jsonl
+(
+  nice -n 19 python -m checks.cell_pulse electric 2.73 fine center --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse electric 2.73 fine radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse electric 2.73 fine cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse magnetic 2.73 fine cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse magnetic 2.73 fine radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse magnetic 2.73 fine center --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse dense 1.48 fine center --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse dense 1.48 fine radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse dense 1.48 fine cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse dense 2.73 fine cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse dense 2.73 fine radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse dense 2.73 fine center --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse mapped 2.2 fine center --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse mapped 2.2 fine radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse mapped 2.2 fine cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse radial 2.2 fine cell --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse radial 2.2 fine radiation --order 8 --subdivision 4 || exit
+  nice -n 19 python -m checks.cell_pulse radial 2.2 fine center --order 8 --subdivision 4 || exit
+) >results/pulse_fine.jsonl
+python -m checks.pulse_report --normal --fine
 ~~~

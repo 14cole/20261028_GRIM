@@ -6131,3 +6131,15 @@ weaker returns met 1 dB. Keep the initial directional refusal and
 the successful repeat using clipped cell volumes. Windows started
 run 53138217959 at `8c33384`. Next decide the volume wavelength
 policy after the fine pulse and resolution runs.
+
+## Repeat cell testing at standard and fine resolutions
+
+`python -m checks.pulse_report --normal --fine` adds 30 standard
+and 18 fine trials. In the denser dielectric at k₀a = 2.73 the
+center rule reached 2.0771 dB on the fine pair, with 9.4766 dB
+below the floor. The pulse rule gave 2.6398 and 8.9502 dB.
+Keep center testing. Pin the original two grid counts in the
+trial driver for replay after changes to automatic selection.
+Git transport briefly lost authentication, then accepted the
+previous push. The remote and local commits matched. Next close
+the internal resolution trials and review the point comparisons.

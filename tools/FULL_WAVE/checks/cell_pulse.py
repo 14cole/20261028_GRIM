@@ -39,6 +39,9 @@ def problem(name,ka,resolution,subdivision):
         options.update(volume_cells=int(resolution))
     else:
         options.update(quality=resolution)
+        # Preserve historical pulse grids when resolution defaults evolve.
+        if resolution in ('standard','fine'):
+            options.update(volume_cells=16 if resolution=='standard' else 24,volume_extrapolate=True)
     job = dict(mesh=ball_mesh(R,subdivision)+CENTER,frequencies=[f],azimuths=az,elevations=el,
                transmitter=tx,materials={'a':spec},blocks={'*':dict(minus='a',plus='air')},
                progress=None,options=options)
