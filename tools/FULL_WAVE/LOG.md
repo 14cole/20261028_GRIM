@@ -5005,3 +5005,15 @@ dB worst weak change. The leading rotated basis took 9.695 s with
 MiB and 0.0011436 dB. Width savings overstate factor savings. See
 results/THINNER.md and retain prefix pending tighter alternation.
 Next score shared correction columns and plan paired repeats.
+
+## Specify a paired inverse timing test before choosing a faster path
+
+`checks.inverse_repeat` uses the prefix, decreasing energy and leading
+rotation in each of their six possible orders. Rebuild from independent
+copies of the saved 4 GHz sector. Tested the copy path on the archived
+sector with 18,756 rows, 128 columns and a 1e-5 operator tolerance.
+`checks.inverse_repeat_report` requires paired median elapsed and CPU
+savings of at least 10% and both times lower in at least five of the
+six trios before considering integration. The measurement includes
+operator correction. Check the full residual and every reaction again
+outside timing. Next run this after the shared residual measurements.
