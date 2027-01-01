@@ -1202,6 +1202,26 @@ above a 1e−12 relative null threshold that the more accurate
 control puts below it. Retain their absolute leakage. At k₀a =
 0.02 there are no such changes.
 
+If the stable transmission path is already selected, also test
+for a cyclic permutation of the three coordinate axes. Require the
+input triangles, block labels and the winding of every triangle
+to be preserved around the bounding box center. A proper rotation
+preserves the side assignment. The working mesh can lose this
+symmetry. In that case, rotate the incident and receive frames,
+restore the phase, and average as for the scalar sheet. Compare
+the identity orientation and the mean after subtracting any
+transparent reference. Accumulate both current pairs for the
+first illumination in each orientation for energy and dipole
+checks. Interior probes still see the original physical currents.
+
+In the [orbit comparisons](results/DUAL_ORBITS.md) the maximum
+main error on a coarse single layer decreased from 3.6159 to
+1.3424 dB. Two layers at the smallest mesh setting still missed
+by 3.7205 dB. With a minimum of 650 it was 1.1757 dB. Using 24
+frames was more expensive in receive columns and left the
+coarse double layer above 3 dB. The nearly transparent sphere
+still had large errors below the floor.
+
 ### Graded and directional surface laws
 
 Let U have two rows, a unit tangent and its cross product with n

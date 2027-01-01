@@ -661,6 +661,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         cycle_center = lost(scene.mesh,m,cancel)
         if cycle_center is not None:
             stable = True
+    if stable and region and options.symmetry:
+        from .axis_cycle import lost
+        cycle_center = lost(scene.mesh,m,cancel,oriented=True)
     frames = 3 if cycle_center is not None else 1
     if stable:
         # Keep the remeshing and the original exterior tests. A tree
@@ -1059,7 +1062,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             info['loop_tree']['regional_skins'] = regional_skins
         if cycle_center is not None:
             info['axis_cycle'] = dict(frames=frames,working_center_m=cycle_center.tolist())
-            info['notes'].append("The new sheet mesh lost a labeled axis symmetry. "
+            info['notes'].append("The generated mesh lost a labeled axis symmetry. "
                                  "Averaging three rotated reactions with one factorization")
     if acute is not None:
         info['acute_wedges'] = acute
@@ -1534,7 +1537,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         blocks,materials = prepare_tables(freq,blocks,materials,root,cancel)
     if volume:
         if opts.algorithm=='loop_tree':
-            raise ValueError("The loop and tree basis requires bare PEC in air")
+            raise ValueError("The loop and tree basis requires a supported surface equation. Omit it for volume media")
         if opts.algorithm=='dihedral':
             raise ValueError("Dihedral reduction requires the triangle surface solver")
         if opts.tip_refine or opts.geometry_tolerance is not None:

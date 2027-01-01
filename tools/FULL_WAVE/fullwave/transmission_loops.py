@@ -15,7 +15,7 @@ from scipy.sparse import coo_matrix, csc_matrix, csr_matrix, eye, hstack
 from scipy.sparse.csgraph import connected_components
 
 from . import loop_tree
-from .direct import contract, factor_and_solve
+from .direct import factor_and_solve
 from .topology import check, edge_index, norm
 
 
@@ -260,7 +260,10 @@ def solve(p,r,pol,transmitter,options,stats,probes,cancel,*,capture=None,subtrac
         return np.vstack([test(e,basis),-test(m,np.cross(basis,d[:,None]))])
 
     start = perf_counter()
-    rhs = waves(*inc)
+    from . import axis_cycle
+    cycle = info.get('axis_cycle')
+    frames = axis_cycle.Frames(inc,waves,p.k,len(z),cycle)
+    rhs = frames.rhs
     stats.record('excitation',start)
     stats.incident_columns = rhs.shape[1]
     x = factor_and_solve(z,rhs,stats,cancel,'double')
@@ -269,32 +272,42 @@ def solve(p,r,pol,transmitter,options,stats,probes,cancel,*,capture=None,subtrac
         raise ValueError("Low-frequency transmission residual exceeds 1e-8. Check gaps and material scales")
     start = perf_counter()
     factor = -1j*p.k*scale/(4*np.pi)
-    result = factor*contract(rhs if mono else waves(r,pol),x,mono)
+    result,initial = frames.response(r,pol,x,factor,paired=mono)
+    if cycle:
+        if capture is not None:
+            capture['initial'] = initial
+        elif subtract is not None:
+            original = initial-subtract['initial']
+            correction = subtract['field'][:,[0,2,3,1]].reshape(result.shape)
+            axis_cycle.describe(original,result-correction,cycle,p.alerts)
+        else:
+            axis_cycle.describe(initial,result,cycle,p.alerts)
     stats.record('far_field',start)
     if probes is not None:
         probes.incident(*inc)
-        currents = np.vstack([loop_tree.physical(e.loops,e.tree,scale,x[:ne]),
-                              loop_tree.physical(m.loops,m.tree,scale,x[ne:])])
+        physical = x[:,:frames.width]
+        currents = np.vstack([loop_tree.physical(e.loops,e.tree,scale,physical[:ne]),
+                              loop_tree.physical(m.loops,m.tree,scale,physical[ne:])])
         probes.observe(slice(0,len(inc[0])))(eye(len(x),format='csr'),currents)
         probes.finish()
         del currents
     if options.power_check:
         start = perf_counter()
+        pair,phases = frames.first(x)
         if capture is not None:
             # The companion uses the same regional traces and tree.
-            capture['scaled_pair'] = x[:,:2].copy()
+            capture['scaled_pair'] = pair.copy()
             return result
         from .power import evaluate
-        pair = x[:,:2]
         if subtract is not None:
             pair = pair-subtract['scaled_pair']
 
         def radiate(d,basis):
-            return factor*contract(waves(d,basis),pair,False)
+            return frames.response(d,basis,pair,factor,first=True)[0]
 
         scattered = evaluate(info['power_plan'],p.k,inc[0][0],inc[1][0],radiate,info,cancel)
         moments = loop_tree.dipoles(p.mesh,e.exterior,e.loops,e.tree,h,p.k,pair[:ne],scattered,
-                                    dual=(m.exterior,m.loops,m.tree,pair[ne:]))
+                                    phases=phases,dual=(m.exterior,m.loops,m.tree,pair[ne:]))
         info['dipole_check'] = moments
         loop_tree.check_power(info,p.alerts,moments)
         stats.record('power_check',start)

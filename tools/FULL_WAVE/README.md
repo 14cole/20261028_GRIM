@@ -1054,6 +1054,12 @@ mesh. The plan then shows `axis_cycle.frames`. One factorization
 serves the three rotated illuminations. The solver restores the
 origin phase before averaging, and warns about large changes.
 See the [automatic sheet checks](results/CYCLE_FIELDS.md).
+For material regions already using the stabilized equations, the
+same [three rotations](results/DUAL_ORBITS.md) require matching
+face orientation as well as labels. The power check uses the
+corrected first illumination in each frame. Interior probes use the
+original currents. On the coarsest two-layer ball the main error
+still exceeded 3 dB. Check the layer thickness and refine.
 Set `symmetry=false` to opt out. This does not correct general
 mesh errors or label mismatches.
 

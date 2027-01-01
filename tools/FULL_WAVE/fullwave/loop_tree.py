@@ -14,7 +14,7 @@ import numpy as np
 from scipy.sparse import csc_matrix,eye,hstack
 
 from .assembly import quadrature
-from .direct import contract,factor_and_solve
+from .direct import factor_and_solve
 from .topology import check,norm
 
 
@@ -33,7 +33,7 @@ def select(options,electrical,supported):
                          "positive-index homogeneous material regions without wall laws or films. "
                          "The unscaled equations are unsafe at these sizes")
     if not 1.e-10<=electrical<=.5:
-        raise ValueError("The stabilized electric solve covers k times the largest box side from 1e-10 "
+        raise ValueError("The stabilized surface solve covers k times the largest box side from 1e-10 "
                          "through 0.5. Check units or choose the ordinary surface solver at larger sizes")
     if not compatible(options):
         raise ValueError("The stabilized loop and tree solve needs in-memory double precision and "
@@ -356,15 +356,8 @@ def solve(p,r,pol,transmitter,options,stats,probes,cancel):
     start = perf_counter()
     from . import axis_cycle
     cycle = info.get('axis_cycle')
-    width = len(inc[0])*2
-    if cycle:
-        center = np.array(cycle['working_center_m'])
-        count = cycle['frames']
-        b = np.empty((len(z),width*count),complex,order='F')
-        for i in range(count):
-            b[:,i*width:(i+1)*width] = waves(*(axis_cycle.turn(a,i) for a in inc))
-    else:
-        b = waves(*inc)
+    frames = axis_cycle.Frames(inc,waves,p.k,len(z),cycle)
+    b = frames.rhs
     stats.record('excitation',start)
     stats.incident_columns = b.shape[1]
     x = factor_and_solve(z,b,stats,cancel,'double')
@@ -373,45 +366,25 @@ def solve(p,r,pol,transmitter,options,stats,probes,cancel):
     del z
     start = perf_counter()
     factor = -1j*p.k*scale/(4*np.pi)
-    def response(d,e,paired,first=False):
-        if not cycle:
-            return factor*contract(b if paired else waves(d,e),x[:,:2] if first else x,paired)
-        def evaluate(i):
-            start = i*width
-            receive = (b[:,start:start+width] if paired else
-                       waves(axis_cycle.turn(d,i),axis_cycle.turn(e,i)))
-            currents = x[:,start:start+(2 if first else width)]
-            return factor*contract(receive,currents,paired)
-        original = evaluate(0)
-        look = d+(inc[0][:1] if first else inc[0])
-        total = original.copy()
-        for i in range(1,count):
-            total += evaluate(i)*axis_cycle.phase(look,i,center,p.k)[:,None,None]
-        total /= count
-        if not first:
-            axis_cycle.describe(original,total,cycle,p.alerts)
-        return total
-    result = response(r,pol,mono)
+    result,initial = frames.response(r,pol,x,factor,paired=mono)
+    if cycle:
+        axis_cycle.describe(initial,result,cycle,p.alerts)
     stats.record('far_field',start)
     if probes is not None:
         # Interior probes operate on the original fluxes. Form them
         # independently from the small far-field projection above.
         probes.incident(*inc)
-        original = physical(loops,tree,scale,x[:,:width])
+        original = physical(loops,tree,scale,x[:,:frames.width])
         probes.observe(slice(0,len(inc[0])))(eye(len(x),format='csr'),original)
         probes.finish()
         del original
     if options.power_check:
         from .power import evaluate
         start = perf_counter()
+        incident,phases = frames.first(x)
         def radiate(d,e):
-            return response(d,e,False,first=True)
+            return frames.response(d,e,incident,factor,first=True)[0]
         scattered = evaluate(info['power_plan'],p.k,inc[0][0],inc[1][0],radiate,info,cancel)
-        if cycle:
-            phases = [axis_cycle.phase(inc[0][0],i,center,p.k) for i in range(count)]
-            incident = np.hstack([x[:,i*width:i*width+2] for i in range(count)])
-        else:
-            phases,incident = None,x[:,:2]
         moments = dipoles(p.mesh,p.electric,loops,tree,h,p.k,incident,scattered,phases=phases)
         info['dipole_check'] = moments
         if sheet is not None:

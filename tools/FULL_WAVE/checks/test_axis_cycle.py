@@ -46,6 +46,42 @@ class AxisCycle(TestCase):
         with self.assertRaises(InterruptedError):
             cycle.invariant(mesh,CENTER,lambda:True)
 
+    def test_interface_winding(self):
+        mesh = index(ball_mesh(.15,1)+CENTER)
+        faces = mesh.faces.copy()
+        faces[0] = np.roll(faces[0],1)
+        self.assertTrue(cycle.invariant(replace(mesh,faces=faces),CENTER,None,oriented=True))
+        faces[0] = faces[0,::-1]
+        other = replace(mesh,faces=faces)
+        self.assertTrue(cycle.invariant(other,CENTER,None))
+        self.assertFalse(cycle.invariant(other,CENTER,None,oriented=True))
+        self.assertIsNone(cycle.lost(other,mesh,None,oriented=True))
+
+    def test_subtracted_transmission(self):
+        a,e = 27.,-37.
+        d,pol = frame([a],[e])
+        dr = cycle.turn(d,1)[0]
+        b,c = np.rad2deg(np.arctan2(dr[1],dr[0])),np.rad2deg(np.arcsin(dr[2]))
+        _,basis = frame([b],[c])
+        rotation = cycle.turn(pol,1)[0]@basis[0].T
+        ghz = .019
+        out = solve(ball_mesh(R,3)+CENTER,[ghz],[a,b],[e,c],
+                    blocks={'*':dict(minus='body',plus='air')},
+                    materials={'body':dict(eps=1.001-.0001j)},progress=None,
+                    options=dict(threads=1,algorithm='loop_tree',minimum=180,
+                                 align=False,power_check='passive'))
+        meta = out.diagnostics[0]
+        # Four directions, two incident fields, three frames, then
+        # the same set for the transparent comparison.
+        self.assertEqual(meta['columns'],48)
+        np.testing.assert_allclose(meta['axis_cycle']['working_center_m'],CENTER)
+        self.assertEqual(meta['air_reference']['reference_columns'],24)
+        first,last = [out.field[i,i,0,[0,2,3,1]].reshape(2,2) for i in (0,1)]
+        phase = np.exp(4j*np.pi*1.e9*ghz/C0*((d[0]-dr)@CENTER))
+        np.testing.assert_allclose(first,phase*(rotation@last@rotation.T),
+                                   atol=abs(first).max()*2.e-9,rtol=1.e-9)
+        self.assertLess(meta['dipole_check']['relative_change'],.01)
+
     def test_scattering(self):
         out,s = run(power_check='passive')
         d = out.diagnostics[0]

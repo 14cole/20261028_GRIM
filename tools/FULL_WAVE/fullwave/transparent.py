@@ -39,7 +39,7 @@ def plan(scene,options):
     if enabled is None and max(contrast)>=THRESHOLD:
         return None
     if options.algorithm not in ('dense','auto','cyclic','dihedral','loop_tree') or options.precision=='mixed':
-        raise ValueError("Resolving weak transmission with air_reference needs dense or cyclic "
+        raise ValueError("Resolving weak transmission with air_reference needs dense, cyclic or loop and tree "
                          "double-precision factors. Use auto, or select volume_cells for a volume check")
     return dict(automatic=enabled is None,regions=len(laws),minimum_contrast=float(min(contrast)),
                 maximum_contrast=float(max(contrast)),
@@ -86,6 +86,8 @@ def solve_pair(p,r,pol,transmitter,options,cancel,progress,run):
     info = dict(estimated_seconds=meta['estimated_seconds']*.5,hierarchy=None,alerts=[],notes=[])
     if 'dihedral' in meta:
         info['dihedral'] = d['reference_dihedral'] = {}
+    if 'axis_cycle' in meta:
+        info['axis_cycle'] = dict(meta['axis_cycle'])
     if 'loop_tree' in meta:
         info['loop_tree'] = d['reference_loop_tree'] = dict(meta['loop_tree'])
     companion = replace(p,operator=empty_operator(p,opts),probe_count=0,

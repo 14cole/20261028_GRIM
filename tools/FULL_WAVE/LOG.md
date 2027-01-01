@@ -6713,3 +6713,15 @@ misses at k₀a = 0.02 survive even the larger group. Retain the
 small group for a public test with orientation checks. Also
 measure a volume formulation where polarization follows the
 actual material contrast directly.
+
+## Check the side of every rotated material interface
+
+Share the excitation and receive rotations between the sheet
+and transmission equations. Check oriented triangles in each
+material block. Subtract the transparent field before evaluating
+the symmetry warning and restore each incident phase for power.
+The 30 focused loop, sheet, rotation and transparent tests passed
+on Linux, as did the two new orientation and translated
+transmission tests. Current public reruns through the coarse
+double layer agree with the orbit pilot. Complete the comparison
+and the independent volume grid study next.
