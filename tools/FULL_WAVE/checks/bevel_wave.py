@@ -40,7 +40,7 @@ def surface(shape,sides,explicit):
     return metal,dict(materials=mat,blocks={'*':stack})
 
 
-def run(shape,mode,ghz,sides,panels,quality,minimum,plan,threads):
+def run(shape,mode,ghz,sides,panels,quality,minimum,plan,threads,mirror=False):
     theta = np.linspace(0.,180.,181)
     target = Path('scratch')/f'bevel-{shape}-{ghz:g}-{panels}'
     args = dict(name=shape,method=mode,ghz=ghz,sides=sides,panels=panels,
@@ -60,6 +60,9 @@ def run(shape,mode,ghz,sides,panels,quality,minimum,plan,threads):
     options = dict(quality=quality,minimum=minimum,threads=threads)
     if mode=='automatic':
         options.update(dict(bevel_ratio=3.) if shape=='flat' else dict(miter_limit=12.))
+        if mirror:
+            options.update(algorithm='cyclic',mirror_rings=True)
+            args.update(mirror=True)
     if mode=='drawn':
         options.update(algorithm='cyclic',mirror_rings=True)
     start = perf_counter()
@@ -70,7 +73,8 @@ def run(shape,mode,ghz,sides,panels,quality,minimum,plan,threads):
     wall = perf_counter()-start
     if plan:
         return report('plan',start,**args,options=options,details=out[0])
-    save = str(target)+f'-{mode}-{quality}-{minimum}-{sides}.npy'
+    suffix = '-mirror' if args.get('mirror') else ''
+    save = str(target)+f'-{mode}-{quality}-{minimum}-{sides}{suffix}.npy'
     field = out.field[0,:,0]
     np.save(save,field)
     with np.load(str(target)+'.npz',allow_pickle=False) as f:
@@ -92,4 +96,5 @@ if __name__=='__main__':
     p.add_argument('--minimum',default=None,type=int)
     p.add_argument('--threads',type=int,default=4)
     p.add_argument('--plan',action='store_true')
+    p.add_argument('--mirror',action='store_true')
     run(**vars(p.parse_args()))

@@ -33,6 +33,7 @@ GROUPS = [
         'RANKS':'Effects of block width and local rank thresholds on impedance fields',
         'COATING':'Keep the local surface model separate from the resolved dielectric',
         'MITER':'Corner offsets, physical displacement and resource limits',
+        'BEVEL':'Flat ridge caps and pointed miters with separate independent meridians',
         'MESH_LAYER':'Coating sensitivity to resolved corners and independent mesh size changes',
         'EDGES':'Mesh and equation choices, including cases with misleading agreement',
         'FINS':'Training results for the inward thickness test and crease refinement',

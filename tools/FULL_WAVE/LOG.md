@@ -3282,3 +3282,21 @@ Keep the original default and check disk reads per group next.
 passed. The two bicone reference pairs and independent field comparisons
 started after the last stress test. Continue with the bevel comparison
 and the layered rocket sensitivity study.
+
+## Flat and pointed bicone controls
+
+[Separate meridians](results/BEVEL.md) for the same 2 mm layer show
+a 13.698 dB change through the floor between the two terminations.
+With the flat cap, the standard run reached 0.79207 dB and the
+higher-sided fine run 0.44078 dB against GHOST. For the sharp miter
+the standard error reached 2.3971 dB through the floor and 16.687 dB
+below. Cross leakage survived refinement. The independent GHOST
+resolutions also moved two weak looks by over 3 dB.
+
+Recomputed with `python -m checks.bevel_report --cones-only` and
+checked the results index. Added a higher-resolution independent
+pair for each shape, further explicit meshes and a mirror option in
+`scratch/jobs6a.sh`. The first of the three stronger controls on
+the rocket coating is running. Next compare those fixed-surface
+tests with a change in global resolution. Include the beveled rocket
+sweeps in the report once complete.
