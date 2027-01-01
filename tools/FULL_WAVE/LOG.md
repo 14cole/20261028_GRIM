@@ -7293,3 +7293,17 @@ eight cells along the longest side. On the transformed sphere
 the count falls from 15,266 to 3,462 and the worst error stays
 at 0.11164 dB. Carry forward the stride candidate, keeping the
 gain and representation checks. Next test operator image reuse.
+
+## Preserve the exact sizing of an isotropic wall
+
+The reactive control in `checks.wall_duality` exposed a difference
+between scalar and equal diagonal inputs. Projecting an identity
+onto the tangent frame added roundoff to the surface wavelength.
+The resulting edge target changed a tie during meshing. Preserve
+exact scalar multiples of the identity at each set of sites. Check
+both the requested edge length and final unknown count with
+`python -m unittest checks.test_dual_wall checks.test_trace_law`.
+All twelve Linux tests passed. Keep the original projection in
+the trial driver and run both production paths on the same grids.
+Next record the field comparison in EXCHANGE and finish the bounded
+volume sweep scheduler.

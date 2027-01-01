@@ -109,14 +109,23 @@ def reference(name):
         return a
 
 
+def projected(world,frame):
+    """Original projection, including the isotropic dot product."""
+    left = frame[:,None]
+    z = (left@world@left.swapaxes(-1,-2))/ETA0
+    return (z+z.swapaxes(-1,-2))*.5
+
+
 def run(name,method,bi,level):
     native = method=='installed'
+    integrated = method=='integrated'
     limit = 192 if name in BOXES else 700 if name in SPHERES else None
     options = dict(threads=1,precision='double',minimum=limit if level=='standard' else None,
                    interior_points=0,quality='standard' if level=='stock' else level)
-    if native:
+    if native or integrated:
         options['dual_wall'] = True
-    action = trace_law.terms if native else globals()[method]
+    action = trace_law.terms if native or integrated else globals()[method]
+    projector = trace_law.project if native or integrated else projected
     label = '_'.join((name,'bi' if bi else 'mono',level,method))
     results = {}
     samples = []
@@ -124,13 +133,13 @@ def run(name,method,bi,level):
     for inverse in range(1 if name in ('null','cube') else 2):
         args = inputs(name,inverse,native)
         args.update(options=options,progress=None,transmitter=(28.,-10.) if bi else None)
-        with patch.object(trace_law,'terms',action):
+        with patch.object(trace_law,'terms',action),patch.object(trace_law,'project',projector):
             start,cpu = perf_counter(),process_time()
             value = solve(**args)
             seconds,work = perf_counter()-start,process_time()-cpu
         results['y' if inverse else 'x'] = value.field[:,:,0]
         d = value.diagnostics[0]
-        if native:
+        if native or integrated:
             assert d['dual_wall']
         samples.append(dict(inverse=bool(inverse),elapsed=seconds,work=work,
                             dof=d['dof'],sectors=d['sectors'],residual=d['relative_residual'],
@@ -149,7 +158,7 @@ def run(name,method,bi,level):
 if __name__=='__main__':
     parser = ArgumentParser()
     parser.add_argument('name',choices=(*SPHERES,*CYLINDERS,*BOXES))
-    parser.add_argument('method',choices=(*MODES,'installed'))
+    parser.add_argument('method',choices=(*MODES,'installed','integrated'))
     parser.add_argument('--bi',action='store_true')
     parser.add_argument('--level',choices=('standard','stock','fine'),default='standard')
     run(**vars(parser.parse_args()))

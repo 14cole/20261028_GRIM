@@ -32,6 +32,18 @@ def tangent(t):
     return np.stack([u,np.cross(normals(t),u)],axis=1)
 
 
+def project(world,frame):
+    """Preserve an exactly isotropic input, including the sizing wave number."""
+    scalar = world[...,0,0,None,None]
+    if np.array_equal(world,scalar*np.eye(3)):
+        # A rounded dot product between two frame axes can otherwise
+        # send the isotropic law down a different remeshing path.
+        return (scalar/ETA0)*_I
+    left = frame[:,None]
+    z = (left@world@left.swapaxes(-1,-2))/ETA0
+    return (z+z.swapaxes(-1,-2))*.5
+
+
 def terms(z,kind):
     """Return JJ, JM and MM loads for the given nonzero trace law."""
     if kind=='sheet':
@@ -111,9 +123,7 @@ class SurfaceLaws:
     def _evaluate(self,block,points,frame,previous):
         p = points.reshape(-1,3)
         world = self.functions[block](p).reshape(points.shape[:2]+(3,3))
-        left = frame[:,None]
-        z = (left@world@left.swapaxes(-1,-2))/ETA0
-        z = (z+z.swapaxes(-1,-2))*.5
+        z = project(world,frame)
         self.samples += len(p)
         nz = (z!=0).any(axis=(-1,-2))
         if (nz.any() and not nz.all()) or (previous is not None and nz.any()!=previous):

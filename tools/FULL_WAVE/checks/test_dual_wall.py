@@ -31,6 +31,16 @@ class WallDuality(unittest.TestCase):
         base = example(70.+35j,'skin',align=False,symmetry=False)
         self.assertGreater(abs(scalar.field-base.field).max(),1.e-8)
 
+    def test_reactive_mesh(self):
+        # This law sizes by bound wavelength. Tiny changes to the edge
+        # target used to select different meshes on the symmetric ball.
+        opts = dict(dual_wall=True,minimum=700,threads=1,interior_points=0)
+        def sample(native):
+            spec = inputs('hard',False,native)
+            d = solve(**spec,plan=True,progress=None,options=opts)[0]
+            return d['target_m'],d['dof']
+        self.assertEqual(sample(True),sample(False))
+
     def test_mono_and_bistatic(self):
         for name,tx in [('pair',None),('tensor',(28.,-10.)),('radial',None)]:
             with self.subTest(name=name):
