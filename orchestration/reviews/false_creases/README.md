@@ -43,7 +43,7 @@ Against GHOST's exact solution: elevation 0, 361 azimuths, VV and HH, looks abov
 | 2 GHz | 96.2 (74.9), 6.7 dB | **99.3 (95.7)**, 7.0 dB | 96.5 (80.8), 7.9 dB | **99.7 (96.4)**, 6.5 dB |
 | 3 GHz | 98.0 (78.2), 6.5 dB | **99.3 (90.9)**, 4.9 dB | 95.4 (74.1), 7.8 dB | **99.3 (94.0)**, 5.0 dB |
 | 6 GHz | 97.4 (80.6), 9.7 dB | **98.8 (88.6)**, 7.5 dB | 95.9 (78.6), 23.2 dB | **97.5 (84.5)**, 12.4 dB |
-| 10 GHz | 95.6 (72.3), 7.4 dB | **97.7 (78.2)**, 4.9 dB | 96.6 (78.2), 7.1 dB | not run yet |
+| 10 GHz | 95.6 (72.3), 7.4 dB | **97.7 (78.2)**, 4.9 dB | 96.6 (78.2), 7.1 dB | **98.2 (84.5)**, 7.1 dB |
 
 **Other round bodies**, Delaunay and then MeshAdapt:
 
@@ -51,10 +51,21 @@ Against GHOST's exact solution: elevation 0, 361 azimuths, VV and HH, looks abov
 | --- | --- | --- | --- | --- |
 | Tube cut square at both ends, 50 in long, 6 in wide | 98.5 (84.9), 99.0 (89.3) | **100 (100), 100 (100)** | 100 (99.9), 100 (100) | the same |
 | Slender cone, 30 in long, 10 in wide | 94.3 (56.0), 94.3 (56.0) | **99.9 (92.1), 99.9 (92.1)** | | |
-| Pointed tube with a flare at its rear, 60 in long | 96.2 (75.7), 95.1 (74.6) | | 97.7 (74.9), 96.6 (75.3) | **99.3 (94.8), 98.4 (89.8)** |
-| Pointed tube with a step of 0.3 in, 60 in long | 96.1 (75.1), 95.6 (72.4) | | | **98.6 (91.8), 97.7 (86.6)** |
+| Pointed tube with a flare at its rear, 60 in long | 96.2 (75.7), 95.1 (74.6) | **99.6 (98.2), 99.3 (95.6)** | 97.7 (74.9), 96.6 (75.3) | **99.3 (94.8), 98.4 (89.8)** |
+| Pointed tube with a step of 0.3 in, 60 in long | 96.1 (75.1), 95.6 (72.4) | **99.4 (96.8), 99.2 (96.8)** | 97.3 (73.2), 95.2 (71.3) | **98.6 (91.8), 97.7 (86.6)** |
+| Short fat body, 24 in long, 12 in wide | 99.9 (99.6), 100 (100) | **100 (99.9), 100 (100)** | 99.9 (98.7), 100 (99.9) | the same |
+| Egg, 40 in long | 90.5 (66.8), 86.6 (71.3) | **100 (100), 100 (99.7)** | 92.6 (74.9), 90.4 (70.8) | **100 (99.1), 100 (94.3)** |
 
-The empty ones are still being run with the final form of the rule.
+The cone was not run at 3 GHz.
+
+**Coated all over** with the example file `magnetic_100mil.csv`, Delaunay and then MeshAdapt:
+
+| Body | 1 GHz, now | With the remedy | 3 GHz, now | With the remedy |
+| --- | --- | --- | --- | --- |
+| Tube cut square at both ends | 98.3 (86.7), 99.2 (89.2) | **100 (99.9), 100 (99.6)** | 100 (100), 100 (100) | the same |
+| Pointed tube with a flare | 96.0 (81.7), 94.7 (77.3) | **100 (97.8), 99.9 (95.8)** | 98.7 (84.6), 97.8 (84.4) | **99.4 (95.3)**, MeshAdapt not run |
+
+**A finer mesh besides:** at 10 GHz the plain round body by the table's row for 18 GHz has 99.5% (86.6%) of the looks within 3 dB (1 dB) now, and 99.7% (89.1%) with the remedy (Delaunay).
 
 **Finned vehicles** against full wave: four elevations from 0 to 30 degrees, looks above -40 dBsm within 3 dB (within 1 dB), Delaunay. Nothing that counts changes, because PO's error on the fins is larger:
 
