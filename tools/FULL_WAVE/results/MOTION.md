@@ -22,6 +22,8 @@ The paged high-band resin case was still running when this rule was chosen.
 
 Also use [the finned assembly](CHECKED.md) with both controls. The two numerical controls can share bias.
 
+The [oblique checks](BLIND.md) use all four polarizations. No parameter was selected from these cases.
+
 ## Meridians coarse on verified fields
 
 | Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
@@ -210,6 +212,33 @@ Also use [the finned assembly](CHECKED.md) with both controls. The two numerical
 | pair-swing | weak | 274 | 268 | 0 | 34 | 32 | 4 | 0 | 1.1796 | 1.5247 |
 | mixed | weak | 274 | 268 | 0 | 40 | 38 | 4 | 0 | 1.1796 | 1.5247 |
 | coarse-change | weak | 274 | 268 | 0 | 52 | 48 | 2 | 0 | 1.1796 | 1.5247 |
+
+## Oblique on verified fields
+
+| Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| angular | main | 3696 | 3695 | 0 | 0 | 0 | 1 | 0 | 1.6824 | 1.6824 |
+| wider | main | 3696 | 3695 | 0 | 0 | 0 | 1 | 0 | 1.6824 | 1.6824 |
+| radian | main | 3696 | 3695 | 0 | 0 | 0 | 1 | 0 | 1.6824 | 1.6824 |
+| half | main | 3696 | 3695 | 0 | 0 | 0 | 1 | 0 | 1.6824 | 1.6824 |
+| swing | main | 3696 | 3695 | 0 | 0 | 0 | 1 | 0 | 1.6824 | 1.6824 |
+| cut | main | 3696 | 3695 | 0 | 65 | 64 | 0 | 0 | 0.7588 | 1.6824 |
+| pair-period | main | 3696 | 3695 | 0 | 22 | 21 | 0 | 0 | 0.7588 | 1.6824 |
+| pair-change | main | 3696 | 3695 | 0 | 19 | 18 | 0 | 0 | 0.7588 | 1.6824 |
+| pair-swing | main | 3696 | 3695 | 0 | 0 | 0 | 1 | 0 | 1.6824 | 1.6824 |
+| mixed | main | 3696 | 3695 | 0 | 6 | 5 | 0 | 0 | 0.7588 | 1.6824 |
+| coarse-change | main | 3696 | 3695 | 0 | 19 | 18 | 0 | 0 | 0.7588 | 1.6824 |
+| angular | weak | 104 | 103 | 0 | 0 | 0 | 1 | 0 | 2.1333 | 2.1333 |
+| wider | weak | 104 | 103 | 0 | 0 | 0 | 1 | 0 | 2.1333 | 2.1333 |
+| radian | weak | 104 | 103 | 0 | 0 | 0 | 1 | 0 | 2.1333 | 2.1333 |
+| half | weak | 104 | 103 | 0 | 2 | 2 | 1 | 0 | 2.1333 | 2.1333 |
+| swing | weak | 104 | 103 | 0 | 2 | 2 | 1 | 0 | 2.1333 | 2.1333 |
+| cut | weak | 104 | 103 | 0 | 30 | 29 | 0 | 0 | 0.3603 | 2.1333 |
+| pair-period | weak | 104 | 103 | 0 | 6 | 6 | 1 | 0 | 2.1333 | 2.1333 |
+| pair-change | weak | 104 | 103 | 0 | 6 | 6 | 1 | 0 | 2.1333 | 2.1333 |
+| pair-swing | weak | 104 | 103 | 0 | 2 | 2 | 1 | 0 | 2.1333 | 2.1333 |
+| mixed | weak | 104 | 103 | 0 | 5 | 5 | 1 | 0 | 2.1333 | 2.1333 |
+| coarse-change | weak | 104 | 103 | 0 | 6 | 6 | 1 | 0 | 2.1333 | 2.1333 |
 
 ## Meridians coarse on first fields
 
@@ -463,10 +492,31 @@ Also use [the finned assembly](CHECKED.md) with both controls. The two numerical
 | both | weak | 274 | 268 | 0 | 274 | 268 | 0 | 0 | 0.0000 | 1.5247 |
 | cut | weak | 274 | 268 | 0 | 274 | 268 | 0 | 0 | 0.0000 | 1.5247 |
 
+## Oblique on fine fields
+
+| Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| no_check | main | 3696 | 3695 | 0 | 0 | 0 | 1 | 0 | 1.6824 | 1.6824 |
+| half | main | 3696 | 3695 | 0 | 0 | 0 | 1 | 0 | 1.6824 | 1.6824 |
+| swing | main | 3696 | 3695 | 0 | 0 | 0 | 1 | 0 | 1.6824 | 1.6824 |
+| period | main | 3696 | 3695 | 0 | 7 | 6 | 0 | 0 | 0.7588 | 1.6824 |
+| change | main | 3696 | 3695 | 0 | 6 | 5 | 0 | 0 | 0.7588 | 1.6824 |
+| rms | main | 3696 | 3695 | 0 | 5 | 4 | 0 | 0 | 0.7588 | 1.6824 |
+| both | main | 3696 | 3695 | 0 | 5 | 4 | 0 | 0 | 0.7588 | 1.6824 |
+| cut | main | 3696 | 3695 | 0 | 65 | 64 | 0 | 0 | 0.7588 | 1.6824 |
+| no_check | weak | 104 | 103 | 0 | 0 | 0 | 1 | 0 | 2.1333 | 2.1333 |
+| half | weak | 104 | 103 | 0 | 2 | 2 | 1 | 0 | 2.1333 | 2.1333 |
+| swing | weak | 104 | 103 | 0 | 2 | 2 | 1 | 0 | 2.1333 | 2.1333 |
+| period | weak | 104 | 103 | 0 | 5 | 5 | 1 | 0 | 2.1333 | 2.1333 |
+| change | weak | 104 | 103 | 0 | 5 | 5 | 1 | 0 | 2.1333 | 2.1333 |
+| rms | weak | 104 | 103 | 0 | 14 | 14 | 1 | 0 | 2.1333 | 2.1333 |
+| both | weak | 104 | 103 | 0 | 14 | 14 | 1 | 0 | 2.1333 | 2.1333 |
+| cut | weak | 104 | 103 | 0 | 30 | 29 | 0 | 0 | 0.3603 | 2.1333 |
+
 ## Reproduce
 
 Use the raw fields from the linked comparisons. Download the Austin data using [these commands](PRIME.md).
 
 ~~~sh
-python -m checks.lobe_motion_report --paged --assembly
+python -m checks.lobe_motion_report --paged --assembly --oblique
 ~~~

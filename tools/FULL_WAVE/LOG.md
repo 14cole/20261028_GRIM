@@ -7488,3 +7488,18 @@ a lighter interval on the shared host. The turn test needed
 2,072 products, 8.45 s, 94.0 MiB and had 0.11164 dB main error.
 The new transfer benchmark uses a separate archive. Next evaluate
 the load cases and translation of a pair of material boundaries.
+
+## Score the ten frozen four-channel cases
+
+[Reserved tests](results/BLIND.md) with no setting changes. All
+3,800 samples were within 3 dB of the control and 3,695 of 3,696
+main samples were within 1 dB. The in-band maximum was 1.6824 dB
+on perfect-mono, 33.60 s and 664.8 MiB. Worst weak error 2.1333
+dB on the impedance flare, 26.57 s and 449.8 MiB. Linux EPYC 9V74,
+four threads with low-priority jobs sharing the host. The largest
+weak phase change was 40.8388 degrees. Added the oblique checks
+to the uncertainty and motion tables. Keep the cases held out.
+The comparator moved to bc50e0177e60ebcc4102780ed4033744d435ffe8.
+Git diff and ls-tree confirmed identical driver and two binaries
+to 852b41e. Commands in METHOD.md. Next check the intermediate
+meshes against both comparator pins and finish the stress audit.

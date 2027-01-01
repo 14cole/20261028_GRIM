@@ -533,6 +533,15 @@ git diff --raw --abbrev=12 e84b8b4638921963881225dba30fc8de76e9ad83 852b41e3eb7c
 OPENBLAS_NUM_THREADS=1 python -m checks.comparator_mesh >results/comparator_mesh.jsonl
 ~~~
 
+The Python solver and both distributed libraries were unchanged
+on the comparison branch at `bc50e0177e60ebcc4102780ed4033744d435ffe8`.
+Check the object identities without running the other branch.
+
+~~~bash
+git fetch --depth=1 --filter=blob:none --no-tags --no-write-fetch-head origin bc50e0177e60ebcc4102780ed4033744d435ffe8
+git diff --exit-code 852b41e3eb7cfc5d68d114abf6c00bdba8b81469 bc50e0177e60ebcc4102780ed4033744d435ffe8 -- ../../GRIM_Backend/po/calculation/{full_wave.py,native/full_wave.linux-x86_64.so,native/full_wave.windows-amd64.dll}
+~~~
+
 [Repeating with the revised default](results/REVISED.md) changes the
 accuracy comparison. The following runs use four native workers and
 BLAS threads on the same Linux EPYC 9V74. The slower external times
@@ -3312,6 +3321,18 @@ the transmit and receive roles on a dissimilar pair, and check the
 tilted-frame formula against direct rotation and displacement of two
 spheres. See [the held-out targets](checks/blind.py) for the input
 shapes, frequency, directions and two resolutions of each control.
+
+The [four-channel holdouts](results/BLIND.md) combine independent
+meridian references, a magnetic annulus and tilted multipole tests
+for metal, resin and impedance clusters. The reserved trials include
+monostatic and fixed-transmitter cuts. Do not adjust solver settings
+on these cases. On the finer grid, 3,695 of 3,696 main comparisons
+were within 1 dB. All 3,800 comparisons were within 3 dB, with
+a maximum of 1.6824 dB for the in-band metal cluster and 2.1333
+dB on the weak impedance flare. The metal cluster has up to
+40.8388 degrees of weak phase error despite passing the magnitude
+target. The independent controls can disagree on other bodies,
+especially near sharp cancellation nulls.
 
 ### Independent surface cuts
 

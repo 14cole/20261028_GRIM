@@ -6,6 +6,7 @@ This is an offline replay. No change to the predicted fields or to past solver l
 
 * [PRIME](PRIME_AUDIT.md) uses the published computation for VV and HH. Keep AA and AB separate. The planes appear in earlier audits and were excluded from calibration. Use the intervals with completed solves only.
 * [Rocket](CHECKED.md) checks VV and HH separately against each of two numerical controls. The three grids can share bias.
+* [Oblique examples](BLIND.md) were put aside before running. Include all four channels and both transmitter modes.
 
 ## PRIME AA
 
@@ -42,6 +43,15 @@ This is an offline replay. No change to the predicted fields or to past solver l
 | angular | main | 1886 | 1886 | 0 | 14 | 14 | 0 | 0 | 0.5422 | 0.5422 |
 | point | weak | 274 | 268 | 0 | 16 | 14 | 4 | 0 | 1.1796 | 1.5247 |
 | angular | weak | 274 | 268 | 0 | 22 | 20 | 4 | 0 | 1.1796 | 1.5247 |
+
+## Oblique
+
+| Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| point | main | 3696 | 3695 | 0 | 0 | 0 | 1 | 0 | 1.6824 | 1.6824 |
+| angular | main | 3696 | 3695 | 0 | 0 | 0 | 1 | 0 | 1.6824 | 1.6824 |
+| point | weak | 104 | 103 | 0 | 0 | 0 | 1 | 0 | 2.1333 | 2.1333 |
+| angular | weak | 104 | 103 | 0 | 0 | 0 | 1 | 0 | 2.1333 | 2.1333 |
 
 ## Case by case
 
@@ -85,11 +95,31 @@ Missed / off counts the quiet subset of all errors above 3 dB. Max quiet is in d
 | original-4 | angular | 111.3 | 0.7463 | 4 | 0/0 | 0.2840 | 14 | 0/0 | 2.2047 |
 | tight-4 | point | 111.3 | 0.7463 | 4 | 0/0 | 0.3275 | 8 | 0/0 | 1.1796 |
 | tight-4 | angular | 111.3 | 0.7463 | 4 | 0/0 | 0.3275 | 14 | 0/0 | 1.1796 |
+| recess | point | 4.345 | 0.8123 | 0 | 0/0 | 0.0950 | 0 | 0/0 | 0.4826 |
+| recess | angular | 4.345 | 0.8123 | 0 | 0/0 | 0.0950 | 0 | 0/0 | 0.4826 |
+| flare | point | 3.031 | 0.8306 | 0 | 0/0 | 0.7588 | 0 | 0/0 | 2.1333 |
+| flare | angular | 3.031 | 0.8306 | 0 | 0/0 | 0.7588 | 0 | 0/0 | 2.1333 |
+| slope | point | 3.311 | 0.8492 | 0 | 0/0 | 0.1398 | 0 | 0/0 | 0.1038 |
+| slope | angular | 3.311 | 0.8492 | 0 | 0/0 | 0.1398 | 0 | 0/0 | 0.1038 |
+| annulus | point | 2.71 | 0.6881 | 0 | 0/0 | 0.2487 | 0 | 0/0 | 0.0307 |
+| annulus | angular | 2.71 | 0.6881 | 0 | 0/0 | 0.2487 | 0 | 0/0 | 0.0307 |
+| perfect-mono | point | 6.7 | 0.8023 | 0 | 0/0 | 1.6824 | 0 | 0/0 | 0.8309 |
+| perfect-mono | angular | 6.7 | 0.8023 | 0 | 0/0 | 1.6824 | 0 | 0/0 | 0.8309 |
+| perfect-bi | point | 6.7 | 0.8023 | 0 | 0/0 | 0.3091 | 0 | 0/0 | 0.0000 |
+| perfect-bi | angular | 6.7 | 0.8023 | 0 | 0/0 | 0.3091 | 0 | 0/0 | 0.0000 |
+| resins-mono | point | 4.338 | 0.8023 | 0 | 0/0 | 0.1777 | 0 | 0/0 | 0.3603 |
+| resins-mono | angular | 4.338 | 0.8023 | 0 | 0/0 | 0.1777 | 0 | 0/0 | 0.3603 |
+| resins-bi | point | 4.338 | 0.8023 | 0 | 0/0 | 0.1669 | 0 | 0/0 | 0.0997 |
+| resins-bi | angular | 4.338 | 0.8023 | 0 | 0/0 | 0.1669 | 0 | 0/0 | 0.0997 |
+| walls-mono | point | 5.065 | 0.8023 | 0 | 0/0 | 0.4705 | 0 | 0/0 | 0.1890 |
+| walls-mono | angular | 5.065 | 0.8023 | 0 | 0/0 | 0.4705 | 0 | 0/0 | 0.1890 |
+| walls-bi | point | 5.065 | 0.8023 | 0 | 0/0 | 0.4717 | 0 | 0/0 | 0.0000 |
+| walls-bi | angular | 5.065 | 0.8023 | 0 | 0/0 | 0.4717 | 0 | 0/0 | 0.0000 |
 
 ## Reproduce
 
 Obtain the pinned PRIME data as described in [the original audit](PRIME_AUDIT.md). Use the committed fields and diagnostics for each group. The report verifies the rule selection and reproduces every original pointwise mask.
 
 ~~~bash
-python -m checks.uncertainty_report angular --paged --rocket
+python -m checks.uncertainty_report angular --paged --rocket --blind
 ~~~

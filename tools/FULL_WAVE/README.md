@@ -14,6 +14,13 @@ data. There is no universal per-look accuracy guarantee. See the
 material, [METHOD.md](METHOD.md) for the equations and the
 [evidence index](results/README.md) for benchmarks and experiments.
 
+In [ten reserved tests](results/BLIND.md) covering oblique
+views, all four polarizations and both radar modes, verification
+was within 1 dB of the independent controls on 3,695 of 3,696
+in-band samples. The largest differences were 1.6824 dB in band
+and 2.1333 dB on weaker returns. Phase can be more sensitive.
+One weak look differed by 40.84 degrees.
+
 The [UT Austin aircraft holdouts](results/PRIME.md) show a practical
 limit. Six of nine higher-frequency runs had no alert despite errors
 above 3 dB against a published computation. [Two-grid verification](results/PRIME_AUDIT.md)
