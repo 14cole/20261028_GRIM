@@ -26,7 +26,7 @@ Size and angle follow the square root of the frequency: 23 edges around a full t
 
 **Smaller roundings need a smaller smallest size:** the radius of the smallest rounded fin edge, or half the radius of the smallest fillet, whose quarter turn is only half as long. Either gets its three steps that way, as GRIM's guide asks for.
 
-**With "Solve the round body with GHOST"** mesh one row finer than the frequency asks for, see below.
+**With "Solve the round body with GHOST"** take the row for 18 GHz at 10 GHz. Up to 6 GHz a finer mesh changes nothing there, see below.
 
 In Cubit, for 10 GHz, by [its guide](https://coreform.com/cubit_help/latest/mesh_generation/meshing_schemes/traditional/trimesh.htm) (not tried here):
 
@@ -75,8 +75,9 @@ Irregular triangles (Delaunay), bare metal, against much finer solutions:
 | | 3 GHz | 40 | 22,512 | 99.5% | 94.5% | 5.1 dB |
 | Four canards | 3 GHz | 40 | 31,050 | 99.7% | 96.8% | 6.0 dB |
 | Straight wings and a tail | 3 GHz | 40 | 29,670 | 99.7% | 96.9% | 6.6 dB |
+| Mid wings and tail fins | 3 GHz | 40 | 37,524 | 99.4% | 94.7% | 8.0 dB |
 
-At 1 and 2 GHz these meshes were still a little coarser than the table. With MeshAdapt the finned rocket has 100, 99.9 and 99.9% within 3 dB. By the first table, Delaunay, it had 99.9, 98.3 and 97.1%, and the four canards 99.6%.
+The last one has 99.4% from a drawing with 48 flat sides too, so that is as much as Full wave reaches on it. At 1 and 2 GHz these meshes were still a little coarser than the table. With MeshAdapt the finned rocket has 100, 99.9 and 99.9% within 3 dB. By the first table, Delaunay, it had 99.9, 98.3 and 97.1%, and the four canards 99.6%.
 
 ### PO and "Solve the round body with GHOST" by the table
 
@@ -85,12 +86,14 @@ The round body of the rocket alone, bare, 361 azimuths at elevation 0, against G
 | With the check box | Edges | Delaunay: within 3 dB | 1 dB | largest miss | MeshAdapt: within 3 dB | 1 dB | largest miss |
 |---|---|---|---|---|---|---|---|
 | 3 GHz, by the table | 40 | 98.6% | 84.5% | 7.0 dB | 97.6% | 85.3% | 6.3 dB |
+| 3 GHz, finer | 60 | 96.9% | 85.2% | 9.5 dB | | | |
 | 6 GHz, by the table | 60 | 97.2% | 82.0% | 11.1 dB | 97.8% | 83.7% | 17.4 dB |
+| 6 GHz, finer | 72 | 96.8% | 82.2% | 11.4 dB | | | |
 | 10 GHz, by the first table | 45 | 86.3% | 58.1% | 13.9 dB | 90.1% | 62.5% | 10.4 dB |
 | 10 GHz, by the table | 72 | 95.6% | 72.3% | 7.4 dB | 96.6% | 78.2% | 7.1 dB |
 | 10 GHz, the next row | 103 | 99.5% | 86.6% | 3.7 dB | 98.7% | 82.6% | 5.1 dB |
 
-Above -20 dBsm every look of these runs is within 3 dB with the check box. What is left comes from PO's own error on uneven triangles: the check box takes PO's round body away as even strips, so that error stays in the sum.
+Above -20 dBsm every look of these runs is within 3 dB with the check box. At 10 GHz what is left comes from PO's own error on uneven triangles: the check box takes PO's round body away as even strips, so that error stays in the sum. At 3 and 6 GHz a finer mesh changes nothing, so there it is something else.
 
 PO alone at 10 GHz has 74.6, 81.8 and 83.6% within 3 dB from Delaunay meshes with 45, 60 and 72 edges. Its own limit there is about 85%, see the first table below. On finned vehicles its other errors hide the mesh.
 
