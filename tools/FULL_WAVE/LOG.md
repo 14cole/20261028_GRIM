@@ -5735,3 +5735,14 @@ checks.test_prism_sparse checks.test_prisms checks.test_stacks
 checks.test_grid_data checks.test_negative` passed on Linux.
 Next recheck Windows, finish the mapped-shell series and carry
 the circular field formula through the public verification path.
+
+## Validate the material-edge warning on three more slopes
+
+`python -m checks.edge_layer_report --hold` includes the nine
+additional public solves and six GHOST controls. Both runs that
+exceeded 1 dB had a wedge alert. Four accurate runs had that
+alert too. The three quiet runs were within 1 dB. No weak
+samples or misses over 3 dB in this new group. The sharper
+prior rim remains the cautionary example. Next check the
+double-precision ridge closure attempts and continue the
+separate circular option.

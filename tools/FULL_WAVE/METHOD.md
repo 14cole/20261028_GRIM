@@ -1709,7 +1709,11 @@ the current counts on the prior models. For example the
 In the medium bicone trial the angle rule also flagged the
 ordinary transmission calculation, which was within 0.4542 dB
 at standard quality. The warning indicates a shape at risk.
-It does not predict the actual error.
+It does not predict the actual error. In the three additional
+profiles the six cases with an alert included both runs with
+a discrepancy over 1 dB and four within it. All three unflagged
+cases were within 1 dB. None of these nine tests had a sample
+below the floor or a miss above 3 dB.
 
 #### Metal ridge at the base of a bevel
 
