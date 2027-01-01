@@ -25,6 +25,7 @@ Compare all VV and HH samples. The band extends down to 40 dB below the joint co
 | 3 | Fins auto | – | 44,796 | 89.79 | 4774.1 | 648 | 99.69% | 0 | 1.2842 | 72 | 0 | 2.4571 | 0.003077 | 7.9e-16 |
 | 4 | External | 1.3 | 26,328 | 356.53 | 6025.9 | 512 | 75.59% | 15 | 8.3587 | 208 | 78 | 15.1409 | 0.01049 | 0.0013 |
 | 4 | External | 1 | 35,343 | 761.04 | 10476.9 | 512 | 89.84% | 4 | 4.1043 | 208 | 43 | 13.2320 | 0.007741 | 0.000889 |
+| 4 | External | 0.95 | 39,834 | 1037.20 | 12954.5 | 512 | 90.62% | 5 | 3.6932 | 208 | 40 | 12.3600 | 0.007131 | 0.00059 |
 | 4 | Fins axial | – | 78,972 | 116.26 | 3454.3 | 512 | 100.00% | 0 | 0.7762 | 208 | 4 | 3.0786 | 0.001416 | 9.75e-16 |
 | 4 | Standard | – | 56,928 | 125.61 | 7462.7 | 512 | 98.05% | 0 | 1.8263 | 208 | 4 | 3.9099 | 0.002692 | 1.33e-15 |
 | 4 | Fins auto | – | 78,972 | 135.89 | 3217.7 | 512 | 100.00% | 0 | 0.7763 | 208 | 4 | 3.0784 | 0.001416 | 9.75e-16 |
@@ -48,9 +49,10 @@ Band requires at least 99% within 1 dB and every in-band sample within 3 dB. All
 | 4 | 3 dB only | – | – | – | – |
 | 4 | Fast external | ×1.3 (356.53 s, 6026 MiB) | Fins axial (116.26 s, 3454 MiB) | 3.07× | 1.74× |
 
-## Plan only
+## Planning limits
 
-The comparator harness guards the allocation before matrix assembly. Larger solves might fit another machine. GiB here means 2³⁰ bytes.
+The comparator harness guards the allocation before matrix assembly. GiB here means 2³⁰ bytes.
+At 4 GHz, scale 0.95, the 11 GiB allowance was too small. The run above used 13.25 GiB as the allowance and finished.
 
 | GHz | Scale | Currents | Estimated GiB | Limit GiB | Over |
 |---:|---:|---:|---:|---:|:---|
@@ -75,5 +77,8 @@ export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
   python -m checks.equal 4 1.3 --limit 11 || exit
   python -m checks.equal 4 0.95 --limit 11 || exit
 ) >results/equal.jsonl
-python -m checks.equal_report --collect results/equal.jsonl
+(
+  python -m checks.equal 4 0.95 --limit 13.25 || exit
+) >results/equal_more.jsonl
+python -m checks.equal_report --collect results/equal.jsonl results/equal_more.jsonl
 ~~~

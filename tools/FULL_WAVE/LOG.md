@@ -4246,3 +4246,20 @@ are queued with `checks.parity_report`. Both parity trials remain
 separate from the shipped code until tested end to end. The
 large dense comparison still runs without an out-of-memory
 event. Next repeat both external scores when it completes.
+
+## Finish the last 4 GHz resolution test at the first comparison revision
+
+Rerun the planned 0.95 scale with the larger allowance.
+[Equal thresholds](results/EQUAL.md) and [current results](results/CURRENT.md)
+include all fields. With 39,834 currents and 360 looks the
+first external solver took 1,037.20 s at 12,954.5 MiB peak.
+It missed 3 dB through the floor on both controls. The original
+control had five such looks and 40 weaker ones above 3 dB.
+The tighter control gave a worst through-floor error of 3.3504 dB.
+The 4 GHz public default still meets the 1 dB percentage and
+the 3 dB through-floor maxima against both of those controls.
+The controls do not provide a physical accuracy guarantee.
+The two report commands ending in `results/equal_more.jsonl`
+and catalog checks passed. The operator interpolation runs
+are active. Next report local geometry targeting and explicit
+refusal if it cannot meet the requested displacement.

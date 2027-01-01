@@ -150,9 +150,16 @@ def write(files,collect):
             lines.append(f"| {g:g} | {name} | {identify(a)} | {identify(b)} | {ratios} |")
     plans = [r for r in data if r['case']=='plan']
     if plans:
-        lines.extend(['','## Plan only','',
+        notes = []
+        for r in plans:
+            for attempt in rest:
+                if (r['ghz'],r['factor'])==(attempt['ghz'],attempt['factor']) and r['over_limit']:
+                    notes.append(f"At {r['ghz']:g} GHz, scale {r['factor']:g}, the {r['limit_GiB']:g} GiB "
+                                 f"allowance was too small. The run above used {attempt['limit_GiB']:g} GiB "
+                                 "as the allowance and finished.")
+        lines.extend(['','## Planning limits','',
                   'The comparator harness guards the allocation before matrix assembly. '
-                  'Larger solves might fit another machine. GiB here means 2³⁰ bytes.','',
+                  'GiB here means 2³⁰ bytes.',*notes,'',
                   '| GHz | Scale | Currents | Estimated GiB | Limit GiB | Over |',
                   '|---:|---:|---:|---:|---:|:---|'])
         for r in plans:

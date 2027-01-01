@@ -212,7 +212,11 @@ Shortening further to 0.55 reduces the worst in-band miss from
 At 3 GHz the scale of 0.78 brings every sample through the
 floor within 3 dB. Nineteen weaker samples still miss by more
 than 3 dB. Making the 4 GHz mesh coarser cuts the time, at
-the cost of larger errors. [Current runs](results/CURRENT.md)
+the cost of larger errors. At scale 0.95 the 4 GHz dense
+solver used 39,834 currents, 1,037.20 s and 12,954.5 MiB.
+Its maximum discrepancy through the floor was 3.6932 dB on
+the original control and 3.3504 dB on the tight one. The weak
+maxima were 12.3600 and 11.2223 dB. The [current runs](results/CURRENT.md)
 rescore the public defaults against the same archived fields.
 Use the threshold rows to decide which settings are comparable.
 

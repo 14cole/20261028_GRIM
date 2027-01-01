@@ -127,6 +127,7 @@ External without a multiplier uses the original edge target. Scale factors multi
 | 3 | original | ×0.78 (704.61 s, 9476.0 MiB) | 89.66% | 2.9556 | 18.5925 | lean (36.19 s, 1304.6 MiB) | 19.47× | 7.26× |
 | 4 | original | ×1.3 (356.53 s, 6025.9 MiB) | 75.59% | 8.3587 | 15.1409 | coarse (32.51 s, 1432.3 MiB) | 10.97× | 4.21× |
 | 4 | original | External (761.04 s, 10476.9 MiB) | 89.84% | 4.1043 | 13.2320 | coarse (32.51 s, 1432.3 MiB) | 23.41× | 7.31× |
+| 4 | original | ×0.95 (1037.20 s, 12954.5 MiB) | 90.62% | 3.6932 | 12.3600 | coarse (32.51 s, 1432.3 MiB) | 31.90× | 9.04× |
 | 1.5 | tight | ×1.3 (15.41 s, 686.5 MiB) | 82.54% | 14.8537 | 6.9722 | lean (8.12 s, 300.4 MiB) | 1.90× | 2.28× |
 | 1.5 | tight | External (42.25 s, 1333.8 MiB) | 92.04% | 12.4396 | 2.9367 | lean (8.12 s, 300.4 MiB) | 5.20× | 4.44× |
 | 1.5 | tight | ×0.8 (88.86 s, 2312.3 MiB) | 96.65% | 5.2949 | 2.0635 | default (10.31 s, 678.9 MiB) | 8.62× | 3.41× |
@@ -138,6 +139,7 @@ External without a multiplier uses the original edge target. Scale factors multi
 | 3 | tight | ×0.78 (704.61 s, 9476.0 MiB) | 84.30% | 4.0757 | 19.3150 | lean (36.19 s, 1304.6 MiB) | 19.47× | 7.26× |
 | 4 | tight | ×1.3 (356.53 s, 6025.9 MiB) | 75.10% | 6.6600 | 16.2570 | coarse (32.51 s, 1432.3 MiB) | 10.97× | 4.21× |
 | 4 | tight | External (761.04 s, 10476.9 MiB) | 88.72% | 4.0665 | 12.0943 | coarse (32.51 s, 1432.3 MiB) | 23.41× | 7.31× |
+| 4 | tight | ×0.95 (1037.20 s, 12954.5 MiB) | 90.66% | 3.3504 | 11.2223 | coarse (32.51 s, 1432.3 MiB) | 31.90× | 9.04× |
 
 ## Reproduce in tools/FULL_WAVE
 
@@ -162,5 +164,5 @@ for tag in default lean tight checked; do python -m checks.current "$tag" --plan
   python -m checks.current tight --ghz 3 --options '{"quality":"fine","spacing":0.115,"grading":0.52,"fin_refine":true,"algorithm":"axial","leaf_size":1536,"rank_tolerance":5e-06,"scratch_dir":"scratch","scratch_gb":23.5,"cache_waves":true,"threads":4}' || exit
   python -m checks.current tight --ghz 4 --options '{"quality":"fine","spacing":0.115,"grading":0.52,"fin_refine":true,"algorithm":"axial","leaf_size":1536,"rank_tolerance":5e-06,"scratch_dir":"scratch","scratch_gb":23.5,"cache_waves":true,"threads":4}' || exit
 ) >results/current_tight.jsonl
-python -m checks.current_report --collect results/current_runs.jsonl results/current_tight.jsonl --external results/equal.jsonl
+python -m checks.current_report --collect results/current_runs.jsonl results/current_tight.jsonl --external results/equal.jsonl results/equal_more.jsonl
 ~~~
