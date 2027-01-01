@@ -7375,3 +7375,17 @@ It cost more products on the transformed sphere and short cuts.
 Test this margin in combination with the new cached checks and
 examine duplicate terminal GMRES products. The direct and image
 controls for the latest solver are still running.
+
+## Close the finer and public wall tests
+
+[Full comparison](results/EXCHANGE.md) accounts for the original
+change of 0.003611 m on the reactive sphere. Preserving exact
+isotropy brought the largest implementation discrepancy on the
+trial set down to 3.2865e−16 m. On the reduced reactive sphere
+the public tensor solve took 68.800 s wall, 94.7 MiB, with
+1.7033 dB maximum error versus 1.458 dB on the earlier grid.
+Linux EPYC 9V74, one low-priority worker. The finer matched
+sphere still had absolute leakage at the analytic zero. Keep
+the optional load and the existing default. Next inspect the
+cost of final polarization products, then the single-grid fin
+study and large desktop cases.

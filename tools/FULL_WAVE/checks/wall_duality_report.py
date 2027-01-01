@@ -22,10 +22,31 @@ def values(row):
         return {key(row,role):a[role] for role in a.files}
 
 
+def preflight(r):
+    """Recover the grid target on the reactive control only."""
+    from unittest.mock import patch
+    from fullwave import solve,trace_law
+    from .wall_duality import projected
+    opts = dict(threads=1,precision='double',minimum=700,interior_points=0,
+                quality='standard',dual_wall=True)
+    projector = projected if r['method']=='average' else trace_law.project
+    edges = []
+    with patch.object(trace_law,'project',projector):
+        for q in r['samples']:
+            case = inputs('hard',q['inverse'],r['method']=='installed')
+            plan = solve(**case,options=opts,progress=None,plan=True)[0]
+            assert plan['dof']==q['dof']
+            edges.append(plan['target_m'])
+    return np.asarray(edges)
+
+
 def pack(rows):
     cases = {}
     for r in rows:
         cases.update(values(r))
+        if (r['level']=='standard' and r['name']=='hard'
+                and r['method'] in ('installed','integrated','average')):
+            cases[key(r,'target')] = preflight(r)
     np.savez_compressed(RAW,**cases)
 
 
@@ -86,7 +107,7 @@ def result(row,raw,sink=None):
 
 def detail(level,rows,raw,sink):
     names = [*SPHERES,*CYLINDERS,*BOXES]
-    modes = [*MODES,'installed']
+    modes = [*MODES,'installed','integrated']
     cases = sorted((r for r in rows if r['level']==level),
                    key=lambda x:(names.index(x['name']),x['bi'],modes.index(x['method'])))
     items = [result(r,raw,sink) for r in cases]
@@ -112,6 +133,66 @@ def detail(level,rows,raw,sink):
         '| problem | load | currents | sectors | wall s | CPU s | peak MiB | residual | alerts |',
         '|---|---|---|---|---:|---:|---:|---:|---:|',
         *(t for t,_ in items),'']
+
+
+def comparison(rows,raw):
+    labels = {r['label']:r for r in rows}
+    native = [r for r in rows if r['method']=='installed']
+    if not native:
+        return []
+    intro = ['## Check the public option against the integrated load','',
+        'Installed uses `dual_wall=true` with the native scalar kernel '
+        'for uniform scalar inputs. For the spatial and directional boxes '
+        'it uses the production tensor path. Integrated requests exactly '
+        'the same option, giving each scalar as a diagonal matrix. '
+        'Average is the original tensor experiment, which included '
+        'the tangent frame products on all inputs.','',
+        'The intended spacing was identical on the reduced hard case. '
+        'A minute change after the tangent dot products changed the grid. '
+        'Preserve an exactly isotropic input during projection. '
+        'Check both wall values. The table uses planning only to recover '
+        'the two requested edge lengths in meters.','',
+        '| mode | original | inverse | currents |','|---|---:|---:|---:|']
+    for mode in ('average','installed','integrated'):
+        r = labels.get('hard_mono_standard_'+mode)
+        if r and key(r,'target') in raw:
+            x,y = raw[key(r,'target')]
+            dof = '/'.join(str(s['dof']) for s in r['samples'])
+            intro.append(f'| {mode} | {x:.17g} | {y:.17g} | {dof} |')
+    table = []
+    peaks = {}
+    for r in native:
+        case = r['name']+(' bi' if r['bi'] else '')
+        for mode in ('average','integrated'):
+            b = labels.get(r['label'].removesuffix('installed')+mode)
+            if b is None:
+                continue
+            same = ([(q['dof'],q['sectors']) for q in r['samples']]
+                    ==[(q['dof'],q['sectors']) for q in b['samples']])
+            deltas = []
+            fractions = []
+            for i,j in zip(fields(r,raw),fields(b,raw),strict=True):
+                delta = abs(i-j).max()
+                scale = max(abs(i).max(),abs(j).max(),1.e-100)
+                if mode=='integrated':
+                    assert same and delta<=1.e-13+1.e-10*scale
+                deltas.append(delta)
+                fractions.append(delta/scale)
+            change = max(deltas)
+            peaks[mode] = max(peaks.get(mode,0.),change)
+            inv = f'{deltas[1]:.4g}' if len(r['samples'])==2 else '–'
+            table.append(f"| {r['level']} | {case} | {mode} | "
+                         f"{'yes' if same else 'no'} | {deltas[0]:.4g} | {inv} | {max(fractions):.4g} |")
+    intro += ['','Compare installed to each other implementation below. '
+              'Equal sizes count the unknowns and symmetry sectors for both '
+              'solves. The relative column is the larger of the original and '
+              'inverse peak-normalized changes across all channels. Require '
+              'the integrated result to agree within 1e−13 m plus 1e−10 '
+              'of peak even for nearly matched walls.','']
+    for name,p in peaks.items():
+        intro.append(f'* Largest change against {name} was {p:.5g} m.')
+    return intro+['','| level | case | reference | equal sizes | original m | inverse m | relative |',
+                  '|---|---|---|---|---:|---:|---:|',*table,'']
 
 
 def run(files,collect):
@@ -178,6 +259,7 @@ def run(files,collect):
         writer.writerow(['test','azimuth','elevation','channel','weak','solution_m','control_m','error_dB'])
         for level in dict.fromkeys(r['level'] for r in rows):
             lines.extend(detail(level,rows,raw,writer))
+        lines.extend(comparison(rows,raw))
     lines += ['## Reproduce from the tool directory','','```bash',
               'export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1',
               'mkdir -p scratch',

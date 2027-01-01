@@ -971,6 +971,17 @@ shows that enforcing the identity cannot establish the accuracy
 of either solution. The reduced sphere at z = 0.992 moved from
 5.027 to 7.456 dB worst error. Keep this as an optional check.
 
+An exactly isotropic tensor uses the scalar input on both tangents.
+Forming the two frame dot products first perturbed the edge target
+by about 1e−17 m on the reduced reactive sphere in the
+[implementation comparison](results/EXCHANGE.md#check-the-public-option-against-the-integrated-load).
+That changed the mesh by 48 currents. With equal sizing the two
+public implementations differed by at most 3.29e−16 m across the
+trial set. The corrected hard case still missed the series by
+1.7033 dB. On fine grids averaging brought the worst z = 0.992 pair
+error down to 0.40539 dB. It also reduced the worse of the two
+slant maxima while increasing the first. These are mesh effects.
+
 For a free sheet and a skin sharing an exterior use one exterior
 wave operator. Conserve J at every branch including the sheet. Use
 the opaque load only on the skin and add z L to the electric block
