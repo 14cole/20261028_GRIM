@@ -5712,3 +5712,26 @@ rotation. The added change of coordinates test also passes.
 `checks.transformed_layer` compares anisotropic shells with the
 exact transformed PEC radius. Collect the fixed-mesh controls,
 then connect fitted layers to the user input and validate again.
+
+## Expose directional and graded complete layers on a conductor
+
+The same JSON and Python laws now work with `prism_intervals`
+on a fitted stack. Sample in world coordinates, rebuild at every
+frequency and check the full sparse load before using symmetries.
+The transformed short case used eight sectors, the twisted one
+correctly fell back to the complete basis. See `tensor_coating.jsonl`,
+repeated by `python -m checks.transformed_layer short survey 1`
+and `python -m checks.transformed_layer spin survey 1` at one
+worker. The latter missed 1.0709 dB at worst. The public path
+always warns on tensor stacks.
+
+Windows run 53124561369 at `eddd17b` failed just the package
+module-list comparison. Added `prism_laws.py` and
+`examples/gradient_layer.json` to the explicit manifest and
+exercised the new example from an extracted bundle.
+`python -m unittest checks.test_standalone` and 38 checks from
+`checks.test_prism_inputs checks.test_prism_api checks.test_prism_laws
+checks.test_prism_sparse checks.test_prisms checks.test_stacks
+checks.test_grid_data checks.test_negative` passed on Linux.
+Next recheck Windows, finish the mapped-shell series and carry
+the circular field formula through the public verification path.

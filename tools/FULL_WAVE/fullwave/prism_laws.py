@@ -34,11 +34,24 @@ def media_at(materials,root,ghz):
             raise ValueError('The material names air and pec are reserved')
         key = medium_key(spec)
         if key not in cache:
-            if set(spec)=={'table'} or not any(callable(v) or isinstance(v,dict)
-                                                for v in spec.values()):
+            if set(spec)=={'table'}:
                 cache[key] = bulk(spec,ghz,root)
             else:
-                cache[key] = tuple(Property(spec.get(q,1.),ghz,root,q) for q in ('eps','mu'))
+                # A constant isotropic tensor, a diagonal and a scalar can
+                # coincide even with air or with a neighboring table value.
+                # Pick the same representation regardless of insertion order.
+                scalar = {}
+                for prop,record in zip(('eps','mu'),key):
+                    if record[0]!='constant':
+                        break
+                    a = np.array(record[1]).reshape(3,3)
+                    if not np.array_equal(a,np.eye(3)*a[0,0]):
+                        break
+                    scalar[prop] = complex(a[0,0])
+                if len(scalar)==2:
+                    cache[key] = bulk(scalar,ghz,root)
+                else:
+                    cache[key] = tuple(Property(spec.get(q,1.),ghz,root,q) for q in ('eps','mu'))
         pair = cache[key]
         if not callable(pair[0]) and any(v.real<=0. for v in pair):
             raise ValueError('Each property in a prism stack must have positive real part')
@@ -94,3 +107,37 @@ class Samples:
             summary[name+'_change'] = max(summary.get(name+'_change',0.),self.difference[i])
         summary['sites'] = summary.get('sites',0)+self.n
         summary['index'] = float(np.sqrt(summary['eps_max']*summary['mu_max']))
+
+
+def report(dom,properties,stats,k,cancel=None):
+    """Observed optical thickness on the actual mapped edges. No scalar slab substitution."""
+    used = {v['interval']:v for v in stats['tensor_intervals']}
+    limit = 0.
+    n = 1.
+    span = 0.
+    for i,(eps,mu) in enumerate(properties):
+        check(cancel)
+        if i in used:
+            q = used[i]
+            magnitude = q['index']
+            span = max(span,q['eps_change'],q['mu_change'])
+        else:
+            magnitude = float(np.sqrt(abs(eps*mu)))
+        h = np.linalg.norm(dom.x[i+1]-dom.x[i],axis=1)
+        n = max(n,magnitude)
+        limit = max(limit,float(k*magnitude*h.max()))
+    return dict(observed_index=n,maximum_change=span,max_edge_phase_rad=limit)
+
+
+def warnings(data,planned,alerts,notes):
+    data['planning_index'] = planned
+    notes.append('World-coordinate layer tensors sampled inside each prism. '
+                 'The scalar flat stack reflection tests do not apply')
+    alerts.append('Experimental tensor coating. Check both the surface mesh and prism_intervals '
+                  'against a finer solve. Small material features can fall between samples')
+    if data['observed_index']>1.01*planned:
+        alerts.append('Material index increased inside the coating. Shorten the surface edges')
+    if data['maximum_change']>.25:
+        alerts.append('Large material variation within one prism. Refine the mesh and the layer depth')
+    if data['max_edge_phase_rad']>.5:
+        alerts.append('A transverse prism edge exceeds half a radian in the coating. Increase prism_intervals')

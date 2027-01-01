@@ -242,7 +242,10 @@ def sectors(dom,sym,load,cancel=None):
         vector = np.concatenate(ids)
         signs = np.r_[sign,np.tile(sign*round(np.linalg.det(r)),dom.layers),
                       np.ones(dom.layers*len(point))]
-        symmetry.verify_load(load,vector,signs)
+        try:
+            symmetry.verify_load(load,vector,signs)
+        except symmetry.IncompatibleBasis as exc:
+            raise symmetry.IncompatibleBasis('Symmetry changes the integrated prism material') from exc
         return vector,signs
     return symmetry._decompose(sym,action,n)
 
@@ -429,12 +432,18 @@ def load_system(mesh,sym,k,stack,pairs,materials,intervals,high,budget,cancel,pr
     layers = [(d,*materials[b]) for d,(_,b) in zip(np.diff(depths),sides[:-1],strict=True)]
     if any(d<=0 or not np.isfinite(d) for d,*_ in layers):
         raise ValueError('Prism layer thickness must be positive')
-    estimate = depth_check(k,layers,intervals,cancel)
+    spatial = any(callable(eps) for _,eps,mu in layers)
+    if not spatial:
+        estimate = depth_check(k,layers,intervals,cancel)
     numbered = replace(mesh,block=np.repeat(np.arange(levels),count))
     dom,properties,rows = traces(numbered,sides,materials,intervals,cancel)
     check(cancel)
     args,stats = system(dom,sym,k,properties,high,rows,len(mesh.faces),cancel=cancel)
-    stats.update(intervals=intervals,materials=levels-1,depth_check=estimate,
-                 shear_check=shear_check(dom,k,layers,intervals,cancel),
+    stats.update(intervals=intervals,materials=levels-1,
                  setup_bytes=setup_bytes,thickness_m=np.diff(depths).tolist())
+    if spatial:
+        from .prism_laws import report
+        stats['tensor_check'] = report(dom,properties,stats,k,cancel)
+    else:
+        stats.update(depth_check=estimate,shear_check=shear_check(dom,k,layers,intervals,cancel))
     return args,stats

@@ -81,27 +81,33 @@ def fixed(name,n,depth,mono,threads):
     return x,record,ref
 
 
-def automatic(name,quality,depth,mono,threads):
+def automatic(name,quality,depth,mono,threads,plan=False):
     g,d,s,t = CASES[name]
     k,(az,el,tx),ref = problem(name,mono)
     obj = ball_mesh(CORE,3)+CENTER
     desc = dict(blocks={'*':dict(minus='pec',plus='air',
                                   layers=[dict(material='coating',thickness_m=d)])},
                 materials={'coating':material(name)})
-    out = solve(obj,[g],az,el,transmitter=tx,**desc,progress=None,
+    out = solve(obj,[g],az,el,transmitter=tx,**desc,progress=None,plan=plan,
                 options=dict(threads=threads,quality=quality,prism_intervals=depth))
+    if plan:
+        return None,out[0],ref
     return out.field.reshape(-1,4),out.diagnostics[0],ref
 
 
-def run(name,mode,depth,mono,threads):
+def run(name,mode,depth,mono,threads,plan):
     g,d,s,t = CASES[name]
     meta = dict(name=name,mode=mode,depth=depth,mono=mono,ghz=g,thickness=d,scale=s,twist=t)
     start,cpu = perf_counter(),process_time()
     try:
         if mode.isdigit():
+            if plan:
+                raise ValueError('Preflight is available for the public solver only')
             x,details,y = fixed(name,int(mode),depth,mono,threads)
         else:
-            x,details,y = automatic(name,mode,depth,mono,threads)
+            x,details,y = automatic(name,mode,depth,mono,threads,plan)
+            if plan:
+                return report('plan',start,**meta,details=details)
     except (ValueError,ArithmeticError,RuntimeError,MemoryError) as e:
         return report('refused',start,**meta,reason=str(e))
     assert x.shape==y.shape and np.isfinite(x).all()
@@ -116,4 +122,5 @@ if __name__=='__main__':
     p.add_argument('depth',type=int,choices=range(1,9))
     p.add_argument('--mono',action='store_true')
     p.add_argument('--threads',type=int,default=1)
+    p.add_argument('--plan',action='store_true')
     run(**vars(p.parse_args()))

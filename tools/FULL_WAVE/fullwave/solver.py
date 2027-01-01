@@ -342,7 +342,11 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
                 raise ValueError("An opaque impedance needs PEC on the minus side. Use a sheet between media")
             if 'sheet' in spec and 'pec' in (spec['minus'],spec['plus']):
                 raise ValueError("A sheet needs two propagation media. Remove the sheet on a PEC wall")
-        media = regions.media_at(materials, root, ghz)
+        if options.prism_intervals is not None:
+            from .prism_laws import media_at
+            media = media_at(materials,root,ghz)
+        else:
+            media = regions.media_at(materials,root,ghz)
         pairs = regions.simplify(regions.sides(specs), media)
         if any(a==b=='pec' for a,b in pairs):
             raise ValueError("A PEC-to-PEC interface is not an exposed surface")
@@ -499,10 +503,15 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                     any(s['minus']==s['plus'] for s in scene.boundaries)):
                 minimum = 4800
                 stronger = True
-        material_index = max(float(np.sqrt(abs(eps*mu))) for name,(eps,mu) in scene.materials.items()
-                             if name in used)
+        if options.prism_intervals is not None:
+            from .prism_laws import planning_index
+            material_index = planning_index(scene.mesh,regions.sides(scene.boundaries),
+                                            scene.materials,cancel)
+        else:
+            material_index = max(float(np.sqrt(abs(eps*mu))) for name,(eps,mu) in scene.materials.items()
+                                 if name in used)
+            signed_media = regions.surface_modes(regions.sides(scene.boundaries),scene.materials)
         ratio *= material_index
-        signed_media = regions.surface_modes(regions.sides(scene.boundaries),scene.materials)
         if signed_media is not None:
             if screen is not None or laws is not None or options.prism_intervals is not None:
                 raise ValueError("Sign-changing regions need homogeneous transmission surfaces without "
@@ -701,7 +710,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         rows = len(row_plan(parts)[0])
         mem = _dense_memory(n,rows,sizes,looks,options.threads)
     alerts = []
-    if prism is not None:
+    if prism is not None and 'tensor_check' in prism:
+        from .prism_laws import warnings as prism_warnings
+        prism_warnings(prism['tensor_check'],material_index,alerts,m.notes)
+    elif prism is not None:
         m.notes.append("Experimental prism layer. Check the surface and thickness separately "
                        "against the transmission solver")
         estimate = prism['depth_check']
@@ -765,7 +777,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                               "Check a finer mesh and the volume solution")
             if air_reference['minimum_contrast']<1.e-7:
                 alerts.append("Very small material contrast. Check the subtracted field with volume_cells")
-        elif any(0<abs(e-1)+abs(u-1)<transparent.THRESHOLD for e,u in scene.materials.values()):
+        elif any(not callable(e) and 0<abs(e-1)+abs(u-1)<transparent.THRESHOLD
+                 for e,u in scene.materials.values()):
             alerts.append("Weak material contrast. Subtraction of large currents may obscure the scattered field")
         mem += 16*n*(rows if len(sizes)==1 else min(slab_rows(n), rows))
         if cyclic:
@@ -1316,7 +1329,15 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                 raise ValueError("Use material names for the minus and plus sides")
     if opts.projection_looks is not None and transmitter is not None:
         raise ValueError("projection_looks requires a monostatic sweep")
-    volume = variable(materials or {}) or opts.volume_cells is not None
+    variable_bulk = variable(materials or {})
+    sampled_layer = variable_bulk and opts.prism_intervals is not None
+    volume = (variable_bulk and not sampled_layer) or opts.volume_cells is not None
+    if sampled_layer:
+        if opts.band_mesh or opts.frequency_tolerance is not None:
+            raise ValueError("Spatial prism materials need direct frequencies without a shared band mesh")
+        # Tensor components and all spatial coordinates are defined in
+        # the original axes. Symmetry is tested on the assembled matrix.
+        opts = replace(opts,align=False)
     if volume and (opts.projection_looks is not None or opts.defer_merges):
         raise ValueError("projection_looks and defer_merges require compressed surface solves")
     extra = opts.volume_extrapolate
@@ -1376,8 +1397,6 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         from .materials import prepare_tables
         blocks,materials = prepare_tables(freq,blocks,materials,root,cancel)
     if volume:
-        if opts.prism_intervals is not None:
-            raise ValueError("prism_intervals requires homogeneous, isotropic layers on PEC")
         if opts.algorithm=='dihedral':
             raise ValueError("Dihedral reduction requires the triangle surface solver")
         if opts.tip_refine or opts.geometry_tolerance is not None:
@@ -1406,7 +1425,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     scene = None
     # No cache crosses a solve call. Bulk tables can create or remove
     # an interface where two media coincide. Rebuild such scenes.
-    dispersive = any(isinstance(v,dict) and 'table' in v for v in (materials or {}).values())
+    dispersive = sampled_layer or any(isinstance(v,dict) and 'table' in v for v in (materials or {}).values())
     # A material window can certify that no requested sample removes
     # an interface. Continue to rebuild the laws on a reused geometry.
     tables = policy is not None and bool(policy.tables)

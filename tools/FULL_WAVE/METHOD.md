@@ -1570,6 +1570,28 @@ metal radius. The test differentiates the transformation
 independently to check that the numerical tensors transform
 back to the identity.
 
+The [user path](fullwave/prism_laws.py) sizes a grid from
+the largest sampled product of the spectral norms of ε and μ
+under a square root, using vertices and centroids of incident
+input interfaces. Sample again inside the mapped prisms. Store
+the maximum norm of each property separately and the largest
+Frobenius norm change relative to the first quadrature site
+inside each cell. Warn if the index estimate increases by over
+1%, the relative change exceeds 0.25 or the optical length of
+any transverse edge exceeds 0.5 radians. These are refinement
+indicators. The samples can miss an interior extremum or an
+entire band. Always issue a model warning for tensor layers.
+The scalar stratified-medium reflection tests are inapplicable
+when part of the stack contains a tensor.
+
+Use the sparse signed transformation of the actual prism matrix
+for each proposed symmetry generator. If this fails, retain
+the geometric mesh and use the full set of currents. Turn off
+principal-axis alignment before evaluating spatial materials.
+Repeat property setup at every requested frequency. The
+[example](examples/gradient_layer.json) exercises an electric
+gradient and a diagonal magnetic tensor.
+
 #### Oblique transfer as an independent check of the prism interior
 
 In a homogeneous slab use z measured outward from the backing,

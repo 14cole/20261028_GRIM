@@ -399,8 +399,8 @@ on both sides of every layer. Repeated adjacent identical media
 are combined. `verify` and `strict` refine the tangential mesh and
 double the interval count per remaining layer. The `prisms` record
 gives counts of cells and private field unknowns, volume checks,
-minimum Jacobian determinant, setup storage estimate and a
-`depth_check`. The latter compares the complex plane reflection
+minimum Jacobian determinant and setup storage estimate.
+On uniform scalar materials the `depth_check` compares the complex plane reflection
 of the stack with its linear approximation through the thickness.
 A maximum absolute discrepancy over 0.01 generates an alert.
 Increase `prism_intervals` for a phase or resonance problem.
@@ -424,9 +424,37 @@ calculation. Both grids can share an error. [Tilted edges](results/SHEAR.md)
 can distort reflection even when the flat thickness test passes.
 Use the actual edge profile and compare both formulations.
 
+For a thin coating with spatial or directional properties see
+[gradient_layer.json](examples/gradient_layer.json). The metal and
+the thickness of every layer must follow the same stack everywhere.
+Inside each layer you can use `diagonal`, `tensor`, an axis gradient,
+a property grid or a Python function as described below. With
+`prism_intervals` specified, this uses fitted layer elements. Without
+it, the solver attempts a Cartesian volume calculation.
+
+~~~bash
+python -m fullwave examples/gradient_layer.json --plan
+python -m fullwave examples/gradient_layer.json --verify -o gradient.grim
+~~~
+
+Use symmetric tensors with positive definite real part and
+negative semidefinite imaginary part. Define them in the original
+Cartesian axes. Cover the whole fitted stack with a margin. The
+solver checks material domains on the incident interface vertices,
+face centers and prism integration points. A symmetry of the metal
+can be lost in a coating. The solver checks the integrated material
+matrix and uses the full basis if needed.
+
+The scalar reflection tests do not apply to this problem. Read
+`prisms.tensor_check` for the sampled index, change across each
+cell and estimated phase along transverse edges. Review individual
+depths under `tensor_intervals`. A thin band of material can fall
+between samples. Use direct frequencies and check `--verify`.
+Sampled tensor coatings always warn, so `--strict` refuses them.
+
 Leave `prism_intervals` out for explicit interfaces, open or
-partially covered supports, bevels, cyclic modes or variable bulk
-materials. A twisted prism or a failed volume check stops the run.
+partially covered supports, bevels and cyclic modes.
+A twisted prism or a failed volume check stops the run.
 For complex mitered parts, inspect the modeled offset before relying
 on either method.
 
@@ -610,7 +638,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `near_tolerance` | Optional control of ordered near-panel integration, e.g. `0.0001`. Expect substantial extra cost. Look at `near_integrals`. |
 | `share` | Closed metal magnetic share. Zero enables an electric-only trial with a resonance warning. |
 | `algorithm` | `auto`, `dense`, `hierarchical`, `axial`, `symmetric`, `cyclic` or `dihedral`. Complete regular rings can use Fourier sectors. Long PEC bodies can use [automatic axial compression](results/CROSSOVER.md). Other in-memory surfaces normally start with dense LU when it fits. |
-| `prism_intervals` | Optional positive number of linear edge-element intervals per physical layer on a uniformly coated metal surface. See [the example](examples/prism.json). |
+| `prism_intervals` | Optional positive number of linear edge-element intervals for a complete metal-backed stack. See [scalar](examples/prism.json) and [tensor](examples/gradient_layer.json) examples. |
 | `smooth_rings` | False by default. Interpret complete regular rings as sampled circles. Requires in-memory cyclic symmetry and the same law around every strip. |
 | `memory_gb`, `scratch_dir` | RAM budget in decimal GB. Set a directory on a local drive for temporary factors. Use `algorithm: hierarchical` with scratch for compressed pieces. Always check the plan first. |
 | `precision` | `auto`, `double`, or `mixed`. Dense mixed LU checks and corrects solutions using the original double matrix. Compressed single factors have a separate projected residual test. |

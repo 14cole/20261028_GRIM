@@ -1,0 +1,19 @@
+{
+  "mesh": "box.facet",
+  "units": "m",
+  "materials": {
+    "film": {
+      "eps": {"axis": "x", "at_m": [-0.12, 0.12],
+              "values": [[2.1, -0.06], [2.8, -0.08]]},
+      "mu": {"diagonal": [1.02, 1.04, 1.1]}
+    }
+  },
+  "blocks": {
+    "*": {"minus": "pec", "plus": "air",
+          "layers": [{"material": "film", "thickness_m": 0.003}]}
+  },
+  "frequencies": [0.6],
+  "azimuths": {"start": 0, "stop": 90, "count": 31},
+  "elevations": [0, 20],
+  "options": {"quality": "survey", "prism_intervals": 1, "minimum": 120, "threads": 1}
+}
