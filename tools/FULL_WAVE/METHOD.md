@@ -1227,6 +1227,27 @@ self-intersection. Use only a known matched pair of embedded surfaces.
 See [element tests](checks/test_prisms.py) for a constant gradient,
 assembled curl nullspace, loss sign and an inverted map.
 
+A [second implementation](checks/prism_sparse.py) keeps the sparse
+interior terms in the same vector as the two boundary currents. In
+one slab the unknown count is two per surface edge plus one per
+surface vertex. The wave operator and incident fields see only J and
+the outer tangential trace. Interior coefficients enter Maxwell's
+sparse form and have location coordinates for the block tree. They
+have zero radiation and incident columns. Apply the same symmetry
+to the complete load. A reflection changes the sign of an axial
+flux relative to a polar flux. It preserves the oriented edge
+from metal toward the dielectric exterior when both endpoints
+are reflected. Verify the entire permuted sparse matrix before
+using any symmetry. [Tests](checks/test_prism_sparse.py) compare
+full and reduced products, and compare monostatic and bistatic
+fields against explicit elimination on a two-layer sphere.
+
+The test driver uses the paired coating remesh, so adjacent
+surfaces must share one triangulation. No beveled edges, changes
+of layer count or junctions are included. Tangential sampling
+with the exterior wavelength is an experiment for thin metal-backed
+layers. A short normal path does not eliminate guided waves.
+
 ### Coupled conductor and variable volume
 
 For a PEC in or near an inhomogeneous medium solve for surface J

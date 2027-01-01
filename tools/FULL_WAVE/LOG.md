@@ -4681,3 +4681,19 @@ the cancellation probes alone. `python -m checks.tip_report results/tip_controls
 rescored the retained amplitudes and the catalog passed. Next run
 the scaled external comparison and add the finer physical termination
 to the layer report.
+
+## Keep the private prism coefficients in the block matrix
+
+A second prism experiment uses a sparse Maxwell load. The full
+wave operator sees just the exterior traces. Use transverse
+midpoints for the axial sorting and verify the permuted material
+matrix before each symmetry reduction. `checks.test_prism_sparse`
+passed all three cases, including every reflected lift and
+agreement with sparse elimination for a two-layer sphere. A
+single-worker run of `python -m checks.prism_sweeps can survey 1 --options '{"minimum":150,"threads":1}'`
+scored a worst 0.2127 dB against GHOST. The corresponding rocket
+survey plan at 1.5 GHz had 44,214 coefficients on the sharp
+miter geometry. Next compare assembled and compressed sweeps
+on these same physical interfaces, including air-wavelength
+tangential sizing as a stress test. The revised dense reference
+is factoring the smallest spacing requested at 1.5 GHz.
