@@ -120,6 +120,7 @@ GROUPS = [
         'STATIONARY':'Loose inverse, reaction correction and full-row iterative refinement',
         'SECTORS':'Projecting and solving multiple panels together with disk factors',
         'FOOTPRINT':'Temporary storage with the same ranks before and after strip merging',
+        'RESIDUAL_BASIS':'Shared correction directions with a final all-row check on every illumination',
         'THINNER':'Residual-corrected factors using smaller spectral subspaces in the inverse',
         'PREFIX':'Reading only the parts of the compressed blocks used by inverse factors',
         'WARM':'Memory, scratch reads and substitution time with decoded residual blocks',

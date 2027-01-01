@@ -4640,3 +4640,16 @@ tests passed, then 21 preflight, pair and checkpoint tests and the
 portable build. The original refusal is queued for a direct replay
 with `python -m checks.before_assembly`. Next analyze the post-fit
 tip trials and the cost of the high-band material factor.
+
+## Test shared correction columns
+
+Added `checks.residual_basis` for the same packed, 18,756-current
+sector as the inverse tests. The one-worker `observe` smoke run
+needed 121 and 113 singular directions for the two corrections
+out of 128 columns. All columns remained active individually.
+`checks.residual_report.evaluate` rescored the reactions and
+`python -m unittest checks.test_residual_basis` passed unequal-norm
+and column-selection tests. Queue both tolerances and reversed
+orders, with the existing correction as a control. Nine of twelve
+rocket tip tests have finished. Next review the sharp-tip choice
+and compare more approaches to the material solve.
