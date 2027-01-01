@@ -3796,3 +3796,19 @@ not justify suppressing alerts for difficult reactances.
 Run `python -m checks.ring_geometry_report results/straight.jsonl results/dihedral.jsonl results/ring_public.jsonl --collect`.
 Verified report regeneration from stored fields. Next review the
 end-to-end sweep including CLI and GRIM loading.
+
+## Run the shipped plate job through GRIM
+
+[CLI example](results/EXAMPLE.md) passes the standalone grid
+and GRIM `RcsGrid.load` checks on every complex entry and the
+linear RCS, including axis order. Linux EPYC 9V74, four threads,
+65 frequencies and 360 looks. Direct 26.113 s and 93.1 MiB.
+Checked interpolation 7.928 s and 87.3 MiB, worst change through
+the floor 4.8133e−9 dB. Comparing with nine fine frequencies gave
+0.81784 dB. The weak class contained only polarization nulls.
+The job's example settings are for a survey.
+
+Ran `python -m checks.band_example_report --collect` and the catalog
+checks. [Windows 50583b5](https://github.com/14cole/20261028_GRIM/actions/runs/53080162202)
+passed. Next check scratch costs and the 10 GHz estimates, especially
+those which exceed the host budget during a plan.

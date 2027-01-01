@@ -58,6 +58,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Multipole iteration on complete current systems](FMM.md) — Full matrix-vector products, iteration, storage and far-field errors.
 * [Complementary low-rank transfer chains](BUTTERFLY.md) — Transfer costs, ranks and physical matrix tests.
 * [Interpolation on arbitrary surfaces](ANGLES.md) — Held-out illumination checks and comparison with direct fields.
+* [From a job file to GRIM](EXAMPLE.md) — Command line sweep through GRIM with same-mesh and finer controls.
 * [Many frequencies and directions in one call](SPECTRUM.md) — Complex angular and frequency sweeps with and without a common mesh.
 * [Material sweeps over complete grids](MATERIAL_SWEEPS.md) — Direct and interpolated fields for lossy media and table breakpoints.
 * [Complete Windows and Linux field grids](RELEASE.md) — Processor-dependent meshes and complete archive checks on Windows and Linux.

@@ -716,7 +716,10 @@ when checking a suspected resonance. The plan budgets every frequency.
 
 Run `python -m fullwave examples/band.json --plan` to inspect a
 narrow sweep of the resistive plate. Drop `--plan` to write
-`examples/band.grim`. The sheet uses a CSV table in ohms.
+`examples/band.grim`. The sheet uses a CSV table in ohms. The
+[complete example and direct comparison](results/EXAMPLE.md) include
+loading all four channels with GRIM. The difference between the
+survey and fine meshes was much larger than the interpolation error.
 
 For scalar materials the solver first checks all requested frequencies
 against the CSV ranges. A fit stops at a table knot. It also limits the
