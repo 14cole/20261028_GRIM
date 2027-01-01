@@ -25,6 +25,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [How often did the verification warning identify a bad look?](PRIME_AUDIT.md) — How often the two-grid check catches aircraft errors point by point.
 * [Aircraft holdouts](PRIME.md) — UT Austin metal, resin and open-duct aircraft holdouts.
 * [Current solver on the 100 inch finned body](CURRENT.md) — Delivered edge ordering, comparison solver and multiple finned-body controls.
+* [Third external comparison on the finned body](SHARP.md) — Third external pin with changed convex crease settings.
 * [Updated external comparison on the finned body](REVISED.md) — Updated comparison solver with independent edge settings on both controls.
 * [Isolated comparison on the finned body](MATCHED.md) — Fresh processes, same host and common finer-mesh controls.
 * [Change due to extrapolation alone](EXTRAPOLATION.md) — Per-sample effect of the extrapolation applied to a direct field.

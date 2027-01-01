@@ -104,10 +104,15 @@ def write(files,store,checked=False,sharp=False):
     else:
         changes = 'It changes edge sizing and the magnetic share, keeping both native binaries. '
     ordinal = 'third' if sharp else 'second'
-    timing = '' if sharp or len(files)==1 else (
-        'In particular the ×1.3 trial at 3 GHz shared the CPU quota with a packaged '
-        'test and the ×0.87 trial with small numerical checks. These are wall times '
-        'under that load. ')
+    timing = ('The third comparator shared the quota with low-priority numerical '
+              'experiments, including volume solves during its long factorizations. '
+              'The two implementations were timed on different occasions. The ratios '
+              'include the effect of varying processor contention. ' if sharp else '')
+    if not sharp and len(files)>1:
+        timing = (
+            'In particular the ×1.3 trial at 3 GHz shared the CPU quota with a packaged '
+            'test and the ×0.87 trial with small numerical checks. These are wall times '
+            'under that load. ')
     history = [r for r in read(ROOT/'matched.jsonl') if r['case']=='baseline']
     sources = ['current_runs','current_tight']+(['checked_runs'] if checked else [])
     core = [r for k in sources for r in read(ROOT/(k+'.jsonl'))

@@ -1,6 +1,6 @@
 # Offline check of the headline comparisons
 
-Rescored 97,744 complex VV and HH samples in 126 comparisons to their original controls. All recorded counts, both maximum errors, percentage within 1 dB and peak-normalized complex error agree. 35 additional comparisons reuse the same fields with a different control. See the [full table](audit_scores.csv), including cross-channel magnitudes where available. A zero in that column for a two-channel record only means that no other channels were supplied.
+Rescored 99,904 complex VV and HH samples in 129 comparisons to their original controls. All recorded counts, both maximum errors, percentage within 1 dB and peak-normalized complex error agree. 38 additional comparisons reuse the same fields with a different control. See the [full table](audit_scores.csv), including cross-channel magnitudes where available. A zero in that column for a two-channel record only means that no other channels were supplied.
 
 Run `python -m checks.audit` in `tools/FULL_WAVE`. Only Python and NumPy are needed. It reads the real and imaginary components, takes separate logarithms for test and control amplitudes and checks the saved records before checking these tables. It neither imports the solver nor reruns a simulation. This establishes that the scores follow from the saved fields. Shared physical or numerical errors remain possible.
 
@@ -22,21 +22,26 @@ Count VV and HH separately. Band starts at −40 dB from each reference peak. Th
 Linux x64 on AMD EPYC 9V74 80-Core Processor, four-core quota with four BLAS and native workers. Wall seconds include meshing and solving 360 monostatic directions. MiB is peak process RSS. Brief development checks shared the host in some runs. The metal controls are original and tight. The surface impedance controls are fine and highRim. **None is an independent truth.** Each pair uses the same 100 inch geometry and distinct mesh settings. Changes in weak returns can be much larger than the target, even between controls. For individual angles and reruns see [first](MATCHED.md), [revised](REVISED.md), [current](CURRENT.md) and [impedance](LOADED.md).
 
 Show the less favorable score across controls for each statistic. This can combine different controls in one row. For each external default also find the fastest FULL_WAVE setting with at least as high a fraction within 1 dB and no larger worst error, count over 3 dB, weak maximum, weak count over 3 dB or ΔF. Check those six comparisons separately against **both** controls. Settings are chosen after measuring the fields, so this is a retrospective comparison.
+See [the third pin](SHARP.md) for Sharp.
+
 
 | Model | GHz | Run | s | MiB | ≤1 dB | >3 | Max dB | Weak >3 | Max weak dB | ΔF |
 |:---|---:|:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | metal | 1.5 | first | 42.25 | 1333.8 | 92.04% | 10 | 12.4396 | 0 | 2.9503 | 0.0158 |
 | metal | 1.5 | revised | 61.50 | 1771.1 | 99.58% | 0 | 1.1213 | 0 | 0.9180 | 0.004875 |
+| metal | 1.5 | sharp | 129.22 | 1754.9 | 99.58% | 0 | 1.1252 | 0 | 0.9209 | 0.004871 |
 | metal | 1.5 | default | 10.31 | 678.9 | 99.16% | 0 | 1.4037 | 0 | 1.3083 | 0.005018 |
 | metal | 1.5 | lean | 8.12 | 300.4 | 98.32% | 0 | 2.0356 | 2 | 4.1113 | 0.007588 |
 | metal | 1.5 | coarse | 3.80 | 263.4 | 89.39% | 8 | 6.6949 | 2 | 3.9632 | 0.02092 |
 | metal | 3 | first | 265.92 | 5162.1 | 76.07% | 14 | 8.2499 | 26 | 16.1121 | 0.0123 |
 | metal | 3 | revised | 392.99 | 6429.1 | 97.22% | 0 | 2.1706 | 11 | 7.3763 | 0.006089 |
+| metal | 3 | sharp | 614.05 | 6331.2 | 97.22% | 0 | 2.1715 | 12 | 7.4816 | 0.006089 |
 | metal | 3 | default | 56.66 | 1713.3 | 99.38% | 0 | 1.4818 | 6 | 5.7462 | 0.00293 |
 | metal | 3 | lean | 36.19 | 1304.6 | 99.39% | 0 | 1.5062 | 6 | 5.7423 | 0.003951 |
 | metal | 3 | coarse | 18.56 | 870.1 | 81.40% | 8 | 6.5469 | 22 | 14.4447 | 0.008195 |
 | metal | 4 | first | 761.04 | 10476.9 | 88.72% | 4 | 4.1043 | 51 | 13.2320 | 0.008703 |
 | metal | 4 | revised | 1028.03 | 12644.3 | 99.61% | 0 | 1.4852 | 10 | 8.2892 | 0.007548 |
+| metal | 4 | sharp | 2156.78 | 12503.3 | 99.61% | 0 | 1.4894 | 9 | 8.4265 | 0.007543 |
 | metal | 4 | default | 113.65 | 3245.5 | 100.00% | 0 | 0.8440 | 4 | 3.4091 | 0.001499 |
 | metal | 4 | lean | 66.02 | 2477.4 | 99.22% | 0 | 2.7307 | 8 | 4.7729 | 0.00336 |
 | metal | 4 | coarse | 32.51 | 1432.3 | 94.16% | 0 | 2.2704 | 40 | 6.9809 | 0.005578 |
@@ -52,10 +57,13 @@ Ratios divide external time and memory by the matched FULL_WAVE values. A dash m
 |:---|---:|:---|:---|---:|---:|
 | metal | 1.5 | first | default | 4.10× | 1.96× |
 | metal | 1.5 | revised | – | – | – |
+| metal | 1.5 | sharp | – | – | – |
 | metal | 3 | first | lean | 7.35× | 3.96× |
 | metal | 3 | revised | lean | 10.86× | 4.93× |
+| metal | 3 | sharp | lean | 16.97× | 4.85× |
 | metal | 4 | first | coarse | 23.41× | 7.31× |
 | metal | 4 | revised | default | 9.05× | 3.90× |
+| metal | 4 | sharp | default | 18.98× | 3.85× |
 | skin | 1.5 | first | default | 12.80× | 4.16× |
 
 ## Larger mesh

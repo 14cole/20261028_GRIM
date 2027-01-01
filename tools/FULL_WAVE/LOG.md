@@ -7119,3 +7119,22 @@ nine directions but 38.414 s wall, 6.920 CPU and 83.2 MiB under
 load. Its worst error was 0.312438 dB. All seven cuts have alerts,
 including the 2.26824 dB radial case. Test the moment predictor
 before deciding how to select angular directions for compact grids.
+
+## Complete the third pinned metal comparison
+
+[SHARP](results/SHARP.md) compares the exact 852b41e solver and
+both original binaries on main's geometry routines. The branch
+head 966524b has the same three files. Linux EPYC 9V74, four
+workers on a shared four-core quota, 360 equatorial azimuths.
+At 3 and 4 GHz it took 614.05 and 2,156.78 s with 6,331.2 and
+12,503.3 MiB peak RSS. Worst errors against either fine-mesh
+control were 2.1715 and 1.4894 dB in the band, 7.4816 and
+8.4265 dB below. Lean at 3 GHz and default at 4 met or improved
+all six metrics separately against both controls. Their earlier
+36.19 and 113.65 s times give ratios of 16.97 and 18.98 under
+different host load. At 1.5 GHz both meet the goals but no
+current default or survey variant yet matches all six external
+metrics. The controls have no measured absolute truth.
+The audit verified 167 comparisons, 129 tied to run records.
+Continue the two impedance pins, new verification settings,
+retiming and reserved tests.
