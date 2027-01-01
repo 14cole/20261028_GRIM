@@ -16,6 +16,8 @@ GROUPS = [
         'BEMPP':'Independent 3-D quadrature on folded sheets and nonmagnetic or magnetic bricks',
         'AUSTIN':'Published computations and measured RCS, separated by source',
         'AIRFRAME':'Geometry sensitivity with fixed aircraft connectivity and finer source surfaces',
+        'CALIBRATION':'Choosing a local warning rule on round bodies',
+        'WARNINGS':'Testing the preselected warning on other geometries',
         'PRIME_AUDIT':'How often the two-grid check catches aircraft errors point by point',
         'PRIME':'UT Austin metal, resin and open-duct aircraft holdouts',
         'CHECKED':'Per-look verification on the finned body against both control meshes',

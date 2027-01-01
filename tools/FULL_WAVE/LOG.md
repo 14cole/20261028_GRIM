@@ -4932,3 +4932,19 @@ stopped for the same 14.19 GB estimate after 9.372 s and 123.2 MiB
 instead of 303.318 s and 5529.0 MiB. Zero calls to the solve routine.
 No returned field to score. The packed scratch comparison is queued.
 Next select a warning rule using only the round-body calibration data.
+
+## Lock the angular rule before testing it on the aircraft
+
+Ran all 26 two-grid calibrations and `python -m checks.reliability_report`.
+The specified selection rule chose **angular**. Keep the point checks
+and use the largest change within one radian of nominal phase along
+either cut as an additional perturbation. On the coarse profile all
+six quiet weak misses over 3 dB now have local flags, with no additional
+flags on samples within 1 dB. The standard profile had no quiet
+errors over 3 dB by either rule, but 28 quiet weak errors above 1 dB.
+On the standard cone the worst weak discrepancy was 7.7306 dB with
+a local warning, 0.9637 dB worst through the floor. Linux EPYC 9V74
+four threads on a shared four-core quota, 11.733 s and 310.9 MiB.
+See results/CALIBRATION.md for the full trials. Next test **only**
+the selected angular supplement versus point flags on the saved
+aircraft comparisons. Leave fields unchanged.

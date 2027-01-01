@@ -98,6 +98,7 @@ def write():
         lines += ['## '+p.capitalize(),'']+table([v for v in data if v['profile']==p])+['']
     lines += ['## Calibration runs','',f'Linux x64, {cpu}, four CPU workers. Seconds include '
         'both meshes. MiB is the process high water mark. One process per row. '
+        'The four-core quota was shared with checks and report generation. '
         '[All looks over 1 dB and their flags](calibration_exceptions.csv). '
         '[All fields and diagnostics](reliability.jsonl).','',
         '| Target | GHz | Profile | r | s | MiB | Within 1 dB (%) | >3 dB | Worst dB | Weak >3 dB | Weak worst dB |',
