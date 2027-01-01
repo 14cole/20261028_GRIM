@@ -1985,6 +1985,24 @@ are independent of order. A graded mesh can improve a local feature
 while triggering this conservative global warning. See the [scale,
 spacing floor and phase regressions](checks/test_review.py).
 
+#### Agreement before publication
+
+Given a distinct control file with the same axes, units and physical
+conventions, compare the magnitude of the actual output, after any
+volume extrapolation, in every channel. The rules match the external
+comparison in `fullwave.review`. In a first pass compute the peak of
+the control over angles and polarizations separately at each frequency.
+If a frequency vanishes, use the test peak there or one meter when
+both vanish. In a second pass subtract clipped logarithms, with a
+minimum amplitude of 10⁻¹⁵ times this peak. Reject any ratio outside
+±3 dB, and reject a frequency with more than one in a hundred of the
+samples at or above 1% of the control peak outside ±1 dB. There is no
+weak-look exception for the first test. Store counts, worst locations
+and maximum absolute complex errors on success. A pure phase error
+can pass. The weak-look test can reject two physically negligible
+signals on opposite sides of numerical noise. See
+[agreement cases](checks/test_agreement.py).
+
 ### Polarization and power
 
 For the first solved direction d retain currents for both transverse

@@ -26,36 +26,42 @@ class Grid:
     diagnostics: list
 
 
+def header(data):
+    """Read the common axes and physical conventions without loading the field."""
+    if (int(data['grim_format_version'])!=2 or str(data['storage_domain'])!='raw_field'
+            or str(data['storage_kind'])!='complex'):
+        raise ValueError("Use a version 2 archive with a complex raw field")
+    units = json.loads(str(data['units']))
+    if not isinstance(units,dict) or [units.get(k) for k in ('azimuth','elevation','frequency')]!=[
+            'deg','deg','GHz']:
+        raise ValueError("The angular and frequency axes must be in degrees and GHz")
+    axes = tuple(data[key] for key in ('azimuths','elevations','frequencies','polarizations'))
+    if any(a.ndim!=1 or a.size==0 or a.size!=len(np.unique(a)) for a in axes):
+        raise ValueError("Expected nonempty one-dimensional axes with distinct labels")
+    if (not all(a.dtype.kind in 'ifu' and np.isfinite(a).all() for a in axes[:3]) or
+            not set(axes[3]).issubset({'VV','HH','VH','HV'})):
+        raise ValueError("Invalid angular, frequency or V/H polarization axis")
+    mode = str(data['full_wave_mode'])
+    if mode not in ('monostatic','bistatic'):
+        raise ValueError("Expected monostatic or fixed-transmitter bistatic data")
+    tx = tuple(data['transmitter_az_el_deg']) if mode=='bistatic' else ()
+    if mode=='bistatic' and (np.shape(tx)!=(2,) or not np.isfinite(tx).all()):
+        raise ValueError("Invalid fixed transmitter")
+    keys = ('time_convention','polarization_basis','phase_reference','amplitude_convention')
+    conventions = (mode,tx)+tuple(str(data[k]) for k in keys)
+    if any(not v for v in conventions[2:]):
+        raise ValueError("Missing phase or amplitude convention")
+    return axes,conventions
+
+
 def read(path,*,refined=False):
     """Admit comparable version 2 fields. No power-only or implicit conversion."""
     with np.load(path,allow_pickle=False) as data:
-        if (int(data['grim_format_version'])!=2 or str(data['storage_domain'])!='raw_field'
-                or str(data['storage_kind'])!='complex'):
-            raise ValueError("Use a version 2 archive with a complex raw field")
-        units = json.loads(str(data['units']))
-        if not isinstance(units,dict) or [units.get(k) for k in ('azimuth','elevation','frequency')]!=[
-                'deg','deg','GHz']:
-            raise ValueError("The angular and frequency axes must be in degrees and GHz")
-        axes = tuple(data[key] for key in ('azimuths','elevations','frequencies','polarizations'))
-        if any(a.ndim!=1 or a.size==0 or a.size!=len(np.unique(a)) for a in axes):
-            raise ValueError("Expected nonempty one-dimensional axes with distinct labels")
-        if (not all(a.dtype.kind in 'ifu' and np.isfinite(a).all() for a in axes[:3]) or
-                not set(axes[3]).issubset({'VV','HH','VH','HV'})):
-            raise ValueError("Invalid angular, frequency or V/H polarization axis")
+        axes,conventions = header(data)
         shape = tuple(len(a) for a in axes)
         field = data['rcs_complex']
         if not np.iscomplexobj(field) or field.shape!=shape or not np.isfinite(field).all():
             raise ValueError("Invalid field array or inconsistent axis order")
-        mode = str(data['full_wave_mode'])
-        if mode not in ('monostatic','bistatic'):
-            raise ValueError("Expected monostatic or fixed-transmitter bistatic data")
-        tx = tuple(data['transmitter_az_el_deg']) if mode=='bistatic' else ()
-        if mode=='bistatic' and (np.shape(tx)!=(2,) or not np.isfinite(tx).all()):
-            raise ValueError("Invalid fixed transmitter")
-        keys = ('time_convention','polarization_basis','phase_reference','amplitude_convention')
-        conventions = (mode,tx)+tuple(str(data[k]) for k in keys)
-        if any(not v for v in conventions[2:]):
-            raise ValueError("Missing phase or amplitude convention")
         if refined and 'full_wave_change_complex' not in data:
             raise ValueError("No complex refinement data. Rerun with --verify or give a --reference file")
         delta = data['full_wave_change_complex'] if refined else None

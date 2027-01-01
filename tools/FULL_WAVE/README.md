@@ -624,6 +624,25 @@ amplitude and polarization metadata, the same transmitter and the same
 axis values. Reordering is allowed. Check the physical origin and units
 yourself. There is no registration, rescaling or interpolation.
 
+To enforce the magnitude targets before replacing a result, supply
+an independently computed control with the same conventions. For
+example, use `python -m fullwave job.json --require-agreement control.grim`,
+or `answer.save("out.grim", require_agreement="control.grim")` in
+Python. The control must be a separate file. The CLI checks its header
+before assembly, including with `--plan`. Publication checks the saved
+field, including any extrapolation, in two passes over the control. It
+holds blocks of that field and the axis mappings in RAM. At **each**
+frequency all magnitudes, including weak ones, must agree within 3 dB.
+At least 99% of control samples through −40 dB must agree within 1 dB.
+On failure the message names the worst direction per failing group.
+On success `full_wave_agreement_json` records these scores in the output.
+Call `answer.require_agreement("control.grim")` to check without saving.
+Use `--resume` to retain completed frequencies if a comparison fails.
+
+A control may itself be wrong. The gate checks magnitude agreement
+only. Review complex errors and phase separately, including near nulls,
+and use `--strict` as well to refuse internal warnings.
+
 Each frequency has one peak across its channels. A sample through
 −40 dB counts if either grid reaches that level relative to the fine
 peak. With an external control use its values alone for the cutoff.

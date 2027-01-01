@@ -49,3 +49,8 @@ the examples. There is no per-look bound for an arbitrary new target.
    A warning-free pair of meshes can share a systematic error. An
    independent measurement, analytic series or different formulation
    remains the strongest test.
+4. If a compatible independent field is available, add
+   `--require-agreement control.grim` to enforce the two magnitude
+   criteria at every frequency before publication. Check for matching
+   geometry, phase origin and physical units first. The file format
+   alone cannot establish independence.

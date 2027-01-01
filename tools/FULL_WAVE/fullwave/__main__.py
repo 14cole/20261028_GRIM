@@ -36,6 +36,8 @@ def main(argv=None):
     p.add_argument("--quality", choices=('survey', 'standard', 'fine'))
     p.add_argument("--verify", action="store_true", help="Recompute on a finer mesh")
     p.add_argument("--strict", action="store_true", help="Verify and refuse flagged results")
+    p.add_argument("--require-agreement",type=Path,metavar="CONTROL.grim",
+                   help="Refuse publication if magnitude errors exceed the all-look or 99 percent target")
     p.add_argument("--power-check",choices=('lossless','passive'),
                    help="Check one solved illumination with both polarizations over a sphere")
     p.add_argument("--resume",type=Path,metavar="DIR",
@@ -76,6 +78,11 @@ def main(argv=None):
         if args.power_check:
             options['power_check'] = args.power_check
         cancel = args.stop_file.exists if args.stop_file else None
+        if args.require_agreement is not None:
+            from .agreement import assess,distinct
+            distinct(output,args.require_agreement)
+            assess(args.require_agreement,job['azimuths'],job.get('elevations',(0.,)),
+                   job['frequencies'],job.get('transmitter'),cancel=cancel)
         result = solve(**job, plan=args.plan, root=root, cancel=cancel, resume_dir=args.resume)
         if args.plan:
             total = plan_summary(result)
@@ -89,7 +96,7 @@ def main(argv=None):
             print(message, file=sys.stderr)
             print(json.dumps(result, indent=2, allow_nan=False))
         else:
-            result.save(output, cancel=cancel)
+            result.save(output, cancel=cancel,require_agreement=args.require_agreement)
             print(output)
         return 0
     except (KeyboardInterrupt, InterruptedError):

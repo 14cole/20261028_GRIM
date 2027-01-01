@@ -169,6 +169,18 @@ def direct_fields(value,delta,diagnostics):
     return fine,fine-delta
 
 
+CHANNELS = ('VV','HH','VH','HV')
+
+
+def conventions(transmitter):
+    mode = 'monostatic' if transmitter is None else 'bistatic'
+    return dict(
+        time_convention="exp(+jwt)", polarization_basis="earth V/H",
+        phase_reference="origin=(0,0,0) vehicle frame, convention=exp(+jwt), "
+                        f"radar earth-frame V/H {mode} amplitude",
+        amplitude_convention="F physical far-field amplitude; sigma_3d=4*pi*|F|^2")
+
+
 @dataclass
 class Result:
     azimuths: np.ndarray
@@ -190,7 +202,13 @@ class Result:
             raise ValueError("No complex refinement data. Run with verify enabled")
         return direct_fields(self.field,self.change_field,self.diagnostics)
 
-    def save(self, path, cancel=None):
+    def require_agreement(self, control, cancel=None):
+        """Check the stored magnitudes against a separate coherent control."""
+        from .agreement import assess
+        return assess(control,self.azimuths,self.elevations,self.frequencies,
+                      self.transmitter,self.field,cancel=cancel)
+
+    def save(self, path, cancel=None, *, require_agreement=None):
         """Commit the complete archive by one same-directory rename."""
         expected = (len(self.azimuths), len(self.elevations), len(self.frequencies), 4)
         if self.field.shape != expected or not np.iscomplexobj(self.field) or not np.isfinite(self.field).all():
@@ -202,18 +220,20 @@ class Result:
         units = dict(azimuth="deg", elevation="deg", frequency="GHz", rcs_log_unit="dBsm",
                      rcs_linear_quantity="sigma_3d", angular_coordinate_system="conic")
         payload = dict(azimuths=self.azimuths, elevations=self.elevations,
-                       frequencies=self.frequencies, polarizations=["VV", "HH", "VH", "HV"],
+                       frequencies=self.frequencies, polarizations=CHANNELS,
                        rcs_complex=self.field, storage_kind="complex", storage_domain="raw_field",
                        grim_format_version=np.int16(2), units=json.dumps(units),
                        rcs_domain="complex_amplitude", power_domain="linear_rcs",
                        history=f"FULL_WAVE 3-D {mode}, receive polarization first",
-                       time_convention="exp(+jwt)", polarization_basis="earth V/H",
-                       phase_reference="origin=(0,0,0) vehicle frame, convention=exp(+jwt), "
-                                       f"radar earth-frame V/H {mode} amplitude",
-                       amplitude_convention="F physical far-field amplitude; sigma_3d=4*pi*|F|^2",
+                       **conventions(self.transmitter),
                        raw_complex_amplitude_preserved=True,
                        complex_field_domain="coherent_radar_frame_far_field_amplitude",
                        full_wave_mode=mode, full_wave_diagnostics_json=json.dumps(self.diagnostics, allow_nan=False))
+        if require_agreement is not None:
+            from .agreement import distinct
+            distinct(path,require_agreement)
+            scores = self.require_agreement(require_agreement,cancel)
+            payload['full_wave_agreement_json'] = json.dumps(scores,allow_nan=False)
         if self.change_db is not None:
             if self.change_db.shape!=expected or not np.isfinite(self.change_db).all():
                 raise ValueError("Invalid per-sample refinement change")

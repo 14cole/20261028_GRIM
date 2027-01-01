@@ -4697,3 +4697,20 @@ miter geometry. Next compare assembled and compressed sweeps
 on these same physical interfaces, including air-wavelength
 tangential sizing as a stress test. The revised dense reference
 is factoring the smallest spacing requested at 1.5 GHz.
+
+## Require an independent field comparison before publication
+
+A new optional `--require-agreement` check and its Python equivalent
+stream a distinct FULL_WAVE control twice. Check transmitter and
+conventions and align the axes before accepting the comparison.
+Keep both the all-sample limit and the percentage through the floor
+per frequency. A failure names the worst locations, preserves the
+previous file and leaves no temporary file. It checks the saved
+magnitudes. Phase and physical independence still need review.
+`python -m unittest checks.test_agreement checks.test_grid_data checks.test_review checks.test_standalone`
+passed all 20 tests, including reordered big-endian Fortran data,
+compressed input, cancellation, and a packaged solve. Windows
+run 53100655374 passed at e017532. Next check the revised
+baseline scale trials against both archived finned-body controls.
+The coarse 3 GHz timing shared its quota with the above low
+priority test run. Flag that timing in the report.

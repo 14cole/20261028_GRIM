@@ -29,7 +29,8 @@ class Layout:
         return prod(self.shape)
 
 
-def _layout(stream, entry, coordinate):
+def array_layout(stream,entry):
+    """Validate a scalar or array header against a ZIP member before allocation."""
     fmt = np.lib.format
     version = fmt.read_magic(stream)
     if version not in ((1,0),(2,0),(3,0)):
@@ -38,20 +39,28 @@ def _layout(stream, entry, coordinate):
     first = stream.tell()
     length = 2 if version==(1,0) else 4
     if int.from_bytes(stream.read(length),'little')>10000:
-        raise ValueError("Unexpectedly large header in a material grid")
+        raise ValueError("Unexpectedly large NumPy array header")
     stream.seek(first)
     read = fmt.read_array_header_1_0 if length==2 else fmt.read_array_header_2_0
     # Numeric dtypes have ASCII descriptions in both v2 and v3.
     shape,fortran,dtype = read(stream)
+    info = Layout(shape,fortran,dtype,entry.CRC)
+    if (dtype.hasobject or dtype.itemsize<1 or any(n<1 for n in shape) or
+            entry.file_size-stream.tell()!=info.size*dtype.itemsize):
+        raise ValueError("NumPy dimensions or dtype disagree with the stored array size")
+    return info
+
+
+def _layout(stream,entry,coordinate):
+    info = array_layout(stream,entry)
+    shape,dtype = info.shape,info.dtype
     if coordinate:
         if len(shape)!=1 or dtype.kind not in 'iuf':
             raise ValueError("Supply real numeric property coordinates in meters")
     elif dtype.kind not in 'iufc':
         raise ValueError("Supply numeric grid values for the material law")
-    info = Layout(shape,fortran,dtype,entry.CRC)
-    if (not shape or min(shape)<1 or dtype.itemsize<1 or
-            entry.file_size-stream.tell()!=info.size*dtype.itemsize):
-        raise ValueError("Material grid dimensions disagree with the stored array size")
+    if not shape:
+        raise ValueError("Missing material grid dimensions")
     return info
 
 
