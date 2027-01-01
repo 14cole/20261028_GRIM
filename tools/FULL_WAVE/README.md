@@ -1536,6 +1536,10 @@ to require a fresh FFT for every predicted current. The reported
 that used stored responses. This allowance is empirical. Use
 `--verify` for a separate grid check.
 
+The [stored-response tests](results/IMAGES.md) include a run with
+every predicted response checked against an independent convolution
+and a comparison with storage disabled.
+
 Set `"volume_basis": false` to turn off the direction predictor.
 For isolated direct iterations at every monostatic volume angle,
 also disable `volume_prediction`, `angular_interpolation` and

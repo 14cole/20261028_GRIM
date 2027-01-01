@@ -7403,3 +7403,18 @@ the worst discrepancy rose from 3.9694 to 5.4825 dB. Do not
 install the correction. Continue the two other mesh sizes and
 test the exact translation identity for consistency. The second
 4 GHz verification solve is in assembly.
+
+## Verify combined responses against the repeated FFT
+
+[All paired checks](results/IMAGES.md) produced 21 byte-identical
+complex grids. The automatic run on Linux EPYC 9V74 under competing
+load with one low-priority worker and the strided scheduler needed
+4,726 products with fresh residuals, 1,783 with reuse. Wall seconds
+and peak MiB were 1,171.003 and 265.1, then 487.857 and 273.9.
+Main error peaked at 0.28516 dB and weak at 0.50998 dB after the
+two grids. A separate direct audit found zero unsafe transfers on
+3,184 eligible automatic proposals. Windows Actions run 53183838842
+at e54d1f9 passed the 662 quick, 11 long, 158 compatibility tests
+and the binary rebuild. The three checked metal runs finished.
+Score their two controls, then test the saved terminal product
+and the pivot policy. The reserved bodies are running.

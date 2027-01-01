@@ -2353,6 +2353,19 @@ frequencies with direct products. This also discards the frequency
 histories. The returned residual includes e on skipped products.
 Use `volume_images=false` to disable this optimization.
 
+The [direct tests of combined responses](results/IMAGES.md)
+include an audit at every prediction, the pilot and the integrated
+version. For the automatic sphere sweep, the same strided schedule
+took 4,726 convolutions with just the current predictor and 1,783
+with saved images. On Linux EPYC 9V74 with one low-priority worker,
+wall seconds, CPU seconds and peak MiB were 1,171.003, 292.844,
+265.1 and 487.857, 153.267, 273.9 respectively. The largest errors
+of the returned fields were 0.28516 dB in band and 0.50998 dB on
+the weaker channels. The direct coarse grid alone had 48 main
+misses above 3 dB. In all 21 paired grid comparisons the complex
+fields were byte-identical. A correct reuse result still needs a
+separate discretization check.
+
 ### Short recurrences for volume polarizations
 
 [Six volume iterations](results/KRYLOV.md) reuse the same field
