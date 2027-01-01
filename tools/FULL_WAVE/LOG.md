@@ -5877,3 +5877,13 @@ The new rule still misses 6.5° VV by 4.4203 dB and warns on
 18 accurate main returns. It catches both weak errors. Next
 separate CAD and solver mesh changes and check the nested
 preconditioner against the complete retained matrix.
+
+## Repeated fields after the new sensitivity check
+
+Recovered the surviving physical sweeps after workspace refresh.
+`python -m checks.ring_cut_report --pilot --repeat` checks all three
+complex fields on the first four public runs against fresh solves.
+All values agreed exactly. The can, spindle and cone gained one
+alert each. The ogive has none on either run. Times, CPU model,
+peak process memory and controls are in `results/RING_CUT.md`.
+Next check the six nested trials, then tighten their rank limits.

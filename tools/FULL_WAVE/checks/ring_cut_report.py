@@ -58,7 +58,34 @@ def measure(row,control,writer):
                    leak=abs(F[zeros]).max(),error=abs(F-control).max()/peak)
 
 
-def make(pilot=False):
+def rerun():
+    rows = read(ROOT/'ring_cut.jsonl')
+    repeat = read(ROOT/'ring_repeat.jsonl')
+    assert [r['name'] for r in repeat]==['can','spindle','cone','ogive']
+    part = ['','## Rerun with the motion advisory','',
+        'These four solves preceded the new geometry alert. Replay them under the same '
+        'conditions, including the tip examples, and require exact equality of every '
+        'stored real and imaginary component on both grids and after correction. '
+        'The error of each new field relative to the original run is zero. The '
+        'advisory can still change the frequency warnings.','',
+        '| Body | GHz | Wall s | CPU s | MiB | Alerts before | After | Added |',
+        '|:---|---:|---:|---:|---:|---:|---:|:---|']
+    for old,new in zip(rows,repeat):
+        for k in ('name','ghz','options','cpu','system','threads','case'):
+            assert old[k]==new[k]
+        for k in ('standard','fine','corrected'):
+            np.testing.assert_array_equal(old[k],new[k])
+        a,b = [r['details']['alerts'] for r in (old,new)]
+        assert set(a)<=set(b)
+        delta = [s for s in b if s not in a]
+        assert all(s.startswith('Geometry sensitivity') for s in delta)
+        part.append(f"| {new['name']} | {new['ghz']:g} | {new['wall']:.3f} | "
+                    f"{new['cpu_s']:.3f} | {new['peak_MiB']:.1f} | {len(a)} | "
+                    f"{len(b)} | {' '.join(delta) or '—'} |")
+    return part
+
+
+def make(pilot=False,repeat=False):
     rows = read(ROOT/'ring_cut.jsonl')
     expected = WEAK if pilot else WEAK+TIPS
     if pilot:
@@ -116,18 +143,28 @@ def make(pilot=False):
     for s in scores:
         lines.append('| {name} | {method} | {n} | {good} | {bad} | {worst:.5g} | {nw} | '
                      '{badw} | {weak:.5g} | {miss} | {leak:.6g} | {error:.5g} |'.format(**s))
+    if repeat:
+        lines.extend(rerun())
     lines.extend(['','## Reproduce','',
         'Use [the same fixture and GHOST commands](FAMILY_ANGLE.md).'+
-        ('' if pilot else ' Also reproduce [the tip controls](POINTS.md).'),'',
+        ('' if pilot else ' Also reproduce [the tip controls](POINTS.md).')+
+        ('' if not repeat else ' The first four rows of ring_cut predate the motion advisory. '
+         'A fresh run of the full loop already contains the added alerts.'),'',
         '~~~sh','export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1',
-        'for name in '+' '.join(expected)+'; do',
+        'for name in '+' '.join(WEAK+TIPS if repeat else expected)+'; do',
         '  nice -n 19 python -m checks.ring_cut "$name" || exit',
-        'done >results/ring_cut.jsonl',
-        'python -m checks.ring_cut_report'+(' --pilot' if pilot else ''),'~~~',''])
+        'done >results/ring_cut.jsonl'])
+    if repeat:
+        lines.extend(['for name in can spindle cone ogive; do',
+            '  nice -n 19 python -m checks.ring_cut "$name" || exit',
+            'done >results/ring_repeat.jsonl'])
+    lines.extend(['python -m checks.ring_cut_report'+(' --pilot' if pilot else '')+
+                  (' --repeat' if repeat else ''),'~~~',''])
     (ROOT/'RING_CUT.md').write_text('\n'.join(lines),encoding='utf8')
 
 
 if __name__=='__main__':
     p = ArgumentParser()
     p.add_argument('--pilot',action='store_true')
+    p.add_argument('--repeat',action='store_true')
     make(**vars(p.parse_args()))

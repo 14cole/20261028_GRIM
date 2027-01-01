@@ -20,14 +20,28 @@ Through counts samples within 40 dB of the peak of the circular control. Weak in
 | spindle | fine | 1815 | 1815 | 0 | 0.63779 | 701 | 4 | 3.7207 | 0 | 5.38023e-06 | 0.003479 |
 | spindle | output | 1815 | 1815 | 0 | 0.49998 | 701 | 0 | 2.5749 | 0 | 1.06462e-05 | 0.002253 |
 
+## Rerun with the motion advisory
+
+These four solves preceded the new geometry alert. Replay them under the same conditions, including the tip examples, and require exact equality of every stored real and imaginary component on both grids and after correction. The error of each new field relative to the original run is zero. The advisory can still change the frequency warnings.
+
+| Body | GHz | Wall s | CPU s | MiB | Alerts before | After | Added |
+|:---|---:|---:|---:|---:|---:|---:|:---|
+| can | 2 | 71.697 | 28.599 | 442.4 | 2 | 3 | Geometry sensitivity at 33 samples near larger returns. Check HH at az 10, el 30 degrees and inspect fullwave.review --motion |
+| spindle | 2 | 112.515 | 83.713 | 1160.4 | 5 | 6 | Geometry sensitivity at 6 samples near larger returns. Check HV at az -71, el 10 degrees and inspect fullwave.review --motion |
+| cone | 2.4 | 46.261 | 41.091 | 558.7 | 1 | 2 | Geometry sensitivity at 1 sample near larger returns. Check VV at az 0, el -12 degrees and inspect fullwave.review --motion |
+| ogive | 2.4 | 88.024 | 54.216 | 660.4 | 0 | 0 | — |
+
 ## Reproduce
 
-Use [the same fixture and GHOST commands](FAMILY_ANGLE.md).
+Use [the same fixture and GHOST commands](FAMILY_ANGLE.md). The first four rows of ring_cut predate the motion advisory. A fresh run of the full loop already contains the added alerts.
 
 ~~~sh
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-for name in can spindle; do
+for name in can spindle cone ogive short tall twin pocket flared truncated; do
   nice -n 19 python -m checks.ring_cut "$name" || exit
 done >results/ring_cut.jsonl
-python -m checks.ring_cut_report --pilot
+for name in can spindle cone ogive; do
+  nice -n 19 python -m checks.ring_cut "$name" || exit
+done >results/ring_repeat.jsonl
+python -m checks.ring_cut_report --pilot --repeat
 ~~~
