@@ -265,6 +265,6 @@ With the cut 66 of the 11,539 looks above -40 dBsm still miss by 3 dB or more, 2
 | [`references`](references) | their finer solutions: `F` in meters, 724 looks (elevations 0, 10, 20 and 30, each with 181 azimuths from the nose to the tail) by VV and HH; `N` unknowns |
 | [`finer_edges.diff`](finer_edges.diff) | the first step in GRIM's code as tried here, on `main` `b443c78af`, with the cut along outward edges only |
 | [`share_test.diff`](share_test.diff) | a test of the share on levels, for `test_po_full_wave.py` |
-| `mirrored.py CHECKOUT MESH.npy GHZ [name=value …]` | one vehicle, with cuts and mirror planes; CHECKOUT is `main` from UPD-278 on, or `b443c78af` with the diff (which can cut twice) |
+| `mirrored.py CHECKOUT MESH.npy GHZ [name=value …]` | one vehicle, with cuts and mirror planes; CHECKOUT is `main` from UPD-278 on, or `b443c78af` with the diff; `side=0.11 cuts=2 share=0` makes a reference like ours at 1.5 GHz, `side=0.16` at 3 GHz |
 | `apart.py [floor=-40] REFERENCE.npz CASE.npz …` | how far solutions lie from a reference |
 | `edges_plot.py REFERENCE.npz TODAY.npz WITH.npz LABEL ELEVATION OUT.png TITLE` | the picture |

@@ -12,7 +12,7 @@ CHECKOUT      ``main`` from UPD-278 on, or the one before with finer_edges.diff
 MESH.npy      closed triangles (n, 3, 3) in meters
 nose=z        the axis of the mesh that the nose points along: z (up is x, as in cad_*.npy) or y (as in the tab)
 side=0.22     length of the triangles' sides in wavelengths; ``tab`` as the PO Solver tab takes it
-cuts=1        so often are the triangles beside sharp edges, tips and corners cut (with the diff only)
+cuts=1        so often are the triangles beside sharp edges, tips and corners cut; 2 for a reference
 share=0.01    the share of the magnetic field equation on bare metal; without it the checkout's own
 coat=OHM      coats the skin with this impedance, such as 1.4+65j
 within=M      coats only what lies within this distance of the body's axis (the fins stay bare)
@@ -447,10 +447,20 @@ def main():
         skin, coated = skin._replace(coat=some.astype(np.int32)), area[some].sum() / area.sum()
     if "share" in given:                                                    # else the checkout's own
         fw._SHARE = float(given["share"])
-    if "cuts" in given:
-        if not hasattr(fw, "_CUTS"):
-            raise SystemExit("cuts=N needs a checkout with finer_edges.diff")
-        fw._CUTS = int(given["cuts"])
+    cuts = int(given.get("cuts", 1))
+    if hasattr(fw, "_CUTS"):                                                # the diff
+        fw._CUTS = cuts
+    elif hasattr(fw, "_finer_at_edges"):                                    # ``main``, which cuts once
+        once = fw._finer_at_edges
+
+        def finer_at_edges(skin, shortest):
+            for _ in range(cuts):
+                skin = once(skin, shortest)
+            return skin
+
+        fw._finer_at_edges = finer_at_edges
+    else:
+        raise SystemExit("needs ``main`` from UPD-278 on, or the one before with finer_edges.diff")
     side = given.get("side", "0.22")
     if side == "tab":
         edges = fw._AT_EDGES
@@ -461,7 +471,7 @@ def main():
     else:
         side = float(side) * wave
     azimuth, elevation = (q.ravel() for q in np.meshgrid(np.arange(90.0, -91.0, -1.0), [0.0, 10.0, 20.0, 30.0]))
-    print(f"{os.path.basename(sys.argv[2])} at {ghz:g} GHz, sides of {side / wave:.3f} wavelengths, {getattr(fw, '_CUTS', int(hasattr(fw, '_finer_at_edges')))} cuts, share "
+    print(f"{os.path.basename(sys.argv[2])} at {ghz:g} GHz, sides of {side / wave:.3f} wavelengths, {cuts} cuts, share "
           f"{fw._SHARE:g}, {100.0 * coated:.0f}% coated: ", end="", flush=True)
     found, system = solved(skin, ghz, side, looks_of(azimuth, elevation), slack=5e-4, most=int(given.get("planes", 2)),
                            impedance=impedance, threads=int(given.get("threads", 4)), single="single" in given)

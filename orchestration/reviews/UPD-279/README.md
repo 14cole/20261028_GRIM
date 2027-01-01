@@ -54,6 +54,21 @@ So the smaller share takes away what was wrong in the groove. The other bodies s
 
 Over all 21 round bodies and 0.5 to 5 GHz, 99.99% of the looks are within 3 dB and 99.7% within 1 dB (`main` 99.91 and 98.1%).
 
+## GRIM's example rocket
+
+60 in long, 1.5 GHz, elevations 0 to 30 degrees, looks above -40 dBsm, against a much finer solution with sides of 0.08 wavelengths and two cuts ([`example_rocket.py`](example_rocket.py)):
+
+| Skin | | Within 3 dB | Within 1 dB | Largest miss |
+|---|---|---|---|---|
+| Bare metal | `main` | 99.4% | 90.6% | 5.2 dB |
+| | Both | 100% | 99.5% | 1.8 dB |
+| Coated all over, `magnetic_100mil.csv` | `main` | 98.8% | 92.5% | 7.1 dB |
+| | Both | 99.9% | 98.3% | 3.9 dB |
+
+Coated all over, 2 of 1,436 looks still miss by 3 dB or more (before 17), at -33.1 and -37.8 dBsm.
+
+Of the ten azimuths that the check for the owner's PC looks at, one weak look moved by more than 1 dB: coated all over, 10 degrees off the nose at elevation 0, HH, from -30.1 to -33.5 dBsm. The finer solution has -35.8 dBsm there. So the new value is the closer one, still 2.4 dB too strong.
+
 ## On false resonances
 
 Right on a false resonance each share is compared with what the electric equation gives a little beside it ([`two_shares.py`](two_shares.py)), elevations 0 to 30 degrees, looks above -40 dBsm. Each cell has the looks within 3 dB and the largest miss:
