@@ -17,6 +17,10 @@ FIELDS = 'mesh_layer_fields.csv'
 
 
 def tag(r):
+    if r.get('strong_rules'):
+        return 'rules'
+    if r['options'].get('rank_tolerance')==2.e-6:
+        return 'tight'
     if 'cap_ratio' in r:
         return f"cap{r['cap_ratio']:g}"
     return Path(r['save']).stem.split('-rocket-')[0].removeprefix('layer-')
@@ -44,7 +48,8 @@ def write(files,store):
            'thicknesses. The normal default would reject that geometry. The [miter tests](MITER.md) '
            'explain the reason. The wall time includes mesh and sweep. MiB is peak RSS through '
            'the solve. The earlier case shared the CPU with other work. The local cap tests '
-           'overlapped short, lower-priority data and meshing checks. The standard run overlapped brief, lower-priority unit tests.','',
+           'overlapped short, lower-priority data and meshing checks. The standard run and '
+           'later controls overlapped short, lower-priority unit tests and numerical checks.','',
            '## Hold the piecewise planar geometry fixed','',
            'Start with the original edge order and the same survey surface. After calculating '
            'the paired offsets, bisect any long edge of either surface on both. Use the same '
@@ -53,7 +58,7 @@ def write(files,store):
            'target edge in the material. A split preserves every original plane. Earlier predates '
            'the paired splits. Cap1.85 is the original [packed diagonal run](CUTS.md) with the '
            'ordinary limit. Cap3.5 tests the later implementation with a loose enough cap to '
-           'avoid splitting. All use compressed symmetric factors with a local target of 1e−5. '
+           'avoid splitting. The first series uses compressed symmetric factors with a local target of 1e−5. '
            'Changing quality from survey would also change the original surface mesh. '
            'The interior points can differ between meshes.','',
            '| Run | Quality | Currents | s | MiB | Residual | Interior max | Cross m | Subdivision |',
@@ -111,6 +116,31 @@ def write(files,store):
                 'alone cannot test this effect. The small residual and interior maximum in '
                 'the standard run are insufficient to accept this geometry. Require an '
                 'independent coating description at the sharp tip and a refinement study.']
+    if 'rules' in vals or 'tight' in vals:
+        out += ['','## Integration and factor controls','',
+                'Both tests start from cap1.85 with the same paired splits. Rules selects the '
+                'higher interaction quadrature without changing mesh, factor tolerance, '
+                'clearances or excitation settings. Tight uses the original quadrature, '
+                'double precision, direct right-hand sides and a local factor target of 2e−6. '
+                'These are checks of sensitivity. Neither supplies an exact field.','']
+        for k in ('rules','tight'):
+            if k in vals:
+                assert complete[k]['details']['dof']==split['details']['dof']
+                a = detail(vals[k],vals['cap1.85'])
+                out.append(f"* {k.capitalize()} moved {a['over_3dB']} through-floor samples by over "
+                           f"3 dB. The worst changes were {a['worst_dB']:.5g} dB through the "
+                           f"floor and {a['weak_worst_dB']:.5g} dB below it.")
+    if 'closer' in vals and 'standard' in vals:
+        a = detail(vals['closer'],vals['standard'])
+        out += ['','## A second global refinement','',
+                'Closer uses the standard interaction rules with a shorter side target and '
+                'stronger edge grading. This changes the miter geometry again. Relative to '
+                f"standard, {a['over_3dB']} samples change by over 3 dB through its floor "
+                f"with worst change {a['worst_dB']:.4g} dB. The worst weak change is "
+                f"{a['weak_worst_dB']:.4g} dB. The worst through-floor look is "
+                f"{a['worst_az']}° {a['channel']}. This long-miter case remains unresolved. "
+                'The much smaller fixed-surface changes under integration and factor tests '
+                'do not account for the error introduced by changing the mesh and tip.']
     out += ['','## Alerts','']
     for k,r in complete.items():
         for text in r['details']['alerts']:
@@ -127,6 +157,8 @@ def write(files,store):
         out += ['(']
         for r in read(file):
             cmd = ('checks.miter_control --cap '+str(r['cap_ratio'])) if 'cap_ratio' in r else 'checks.legacy_measure'
+            if r.get('strong_rules'):
+                cmd += ' --strong'
             settings = json.dumps(r['options'],separators=(',',':'))
             model = json.dumps(r['model'],separators=(',',':'))
             out.append(f"  python -m {cmd} rocket {r['ghz']:g} --options '{settings}' --model '{model}' "

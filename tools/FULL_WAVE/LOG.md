@@ -3339,3 +3339,21 @@ controls are complete. The next global resolution is running with
 128,736 currents. A few lower-priority one-thread tests shared this
 four-core host. The [Windows FEM run](https://github.com/14cole/20261028_GRIM/actions/runs/53071520921)
 passed every step.
+
+## Separate integration error from the changing layer
+
+The [new controls](results/MESH_LAYER.md) use the same four-core
+EPYC host. With 56,844 currents, changing integration moved HH at
+255° by 0.12487 dB (268.92 s, 1,387.9 MiB). Double precision, tighter
+compression and direct incident columns moved the largest through-floor
+look by 0.000373 dB (150.45 s, 2,579.4 MiB). With a different 128,736
+current mesh (347.92 s, 2,177.0 MiB) two samples still changed by over
+3 dB against the previous standard mesh. At 46° HH the change was
+−6.2725 dB. The long miter model is unresolved.
+
+Repeat with `python -m checks.layer_mesh_report results/miter_caps.jsonl
+results/layer_standard.jsonl results/layer_higher.jsonl`. The rescore
+and index check passed. The stable-order PEC runs are under way.
+[Windows 084f40f](https://github.com/14cole/20261028_GRIM/actions/runs/53072260297)
+passed including nonmatching element tests. Next expose the corrected
+inverse as an explicitly selected option with full operator checks.
