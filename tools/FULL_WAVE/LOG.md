@@ -4135,3 +4135,25 @@ Timings disclose the simultaneous low-priority external check.
 Catalog passed. Next implement the extended tip option, keep
 the historical comparison reproducible, test other frequencies,
 then compare the queued rocket variants at unchanged probe points.
+
+## Add a second boundary element implementation to the comparison
+
+Use the optional MIT-licensed Bempp-cl 0.4.2 package directly.
+No code, generated kernels or dependencies are bundled. Assemble
+traces, operators, singular integration and direct bistatic radiation
+with its API. Cross-check direct radiation against a transpose
+reaction. Compare each polarization, with first-order functions on
+identical meshes, then with separate public remeshing. The five
+fixtures include a skewed PEC brick, a folded PEC sheet, a loaded
+fold, an impedance brick and a lossy magnetic dielectric.
+
+After the INSTALL line in `checks/bem_report.py`, the Linux smoke
+commands were `PYTHONPATH=scratch/bemlib NUMBA_NUM_THREADS=1
+python -m checks.bem_trial --levels 1 --regular 4 --label probe`,
+`python -m checks.bem_compare --threads 1 --levels 1 --public`
+and `python -m checks.bem_report --smoke` with one BLAS worker.
+The maximum discrepancy across both cuts was 0.084501 dB
+through the floor and 0.7572 dB below, both in the bulk case.
+These are comparable discretizations on very coarse aligned panels.
+The two larger grids, quadrature checks and public API runs remain
+in the measurement queue. Next test pre-cut feature sizing.
