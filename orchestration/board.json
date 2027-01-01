@@ -4135,8 +4135,8 @@
       "title": "PO Solver: \"Full wave\" makes finer triangles along sharp edges and at pointed tips",
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "9809ffaeccaa3b6c3f21b8403b8a2e25cdcc5ae8",
-      "state": "In review",
-      "next": "Checks on Linux and Windows",
+      "state": "Changes requested",
+      "next": "Two corrections: a test that fails on Windows, and the cut along the long edges of round bodies drawn with 12 to 16 sides, which takes four to five times the memory for nothing",
       "comment": 8270480626,
       "base": "b443c78afab448a8742a3ce1f7929a8145bf46e6"
     }

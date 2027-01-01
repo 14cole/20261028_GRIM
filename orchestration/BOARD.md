@@ -39,7 +39,7 @@ Last updated 2027-01-01 01:50 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-278 | **PO Solver** · PO Solver: "Full wave" makes finer triangles along sharp edges and at pointed tips | [`9809ffae`](https://github.com/14cole/20261028_GRIM/commit/9809ffaeccaa3b6c3f21b8403b8a2e25cdcc5ae8) | In review | Checks on Linux and Windows |
+| UPD-278 | **PO Solver** · PO Solver: "Full wave" makes finer triangles along sharp edges and at pointed tips | [`9809ffae`](https://github.com/14cole/20261028_GRIM/commit/9809ffaeccaa3b6c3f21b8403b8a2e25cdcc5ae8) | Changes requested | Two corrections: a test that fails on Windows, and the cut along the long edges of round bodies drawn with 12 to 16 sides, which takes four to five times the memory for nothing |
 
 ## Skeptical review of `main`
 
