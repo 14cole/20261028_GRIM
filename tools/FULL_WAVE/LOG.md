@@ -7361,3 +7361,17 @@ splitRim prescription to metal. Also test the second verification
 edge targets with standard integration and a separate rim change.
 These are additional development cases. Do not use the held-out
 bodies for selection.
+
+## Tighten independent solves before interpolating their currents
+
+The completed [source trials](results/MOMENTS.md) include reduced
+pivot tolerance on the automatic grids. Its 3,456 eligible guesses
+required no further solves, versus 173 for ordinary pivots. It used
+8,165 products, 1936.056 s wall and 263.4 MiB versus 8,468,
+2139.467 s and 265.2 MiB for the original start, with the same
+0.28516 dB worst in-band and 0.50998 dB weak error at reported
+precision. Linux EPYC 9V74, shared host, one low-priority worker.
+It cost more products on the transformed sphere and short cuts.
+Test this margin in combination with the new cached checks and
+examine duplicate terminal GMRES products. The direct and image
+controls for the latest solver are still running.
