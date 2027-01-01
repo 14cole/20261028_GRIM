@@ -143,6 +143,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 ## Model decisions and numerical checks
 
 * [Enrich the current on fixed faces](ENRICHMENT.md) — Larger current spaces on fixed faces and warnings against independent fields.
+* [Normal motion on smooth asymmetric boundaries](STAR_MOTION.md) — Warning and correction tests using smooth input geometry at three current densities.
 * [Rotation, scale and the curvature of a loaded surface](STAR_STRESS.md) — Rotation and scale derivatives checked directly on continuous fields.
 * [Maxwell controls on smooth three-dimensional surfaces](STAR_REFERENCE.md) — Analytic triaxial and asymmetric targets fitted by Maxwell fields.
 * [First variations for facing material spheres](RADIUS.md) — Changing a gap using separate derivatives of the electric and magnetic traces.

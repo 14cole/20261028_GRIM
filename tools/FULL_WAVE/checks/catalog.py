@@ -144,6 +144,7 @@ GROUPS = [
     }),
     ('Model decisions and numerical checks', {
         'ENRICHMENT':'Larger current spaces on fixed faces and warnings against independent fields',
+        'STAR_MOTION':'Warning and correction tests using smooth input geometry at three current densities',
         'STAR_STRESS':'Rotation and scale derivatives checked directly on continuous fields',
         'STAR_REFERENCE':'Analytic triaxial and asymmetric targets fitted by Maxwell fields',
         'RADIUS':'Changing a gap using separate derivatives of the electric and magnetic traces',

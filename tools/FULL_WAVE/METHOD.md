@@ -655,6 +655,18 @@ derivative. The full formula was within 1e−7 of peak on the
 three smooth impedance problems at degree 16. This comparison
 uses the continuous fields and the analytic surface normals.
 
+[Forty ordinary triangle runs](results/STAR_MOTION.md) test a
+quadratic fit on each connected patch. The unmodified standard
+results reached 100% within 1 dB through the −40 dB floor,
+with maxima of 0.95737 dB there and 1.1457 dB below it. On an
+intermediate mesh of the inductive body, adding the fitted
+displacement to the field increased the weak misses from two
+to four. Keep the physical answer from the original solve.
+The motion itself often detects trouble. Combined with the
+angular test, it caught every error above 3 dB on the denser
+input surfaces. On lower resolution input it missed two main
+and two weak samples, including a 6.2152 dB discrepancy.
+
 The later [single-grid tests at 1.5 GHz](results/INTERMEDIATE.md)
 closed the remaining six-metric gaps on these assembly comparisons.
 On both metal controls splitRim met all criteria for both later

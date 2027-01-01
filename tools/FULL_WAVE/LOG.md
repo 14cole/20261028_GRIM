@@ -7665,3 +7665,16 @@ within 1e−7 of the independent peak. Across all eight cases the
 largest discrepancy was 3.0379e−6 of peak on the high-contrast
 dilation. The six local expansion and stress tests pass. Continue
 the tests on actual flat meshes, including the standard settings.
+
+## Compare forty curved and faceted solutions
+
+[STAR_MOTION](results/STAR_MOTION.md) scores all angles and
+polarizations against the degree 20 controls. All 2,658 standard
+in-band samples are within 1 dB. Weak maximum 1.1457 dB. The
+quadratic motion improves several cases, but creates two more
+weak misses on a coarser inductive skin. Do not substitute this
+candidate field. Use the diagnostic in addition to the angular
+rule. Their combination still misses four samples above 3 dB
+on the lower CAD resolution. Next publish the diagnostic behind
+an explicit smooth-surface option with fit, crease and memory
+checks and tests of unmodified fields and stored flags.
