@@ -46,15 +46,16 @@ A triangle counted as round skin if it lay within 1/1000 of the body's length of
 | The same | Row for 3 GHz, but 0.15 in along the edges | 1.6 in | 60 in |
 | 3 in wide, edges turn by 22 degrees | Row for 10 GHz, but 0.15 in along the edges | 0.2 in | 60 in |
 
-So a finer mesh made the result worse. How much, at 3 GHz on the body with the 5 in flat and fine triangles along its edges, 181 azimuths at elevations 0, 30 and 60, looks above -40 dBsm against GRIM's own **Full wave** ([`versions.py`](versions.py)):
+So a finer mesh made the result worse. How much, on bodies by the row for 3 GHz with 0.15 in along the flat's edges, 181 azimuths at elevations 0, 30 and 60, looks above -40 dBsm within 3 dB (within 1 dB) of GRIM's own **Full wave** ([`versions.py`](versions.py)):
 
-| | Within 3 dB | Within 1 dB | HH within 1 dB at 0 / 30 / 60 degrees |
-|---|---|---|---|
-| `main` | 93.5% | 66.4% | 88 / 73 / 66% |
-| The commit | 93.4% | 65.3% | 82 / 66 / 67% |
-| Closer limit | 93.6% | 66.3% | 88 / 72 / 67% |
+| Flat | Frequency | `main` | The commit | Closer limit |
+|---|---|---|---|---|
+| 5 in wide | 3 GHz | 93.5 (66.4)% | 93.4 (65.3)% | 93.6 (66.3)% |
+| 3 in wide | 3 GHz | 98.2 (80.9)% | 98.2 (79.9)% | 98.3 (81.6)% |
+| 5 in wide | 1 GHz | 94.9 (66.3)% | 94.1 (68.7)% | 94.9 (66.4)% |
+| 3 in wide | 1 GHz | 97.3 (83.3)% | 97.5 (83.1)% | 97.5 (83.1)% |
 
-The commit and the closer limit differ by more than 0.5 dB in 137 looks, by up to 3.3 dB. The closer limit is nearer to **Full wave** in 94 of them, the commit in 43.
+Single looks moved by up to 3.3, 4.5, 13.2 and 0.6 dB. Where the commit and the closer limit differ by more than 0.5 dB, the closer limit is nearer to **Full wave** in 283 of 472 looks: 94 of 137, 47 of 70 and 142 of 265. In the last run the two are the same: both take out the same three pieces of edge there.
 
 **The closer limit** ([`closer_limit.diff`](closer_limit.diff), against the commit, with a test): a triangle of the skin itself leans from it by less than the skin turns from corner to corner of that triangle. So it may lean by that and 5 degrees more, and by 60 degrees at most. On 58 meshes of eight round bodies and four finned vehicles it takes out exactly the same false edges as the commit, to the last piece ([`limits.py`](limits.py)).
 
