@@ -4608,3 +4608,18 @@ checks against brute force, including repeated meridians, irregular
 angles and azimuth wrap. The first coarse fin smoke test rescored
 successfully. The full calibration follows the resume experiment.
 Next inspect differences between the supplied aircraft surfaces.
+
+## Separate input shape and current count on PRIME
+
+Expanded the Austin download manifest by six checked archives
+at the original revision. `python -m checks.austin_download --aircraft --offline`
+verified every file. Added `checks.airframe` and `checks.airframe_report`.
+The experiment repeats AA, then fits exactly the same final mesh
+to CC using the same displacement limits, then regenerates entirely
+from CC. A 7 GHz smoke plan (`python -m checks.airframe IVB refit --plan`)
+kept 21,294 currents. `python -m checks.airframe IVC CC --plan` used
+16,158 currents and still warned about sampled displacement.
+Both plans ran alongside the finned body tip comparisons. Results
+on the two ducts and resin aircraft follow the paged verification
+test. Next check behavior before large assembly and review per-sector
+costs for loaded surfaces.

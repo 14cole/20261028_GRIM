@@ -114,6 +114,24 @@ AIRCRAFT = {
     'OpenAB.zip': (
         'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/INP_Meshes/Open-Duct_PRIME_model_meshAB.zip',
         '312f1980a11b2fa943d685ea730b5c9690f6746c'),
+    'ClosedBB.zip': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/INP_Meshes/Closed-Duct_PRIME_model_meshBB.zip',
+        '144f7e8b72e14f0adbdba4412830bf9f11555e43'),
+    'ClosedBC.zip': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/INP_Meshes/Closed-Duct_PRIME_model_meshBC.zip',
+        'fbb27872831848cc8b76e119c6366419281f826d'),
+    'ClosedCC.zip': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/INP_Meshes/Closed-Duct_PRIME_model_meshCC.zip',
+        '6de061c20c412ae9f8072dcc157d87bd59e416ea'),
+    'OpenBB.zip': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/INP_Meshes/Open-Duct_PRIME_model_meshBB.zip',
+        '187df1d94d3f6b78bf31b3d5bc3ebe8fc386979e'),
+    'OpenBC.zip': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/INP_Meshes/Open-Duct_PRIME_model_meshBC.zip',
+        '0960d98a2b0659114422629316d18e1a7edc0d92'),
+    'OpenCC.zip': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/INP_Meshes/Open-Duct_PRIME_model_meshCC.zip',
+        '5ddced68e57d327e69ecd1960ad485a725cd88f3'),
 }
 FILES.update(AIRCRAFT)
 

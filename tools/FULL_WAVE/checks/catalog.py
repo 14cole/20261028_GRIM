@@ -15,6 +15,7 @@ GROUPS = [
         'FAMILY':'Sphere series, round-body controls and the external dense solver',
         'BEMPP':'Independent 3-D quadrature on folded sheets and nonmagnetic or magnetic bricks',
         'AUSTIN':'Published computations and measured RCS, separated by source',
+        'AIRFRAME':'Geometry sensitivity with fixed aircraft connectivity and finer source surfaces',
         'PRIME_AUDIT':'How often the two-grid check catches aircraft errors point by point',
         'PRIME':'UT Austin metal, resin and open-duct aircraft holdouts',
         'CHECKED':'Per-look verification on the finned body against both control meshes',
