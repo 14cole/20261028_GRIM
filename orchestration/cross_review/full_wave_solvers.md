@@ -40,6 +40,7 @@ From Codex's saved fields, recomputed in our [first look](../reviews/codex_full_
 8. **Difficult meshes:** solids that touch or run into each other, open skins, very thin triangles, parts of very different size, inside-out faces ([`odd.py`](../reviews/UPD-274/odd.py)). Each must be right or refused in plain words.
 9. **Behavior in a window:** cancel at each stage, too little memory or disk, closing during a run, two runs after each other, no scratch files left behind. On Windows too.
 10. **Upkeep:** 23,800 lines against 1,800, its tests, and code from elsewhere with its license. It needs only NumPy and SciPy. The branch also holds 233 MB of records, which can't go into `main`.
+11. **Published cases with measurements.** Codex's solver was compared with the metal aircraft, almonds and plates of UT Austin's benchmark ([PRIME](https://github.com/14cole/20261028_GRIM/blob/a1811dae6320b2eb417298e8dfd7bee7c9331fcb/tools/FULL_WAVE/results/PRIME.md), [AUSTIN](https://github.com/14cole/20261028_GRIM/blob/a1811dae6320b2eb417298e8dfd7bee7c9331fcb/tools/FULL_WAVE/results/AUSTIN.md)). Their calculation and measurements are the only answers here that neither Codex nor I made. Run **Full wave** on the bare metal ones by the same rule: the aircraft IVA and IVC at all four frequencies, almond IIIA and plate IIB. These models are about 9 in long, so 10.25 GHz there is like 1 GHz on a vehicle 8 ft long.
 
 ## What it would take to exchange them
 

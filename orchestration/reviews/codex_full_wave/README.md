@@ -35,6 +35,19 @@ The vehicle with four canards with one tail fin removed ([`seven_fins.py`](seven
 
 Two meshes that agree can still share an error. These have sides of 0.24 and 0.208 wavelengths without finer triangles at the edges, coarser than on the four vehicles.
 
+## A published aircraft, calculated and measured by others
+
+Codex also solved the metal aircraft of UT Austin's benchmark, 361 azimuths in VV and HH ([its page](https://github.com/14cole/20261028_GRIM/blob/a1811dae6320b2eb417298e8dfd7bee7c9331fcb/tools/FULL_WAVE/results/PRIME.md), its own numbers, not repeated). Looks more than 3 dB off the published calculation, counted down to 40 dB below the peak, with its normal mesh:
+
+| | 2.58 GHz | 5.12 GHz | 7 GHz | 10.25 GHz |
+| --- | --- | --- | --- | --- |
+| Duct closed | 0 of 722 | 3 of 719 | 8 of 719 | 8 of 716 |
+| Duct open | 0 of 722 | 1 of 721 | 7 of 720 | 18 of 718 |
+
+- Against the measurements 1 to 11% of the looks are more than 3 dB off. For the published calculation it is 1 to 10%. With the open duct at 7 and 10.24 GHz Codex's solver has about twice as many as that.
+- The model is 9 in long, so 10.25 GHz there is like 1 GHz on a vehicle 8 ft long.
+- **Full wave** has not been run on it. That is now in the [brief](../../cross_review/full_wave_solvers.md).
+
 ## How they differ
 
 Both solve the currents on the whole skin with nearly the same equations: the electric one plus a small share of the magnetic one on bare metal, and two currents on coated skin. Both make their own triangles from the drawn mesh and get all azimuths of a frequency from one solve.
