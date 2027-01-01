@@ -216,6 +216,13 @@ scratch paths.
   local primitive HDF5 datasets, including common shuffled and deflated
   connectivity chunks. Unusual layouts may require optional h5py or a
   classic Exodus export. External mesh storage is refused.
+  The optional Python arguments `cancel` and `limit_bytes` to
+  `read_surface_blocks` enable stop checks and a lower bound on the
+  storage needed for triangle coordinates and labels. A solve passes
+  these automatically. The check excludes temporary lookup tables
+  and the cost of decoding an Exodus database. Cancellation is
+  cooperative. Individual file operations, array operations and
+  third-party decoders may finish before the next stop check.
 * `*` provides a fallback. The default is a closed PEC in air. Explicitly
   declare open panels as sheets. The side toward the outward normal
   of a simple closed body is `plus`. Its interior is `minus`. Use one

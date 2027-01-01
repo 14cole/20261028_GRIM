@@ -5030,3 +5030,20 @@ arrays. See results/input_before.jsonl. Peak RSS on ASCII STL was
 The stop callback currently cannot interrupt a long read. Next bound
 reader temporaries and check cancellation in the import loops. Keep
 the four encodings and their expected hash independent of the reader.
+
+## Make mesh loading interruptible and use packed coordinates
+
+Read STL in slabs or accumulate its text as doubles. Accumulate
+FACET results in a contiguous array. Check stops in both importers
+and the Exodus variable, block and connectivity loops. Preserve
+InterruptedError through the netCDF decoder. Reject coordinates
+and labels whose output alone would exhaust the allowance. Input
+lookup tables and library calls remain additional costs. Avoid a
+scale copy on file loads. User arrays stay private. The 23 file,
+preflight and review tests passed before adding targeted coverage.
+`python -m unittest checks.test_files checks.test_standalone` passed
+10 tests, including interruption, invalid counts and exact budget
+boundaries. For `checks.input_trial` with tag poll, ASCII STL fell
+to 74.0 MiB from 176.6 MiB with identical arrays. Next check packed
+point records and per-coordinate reductions, then compare all times.
+The residual experiments have finished, paired inverse repeats started.

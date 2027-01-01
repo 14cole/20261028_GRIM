@@ -10,6 +10,8 @@ then the one in the middle.
 
 import numpy as np
 
+from .topology import check
+
 _TRIANGLE = {3: ((0, 1, 2),), 6: ((0, 3, 5), (3, 1, 4), (5, 4, 2), (3, 4, 5))}
 _QUAD = {4: ((0, 1, 2), (0, 2, 3)),
          8: ((0, 4, 7), (4, 1, 5), (5, 2, 6), (6, 3, 7), (4, 5, 6), (4, 6, 7)),
@@ -43,24 +45,25 @@ _SHELLS = ("TRI", "SHE", "QUA")
 _WITHOUT_SKIN = ("SPH", "CIR", "TRU", "BEA", "BAR", "EDG", "ROD", "SPR", "NUL")
 
 
-def _netcdf3(path):
+def _netcdf3(path,cancel):
     """{variable: array}, {variable: elem_type} of a classic netCDF file."""
     from scipy.io import netcdf_file
 
     arrays, kinds = {}, {}
     with netcdf_file(path, "r", mmap=False) as stream:
         for name, variable in stream.variables.items():
+            check(cancel)
             if _wanted(name):
                 arrays[name] = np.array(variable[:])
                 kinds[name] = getattr(variable, "elem_type", b"")
     return arrays, kinds
 
 
-def _netcdf4(path):
+def _netcdf4(path,cancel):
     """The same of a netCDF-4 file, which is an HDF5 file."""
     from . import h5mesh
     try:
-        return h5mesh.read(path,_wanted)
+        return h5mesh.read(path,_wanted,cancel)
     except h5mesh.Unsupported as exc:
         reason = str(exc)
     try:
@@ -72,6 +75,7 @@ def _netcdf4(path):
     arrays, kinds = {}, {}
     with h5py.File(path, "r") as stream:
         for name in stream:
+            check(cancel)
             if not _wanted(name):
                 continue
             if not isinstance(stream.get(name,getlink=True),h5py.HardLink):
@@ -89,21 +93,23 @@ def _wanted(name):
     return name in ("coord", "coordx", "coordy", "coordz", "eb_prop1", "eb_names") or name.startswith("connect")
 
 
-def _variables(path):
+def _variables(path,cancel=None):
     with open(path, "rb") as stream:
         head = stream.read(8)
     try:
         if head[:4] in (b"CDF\x01", b"CDF\x02"):
-            return _netcdf3(path)
+            return _netcdf3(path,cancel)
         if head[:4] == b"CDF\x05":
             from .classic import read_classic
-            return read_classic(path,_wanted)
+            return read_classic(path,_wanted,cancel)
         if head == b"\x89HDF\r\n\x1a\n":
-            return _netcdf4(path)
+            return _netcdf4(path,cancel)
     except ValueError as error:
         if str(error).startswith(str(path)):
             raise
         raise ValueError(f"{path}: this Exodus file is damaged or not complete ({error}).") from error
+    except InterruptedError:
+        raise
     except (OSError, TypeError, IndexError, KeyError, AssertionError) as error:
         raise ValueError(f"{path}: this Exodus file is damaged or not complete ({error}).") from error
     raise ValueError(f"{path}: this is not an Exodus II file.")
@@ -137,15 +143,16 @@ def _split(corners, count):
     return np.array(pattern[max(known for known in pattern if known <= count)])
 
 
-def _numbered(rows, count):
+def _numbered(rows,count,cancel=None):
     """A number per row of rising node numbers up to ``count``, the same for rows that are alike."""
     number = rows[:, 0]
     for column in rows.T[1:]:
+        check(cancel)
         number = np.unique(number * (count + 1) + column, return_inverse=True)[1].reshape(-1)
     return number
 
 
-def _side_numbers(groups, count):
+def _side_numbers(groups,count,cancel=None):
     """Two numbers per side: one that sides on the same corner nodes share, and that of the surface.
 
     The surface of a triangle is a quad if there is one that has its three nodes: half a quad lies
@@ -153,12 +160,13 @@ def _side_numbers(groups, count):
     """
     nodes = []
     for _index, corners, sides, _solid in groups:
+        check(cancel)
         found = np.full((len(sides), 4), count, dtype=np.int64)
         found[:, :corners] = np.sort(sides[:, :corners], axis=1)
         found[:, 1:][found[:, 1:] == found[:, :-1]] = count
         nodes.append(np.sort(found, axis=1))
     nodes = np.concatenate(nodes)
-    own = _numbered(nodes, count)
+    own = _numbered(nodes,count,cancel)
     surface, three = own.copy(), np.flatnonzero(nodes[:, 3] == count)
     used = np.zeros(count + 1, dtype=bool)
     used[nodes[three, :3]] = True
@@ -166,7 +174,7 @@ def _side_numbers(groups, count):
     four = np.flatnonzero((nodes[:, 3] < count) & (np.count_nonzero(used[nodes], axis=1) >= 3))
     if len(three) and len(four):
         halves = np.concatenate([np.delete(nodes[four], corner, axis=1) for corner in range(4)])
-        number = _numbered(np.concatenate([nodes[three, :3], halves]), count)
+        number = _numbered(np.concatenate([nodes[three, :3], halves]),count,cancel)
         quad = np.full(number.max() + 1, -1)
         quad[number[len(three):]] = np.tile(own[four], 4)
         found = quad[number[:len(three)]]
@@ -192,7 +200,7 @@ def _refuse_shared_shells(path, own, surface, block, names):
             "them, so that it has one material.")
 
 
-def read_exodus(path):
+def read_exodus(path,*,cancel=None):
     """Return ``(triangles (n, 3, 3), block number of each triangle, block names)``.
 
     Shell elements are the surface. Of solid elements, the sides that no other solid
@@ -201,12 +209,15 @@ def read_exodus(path):
     are inside the body and are left out.
     """
     path = str(path)
-    arrays, kinds = _variables(path)
+    check(cancel)
+    arrays,kinds = _variables(path,cancel)
+    check(cancel)
     nodes = _nodes(path, arrays)
     ids = np.atleast_1d(arrays.get("eb_prop1", np.zeros(0, int)))
     labels = arrays.get("eb_names")
     names, shells, solids = [], [], []
     for index, number in enumerate(ids):
+        check(cancel)
         label = _text(labels[index]) if labels is not None and index < len(labels) else ""
         names.append(label or f"Block {number}")
         connect = arrays.get(f"connect{index + 1}")
@@ -248,7 +259,8 @@ def read_exodus(path):
             "and put them in blocks before the export.")
     # One list of all sides: how many solids meet at each, and is a shell there?
     sizes = [len(group[2]) for group in groups]
-    own, side = _side_numbers(groups, len(nodes))
+    own,side = _side_numbers(groups,len(nodes),cancel)
+    check(cancel)
     solid = np.repeat([group[3] for group in groups], sizes)
     block = np.repeat([group[0] for group in groups], sizes)
     _refuse_shared_shells(path, own[~solid], side[~solid], block[~solid], names)
@@ -258,6 +270,7 @@ def read_exodus(path):
     keep = np.split(np.where(solid, (meeting == 1) & ~shell_there, meeting < 2), np.cumsum(sizes)[:-1])
     triangles, blocks = [], []
     for (index, corners, sides, _solid), used in zip(groups, keep):
+        check(cancel)
         found = sides[used][:, _split(corners, sides.shape[1])].reshape(-1, 3)
         found = found[(found[:, 0] != found[:, 1]) & (found[:, 1] != found[:, 2])
                       & (found[:, 2] != found[:, 0])]

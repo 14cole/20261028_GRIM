@@ -1,7 +1,9 @@
 """Standalone surface readers and atomic GRIM version 2 field writer."""
 from __future__ import annotations
 
+from array import array
 from dataclasses import dataclass
+from math import isfinite
 import json
 import os
 from pathlib import Path
@@ -10,131 +12,208 @@ from tempfile import NamedTemporaryFile
 
 import numpy as np
 
+from .topology import check
 
-def _stl(path):
+
+_SLAB = 32768
+
+
+def _space(count,limit_bytes):
+    # Lower bound for the returned float64 vertices and one block ID.
+    if limit_bytes is not None and count*80>limit_bytes:
+        raise ValueError("Triangle coordinates and block labels alone exceed the memory budget. "
+                         "Reduce the source mesh size or increase memory_gb")
+
+
+def _triangles(values):
+    return np.frombuffer(values,dtype=np.float64).reshape(-1,3,3)
+
+
+def _stl(path,cancel,limit):
     with path.open("rb") as stream:
         header = stream.read(84)
-        if len(header) == 84:
-            count, = struct.unpack_from("<I", header, 80)
-            if 84 + 50*count == path.stat().st_size:
-                rows = np.fromfile(stream, dtype=[("normal", "<3f4"), ("vertex", "<f4", (3, 3)),
-                                                  ("flags", "<u2")], count=count)
-                if len(rows) != count:
-                    raise ValueError("STL ended inside a triangle")
-                return rows["vertex"].astype(float)
-    vertices = []
+        if len(header)==84:
+            count, = struct.unpack_from("<I",header,80)
+            if 84+50*count==path.stat().st_size:
+                _space(count,limit)
+                shape = np.dtype([("normal","<f4",3),("vertex","<f4",(3,3)),("flags","<u2")])
+                out = np.empty((count,3,3))
+                for first in range(0,count,_SLAB):
+                    check(cancel)
+                    n = min(_SLAB,count-first)
+                    rows = np.fromfile(stream,dtype=shape,count=n)
+                    if len(rows)!=n:
+                        raise ValueError("STL ended inside a triangle")
+                    out[first:first+n] = rows['vertex']
+                return out
+    # Store only doubles while parsing. A list of nested Python floats
+    # otherwise costs much more than the triangles and their block labels.
+    vertices = array('d')
     with path.open(encoding="utf-8-sig") as text:
-        facet = None
-        for line in text:
+        start = None
+        for i,line in enumerate(text):
+            if not i%4096:
+                check(cancel)
+                _space(len(vertices)//9,limit)
             tokens = line.split()
             if not tokens:
                 continue
             key = tokens[0].lower()
-            if key == "facet" and facet is None:
-                facet = []
-            elif key == "vertex" and facet is not None and len(tokens) == 4:
-                facet.append(list(map(float, tokens[1:])))
-            elif key == "endfacet" and facet is not None and len(facet) == 3:
-                vertices.append(facet)
-                facet = None
-            elif key not in {"solid", "endsolid", "outer", "endloop"}:
+            if key=="facet" and start is None:
+                start = len(vertices)
+            elif key=="vertex" and start is not None and len(tokens)==4 and len(vertices)-start<9:
+                vertices.extend(map(float,tokens[1:]))
+            elif key=="endfacet" and start is not None and len(vertices)==start+9:
+                start = None
+            elif key not in {"solid","endsolid","outer","endloop"}:
                 raise ValueError("Malformed or truncated STL triangle")
-        if facet is not None:
+        if start is not None:
             raise ValueError("STL is missing endfacet")
-    return np.asarray(vertices, float)
+    _space(len(vertices)//9,limit)
+    return _triangles(vertices)
 
 
-def _split(points, ids):
-    if len(ids) not in (3, 4):
+def _append(out,points,ids):
+    if len(ids) not in (3,4):
         raise ValueError("Expected a triangle or a quadrilateral")
-    yield [points[i] for i in ids[:3]]
-    if len(ids) == 4:
-        yield [points[ids[i]] for i in (0, 2, 3)]
+    a,b,c = (points[i] for i in ids[:3])
+    out.extend(a+b+c)
+    if len(ids)==4:
+        out.extend(a+c+points[ids[3]])
 
 
-def _facet(path):
+def _point(tokens):
+    point = tuple(map(float,tokens))
+    if len(point)!=3 or not all(map(isfinite,point)):
+        raise ValueError("Expected three finite coordinates per FACET vertex")
+    return point
+
+
+def _facet(path,cancel,limit):
     with path.open(encoding="utf-8-sig") as stream:
         first = stream.readline()
         if 'FACET FILE' in first.upper():
-            return _parts(stream)
+            return _parts(stream,cancel,limit)
         stream.seek(0)
-        rows = (s for line in stream if (s := line.partition('#')[0].split()))
-        n, m = map(int, next(rows))
+        def data():
+            for i,line in enumerate(stream):
+                if not i%4096:
+                    check(cancel)
+                if fields:=line.partition('#')[0].split():
+                    yield fields
+        rows = data()
+        n,m = map(int,next(rows))
+        if n<3 or m<1:
+            raise ValueError("Expected at least three points and one facet")
+        _space(m,limit)
         points = {}
         for _ in range(n):
-            i, x, y, z = next(rows)
-            if int(i) in points:
+            i,*xyz = next(rows)
+            i = int(i)
+            if i in points:
                 raise ValueError("Duplicate point id")
-            points[int(i)] = [float(x), float(y), float(z)]
-        t, seen = [], set()
-        for _ in range(m):
-            i, *ids = map(int, next(rows))
+            points[i] = _point(xyz)
+        coords,seen = array('d'),set()
+        for j in range(m):
+            i,*ids = map(int,next(rows))
             if i in seen:
                 raise ValueError("Duplicate facet id")
             seen.add(i)
-            t.extend(_split(points, ids))
-        if next(rows, None) is not None:
+            _append(coords,points,ids)
+            if not j%4096:
+                _space(len(coords)//9,limit)
+        if next(rows,None) is not None:
             raise ValueError("Unexpected data after indexed facets")
-        return np.asarray(t, float), np.zeros(len(t), int), ("",)
+        _space(len(coords)//9,limit)
+        t = _triangles(coords)
+        return t,np.zeros(len(t),int),("",)
 
 
-def _parts(stream):
+def _parts(stream,cancel,limit):
     def count():
-        return int(next(stream).split()[0])
-    triangles, numbers, pieces, names = [], [], [], []
+        check(cancel)
+        value = int(next(stream).split()[0])
+        if value<0:
+            raise ValueError("Negative FACET count")
+        return value
+    coords,numbers,pieces = array('d'),array('q'),array('q')
+    names = {}
     for j in range(count()):
         name = next(stream).strip() or f"Part {j+1}"
-        if count() != 0:
+        if count()!=0:
             raise ValueError("Export the full geometry without a FACET mirror directive")
         points = {}
-        for i in range(1, count()+1):
-            x, y, z, *_ = next(stream).split()
-            points[i] = [float(x), float(y), float(z)]
+        for i in range(1,count()+1):
+            if not i%4096:
+                check(cancel)
+            points[i] = _point(next(stream).split()[:3])
         for _ in range(count()):
             part = next(stream).strip() or name
-            n, corners = map(int, next(stream).split()[:2])
-            if part not in names:
-                names.append(part)
-            for _ in range(n):
-                values = list(map(float, next(stream).split()[:corners+1]))
-                if len(values) != corners+1 or not all(v.is_integer() for v in values):
+            n,corners = map(int,next(stream).split()[:2])
+            if n<0 or corners not in (3,4):
+                raise ValueError("Expected a nonnegative facet count and three or four corners")
+            check(cancel)
+            _space(len(numbers)+n*(corners-2),limit)
+            index = names.setdefault(part,len(names))
+            for i in range(n):
+                if not i%4096:
+                    check(cancel)
+                values = list(map(float,next(stream).split()[:corners+1]))
+                if len(values)!=corners+1 or not all(v.is_integer() for v in values):
                     raise ValueError("Expected integer corner ids and a material number")
-                for tri in _split(points, list(map(int, values[:-1]))):
-                    triangles.append(tri)
+                _append(coords,points,list(map(int,values[:-1])))
+                numbers.append(int(values[-1]))
+                pieces.append(index)
+                if corners==4:
                     numbers.append(int(values[-1]))
-                    pieces.append(names.index(part))
-    if len(set(numbers)) > 1:
-        present, block = np.unique(numbers, return_inverse=True)
+                    pieces.append(index)
+    check(cancel)
+    if numbers and min(numbers)!=max(numbers):
+        present,block = np.unique(np.asarray(numbers),return_inverse=True)
         labels = tuple(f"Material {i}" for i in present)
     else:
-        present, block = np.unique(pieces, return_inverse=True)
-        labels = tuple(names[i] for i in present)
-    return np.asarray(triangles, float), block.reshape(-1), labels
+        present,block = np.unique(np.asarray(pieces),return_inverse=True)
+        ordered = tuple(names)
+        labels = tuple(ordered[i] for i in present)
+    return _triangles(coords),block.reshape(-1),labels
 
 
-def read_surface_blocks(path):
-    """Return triangle coordinates, integer block index and ordered names."""
+def read_surface_blocks(path,*,cancel=None,limit_bytes=None):
+    """Read a GRIM surface, with optional stop checks and a minimum storage test."""
     path = Path(path)
+    check(cancel)
     try:
         match path.suffix.lower():
             case ".stl":
-                t = _stl(path)
-                b, names = np.zeros(len(t), int), ("",)
+                t = _stl(path,cancel,limit_bytes)
+                b,names = np.zeros(len(t),int),("",)
             case ".fac" | ".facet":
-                t, b, names = _facet(path)
+                t,b,names = _facet(path,cancel,limit_bytes)
             case ".exo" | ".e" | ".g" | ".gen":
                 from .exodus import read_exodus
-                t, b, names = read_exodus(path)
+                t,b,names = read_exodus(path,cancel=cancel)
             case _:
                 raise ValueError("Choose an STL, facet, or Exodus file")
-    except (StopIteration, KeyError, IndexError, UnicodeError) as exc:
+    except (StopIteration,KeyError,IndexError,UnicodeError,OverflowError) as exc:
         raise ValueError(f"{path.name} has missing or unreadable mesh data") from exc
-    if not len(t) or t.shape != (len(b), 3, 3) or not np.all(np.isfinite(t)):
-        raise ValueError("Expected a nonempty surface with finite coordinates")
-    area = np.linalg.norm(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]), axis=1)
-    if not area.max() > 1e-14*np.ptp(t.reshape(-1, 3), axis=0).max()**2:
+    if not len(t) or t.shape!=(len(b),3,3):
+        raise ValueError("Expected a nonempty surface of triangles")
+    _space(len(t),limit_bytes)
+    upper,lower = np.full(3,-np.inf),np.full(3,np.inf)
+    peak = 0.
+    for first in range(0,len(t),_SLAB):
+        check(cancel)
+        a = t[first:first+_SLAB]
+        if not np.isfinite(a).all():
+            raise ValueError("Expected a nonempty surface with finite coordinates")
+        upper = np.maximum(upper,a.max(axis=(0,1)))
+        lower = np.minimum(lower,a.min(axis=(0,1)))
+        cross = np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0])
+        peak = max(peak,float(np.max(np.linalg.norm(cross,axis=1))))
+    if not peak>1.e-14*(upper-lower).max()**2:
         raise ValueError("No triangle has appreciable area")
-    return np.ascontiguousarray(t, float), b, names
+    check(cancel)
+    return np.ascontiguousarray(t,float),b,names
 
 
 def axis(values, name):

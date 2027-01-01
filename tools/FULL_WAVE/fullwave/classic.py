@@ -8,11 +8,13 @@ import os
 
 import numpy as np
 
+from .topology import check
+
 
 _TYPES = {1:'i1',2:'S1',3:'>i2',4:'>i4',5:'>f4',6:'>f8',7:'u1',8:'>u2',9:'>u4',10:'>i8',11:'>u8'}
 
 
-def read_classic(path,wanted):
+def read_classic(path,wanted,cancel=None):
     with open(path,'rb') as f:
         size = os.fstat(f.fileno()).st_size
         def read(n):
@@ -65,6 +67,7 @@ def read_classic(path,wanted):
         attributes()
         variables = {}
         for _ in entries(11):
+            check(cancel)
             key = name()
             rank = number()
             if rank>1024:
@@ -88,6 +91,7 @@ def read_classic(path,wanted):
         arrays,kinds = {},{}
         end = f.tell()
         for key,(shape,ty,kind,offset,length) in sorted(variables.items(),key=lambda kv:kv[1][3]):
+            check(cancel)
             if offset<end:
                 raise ValueError("Overlapping Exodus arrays")
             f.seek(offset)

@@ -14,6 +14,8 @@ import zlib
 
 import numpy as np
 
+from .topology import check
+
 
 class Unsupported(ValueError):
     """This feature needs a general HDF5 reader."""
@@ -73,7 +75,8 @@ def link(data):
 
 
 class Reader:
-    def __init__(self,file):
+    def __init__(self,file,cancel=None):
+        self.cancel = cancel
         self.file = file
         self.end = len(file)
         self.seen = set()
@@ -87,6 +90,7 @@ class Reader:
         self.root = integer(data,36)
 
     def block(self,pos,n,magic=None):
+        check(self.cancel)
         require(pos>=0 and 0<=n<=self.end-pos and n<=2**31)
         if magic is not None:
             require(self.file[pos:pos+len(magic)]==magic)
@@ -377,9 +381,9 @@ def pipeline(data):
     return result
 
 
-def read(path,wanted):
+def read(path,wanted,cancel=None):
     with open(path,'rb') as stream,mmap(stream.fileno(),0,access=ACCESS_READ) as mm:
-        reader = Reader(mm)
+        reader = Reader(mm,cancel)
         arrays,kinds = {},{}
         for name,pos in reader.links():
             if wanted(name):

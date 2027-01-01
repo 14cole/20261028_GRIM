@@ -245,9 +245,10 @@ class Prepared:
     cut: object = None
 
 
-def _input(mesh, units):
-    if isinstance(mesh, (str, os.PathLike)):
-        t, b, names = read_surface_blocks(mesh)
+def _input(mesh,units,cancel=None,limit_bytes=None):
+    loaded = isinstance(mesh,(str,os.PathLike))
+    if loaded:
+        t,b,names = read_surface_blocks(mesh,cancel=cancel,limit_bytes=limit_bytes)
     elif isinstance(mesh, tuple) and len(mesh)==3 and np.ndim(mesh[0])==3:
         t, b, names = mesh
         if isinstance(names,(str,bytes)):
@@ -267,7 +268,15 @@ def _input(mesh, units):
         raise ValueError("Invalid surface block names or indices")
     if units not in SCALES:
         raise ValueError("Mesh units must be m, mm, cm, in or ft")
-    t = np.asarray(t,float)*SCALES[units]
+    if limit_bytes is not None and t.size*8+8*len(b)>limit_bytes:
+        raise ValueError("Triangle coordinates and block labels alone exceed the memory budget")
+    # File arrays belong to this call. User arrays may be reused, strided
+    # or read-only. Scale them in a separate double-precision output.
+    if not loaded:
+        t = np.array(t,dtype=float,order='C',copy=True)
+    check(cancel)
+    if SCALES[units]!=1.:
+        t *= SCALES[units]
     if not np.isfinite(t).all():
         raise ValueError("Surface coordinates must be finite")
     return t, np.asarray(b,int), names
@@ -1276,7 +1285,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     if sweep>initial_limit//3:
         raise ValueError(f"The output grid and sweep workspace need about {sweep/1e9:.3g} GB, "
                          "over a third of the memory budget. Split frequencies or directions")
-    t, labels, names = _input(mesh, units)
+    t, labels, names = _input(mesh,units,cancel,initial_limit-sweep)
     checkpoints = None
     if resume_dir is not None:
         if opts.frequency_tolerance is not None:

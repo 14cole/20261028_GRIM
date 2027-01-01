@@ -42,6 +42,60 @@ class Files(unittest.TestCase):
         np.testing.assert_array_equal(blocks, [1, 0])
         self.assertEqual(names, ('Material 3', 'Material 5'))
 
+    def test_interrupt_reader(self):
+        # A stop during netCDF decoding must stay a cancellation. In
+        # particular, InterruptedError also inherits from OSError.
+        directory = Path(__file__).parent/'data'
+        for suffix in ('cdf1','cdf2','cdf5','nc4','nc4classic'):
+            with self.subTest(suffix=suffix):
+                calls = iter([False,False,True])
+                with self.assertRaises(InterruptedError):
+                    read_surface_blocks(directory/(suffix+'.exo'),cancel=lambda: next(calls))
+        path = self.folder/'many.stl'
+        # Stop after reading has started, before reaching the damaged record.
+        path.write_text(('solid text\n'*5000)+'bad\n')
+        for p in (path,self.folder/'indexed.facet'):
+            if p!=path:
+                p.write_text('3 1\n'+'# data\n'*5000+'bad row\n')
+            calls = iter([False,False,True])
+            with self.assertRaises(InterruptedError):
+                read_surface_blocks(p,cancel=lambda: next(calls))
+
+    def test_memory_and_scaling(self):
+        from fullwave.solver import _input
+        path = self.folder/'box.stl'
+        t = box([-1.]*3,[1.]*3)
+        write_stl(path,t)
+        for source in (t,path):
+            small = len(t)*80-1
+            with self.assertRaisesRegex(ValueError,'memory budget'):
+                _input(source,'mm',limit_bytes=small)
+            coords,_,_ = _input(source,'mm',limit_bytes=small+1)
+            np.testing.assert_array_equal(coords,t*.001)
+        t.setflags(write=False)
+        other,_,_ = _input(t,'m')
+        self.assertFalse(np.shares_memory(t,other))
+        np.testing.assert_array_equal(other,t)
+        path = self.folder/'pieces.fac'
+        path.write_text('FACET FILE\n1\nbase\n0\n4\n0 0 0\n1 0 0\n1 1 0\n0 1 0\n'
+                        '1\nfront\n1 4\n1 2 3 4 1\n')
+        with self.assertRaisesRegex(ValueError,'memory budget'):
+            read_surface_blocks(path,limit_bytes=159)
+        surface,blocks,names = read_surface_blocks(path,limit_bytes=160)
+        self.assertEqual(names,('front',))
+        np.testing.assert_array_equal(blocks,[0,0])
+        np.testing.assert_array_equal(surface[:,1,:2],[[1,0],[1,1]])
+
+    def test_bad_counts_and_vertices(self):
+        path = self.folder/'input.fac'
+        path.write_text('FACET FILE\n1\nbase\n0\n3\n0 0 0\n1 0 0\n0 1 0\n'
+                        '2\nfront\n1 3\n1 2 3 1\nbad\n-1 3\n')
+        with self.assertRaisesRegex(ValueError,'nonnegative'):
+            read_surface_blocks(path)
+        path.write_text('4 1\n0 0 0 0\n1 1 0 0\n2 0 1 0\n3 0 NaN 0\n1 0 1 2\n')
+        with self.assertRaisesRegex(ValueError,'finite'):
+            read_surface_blocks(path)
+
     def test_atomic(self):
         out = self.folder/'test.grim'
         f = np.arange(16.).reshape(2, 1, 2, 4)+1j
