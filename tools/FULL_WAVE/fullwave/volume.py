@@ -516,18 +516,21 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
         if project_grid is None:
             project_grid = opts.volume_cells is None and opts.quality!='survey' and not hybrid
         repeats = [base,math.ceil(base*1.6)] if project_grid or opts.verify or opts.strict else [base]
+        def make_wall(choice,d):
+            from .hybrid import skin
+            props = dict(specs=active_specs,root=root,ghz=ghz) if loaded else {}
+            return skin(mesh,pairs,k,choice,cancel,cell=d,**props)
+        pending = []
         for cells in repeats:
             start = perf_counter()
             d = extent.max()/cells
             choice = opts
             if hybrid and (wall is None or opts.verify or opts.strict):
-                from .hybrid import skin
                 if cells!=base:
                     spacing,grading,minimum = opts.settings()
                     choice = replace(opts,spacing=max(.01,spacing*.77),grading=max(.15,grading*.9),
                                      minimum=min(300000,int(1.6*minimum)),quality='fine')
-                props = dict(specs=active_specs,root=root,ghz=ghz) if loaded else {}
-                wall = skin(mesh,pairs,k,choice,cancel,cell=d,**props)
+                wall = make_wall(choice,d)
             shape = tuple(int(np.ceil(x/d-1e-10)) for x in extent)
             if min(shape)<3:
                 raise ValueError("Too few cells across the thin direction. Increase volume_cells")
@@ -611,8 +614,24 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 info['alerts'].append(message)
                 if progress:
                     progress(f"Warning at {ghz:g} GHz. {message}")
-            if plan:
-                continue
+            pending.append([wall,choice,d,shape,info,sampling,perf_counter()-start])
+        # Both FFT and conductor budgets must pass before the first
+        # cell classification, convolution kernel or factorization.
+        if hybrid and len(pending)==2 and pending[0][0] is not pending[1][0]:
+            from .forecast import retain_next
+            if not retain_next(records[0],pending[1][0],progress):
+                pending[1][0] = None
+        wall = None
+        if plan:
+            pending.clear()
+            diagnostics.extend(records)
+            continue
+        while pending:
+            check(cancel)
+            start = perf_counter()
+            wall,choice,d,shape,info,sampling,preparation = pending.pop(0)
+            if hybrid and wall is None:
+                wall = make_wall(choice,d)
             lower = center-.5*d*np.array(shape)
             active,points,chi = _grid(mesh,pairs,distinct,ghz,root,shape,d,lower,4, cancel)
             principal = np.max(np.linalg.norm(chi+np.eye(3),ord=2,axis=(2,3)),axis=0)
@@ -649,15 +668,12 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 del evaluate
             fields.append(f)
             info.update(dof=3*len(active)*chi.shape[1],max_iterations=it,relative_residual=res,
-                        seconds=perf_counter()-start)
+                        seconds=preparation+perf_counter()-start)
             if conductor is not None:
                 conductor.report()
                 info['volume_dof'] = info['dof']
                 info['dof'] += info['surface_dof']
-            del conv, chi, active, points, conductor
-        if plan:
-            diagnostics.extend(records)
-            continue
+            del conv, chi, active, points, conductor, wall
         info = records[-1]
         if len(fields)>1:
             if changes is None:

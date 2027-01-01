@@ -70,6 +70,63 @@ def surface_seconds(size,rows,sizes,looks,threads,high,algorithm='dense',precisi
     return (1.+integration+factors+reads)*4/min(threads,4)
 
 
+
+def prepared_bytes(value):
+    """Bound arrays kept alive by a prepared surface or hybrid skin, without copying them.
+
+    Follow array bases and count shared data once. Include sparse arrays and
+    the solver's own containers. Never inspect user callbacks or their globals.
+    """
+    import sys
+    import numpy as np
+
+    seen = set()
+    def visit(obj):
+        if id(obj) in seen or obj is None:
+            return 0
+        seen.add(id(obj))
+        n = sys.getsizeof(obj,0)
+        if isinstance(obj,np.ndarray):
+            if isinstance(obj.base,np.ndarray):
+                return n+visit(obj.base)
+            return max(n,obj.nbytes)
+        if isinstance(obj,dict):
+            return n+sum(visit(x) for x in obj.values())
+        if isinstance(obj,(tuple,list,set)):
+            return n+sum(visit(x) for x in obj)
+        if type(obj).__module__.startswith((__package__+'.','scipy.sparse.')) and hasattr(obj,'__dict__'):
+            return n+visit(vars(obj))
+        return n
+    return visit(value)
+
+
+def retain_next(first,second,progress):
+    """Make room for a second mesh during the first solve, or reprepare it later."""
+    if second is None:
+        return True
+    extra = prepared_bytes(second)
+    h = first.get('hierarchy')
+    fits = first['estimated_bytes']+extra<=first['budget_bytes']
+    keys = ('allocate','factor_allocate','solve_allocate')
+    if not fits or (h and min(h[key] for key in keys)<=extra):
+        first['notes'].append("Rebuild the finer discretization after solving to stay within the memory budget")
+        if progress:
+            progress("Both grids checked. Releasing the fine mesh to make space for the first solve.")
+        return False
+    first['next_grid_bytes'] = extra
+    first['estimated_bytes'] += extra
+    if h:
+        h['reserve'] += extra
+        h['estimate'] += extra
+        for key in keys:
+            h[key] -= extra
+        if 'ram_retention_limit' in h:
+            h['ram_retention_limit'] = min(h['ram_retention_limit'],*(h[key] for key in keys))
+    if progress:
+        progress(f"With both grids prepared the first solve needs about {first['estimated_bytes']/1e9:.2f} GB.")
+    return True
+
+
 def sweep_bytes(shape, refined):
     """Reserve the result and live direction data separately from each frequency's matrix.
 

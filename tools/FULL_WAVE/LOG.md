@@ -4623,3 +4623,20 @@ Both plans ran alongside the finned body tip comparisons. Results
 on the two ducts and resin aircraft follow the paged verification
 test. Next check behavior before large assembly and review per-sector
 costs for loaded surfaces.
+
+## Preflight both grids before either assembly
+
+The IVB refusal exposed an avoidable full coarse run. Surface and
+volume pairs now plan both grids before materializing any tested
+matrix, FFT convolution or coupled currents. Reserve the held
+operator arrays during the coarse solve and reduce the hierarchy
+allowance accordingly. If both meshed discretizations would not fit
+alongside the large arrays, release and remake the second one.
+`checks.test_pair_budget` rejects the second grid for surface,
+volume and hybrid problems with the expensive functions patched to
+fail if called. The release/rebuild paths matched both direct fields on
+the metal and coupled examples. Linux batches of 27 and 33 regression
+tests passed, then 21 preflight, pair and checkpoint tests and the
+portable build. The original refusal is queued for a direct replay
+with `python -m checks.before_assembly`. Next analyze the post-fit
+tip trials and the cost of the high-band material factor.

@@ -46,6 +46,15 @@ The solver prints these and geometry warnings before assembly.
 It refuses to begin assembly when the estimated working set exceeds
 the available budget. For expensive jobs, start with one frequency.
 
+For verification, the solver checks both discretizations at a
+frequency before starting either matrix solve. This includes paired
+volume FFT grids. When the first solve has space to hold the next
+mesh, its estimate includes `next_grid_bytes`. Otherwise the solver
+releases that mesh and prepares it again when needed. A run can
+still stop later if memory, free disk space or numerical ranks change.
+Plan a whole band with `--plan` before committing to long sweeps.
+The solve itself checks one frequency at a time.
+
 The final plan line on standard error sums solve time over every
 planned grid, including both grids for verification. It gives peak
 RAM and scratch, since factors are released between grids. Standard

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from functools import partial
 import math
 from numbers import Real
 import os
@@ -1063,7 +1064,7 @@ def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,
 
 
 def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progress,cancel,rim_scan=None,
-              mesh_ghz=None,joint=False,mesh_index=None,previous=None,sweep=0):
+              mesh_ghz=None,joint=False,mesh_index=None,previous=None,sweep=0,defer=False):
     """Budget each surface attempt before allocating matrix storage."""
     grid = None
     if (choice.angular_interpolation and not (choice.chief_points or choice.verify or choice.strict) and
@@ -1102,10 +1103,16 @@ def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progr
             if progress:
                 for alert in info['alerts']:
                     progress(f"Warning at {ghz:g} GHz. {alert}")
+        if stops and not plan:
+            raise ValueError(". ".join(stops))
+        if defer:
+            # Verification disables angular interpolation. Hold the
+            # prepared discretization, without assembling any matrix.
+            if p.cut is not None:
+                raise RuntimeError("Cannot defer an interpolated grid")
+            return p,info,p.k
         if plan:
             return None,info,p.k
-        if stops:
-            raise ValueError(". ".join(stops))
         if p.cut is None:
             value = _run(p,r,pol,tx,choice,cancel,progress)
             if failed is not None:
@@ -1330,6 +1337,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                                 grading=max(.15, grade*.9), quality='fine'))
         fields = []
         records = []
+        pending = []
+        paired = len(runs)==2
         for choice,cache in zip(runs,mesh_caches):
             rim_scan = None
             if records and 'reactive_minimum' in records[0]:
@@ -1341,18 +1350,45 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                 finer = choice.spacing if opts.spacing is not None else min(.16*.77,choice.spacing)
                 choice = replace(choice,fin_refine=True,spacing=finer)
             joint = eligible is not None and eligible[i]
-            value,info,k = _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx_frame,
-                                     min(initial_limit,_memory_budget(opts)),plan,progress,cancel,rim_scan,
-                                     sizing[i] if joint else None,joint=joint,
-                                     mesh_index=policy.index if joint and policy is not None else None,
-                                     previous=records[0] if records else None,sweep=sweep)
+            prepare = partial(_one_grid,scene,ghz,looks,choice,cache,az,el,local,r,pol,tx_frame,
+                              min(initial_limit,_memory_budget(opts)),plan,progress,cancel,rim_scan,
+                              sizing[i] if joint else None,joint=joint,
+                              mesh_index=policy.index if joint and policy is not None else None,
+                              previous=records[0] if records else None,sweep=sweep)
+            value,info,k = prepare(defer=paired)
             records.append(info)
-            if not plan:
-                if local is not None:
-                    value *= np.exp(1j*k*distance)[:,None]
+            if paired:
+                pending.append((value,choice))
+                del value
+            elif not plan:
                 fields.append(value)
-            if local is not None:
+        if paired:
+            from .forecast import retain_next
+            # The last prepare call can rebuild the fine grid. The normal
+            # path performs the mesh and operator setup once per grid.
+            if not retain_next(records[0],pending[1][0],progress):
+                pending.pop()
+            if not plan:
+                while pending:
+                    check(cancel)
+                    ready,choice = pending.pop(0)
+                    fields.append(_run(ready,r,pol,tx_frame,choice,cancel,progress))
+                    del ready
+                if len(fields)==1:
+                    check(cancel)
+                    value,info,k = prepare()
+                    records[-1] = info
+                    fields.append(value)
+            pending.clear()
+        del prepare
+        if local is not None:
+            for info in records:
                 local.describe(info)
+            if fields:
+                propagation = np.exp(1j*k*distance)[:,None]
+                for value in fields:
+                    value *= propagation
+                del propagation
         if plan:
             if enabled and opts.frequency_tolerance is not None:
                 info['notes'].append("Budgeted a full solve. Frequency interpolation is tested at run time")
