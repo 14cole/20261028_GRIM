@@ -33,11 +33,13 @@ What you will notice:
 
 Earlier changes: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2027-01-01 15:37 UTC.
+Last updated 2027-01-01 16:01 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-280 | **PO Solver** · PO Solver: the tab shows up to which frequency the mesh is fine enough, and the guide gets the table | [`966524be`](https://github.com/14cole/20261028_GRIM/commit/966524befcf463d7884e35cbea6c7d3a289a086c) | In review | Checks here and on Windows are running |
 
 ## Skeptical review of `main`
 
