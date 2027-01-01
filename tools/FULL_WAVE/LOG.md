@@ -6851,3 +6851,19 @@ at level 1 was 0.000488. The experiment includes independent
 prism integrals and a foil with a 0.003 thickness ratio. Next
 measure the effect on the actual antenna response and test
 weak transmission on nonellipsoids.
+
+## Compare two corrections to the volume operator
+
+Use the static surface tensor of the actual skin and the
+discrete volume tensor of the active cells. Apply only their
+difference to the total polarization in each diagonal sector.
+[The complete runs](results/MEAN_FIELDS.md) include the complex
+fields before and after both corrections. For the fast method
+compute the grid tensor from autocorrelation. It avoids three
+vector convolutions. The largest weak error on the near-air
+cases was 0.15297 dB. The coarse high-contrast blade still missed
+by 3.193 dB. Over 24 jobs the scalar surface terms took 10.280
+CPU seconds and the autocorrelations 0.434. The earlier charge
+basis and vector convolutions took 90.427 and 4.742. Next
+challenge both the first-order term and the correction on
+shapes without a uniform static interior field.
