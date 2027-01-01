@@ -6782,3 +6782,24 @@ Linux passed the 8 null and transparent-reference checks. Next
 compare the warning with the tilted ellipsoid controls and the
 independent volume method. The ongoing 6 GHz impedance trial is
 on its third matrix layout.
+
+## Finish two numerical comparisons and select a grid rule
+
+The [two native builds](results/DUAL_FIELDS.md) used the same
+transmission solver from 3b26c84, before averaging over rotations.
+At the default resolution and k₀a = 2e−8 the solid, stronger solid
+and double layer missed by at most 0.073822, 0.073746 and 0.39807
+dB above the floor. Preserve these controls independently from
+the later [rotation experiment](results/DUAL_ORBITS.md).
+
+The [finite-frequency study](results/CUT_WAVELENGTH.md) finds
+no consistent gain from changing the cut-cell direction. On the
+29-cell radial sphere the weak maximum moved from 2.9743 to
+3.3315 dB. Keep nearest facets there. Use the fraction gradient
+only for one material against air, known index bound and
+k₀D times that bound at most 0.5. The [thickness study](results/CELL_DEPTH.md)
+gives 0.27914 and 2.4681 dB maxima using at least four cells per
+2V/S. Three still missed by 5.065 dB. Freeze four for standard,
+two for survey and six for fine before examining skew, thin or
+pin. Test the installed solver on those and the tilted weak
+transmission bodies next.

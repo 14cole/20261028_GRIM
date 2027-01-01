@@ -92,12 +92,15 @@ def repeat():
         '```bash',
         'export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1',
         'python -m checks.remainder_build --combined',
+        'mkdir -p scratch/dual_control',
+        'git archive 3b26c84 -- fullwave | tar -xf - -C scratch/dual_control',
+        'export PYTHONPATH="$PWD/scratch/dual_control:$PWD"',
         'pilot=\'import sys,runpy,fullwave.native as n; n.__file__="scratch/remainder/native.py"; sys.argv=sys.argv[1:]; runpy.run_module(sys.argv[0],run_name="__main__",alter_sys=True)\'',
         loop,
-        '  nice -n 19 python -c "$pilot" checks.dual_series $c || exit',
+        '  nice -n 19 python -P -c "$pilot" checks.dual_series $c || exit',
         'done >results/dual_series.jsonl',
         loop,
-        '  nice -n 19 python -m checks.dual_series $c || exit',
+        '  nice -n 19 python -P -m checks.dual_series $c || exit',
         'done >results/dual_delivery.jsonl',
         '```', '',
         'From the report revision run `python -m checks.dual_series_report`.','']
@@ -111,6 +114,9 @@ def main():
     ref = references()
     text = [
         '# Transmission through electrically small regions', '',
+        'These kernel comparisons use the surface solver at `3b26c84`. '
+        'For the later treatment of exact input rotations see '
+        '[the public repeat](DUAL_ORBITS.md#public-solver-check).','',
         'Compare the [balanced surface equations](../METHOD.md#low-frequency-transmission) '
         'to [spherical expansions](RADIAL_PRECISION.md). The expansion gives the '
         'reference for the continuous sphere. Start from a translated icosphere '
@@ -130,14 +136,14 @@ def main():
         'Alerts are counted per run. They need not identify the affected channel.','',
         '| material / size / minimum | currents | samples | main % in 1 dB | worst dB | over 3 dB | field error | nulls | leakage | residual | dipole | alerts |',
         '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
-    with (ROOT/'dual_misses.csv').open('w',newline='',encoding='utf-8') as f:
+    with (ROOT/'transmission_misses.csv').open('w',newline='',encoding='utf-8') as f:
         writer = csv.writer(f,lineterminator='\n')
         writer.writerow(('material','ka','minimum','az_deg','el_deg','channel','band',
                          'signed_dB','magnitude_m','reference_m','double_reference_m','error_m','peak_m'))
         scores = [verify(r,ref[r['kind'],r['ka']],writer) for r in rows]
     text += [stats(r,v) for r,v in zip(rows,scores)]
     text += [
-        '', 'See [all misses over 1 dB and all reclassified zeros](dual_misses.csv). '
+        '', 'See [all misses over 1 dB and all reclassified zeros](transmission_misses.csv). '
         'The dipole power check and a small linear residual cannot bound an individual '
         'amplitude. At k₀a = 0.2 higher multipoles and phase across the body also '
         'affect the power check.','',

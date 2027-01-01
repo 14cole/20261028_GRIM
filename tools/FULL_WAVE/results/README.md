@@ -75,9 +75,12 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [A high-contrast sphere after linear convergence](HIGH_CONTRAST.md) — The volume grid against both sphere theory and surface transmission.
 * [Low-frequency surface currents](LONG_WAVE.md) — Charge cancellation and conditioning at small electrical sizes.
 * [First-order bistatic polarization nulls](BORN_NULLS.md) — Geometry-independent bistatic polarization zeros and measured misses at weak contrast.
+* [Transmission through electrically small regions](DUAL_FIELDS.md) — Transmission accuracy and size with two native assemblies before rotation projection.
 * [Rotation tests on low-frequency material regions](DUAL_ORBITS.md) — Projecting material responses on verified input rotations at small electrical size.
 * [Weak polarization on a volume grid](INTERFACE.md) — Six local material normal rules near a weak polarization zero.
 * [Tilted ellipsoids in the static limit](ELLIPSOIDS.md) — Triaxial checks against independent electrostatic and magnetostatic limits.
+* [Normal choice at finite electrical size](CUT_WAVELENGTH.md) — Interface normals in four finite-frequency spatial material problems.
+* [Resolving the shortest dimension of a volume](CELL_DEPTH.md) — Mean thickness selection and the local grid-change test on triaxial bodies.
 * [Accuracy of the reference near a polarization zero](RADIAL_PRECISION.md) — Extended-precision radial and Cartesian angular checks at polarization zeros.
 * [Charge and curl cancellation at low frequency](COUPLED_LIMIT.md) — Separating charge and curl leakage on an electrically small material sphere.
 * [Low-frequency pilot with free sheet resistance](SHEET_LIMIT.md) — Comparing loaded cycle bases on sheets and a three-way conductor edge.

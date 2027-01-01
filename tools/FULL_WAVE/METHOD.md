@@ -1193,6 +1193,14 @@ subtraction and controlled close pairs, and `checks.test_transmission_loops`
 for a matrix congruence check, a partially covered PEC box, a
 buried interface, a weak junction, a sphere and refusal cases.
 
+The [kernel comparison](results/DUAL_FIELDS.md) holds mesh and
+representation fixed before applying the rotation correction.
+At k₀a = 2e−8 the default solid and larger-index solid both used
+5,712 currents. Their respective worst main errors were 0.073822
+and 0.073746 dB. Two layers around metal used 4,560 currents and
+had a 0.39807 dB maximum. These are leading-dipole size checks,
+with numerical zeros contributing only to the leakage column.
+
 At very low contrast the reference can lose digits too. The
 [extended-precision comparison](results/RADIAL_PRECISION.md)
 recomputes both radial coefficients with 60 and 90 decimal digits
