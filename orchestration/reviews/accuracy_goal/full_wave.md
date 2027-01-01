@@ -2,7 +2,7 @@
 
 2026-12-31, for [the owner's goal](README.md): on whole vehicles 84 to 100 in long each look within 3 dB down to -40 dBsm. This is the orchestrator's trial outside GRIM. The owner said yes to the first step on 2026-12-31, so the PO Solver session builds it. Nothing of it is in `main` yet.
 
-**In short:** nearly all of what **Full wave** gets wrong comes from the triangles along sharp edges and at pointed tips. Cutting each of them in two takes the looks above -40 dBsm that are within 3 dB from 96.9 to 99.4%, over four finned vehicles of bare metal at 1.5 and 3 GHz. With coatings it is 98.1 → 99.7% (two of them, 1.5 GHz). The 66 bare looks that still miss are all weaker than -22 dBsm. Edges that turn inward, as at the foot of a fin, need no cut. Without cuts there it takes 1.2 to 1.4 times the memory at 3 GHz, and the highest frequency that fits a PC with 32 GB drops by 4 to 10%. A second step, to solve only one side of a vehicle whose left and right are alike, would more than pay for that. It can wait until Codex's separate solver, which has this built in, has been reviewed.
+**In short:** nearly all of what **Full wave** gets wrong comes from the triangles along sharp edges and at pointed tips. Cutting each of them in two takes the looks above -40 dBsm that are within 3 dB from 96.9 to 99.4%, over four finned vehicles of bare metal at 1.5 and 3 GHz. With coatings it is 98.1 → 99.7% (two of them, 1.5 GHz). The 66 bare looks that still miss are all weaker than -22 dBsm. Edges that turn inward, as at the foot of a fin, need no cut. Without cuts there it takes 1.2 to 1.4 times the memory at 3 GHz, and the highest frequency that fits a PC with 32 GB drops by 4 to 10%. A share of 0.01 instead of 0.05 of the magnetic equation would bring long bodies closer near the nose, at no cost. A further step, to solve only one side of a vehicle whose left and right are alike, would more than pay for that. It can wait until Codex's separate solver, which has this built in, has been reviewed.
 
 ## Where the misses come from
 
@@ -127,6 +127,49 @@ So with the cut a run of today's size is closer than today, and one with a fifth
 
 Within 30 degrees of the nose the finned rocket at 5 GHz misses 27 of 235 looks with 0.05, 19 with 0.02 and 9 with 0.01. A smaller share costs neither time nor memory.
 
+Does 0.01 still keep **Full wave** right at false resonances? They were found on the cut triangles with GRIM's own matrix. Right on each one the body was solved with the electric equation alone and with the shares, and compared with the mean of the electric equation's results just beside it. Looks more than 3 dB off, and the largest difference:
+
+| Body | Frequency | Electric equation alone | Share 0.05 | 0.02 | 0.01 |
+|---|---|---|---|---|---|
+| Plate, half an inch thick (1) | 1,476.40 MHz | 22.1%, 41.1 dB | none, 1.1 dB | none, 1.2 dB | none, 1.1 dB |
+| | 1,484.51 MHz | 12.3%, 42.5 dB | none, 0.9 dB | none, 1.2 dB | none, 1.3 dB |
+| | 2,994.92 MHz | 3.9%, 27.0 dB | none, 0.6 dB | | none, 0.8 dB |
+| | 3,008.02 MHz | 5.7%, 22.6 dB | none, 0.8 dB | | none, 0.4 dB |
+| Plate, 2 in thick (1) | 1,475.25 MHz | none, 0.6 dB | none, 0.2 dB | none, 0.1 dB | none, 0.0 dB |
+| | 1,488.37 MHz | none, 0.6 dB | none, 0.4 dB | none, 0.2 dB | none, 0.1 dB |
+| | 2,995.59 MHz | 17.0%, 30.0 dB | none, 1.5 dB | | none, 0.6 dB |
+| | 3,008.33 MHz | 9.8%, 28.5 dB | none, 3.0 dB | | none, 0.8 dB |
+| Four canards (2) | 1,508.96 MHz | 1.5%, 15.3 dB | none, 1.3 dB | none, 0.6 dB | none, 0.4 dB |
+| | 1,509.01 MHz | 0.5%, 6.8 dB | none, 1.3 dB | none, 0.6 dB | none, 0.4 dB |
+| Finned rocket (2) | 1,512.81 MHz | 0.1%, 6.5 dB | | | none, 0.7 dB |
+| | 1,513.63 MHz | 0.5%, 7.7 dB | | | none, 0.9 dB |
+| | 1,513.67 MHz | 0.3%, 6.3 dB | | | none, 1.2 dB |
+| | 3,001.32 MHz | 2.3%, 20.0 dB | 1.0%, 10.3 dB | | 0.3%, 5.7 dB |
+| | 3,001.36 MHz | 2.7%, 12.6 dB | 1.0%, 10.4 dB | | 0.3%, 5.1 dB |
+| | 3,001.46 MHz | 0.7%, 7.9 dB | 0.8%, 10.6 dB | | 0.1%, 3.5 dB |
+
+(1) Looks above -40 dBsm. (2) All looks, deep nulls too. So 0.01 keeps it right there, and mostly closer than 0.05 does.
+
+Exact round bodies through GRIM's own path, the cut along outward edges in both, share 0.05 → 0.01, all looks:
+
+| Body, bare metal | Within 1 dB | Within 3 dB | Largest miss |
+|---|---|---|---|
+| Can, 0.2 m wide, 0.5 m long | 99.9 → 99.9% | 100 → 100% | 1.6 → 1.7 dB |
+| Disk, 36 mm thick | 99.9 → 99.9% | 100 → 100% | 2.3 → 2.3 dB |
+| Pointed body, 1.6 m long | 99.4 → 99.4% | 99.97 → 99.97% | 4.0 → 3.8 dB |
+| Cone with a sharp rim | 99.8 → 99.7% | 99.98 → 99.98% | 5.7 → 4.4 dB |
+| Lens with a knife edge of 3.8 degrees | 98.8 → 98.7% | 99.96 → 99.96% | 8.9 → 8.9 dB |
+| Disk, 2 mm thick | 99.96 → 99.96% | 100 → 100% | 1.1 → 1.1 dB |
+| Deep round duct, 0.16 m wide, 0.45 m deep | 99.9 → 99.9% | 100 → 100% | 1.6 → 1.7 dB |
+| Can with a groove 3 mm wide and 20 mm deep | 97.1 → 99.3% | 99.7 → 99.9% | 13.1 → 5.7 dB |
+| Can with a step of 2 mm around it | 99.9 → 99.9% | 100 → 100% | 1.3 → 1.8 dB |
+| Disk, 6 mm thick, its rim rounded in 3 steps | 99.9 → 99.95% | 100 → 100% | 1.9 → 1.9 dB |
+| Tube, 20 mm wide, 1.2 m long | 99.8 → 99.8% | 100 → 100% | 2.4 → 2.3 dB |
+
+So the narrow groove's misses come from the magnetic equation. (With the edges at its bottom cut, too, the largest was 10.1 dB with 0.05.) The other bodies stay as they were.
+
+With 0.01 GRIM's 20 tests of **Full wave** pass but one: `test_a_resonance_inside_the_body_does_not_show` wants the least singular value of a small ball's matrix at its first false resonance above 0.6 of the usual one. It is 0.91 with a share of 0.05, 0.64 with 0.02, 0.39 with 0.01 and 0.07 with none. The ball's levels are the same with all of them. So the test would have to ask for the levels of a body that is wrong without the share, such as one of the plates.
+
 ### Coated vehicles
 
 Two of the vehicles at 1.5 GHz with a thin dielectric coating (1.4 + 65j ohm), today → with the cut, looks above -40 dBsm. Both columns use the sides that the tab would choose:
@@ -180,7 +223,7 @@ Against GHOST, today → with the cut along every sharp edge. All looks count he
 | The same, rounded in 12 steps | 9,144 → 14,688 | 99.8 → 99.9% | 100 → 100% | 2.1 → 1.9 dB |
 | Tube, 20 mm wide, 1.2 m long | 6,549 → 10,974 | 99.2 → 99.8% | 99.9 → 100% | 5.0 → 2.9 dB |
 
-The groove stays as it was, so what is wrong there doesn't come from the triangles beside its edges.
+The groove stays as it was, so what is wrong there doesn't come from the triangles beside its edges, but from the magnetic equation, see [above](#a-smaller-share-of-the-magnetic-equation-helps-near-the-nose).
 
 ## How far the references can be trusted
 
@@ -197,7 +240,8 @@ With the cut 66 of the 11,539 looks above -40 dBsm still miss by 3 dB or more, 2
 ## Recommendation
 
 1. **Build the first step into Full wave.** It is one change in one file, nothing new in the window, and it takes the looks above -40 dBsm within 3 dB from 96.9 to 99.4%.
-2. **Hold the second step.** It would buy back the memory of the first one and more. But Codex is writing a separate full-wave solver that has mirror planes and compressed matrices built in, and a new session is to review it. If that one passes, this work would be for nothing.
+2. **Lower the share of the magnetic equation to 0.01**, after the first step. It is one number and one test, and costs neither time nor memory. The finned rocket at 5 GHz goes from 97.9 to 99.1% within 3 dB with it. The owner hasn't decided on this yet.
+3. **Hold the second step.** It would buy back the memory of the first one and more. But Codex is writing a separate full-wave solver that has mirror planes and compressed matrices built in, and a new session is to review it. If that one passes, this work would be for nothing.
 
 ## Scripts
 

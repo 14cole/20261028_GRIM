@@ -100,7 +100,7 @@ The latest 30 of 277, newest first. [All of them](https://github.com/14cole/2026
 
 ## Questions for the owner
 
-None.
+- Full wave: should the PO Solver session also lower the share of the second equation, the one that keeps **Full wave** right at rare, narrow frequencies, from 0.05 to 0.01? It costs neither time nor memory. Near the nose of long bodies fewer looks miss: for the finned rocket at 5 GHz 9 instead of 27 of 235. At those narrow frequencies it did as well as today or better. Recommended, as a small update after the finer edges ([measurements](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/full_wave.md)).
 
 **Decided by the owner**
 
