@@ -7642,3 +7642,14 @@ and 2.1712/7.4986 dB. At 4 GHz the default took 124.337 s and
 3,129.0 MiB. Sharp estimated 12.546 GiB against an 11.456 GiB
 guard despite 13.97 GiB available. Repeat on one Windows host with
 an explicit reserve after the memory estimate. Keep both trials.
+
+## Reverse the Windows order and use fixed headroom
+
+The first external plan at 4 GHz includes 400 MiB for its own
+process, the whole dense array and the angle panels. The Windows
+comparison driver now subtracts a further 1 GiB from currently
+available memory and keeps at least 2.5 GiB of total physical RAM
+for the rest of the system. This applies only to the external
+comparison. Start with the most demanding one and run the entire
+sequence backward. Added checks of both guards and lossless
+complex transport. The original trial still runs with `--first`.

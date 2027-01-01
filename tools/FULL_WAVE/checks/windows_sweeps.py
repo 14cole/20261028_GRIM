@@ -69,7 +69,14 @@ def show(tag,row,field=None):
     print('FW_CASE '+json.dumps(row,separators=(',',':'),allow_nan=False),flush=True)
 
 
-def test_one(name,g,*,plan=False):
+def external_limit(total,available,first=False):
+    """Reserve at least 2.5 GiB for the rest of the runner, with 1 GiB still available."""
+    if first:
+        return min(.82*available,.80*total)/2**30
+    return max(0.,min(available/2**30-1.,total/2**30-2.5))
+
+
+def test_one(name,g,*,plan=False,first=False):
     import psutil
     tag = key(name,g)
     print('Timing '+tag,flush=True)
@@ -80,7 +87,7 @@ def test_one(name,g,*,plan=False):
     ref = reference(name,g)
     np.save(control,next(iter(ref.values())))
     m = psutil.virtual_memory()
-    limit = min(.82*m.available,.80*m.total)/2**30
+    limit = external_limit(m.total,m.available,first)
     env = dict(os.environ,OPENBLAS_NUM_THREADS='4',MKL_NUM_THREADS='4',OMP_NUM_THREADS='4')
     if name=='sharp':
         args = ['checks.baseline','rocket',str(g),'--sharp','--limit',str(limit),'--record-guard',
@@ -134,7 +141,8 @@ if __name__=='__main__':
     p = ArgumentParser()
     p.add_argument('--only',choices=[key(*t) for t in TASKS])
     p.add_argument('--plan',action='store_true')
+    p.add_argument('--first',action='store_true',help='Replay the original order and fractional reserve')
     a = p.parse_args()
-    for t in TASKS:
+    for t in (TASKS if a.first else reversed(TASKS)):
         if a.only is None or a.only==key(*t):
-            test_one(*t,plan=a.plan)
+            test_one(*t,plan=a.plan,first=a.first)
