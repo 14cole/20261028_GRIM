@@ -4,6 +4,24 @@
 
 **One mesh serves every frequency, and its triangles need no size in wavelengths.** Full wave makes triangles of its own for each frequency, PO integrates each flat triangle whatever its size. The mesh only has to follow the shape.
 
+## A CAD export or a mesh?
+
+To GRIM both are a skin of flat triangles, and neither holds a frequency. What differs is the blocks.
+
+| | CAD export (`.stl`) | Mesh (`.exo`) |
+|---|---|---|
+| One material all over | yes | yes |
+| Different materials | no: one material, or one coated part from a second file | yes: a material for each block |
+| Several frequencies | the same file, one run | the same file, one run |
+
+![The example rocket as an .stl and as an .exo, each beside what the PO Solver tab shows for it](two_files_in_tab.png)
+
+Tried with GRIM's example rocket (60 in long), 360 azimuths at elevation 0:
+
+- **Three materials and three frequencies from one `.exo`:** magnetic coating on the nose, dielectric one on the fins, bare body, at 1, 2 and 3 GHz in **Full wave**: one run of 158 s, one `.grim` file with all three frequencies.
+- **Bare all over, from both files:** the same rocket drawn as CAD saves it (1,686 triangles) and as GRIM's example mesh (3,664). In **Full wave** 100, 100 and 99.9% of the looks above -40 dBsm are within 3 dB of each other at 1, 2 and 3 GHz, and 100, 99.7 and 96.0% within 1 dB.
+- **The shape counts, not the triangles.** With fins cut square in front and at the rear instead of beveled to a sharp edge, 0.3 in thick in both cases, 98.1, 89.9 and 79.3% are within 3 dB of the example, and single looks move by up to 16 dB.
+
 ## How closely it has to follow round skin
 
 Two finned vehicles at 3 GHz, their bodies drawn with so many flat sides around, against a much finer solution of the drawing with 48 sides. `1/29` means that the flats lie 1/29 of a wavelength inside the circle.
