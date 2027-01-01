@@ -1517,6 +1517,11 @@ The [independent-direction tests](results/MOMENTS.md) show
 where a prediction saves work and where discretization still
 limits the physical answer.
 
+Large batches are split by stride to keep each group within the
+storage estimate. If `reused` appears in a batch, it gives the number
+of previously solved directions used on the same grid at this
+frequency. See [the four batching schedules](results/RAYS.md).
+
 Set `"volume_basis": false` to turn off the direction predictor.
 For isolated direct iterations at every monostatic volume angle,
 also disable `volume_prediction`, `angular_interpolation` and

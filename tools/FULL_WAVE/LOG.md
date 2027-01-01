@@ -7307,3 +7307,18 @@ All twelve Linux tests passed. Keep the original projection in
 the trial driver and run both production paths on the same grids.
 Next record the field comparison in EXCHANGE and finish the bounded
 volume sweep scheduler.
+
+## Batch direct volume illuminations within the planned storage
+
+Use strided batches at the preflight direction limit and keep one
+pair of current matrices on the local convolution for later
+batches. Check coefficient error and gain before reusing a pivot
+set. On rejection free the old set and allow a fresh factorization.
+Discard the convolution and pivots together at the end of a grid.
+The [experiment](results/RAYS.md) includes the alternative schedules.
+All 16 Linux tests from `python -m unittest checks.test_direction_batches
+checks.test_illumination checks.test_volume_start` passed. The
+previous native wall release 0107104 passed the Windows rebuild,
+archive, quick, long and compatibility jobs (654, 11 and 158
+tests in run 53182485308). Next add bounded residual reuse and
+remeasure both changes.

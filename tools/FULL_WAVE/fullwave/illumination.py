@@ -67,13 +67,18 @@ def _coefficients(r,pol,magnetic,p):
 
 class Directions:
     """Use solved polarizations only for initial guesses at this frequency."""
-    def __init__(self,order,mix,size,stats):
+    def __init__(self,order,mix,size,stats,*,source=None):
         self.order = order
         self.inverse = np.argsort(order)
         self.mix = mix
-        self.rank = len(mix)
+        self.rank = stats['rank']
         self.stats = stats
-        self.values = np.empty((2,self.rank,size),complex)
+        self.values = (np.empty((2,self.rank,size),complex)
+                       if source is None else source.values)
+
+    @staticmethod
+    def phase(r,k,d,center):
+        return np.exp(1j*k*(r@center))*np.prod(np.sinc(k*d*r/(2*np.pi)),axis=1)
 
     @classmethod
     def select(cls,points,magnetic,k,d,r,pol,tol,info,cancel):
@@ -95,7 +100,8 @@ class Directions:
         mix = solve_triangular(tri[:rank,:rank],tri[:rank,rank:],check_finite=False)
         s = r[index]
         # Restore the true translation and Cartesian cell average.
-        phase = np.exp(1j*k*(s@((lo+hi)*.5)))*np.prod(np.sinc(k*d*s/(2*np.pi)),axis=1)
+        center = (lo+hi)*.5
+        phase = cls.phase(s,k,d,center)
         if np.min(abs(phase))<.1:
             return
         mix = mix*(phase[None,rank:]/phase[:rank,None])
@@ -106,7 +112,41 @@ class Directions:
                      rejected=0,solves=0,cold_retries=0)
         limits['batches'].append(stats)
         size = len(points)*(6 if magnetic else 3)
-        return cls(index,np.asfortranarray(mix),size,stats)
+        batch = cls(index,np.asfortranarray(mix),size,stats)
+        # The one anchor kept by this grid need not retain the cell
+        # coordinates or anything that refers back to the convolution.
+        batch.pivots = r[index[:rank]],pol[index[:rank]]
+        batch.center = center
+        batch.magnetic = magnetic
+        batch.k,batch.d = k,d
+        return batch
+
+    def reuse(self,r,pol,limits,cancel):
+        """Represent additional directions at this frequency and on this grid."""
+        if not 0<len(r)<=limits['direction_limit']:
+            return
+        check(cancel)
+        a,b = self.pivots
+        p = self.stats['degree']
+        pivots = _coefficients(a,b,self.magnetic,p)
+        target = _coefficients(r,pol,self.magnetic,p)
+        q,u = qr(pivots,mode='economic',check_finite=False)
+        check(cancel)
+        mix = solve_triangular(u,q.T@target,check_finite=False)
+        if not np.max(np.linalg.norm(pivots@mix-target,axis=0))<=1.e-10:
+            return
+        phase = self.phase(r,self.k,self.d,self.center)
+        old = self.phase(a,self.k,self.d,self.center)
+        if np.min(abs(phase))<.1:
+            return
+        mix = mix*(phase[None,:]/old[:,None])
+        gain = float(np.sum(abs(mix),axis=0).max())
+        if not gain<=16.:
+            return
+        stats = dict(degree=p,looks=len(r),rank=0,reused=self.rank,gain=gain,
+                     installed=0,rejected=0,solves=0,cold_retries=0)
+        limits['batches'].append(stats)
+        return type(self)(np.arange(len(r)),np.asfortranarray(mix),None,stats,source=self)
 
     def guess(self,i,j,norm):
         if i<self.rank:
@@ -121,6 +161,21 @@ class Directions:
     def save(self,i,j,u):
         if i<self.rank:
             self.values[j,i] = u
+
+
+def partition(direct,r,pol,limit,cancel):
+    """Spread each bounded batch over the full angular extent."""
+    if len(r)<=limit:
+        return direct(r,pol)
+    groups = (len(r)+limit-1)//limit
+    result = np.empty((len(r),4),complex)
+    iterations,err = 0,0.
+    for i in range(groups):
+        check(cancel)
+        part = slice(i,None,groups)
+        result[part],steps,residual = direct(r[part],pol[part])
+        iterations,err = max(steps,iterations),max(residual,err)
+    return result,iterations,err
 
 
 def first_product(a,seed,rhs,rhs_norm,tol):

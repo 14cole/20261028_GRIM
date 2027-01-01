@@ -2242,8 +2242,20 @@ No polynomial expansion replaces the convolution or radiation.
 Reserve space for a maximum of 256 directions and 48 independent
 pairs, reduced by the available memory and the number of planned
 directions. Use a cap of 256 MiB and one twelfth of the job budget.
-Skip a batch that is too large, has fewer than eight directions,
-or needs more independent currents than reserved. Skip this method
+A larger batch is split by stride into the fewest groups that fit,
+so that each group covers as much of the angular sweep as possible.
+Within one grid at one frequency, keep one set of pivot currents.
+Try the same directions on later groups and on additional direct
+checks. Recompute expansion coefficients by ordinary QR on just
+the old pivots. Require a maximum Euclidean coefficient residual
+of 1e−10 before restoring phases, with the same gain and minimum
+phase magnitude limits as for a new set. On failure free the old
+currents before looking for new pivots. Skip a new set that has
+fewer than eight directions or needs more currents than reserved.
+The [schedule trials](results/RAYS.md) show why contiguous chunks
+can cost more than fresh factorizations of the source matrix.
+
+Skip this method
 for fixed transmission, a coupled surface solve, primary short
 recurrences, a power audit, a resumed job or grid verification.
 Solve the pivots first. Reject a new candidate with norm above

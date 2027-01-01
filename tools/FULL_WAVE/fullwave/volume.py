@@ -131,6 +131,7 @@ class Convolution:
     def __init__(self, shape, kd, active, magnetic, cancel=None):
         self.shape = tuple(next_fast_len(2*s-1) for s in shape)
         self.mean_update = None
+        self.direction_source = None
         self.components = 6 if magnetic else 3
         self.index = tuple(np.asarray(active).T)
         self.cancel = cancel
@@ -464,7 +465,12 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
     independent = None
     if info and 'direction_basis' in info:
         from .illumination import Directions
-        independent = Directions.select(points,count==6,k,d,r,pol,tolerance,info,cancel)
+        if conv.direction_source is not None:
+            independent = conv.direction_source.reuse(r,pol,info['direction_basis'],cancel)
+        if independent is None:
+            # Drop the previous anchor before allocating a replacement.
+            conv.direction_source = None
+            independent = Directions.select(points,count==6,k,d,r,pol,tolerance,info,cancel)
         if independent is not None:
             r,pol = r[independent.order],pol[independent.order]
     def iterate(field,rhs,steps,history,carrier,look,j):
@@ -591,6 +597,8 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, pr
             captured.clear()
     if independent is not None:
         result = result[independent.inverse]
+        if independent.rank:
+            conv.direction_source = independent
     result *= k*k*d**3/(4*np.pi)
     return result[:,[0,1,0,1],[0,1,1,0]], max(iterations), worst
 
@@ -961,10 +969,16 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             tolerance = 2.e-7 if sampling is None else 2.e-8
             if static:
                 tolerance = min(tolerance,static['tolerance'])
-            def direct(directions,polarization):
+            def batch(directions,polarization):
                 startup = dict(starts=starts) if 'volume_prediction' in info else {}
                 return _fields(points,chi,k*d,d,conv,directions,polarization,transmitter,
                                tolerance,cancel,progress,conductor,info,**startup)
+            def direct(directions,polarization):
+                if 'direction_basis' not in info:
+                    return batch(directions,polarization)
+                from .illumination import partition
+                limit = info['direction_basis']['direction_limit']
+                return partition(batch,directions,polarization,limit,cancel)
             def execute(directions,polarization):
                 if group is None or len(group)==1:
                     return direct(directions,polarization)
@@ -988,7 +1002,7 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 info['independent_looks'] = solved or info.get('angular',{}).get('evaluated_looks',len(r))
                 if any(b['fallback'] for b in batches):
                     info['notes'].append("A symmetry check failed. Solved those directions without folding")
-            del execute,direct
+            del execute,direct,batch
             fields.append(f)
             info.update(dof=3*len(active)*chi.shape[1],max_iterations=it,relative_residual=res,
                         seconds=preparation+perf_counter()-start)
