@@ -306,6 +306,18 @@ presence or failure to meet the sampled tolerance in four retries
 is a refusal. Refinement can move the worst site and the error can
 increase between attempts.
 
+[Repeating the field check](results/LOCAL.md) against all 8,000
+original triangles gave a different judgment of the weak returns.
+For the standard crease the maximum weak discrepancy was 2.4908 dB.
+A 0.012 radian geometry tolerance reduced it to 2.1688 dB. Explicitly
+pinning vertices gave 1.7875 dB there but increased the standard
+bump discrepancy from 2.9860 to 3.1490 dB. In survey mode, imposing
+a 0.02 radian limit on the beads cut the largest in-band error
+from 5.4469 to 3.2960 dB while the weakest group worsened from
+9.5048 to 19.2263 dB. Retain local control as a geometry option.
+Keep vertex pinning experimental and check the returned fields
+separately.
+
 Use the original index order of the geometrically sorted vertices or
 edges for equal keys in welds, collapse selection and diagonal swaps.
 The previous quicksort broke ties differently between NumPy CPU paths.

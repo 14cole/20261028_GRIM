@@ -29,6 +29,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Letting the external solver choose shorter or longer edges](EQUAL.md) — Baseline mesh sensitivity and the fastest runs at common error targets.
 * [Common finned-body comparison](ROCKET.md) — Earlier timings and the three common rocket controls.
 * [Geometry changes between input and solution mesh](GEOMETRY.md) — Distances in both directions and misplaced seams on remeshed surfaces.
+* [How much does local geometry control change the field?](LOCAL.md) — Local geometry refinement versus full original sheet solves.
 * [Metal contacts in a shuffled STL](ORDERING.md) — Shuffled and labeled contacts, sealed cavities and equal exteriors.
 * [Rotated metal shell and solid box](EXTERIOR.md) — Joined PEC shell and solid envelope against the independent dense solver.
 * [PEC where only part of a contact matches](NONMATCHING.md) — Anonymous solids with partial contact over a patch or through a volume.

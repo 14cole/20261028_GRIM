@@ -6076,3 +6076,16 @@ consistent storage and CPU improvement either. Keep the existing
 projection. Single-worker CPU looked unusually low compared with
 the previous four-worker experiment, so compare BLAS thread settings
 on complete jobs before the next large sweep.
+
+## Check the field effect of local geometry control
+
+`python -m checks.geometry_report --collect` completed 28 runs,
+including a fine double solve on all 8,000 original triangles per
+sheet. The worst weak standard crease return changed by 2.4908 dB
+against this reference. A 0.012 radian target reduced that to
+2.1688 dB. In survey mode on the beads, improving the shape to
+0.02 radians cut the worst in-band difference from 5.4469 to
+3.2960 dB while the worst weak difference went from 9.5048 to
+19.2263 dB. Pinning input vertices improved some and hurt others.
+Keep geometry_tolerance optional. Next finish the octant checks
+and count a repeated sector beyond the full coating mesh guard.
