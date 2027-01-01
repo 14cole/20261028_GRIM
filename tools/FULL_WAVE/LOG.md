@@ -5213,3 +5213,15 @@ Move the three new bulk law comparisons beside the other material
 experiments in the evidence index. Regenerated `python -m checks.tables`
 and `python -m checks.catalog`. Cleaned trailing blank lines found by
 the branch-wide whitespace check. No changes to numerical results.
+
+## Reuse physical tests across the two current spaces
+
+`python -m checks.twin_report results/twin_sweeps.jsonl`.
+On a complete impedance skin away from shared triangle terms,
+matrix rows follow a signed interchange of the source currents.
+The 10 GHz rectangle at leaf 27 drops from 949 to 475 integrated
+rows with 117,800 columns. Linux EPYC 9V74, shared four-core
+quota, four workers. Current took 19.549 then 11.672 s, paired
+took 6.697 then 5.793 s. No stored differences, process peak
+2256.6 MiB including comparator arrays. Check parity after the
+projection and then the complete factors before enabling this.

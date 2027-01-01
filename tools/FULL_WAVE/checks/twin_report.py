@@ -13,7 +13,7 @@ def write(filenames):
     assert all(r['case']=='twin' and r['system']=='linux' and r['options']['threads']==workers for r in rows)
     intro = [
         '# Reusing a test on the other current','',
-        f'Linux x64 on {cpu}, four-core quota, {workers} native and BLAS workers. '
+        f'Linux x64 on {cpu}, shared four-core quota, {workers} native and BLAS workers. '
         'Use the 100 inch impedance body at 100 + 15j Ω with the earlier survey mesh ordering. '
         'The trial covers assembly and projection before compression. Each group uses '
         'a single process, starts with the current version and reverses the order in '
