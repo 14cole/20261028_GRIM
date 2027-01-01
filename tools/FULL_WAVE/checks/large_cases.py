@@ -62,7 +62,7 @@ def run(tag,ghz,options,plan,label):
     out = subprocess.run(args,check=True,stdout=subprocess.PIPE,text=True,env=env)
     row = json.loads(out.stdout)
     assert row['case'] in ['plan' if plan else 'production','refused']
-    row.update(kind=kind,legacy=legacy,tag=tag,label=name)
+    row.update(kind=kind,legacy=legacy,tag=tag,label=name,plan=plan)
     print(json.dumps(row,allow_nan=False),flush=True)
 
 

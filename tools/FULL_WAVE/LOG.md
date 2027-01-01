@@ -3728,3 +3728,18 @@ Add `checks.prefix_trial` to measure five storage choices and
 The report also ran on five small smoke trials. Check the effect on
 full 4 GHz sector traffic and the independent residual after
 `checks.band_example`. The 4 GHz fine mesh comparison continues.
+
+## Separate plans, solve cost and changes across the largest meshes
+
+Add `checks.desktop_report` for `checks.large_cases`. Compare the
+completed cuts against the archived 10 GHz controls, and pair them
+again with every larger current count at fixed frequency and material.
+Keep the raw complex fields, per-look differences, volume of transfers
+and scratch high-water mark. A plan has no angular error. A refusal
+retains its actual reason and measured cost. Tested field collection
+and reloading with the existing impedance samples and a plan in a
+temporary directory. The production runs will use separate records.
+
+During the work file review, found a priority problem. Optional cached
+illumination can fill space needed later by completed subfactors.
+Test forced displacement with the file full before the next large run.
