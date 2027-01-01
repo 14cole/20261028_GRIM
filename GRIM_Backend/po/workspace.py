@@ -90,7 +90,7 @@ class MeshSurvey(Survey):
     shown = ()                              # (triangles, closed, normal) of each block for the view
     size = None                             # in units of the mesh
     count = open_parts = 0
-    good_to_ghz = math.inf                  # were the units meters
+    good_to_ghz = None                      # once the shape is known; were the units meters
     round_body = None                       # as GHOST can solve it, or False if there is none
     apart = None                            # or its parts lie apart: round_body.PartsApart
     full_size = None                        # full_wave.Size of the shape, if that can solve it
@@ -296,7 +296,6 @@ class PoSolverWorkspace(QWidget):
             self.units.addItem(label, value)
         self.units.setToolTip("Mesh files do not say their units. Compare the size beside it.")
         self.mesh_size = self._hint("")
-        self.mesh_size.setWordWrap(False)
         row = QHBoxLayout()
         row.addWidget(self.units)
         row.addWidget(self.mesh_size, 1)
@@ -609,10 +608,12 @@ class PoSolverWorkspace(QWidget):
             tip = f"The size along x, y and z. The mesh has {survey.count:,} triangles."
             if survey.open_parts:
                 said = "The mesh has holes. A closed one is safer."
-            good_to = survey.good_to_ghz / UNIT_SCALE_M[self.units.currentData()]
-            if max(self._entered("frequencies_ghz"), default=0.0) > good_to:
-                said = f"{said} The flat triangles stand for a round shape up to about {good_to:.2g} " \
-                       "GHz. Export the mesh finer for higher frequencies.".lstrip()
+            if survey.good_to_ghz is not None:
+                good_to = mesh_estimate.two_digits(survey.good_to_ghz / UNIT_SCALE_M[self.units.currentData()])
+                size += ", good past 100 GHz" if good_to >= 100.0 else f", good to {good_to:g} GHz"
+                tip += " They follow the round skin closely enough up to this frequency."
+                if max(self._entered("frequencies_ghz"), default=0.0) > good_to:
+                    said = f"{said} The mesh is too coarse above {good_to:g} GHz.".lstrip()
             said = f"{said} {self._full_wave_plan()[2]}".strip()
         elif survey is not None:
             size = "Reading the mesh\u2026"

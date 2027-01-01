@@ -360,10 +360,7 @@ one. Where a sheet is drawn with both of its sides, each returns, and its rim is
 edge of a half plane. A strip narrower than 1e-4 of the body size takes the normal of
 the skin along its long side: CAD programs write triangles with next to no height, whose
 own normal is rounding noise, and a rounding that small is a sharp edge. In a row of strips
-the two triangles of each are taken together or not at all. The mesh is
-called too coarse where the turn goes on from facet to facet by up to 50 degrees and
-their distance from the circle through them reaches 1/16 wavelength on 5% of the skin;
-facets that the body really has cannot be told apart from that.
+the two triangles of each are taken together or not at all.
 
 Triangles with the whole body behind their plane are never hidden. The others are cut to at
 most 1/80 of the body size, or larger where that would be more than 120,000 pieces, and each piece
@@ -441,6 +438,44 @@ coated area with its share of the skin, or of the coating file of each block, th
 the azimuth of CAD +y (`nose_azimuth_deg`: 90, as the azimuth counts from CAD +x toward
 +y), and a hash of the response. While that hash fits, Assembly takes the axes of the file
 from there.
+
+### How fine a mesh is
+
+A mesh is fine enough up to the frequency at which its flats lie 1/100 wavelength below the round skin, on all but
+1% of that skin. Round skin is where the turn goes on from facet to facet by up to 50 degrees, and the distance is
+that from the circle through them. Creases between flat faces, such as the bevel of a fin, don't count. An
+octagon may be a round body drawn with few sides. But the corners of a mesh lie on the skin, so where one lies
+inside a flat face with all its triangles in one plane, that face is flat, and creases between two such
+faces don't count either.
+
+Where 1/100 comes from: full wave on a finned rocket, 96 in long and 8 in wide, in bare metal, against a much finer
+solution, looks above -40 dBsm:
+
+| Frequency | Edges around the rear rim | Distance, wavelengths | Within 3 dB | Within 1 dB |
+| --- | --- | --- | --- | --- |
+| 3 GHz | 13 | 1/47 | 92.0% | 68.7% |
+| 3 GHz | 17 | 1/76 | 97.1% | 83.3% |
+| 3 GHz | 20 | 1/108 | 98.7% | 88.6% |
+| 3 GHz | 26, by the table in the [guide](PO_SOLVER.md#how-fine-the-mesh-has-to-be) | 1/180 | 99.6% | 93.8% |
+| 1.5 GHz | 13 | 1/95 | 99.4% | 93.1% |
+| 1.5 GHz | 15 | 1/118 | 99.8% | 95.6% |
+
+The same limit serves the other ways of solving. Right at it, **Solve the round body with GHOST** has 90.9% within
+3 dB on a plain round body at 10 GHz, and 98.2% from a mesh by the table.
+
+Where 1% comes from: the round nose of a tube 8 in wide and 96 in long is 4% of its round skin. GHOST solved it with
+the nose in few steps from its tip to the tube, and as it is. Looks above -40 dBsm within 30 degrees of the nose:
+
+| Steps | Good to | 3 GHz, within 3 dB | Within 1 dB | 10 GHz, within 3 dB | Within 1 dB |
+| --- | --- | --- | --- | --- | --- |
+| 3 | 0.87 GHz | 70.5% | 34.4% | 72.1% | 28.7% |
+| 4 | 1.5 GHz | 99.2% | 91.0% | 77.0% | 32.8% |
+| 6 | 3.4 GHz | 100% | 99.2% | 83.6% | 44.3% |
+
+Two cases in a CAD export read too low: twisted faces that it draws with two triangles each, and a body that
+really has several flat sides in a row. From a mesher, with corners inside the faces, both read right. A
+part below 1% of the round skin is overlooked, and so are bends of more than 50 degrees, such as a half-round
+edge in three steps.
 
 ## Round body
 

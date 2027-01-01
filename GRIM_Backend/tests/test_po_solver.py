@@ -155,7 +155,7 @@ class PoSolver(BuildFiles):
         self.choose(page.mesh, self.dir / "box.stl")
         self.assertFalse(page.error.isVisible())
         # A mesh is in inches unless something else is chosen.
-        self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.2 in")
+        self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.2 in, good past 100 GHz")
         self.assertIn("12 triangles", page.mesh_size.toolTip())
         self.assertFalse(page.mesh_hint.isVisible())
         # A mesh may be drawn any way around: the tab does not say where its nose is.
@@ -163,7 +163,7 @@ class PoSolver(BuildFiles):
                          ["0\u00b0 (+X)", "90\u00b0 (+Y)", "180\u00b0", "270\u00b0"])
         self.assertEqual(page.settings()["units"], "inches")
         page.units.setCurrentIndex(page.units.findData("meters"))
-        self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.2 m")
+        self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.2 m, good past 100 GHz")
         for text, wanted in (("", "Enter the values of the frequencies"),
                              ("3, x", "The frequencies cannot be read"), ("0", "above 0 GHz")):
             enter_samples(page.axes["frequencies_ghz"], text)
@@ -526,7 +526,7 @@ class PoSolver(BuildFiles):
         page.units.setCurrentIndex(page.units.findData("meters"))
         self.assertTrue(self.drop(self.dir / "box.stl"))
         self.assertEqual((page.mesh.path(), page.mesh_size.text()),
-                         (str(self.dir / "box.stl"), "0.4 \u00d7 1 \u00d7 0.2 m"))
+                         (str(self.dir / "box.stl"), "0.4 \u00d7 1 \u00d7 0.2 m, good past 100 GHz"))
         self.enter()
         self.solve()
         solved = page.result
@@ -866,7 +866,7 @@ class PoSolver(BuildFiles):
         page.solve_button.click()
         self.until(lambda: not page.job_is_running())
         self.assertFalse(page.error.isVisible())
-        self.assertEqual(page.mesh_size.text(), "0.8 \u00d7 2 \u00d7 0.4 m")
+        self.assertEqual(page.mesh_size.text(), "0.8 \u00d7 2 \u00d7 0.4 m, good past 100 GHz")
         self.assertTrue(Path(page.result).exists())
         # The wait is a part of the run: its entries stay, and it can be canceled.
         page.output.set_path(str(self.dir / "later.grim"))
@@ -1706,11 +1706,40 @@ class PoSolver(BuildFiles):
         tube = np.concatenate([np.stack(part, axis=1) for part in (
             (a, a + far, b), (b, a + far, b + far), (b, 0.0 * a, a), (a + far, 0.0 * a + far, b + far))])
         write_stl(self.dir / "tube.stl", tube)
-        self.enter("tube.stl", frequencies="1, 3")
-        self.assertNotIn("round shape", self.page.mesh_hint.text())
-        enter_samples(self.page.axes["frequencies_ghz"], "3, 30")
-        # The flat sides lie up to 0.2 * (1 - cos(7.5 degrees)) = 1.7 mm below the round.
-        self.assertRegex(self.page.mesh_hint.text(), r"stand for a round shape up to about 1\d GHz\.")
+        read, going_on, far_enough = threading.Event(), threading.Event(), mesh_estimate.MeshShape.coarse_above_ghz
+
+        def wait(shape):
+            read.set()
+            going_on.wait(30)
+            return far_enough(shape)
+
+        page = self.page
+        page.units.setCurrentIndex(page.units.findData("meters"))
+        narrowest = page._entries.minimumSizeHint().width()
+        with mock.patch.object(mesh_estimate.MeshShape, "coarse_above_ghz", wait):
+            page.mesh.set_path(str(self.dir / "tube.stl"))
+            page.mesh.editing_finished.emit()
+            self.until(lambda: read.is_set() and "0.4" in page.mesh_size.text())
+            # The size is there before the shape is known.
+            self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.4 m")
+            going_on.set()
+            self.look()
+        # The flat sides lie 0.2 * (1 - cos(7.5 degrees)) = 1.71 mm below the round: 1/100 wavelength at 1.752 GHz.
+        self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 1 \u00d7 0.4 m, good to 1.7 GHz")
+        for frequencies, said in (("1, 1.7", ""), ("1, 1.71", "The mesh is too coarse above 1.7 GHz.")):
+            enter_samples(page.axes["frequencies_ghz"], frequencies)
+            self.assertEqual(page.mesh_hint.text(), said)
+        # The run names the same one.
+        enter_samples(page.axes["azimuths_deg"], "0, 90")
+        self.solve()
+        self.assertIn("good to 1.7 GHz", " ".join(page.runs.runs[0].checks()))
+        # The same numbers in smaller units are a smaller body, and a finer mesh.
+        for units, size in (("feet", "ft, good to 5.7 GHz"), ("millimeters", "mm, good past 100 GHz")):
+            page.units.setCurrentIndex(page.units.findData(units))
+            self.assertEqual(page.mesh_size.text(), f"0.4 \u00d7 1 \u00d7 0.4 {size}")
+            self.assertEqual(page.mesh_hint.text(), "")
+        # A long size takes two lines, rather than make the entries wider.
+        self.assertEqual(page._entries.minimumSizeHint().width(), narrowest)
 
     def test_a_large_mesh_is_shown_without_gaps(self):
         """The view joins near corners. It leaves out no triangle that would leave a hole."""
@@ -2261,7 +2290,8 @@ class PoSolver(BuildFiles):
                 self.coat(coating)
                 page.solve_button.click()
             self.choose(page.mesh, self.dir / "long.stl")
-            self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 2 \u00d7 0.2 m")  # read beside the run
+            # Read beside the run.
+            self.assertEqual(page.mesh_size.text(), "0.4 \u00d7 2 \u00d7 0.2 m, good past 100 GHz")
             page.solve_button.click()
             self.material("", "Metal (PEC)")
             page.output.set_path(str(self.dir / "last.grim"))

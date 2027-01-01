@@ -219,6 +219,9 @@ round body with GHOST** each does its part, in one run:
 2. PO solves the whole mesh, then the round body alone. The difference is what the fins add.
 3. GHOST solves the round body, and the fins are added to it, with their phase.
 
+Mesh one row finer in [the table](#how-fine-the-mesh-has-to-be) than the frequency asks for: for 10 GHz with 3°
+instead of 4°. On a plain round body 99.2 instead of 98.2% of the looks above -40 dBsm are within 3 dB then.
+
 It can be checked when most of the skin lies around one straight axis, in any direction. Materials
 must go all the way around the body, such as a coated nose on a metal tube. Fins can have any.
 
@@ -255,9 +258,9 @@ It can be an STL file, a facet file (`.facet`, `.fac`) or an Exodus file (`.exo`
 `.gen`). It is solved as it is drawn, in its own axes, with +z up. Assembly uses the same axes. Only a gap
 that goes all the way around needs a certain one there: the axis of the round body must lie along y.
 
-It must be the whole outer skin, closed, and fine enough that flat triangles
-follow the curved skin. The tab says up to about which frequency it is when you enter a higher
-one, and whether it has holes. A fin without thickness needs both of its sides drawn.
+It must be the whole outer skin, closed, and [fine enough](#how-fine-the-mesh-has-to-be) that flat triangles
+follow the curved skin. The tab says up to which frequency it is, and whether it has holes. A fin without
+thickness needs both of its sides drawn.
 Solids that stand on each other or are mirrored halves may share a face: what lies inside
 the body is left out, and the joint between them is no edge. Their meshes need not match there,
 but they must lie within 0.1% of the body's length of each other, about 0.12 in on 10 ft. Join parts
@@ -329,10 +332,41 @@ coated, so step 1 matters most on large flat faces. The part's mesh may be coars
 body's, and which way it is drawn does not matter. When you export the part again under the
 same name, the tab notices it as you come back. **Whole body** goes back to one material.
 
+### How fine the mesh has to be
+
+Go by the highest frequency of the run. One mesh, with its blocks, then serves every lower frequency too. The
+size is how long the sides of a triangle get on flat skin, and the angle is how far a triangle may lean from the
+round skin that it stands for. Blocks change nothing here.
+
+| Highest frequency | Size | Angle | Edges around a rim up to 10 in across | Triangles, finned rocket 96 in long |
+| --- | --- | --- | --- | --- |
+| 1 GHz | 2 in | 12° | 15 | 3,610 |
+| 2 GHz | 1.5 in | 9° | 20 | 5,828 |
+| 3 GHz | 1.25 in | 7° | 26 | 9,046 |
+| 4 GHz | 1 in | 6° | 30 | 11,850 |
+| 6 GHz | 0.9 in | 5° | 36 | 16,554 |
+| 10 GHz | 0.7 in | 4° | 45 | 24,890 |
+| 18 GHz | 0.5 in | 3° | 60 | 42,498 |
+
+![The rear of a finned rocket, meshed by the table for 1, 3 and 10 GHz, and beside each the same with sides of 1/12 wavelength](images/mesh_by_frequency.png)
+
+Give the mesher a smallest size as well, or it makes tens of thousands of needless triangles along thin rounded
+edges: the radius of the smallest rounded fin edge, or half the radius of the smallest fillet, so that each gets
+its three steps. Take 0.1 in if there is neither.
+
+Beside the units the tab shows the size of the mesh and up to which frequency it is fine enough, such as "good to
+18 GHz". A mesh made by the table reads more than its row. If yours reads less than the frequency that it is
+for, halve the smallest size.
+
+A finer mesh costs time and gains next to nothing. Sides of 1/12 wavelength work too, but at 10 GHz they make
+556,668 triangles instead of 24,890, and reading those takes 49 s.
+
 ### Export from Coreform Cubit
 
 1. Imprint and merge the geometry, so that the mesh has no gaps where blocks meet, and mesh
-   the outer surfaces with triangles or quads.
+   the outer surfaces with triangles or quads. For triangles that are
+   [fine enough](#how-fine-the-mesh-has-to-be) for 10 GHz: `surface all size 0.7`, then
+   `surface all scheme trimesh geometry approximation angle 4 minimum size 0.1`, then `mesh surface all`.
 2. Put the outer surfaces of each material into a block of their own, and name the block:
    `block 1 add surface 1 to 6`, then `block 1 name "nose"`. Once there is a block, Cubit
    exports only what is in one, so every outer surface needs a block. Keep the element types
