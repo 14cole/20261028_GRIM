@@ -5663,3 +5663,16 @@ separate timings of the shared host. The method still needs a
 conforming fitted volume mesh. Continue the aircraft audit and
 test spatial tensor sampling in matched prism layers. Those give
 a fitted thin volume without a general tetrahedron generator.
+
+## All-channel scores at higher reference resolution
+
+`python -m checks.family_angle_report --high --public` compares
+52 public solves with 52 meridian runs at the supplied angles.
+Fine kept the 27,563 in-band samples within 0.89772 dB of P80,
+yet 15 of 5,145 nonzero weak samples missed by more than 3 dB.
+`python -m checks.family_change` shows two locally quiet misses
+on the 2 GHz spindle at 82° azimuth and 30° elevation. The
+smooth ring second-order experiment stayed within 2.5749 dB
+on all nonzero samples. Test that choice without fitting on
+additional geometries before recommending it. Review the
+aircraft and prepare spatial prism integration.

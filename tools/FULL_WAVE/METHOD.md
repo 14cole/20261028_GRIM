@@ -323,6 +323,23 @@ frequency for both programs. It checks the archived outliers at both
 thresholds. The [support table](SUPPORT.md) links the independent
 controls for other targets and identifies remaining failures.
 
+For the [full noncoplanar direction list](results/FAMILY_ANGLE.md)
+resolve each distinct polar angle with GHOST at 12, 20, 40 and 80
+panels per wavelength. Compare the last with the computed 3-D
+matrix in laboratory polarizations. In the 13 cases there are
+27,563 samples through the floor, 5,145 weaker nonzero samples and
+4,940 exact zeros by symmetry. Standard kept 99.9311% of the
+first group within 1 dB. Fine kept all within 0.89772 dB. The
+largest discrepancy in the second group was 34.742 dB on the
+standard 2 GHz can at azimuth 46°, elevation 20°, HV. Fine still
+missed 15 weak samples by over 3 dB. Retain the absolute leakage
+at symmetry zeros. [Replaying the local tests](results/FAMILY_CHANGE.md)
+on the two grids missed two weak discrepancies above 3 dB.
+For smooth circles a second-order extrapolation of the two complex
+fields brought all nonzero samples within 2.5749 dB. First order
+increased the in-band error on the same pair. This experiment
+does not establish an order of convergence for other shapes.
+
 [The isolated runs](results/MATCHED.md) use the pinned dense comparator,
 the standard mesh at `adbd234`, and a refined fin mesh with automatic
 or axial factorization. From the saved complex fields, compare the

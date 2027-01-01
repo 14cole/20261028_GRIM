@@ -10,6 +10,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 
 * [Offline check of the headline comparisons](ACCEPTANCE.md) — Rescore the main comparisons offline from retained complex amplitudes.
 * [All four polarizations on the supplied round-body angles](FAMILY_ANGLE.md) — All four channels at original fixture angles with independently refined meridians.
+* [Weak-return checks on the full supplied angle grid](FAMILY_CHANGE.md) — Coherent extrapolation and missed warnings in the noncoplanar returns.
 * [Supplied sphere, can, disk and spindle](FAMILY.md) — Sphere series, round-body controls and the external dense solver.
 * [Austin RCS Benchmark Suite](AUSTIN.md) — Published computations and measured RCS, separated by source.
 * [How much geometry could be missing between input vertices?](CHORD.md) — Curvature between straight input vertices compared to analytic surfaces and aircraft.
