@@ -70,14 +70,15 @@ Irregular triangles (Delaunay), bare metal, against much finer solutions:
 
 | | | Edges | Triangles | within 3 dB | 1 dB | largest miss |
 |---|---|---|---|---|---|---|
-| Finned rocket | 1 GHz | 20 | 6,242 | 100% | 99.2% | 1.9 dB |
-| | 2 GHz | 30 | 13,006 | 99.9% | 97.6% | 3.8 dB |
-| | 3 GHz | 40 | 22,512 | 99.5% | 94.5% | 5.1 dB |
+| Finned rocket | 1 GHz | 23 | 7,450 | 100% | 99.9% | 1.3 dB |
+| | 2 GHz | 33 | 14,754 | 100% | 98.0% | 2.9 dB |
+| | 3 GHz | 40 | 20,932 | 99.1% | 95.1% | 5.2 dB |
+| | 3 GHz, smallest size 0.1 in | 40 | 22,512 | 99.5% | 94.5% | 5.1 dB |
 | Four canards | 3 GHz | 40 | 31,050 | 99.7% | 96.8% | 6.0 dB |
 | Straight wings and a tail | 3 GHz | 40 | 29,670 | 99.7% | 96.9% | 6.6 dB |
 | Mid wings and tail fins | 3 GHz | 40 | 37,524 | 99.4% | 94.7% | 8.0 dB |
 
-The last one has 99.4% from a drawing with 48 flat sides too, so that is as much as Full wave reaches on it. At 1 and 2 GHz these meshes were still a little coarser than the table. With MeshAdapt the finned rocket has 100, 99.9 and 99.9% within 3 dB. By the first table, Delaunay, it had 99.9, 98.3 and 97.1%, and the four canards 99.6%.
+The four canards, the straight wings and the mid wings were meshed with a smallest size of 0.1 in too. Full wave reaches no more than that on two of them: from drawings with 48 flat sides the finned rocket and the mid wings have 99.4%. With MeshAdapt the finned rocket has 100, 99.9 and 99.9% within 3 dB, there with 20, 30 and 40 edges. By the first table, Delaunay, it had 99.9, 98.3 and 97.1%, and the four canards 99.6%.
 
 ### PO and "Solve the round body with GHOST" by the table
 
@@ -218,12 +219,14 @@ Above -20 dBsm the largest miss is 7.8 and 6.3 dB with 12 sides, 6.1 and 4.8 dB 
 | 3 GHz | 26 | 10,220 | 1/185 | 97.1% | 80.2% | 12.5 dB |
 | | 30 | 13,006 | 1/230 | 98.5% | 88.7% | 7.7 dB |
 | | 36 | 18,610 | 1/330 | 99.4% | 92.6% | 4.4 dB |
-| | 40 | 22,512 | 1/394 | 99.5% | 94.5% | 5.1 dB |
+| | 40, by the table | 20,932 | 1/394 | 99.1% | 95.1% | 5.2 dB |
 | 2 GHz | 20 | 6,242 | 1/153 | 98.3% | 87.5% | 45.5 dB |
 | | 30 | 13,006 | 1/345 | 99.9% | 97.6% | 3.8 dB |
+| | 33, by the table | 14,754 | 1/411 | 100% | 98.0% | 2.9 dB |
 | 1.5 GHz | 15 | 3,918 | 1/117 | 97.4% | 83.5% | 13.6 dB |
 | 1 GHz | 15 | 3,918 | 1/175 | 99.9% | 97.8% | 5.6 dB |
 | | 20 | 6,242 | 1/305 | 100% | 99.2% | 1.9 dB |
+| | 23, by the table | 7,450 | 1/402 | 100% | 99.9% | 1.3 dB |
 
 PO by itself on the round body, right at 1/250, within 3 dB:
 

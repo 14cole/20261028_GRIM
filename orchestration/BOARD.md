@@ -33,13 +33,13 @@ What you will notice:
 
 Earlier changes: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2027-01-01 18:07 UTC.
+Last updated 2027-01-01 18:26 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-280 | **PO Solver** · PO Solver: the tab shows up to which frequency the mesh is fine enough, and the guide gets the table | [`966524be`](https://github.com/14cole/20261028_GRIM/commit/966524befcf463d7884e35cbea6c7d3a289a086c) | Changes requested | Code right. My own mesh table was too coarse for irregular triangles such as Cubit's: a finer one and the limit that goes with it come as one more commit |
+| UPD-280 | **PO Solver** · PO Solver: the tab shows up to which frequency the mesh is fine enough, and the guide gets the table | [`bc50e017`](https://github.com/14cole/20261028_GRIM/commit/bc50e0177e60ebcc4102780ed4033744d435ffe8) | In review | Checks of the corrected table and limit, here and on Windows |
 
 ## Skeptical review of `main`
 
