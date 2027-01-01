@@ -4594,3 +4594,17 @@ after the planned disk-backed trial. The final four Windows checks
 through `b5514d8` all passed. Next test warning alternatives on
 independent round body controls and isolate input shape uncertainty.
 The finned-body tip sweep has started.
+
+## Define warning calibration before scoring
+
+`checks.reliability` prepares 13 round bodies with GHOST controls.
+Compare two starting grids, the pointwise check, two Richardson
+scales, a same-channel angular maximum and two combinations.
+`checks.reliability_report.select` will minimize quiet errors above
+3 dB, then flags on returns within 1 dB, then quiet errors above
+1 dB. Use both bands. No aircraft or finned rocket for selection.
+`python -m unittest checks.test_uncertainty` passed range-maximum
+checks against brute force, including repeated meridians, irregular
+angles and azimuth wrap. The first coarse fin smoke test rescored
+successfully. The full calibration follows the resume experiment.
+Next inspect differences between the supplied aircraft surfaces.
