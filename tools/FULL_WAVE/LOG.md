@@ -5427,3 +5427,15 @@ moved 8.37818 dB. Linux EPYC 9V74, one low-priority worker on
 a shared four-core quota, 51.545 s and 1333 MiB at P=288 for
 the groove. Next score the original solver and compare local
 meridian changes against different angular and magnetic settings.
+
+## Identify a silent slot error before setting a grading rule
+
+`python -m checks.groove_report --initial`. 42 full surface runs
+with the original settings. At 2 mm, 1.2 GHz use P=288, the
+worst default direction 18° VV missed by 3.19667 dB with no alert.
+Default 9,408 unknowns, 3.9079 s, 197.5 MiB. Fine circular took
+19.8159 s, 401.0 MiB with 26,496 unknowns, worst 1.37876 dB.
+Linux EPYC 9V74 one low-priority worker sharing four cores.
+Keep the three additional profiles in `checks.slot_hold` for
+validation alone. After the single-slot trials, select the local
+spacing before testing those cases.
