@@ -60,6 +60,7 @@ class Mesh:
     faces: np.ndarray
     block: np.ndarray
     notes: list[str] = field(default_factory=list)
+    joined: bool = False
 
     @property
     def triangles(self):
@@ -402,7 +403,20 @@ def _union(mesh, part, hits, cancel):
     if len(contacts(out, cancel)):
         raise ValueError("Solid union left a nonconforming intersection. Supply a clean union")
     out.notes = mesh.notes + [f"Joined {int(part.max())+1} solids by cutting at contact faces"]+out.notes
-    return _remove_hidden(out,remaining,cancel)
+    return _joined(_remove_hidden(out,remaining,cancel))
+
+
+def _joined(m):
+    """Give all routes to the same oriented exterior a common face order."""
+    # The indexer sorts points. Preserve winding, rotate each triangle
+    # to start at its first vertex and order by the three vertex IDs.
+    f = m.faces
+    order = (np.argmin(f,axis=1)[:,None]+np.arange(3))%3
+    f = np.take_along_axis(f,order,axis=1)
+    take = np.lexsort(f.T[::-1])
+    m.faces,m.block = f[take],m.block[take]
+    m.joined = True
+    return m
 
 
 def _sequential_groups(t,cancel):
@@ -483,7 +497,7 @@ def prepare_pec(t, block=None, *, weld=None, cancel=None, join=True):
         except ValueError:
             from .bonds import conforming
             try:
-                return conforming(t,block,weld,cancel)
+                return _joined(conforming(t,block,weld,cancel))
             except ValueError:
                 raise cause from None
         if not len(hits):

@@ -132,7 +132,9 @@ def write(canonical=False):
                 f"{u['worst_dB']:.5g} | {u['weak_worst_dB']:.5g} | {largest:.5g} | "
                 f"{max(a['worst_dB'] for a in measured):.5g} | {max(a['weak_worst_dB'] for a in measured):.5g} |")
     lines += ['','## Repeat in tools/FULL_WAVE','',
-        'Use `5a9ed17` for initial and field_initial. Restore records to the same paths '
+        'Use `5a9ed17` for initial and field_initial. Use `cf17bca` for fixed, field_fixed '
+        'and paired. Canonical also sorts joined triangles and removes artificial PEC seams. '
+        'Restore records to the same paths '
         'after changing revisions. Each invocation gets a new process.','',
         '~~~bash','export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1']
     command = 'nice -n 19 python -m checks.ordering'

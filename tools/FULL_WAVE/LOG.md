@@ -5299,3 +5299,14 @@ the transforms fixed. A weak shell sample at seed 819 moved
 5.5536 dB on shuffling. 17 Linux bond, topology and region tests
 passed. Next put the exact same joined exterior in canonical
 order before remeshing and check the effect of equal PEC tags.
+
+## Sort the joined PEC exterior and merge artificial material seams
+
+`python -m checks.ordering_report --canonical`. Keep original
+block numbers through the Boolean operation. At the solver level
+ignore a seam only on a bare PEC union. Seventeen bond, topology
+and joint symmetry tests passed. On the shared Linux EPYC machine
+the revised fixed-angle shell comparison at seed 819 still moved
+3.7604 dB below the floor. The assembly was aligned before finding
+the exterior. Next choose its working frame from the exposed
+surface and check every channel on the same rotations.

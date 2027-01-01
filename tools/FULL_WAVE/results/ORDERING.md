@@ -65,9 +65,26 @@ For each seed require an identical single-box reference for all input orders. Co
 | shell | 817 | 0.19066 | 0 | 0.28156 | 0 | 0.00040706 | 0.2294 | 0 |
 | shell | 819 | 0.43834 | 5.5536 | 1.0796 | 3.7854 | 0.00049763 | 0.61855 | 10.056 |
 
+## Same rigid transforms, canonical
+
+For each seed require an identical single-box reference for all input orders. Compare shuffled and labeled solutions to the blocked one. Give worst dB differences in band and below, and maximum absolute change in meters. The final columns compare all three solutions against the independently meshed box. [Fields and resource use](order_canonical.jsonl).
+
+| Case | Seed | Shuffled dB | Weak | Labeled dB | Weak | ΔF m | Box dB | Box weak dB |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| pair | 817 | 0.02177 | 0 | 0.02177 | 0 | 6.2182e-05 | 0.02177 | 0 |
+| pair | 819 | 0.02072 | 0.021098 | 0.02072 | 0.021098 | 6.099e-05 | 0.02072 | 0.021098 |
+| opposite | 817 | 1.7165e-13 | 0 | 1.7165e-13 | 0 | 5.7743e-17 | 0.02177 | 0 |
+| opposite | 819 | 4.1466e-14 | 1.2536e-13 | 4.1466e-14 | 1.2536e-13 | 1.1686e-17 | 1.4079e-13 | 7.0203e-13 |
+| partition | 817 | 1.3886e-13 | 0 | 1.3886e-13 | 0 | 1.1136e-16 | 0.12837 | 0 |
+| partition | 819 | 1.0318e-13 | 6.3838e-13 | 1.0318e-13 | 6.3838e-13 | 8.3555e-17 | 0.24054 | 0.029897 |
+| brick | 817 | 3.838e-13 | 0 | 3.838e-13 | 0 | 1.7389e-16 | 0.060497 | 0 |
+| brick | 819 | 0.12761 | 0.024561 | 0.12761 | 0.024561 | 0.00014948 | 0.17848 | 0.042224 |
+| shell | 817 | 0.36453 | 0 | 0.36453 | 0 | 0.00022286 | 0.36117 | 0 |
+| shell | 819 | 0.34775 | 3.7604 | 0.34775 | 3.7604 | 0.00015507 | 0.66024 | 4.4962 |
+
 ## Repeat in tools/FULL_WAVE
 
-Use `5a9ed17` for initial and field_initial. Restore records to the same paths after changing revisions. Each invocation gets a new process.
+Use `5a9ed17` for initial and field_initial. Use `cf17bca` for fixed, field_fixed and paired. Canonical also sorts joined triangles and removes artificial PEC seams. Restore records to the same paths after changing revisions. Each invocation gets a new process.
 
 ~~~bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
@@ -87,5 +104,8 @@ done >results/order_fixed.jsonl
 for mode in blocked shuffled labeled; do
   nice -n 19 python -m checks.ordering "$mode" pair opposite partition brick shell --same-rotation --fields --seeds 817 819 || exit
 done >results/order_paired.jsonl
-python -m checks.ordering_report
+for mode in blocked shuffled labeled; do
+  nice -n 19 python -m checks.ordering "$mode" pair opposite partition brick shell --same-rotation --fields --seeds 817 819 || exit
+done >results/order_canonical.jsonl
+python -m checks.ordering_report --canonical
 ~~~

@@ -56,6 +56,36 @@ class Bonds(unittest.TestCase):
         with self.assertRaises(InterruptedError):
             conforming(t,labels,None,lambda:True)
 
+    def test_canonical_exterior(self):
+        from fullwave.solver import _model,Options
+        for tag in ('pair','opposite','partition'):
+            controls = []
+            for mode in ('blocked','labeled','shuffled'):
+                t,labels,_ = shape(tag,mode,819,same_rotation=True)
+                if labels is None:
+                    labels = np.zeros(len(t),int)
+                names = tuple(map(str,range(labels.max()+1)))
+                base = prepare_pec(t,labels)
+                # Preserve original ownership in the geometry function.
+                self.assertTrue(base.joined)
+                self.assertEqual(len(np.unique(base.block)),len(names))
+                scene = _model(t,labels,names,None,{},'.',Options(),None,.83)
+                np.testing.assert_array_equal(scene.mesh.block,0)
+                controls.append(scene.mesh.triangles)
+            for x in controls[1:]:
+                np.testing.assert_array_equal(controls[0],x)
+
+    def test_explicit_surface_seam(self):
+        from fullwave.solver import _model,Options
+        t = box([0.,0.,0.],[1.,1.,1.])
+        labels = np.arange(len(t))%2
+        names = ('a','b')
+        specs = {'a':dict(minus='pec',plus='air',impedance=30.),
+                 'b':dict(minus='pec',plus='air')}
+        scene = _model(t,labels,names,specs,{},'.',Options(),None,.83)
+        self.assertFalse(scene.mesh.joined)
+        np.testing.assert_array_equal(scene.mesh.block,labels)
+
     def test_real_gap(self):
         a = box([0.]*3,[1.]*3)
         t = np.r_[a,a+[1.+1.e-7,0.,0.]]

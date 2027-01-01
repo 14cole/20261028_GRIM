@@ -396,6 +396,11 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
     else:
         kind = 'opaque' if opaque else 'pec'
         mesh = prepare_pec(t, b, weld=options.weld_m, cancel=cancel, join=not opaque)
+        if kind=='pec' and mesh.joined and np.ptp(mesh.block):
+            # Labels identify the input solids for contact recovery. No
+            # impedance, coating, sheet or material change survives here.
+            mesh.block.fill(0)
+            mesh.notes.append("Removed artificial block seams on the joined bare PEC exterior")
     sym,profile = _symmetries(mesh,kind,options,cancel)
     t = mesh.triangles
     area = .5*norm(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])).sum()
