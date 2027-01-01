@@ -117,6 +117,45 @@ class Bonds(unittest.TestCase):
         with self.assertRaises(ValueError):
             conforming(t,None,None,None)
 
+    def test_partial_matches(self):
+        from .nonmatching import build,CASES,REJECT
+        for tag in CASES:
+            t,b,(v,s,x,y) = build(tag,'mixed',209)
+            with self.subTest(tag=tag):
+                if tag in REJECT:
+                    with self.assertRaises(ValueError):
+                        prepare_pec(t,b)
+                    continue
+                m = prepare_pec(t,b)
+                _,closed = orient(m)
+                self.assertTrue(closed.all())
+                self.assertEqual(len(closed),1+(tag=='gap'))
+                self.assertFalse(len(contacts(m)))
+                a = m.triangles
+                self.assertAlmostEqual(signed_volume(a)/v,1.,places=10)
+                area = .5*norm(np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0])).sum()
+                self.assertAlmostEqual(area/s,1.,places=10)
+                np.testing.assert_allclose(winding(a,x),y,atol=1.e-9)
+                if tag!='gap':
+                    self.assertTrue(m.joined)
+                    with self.assertRaises(ValueError):
+                        prepare_pec(t,b,join=False)
+
+    def test_anonymous_groups_require_closure(self):
+        from .nonmatching import build
+        from fullwave.topology import separate_solids
+        t,b,_ = build('edge-touch','mixed',211)
+        with self.assertRaises(ValueError):
+            separate_solids(t,b,None,None)
+        m,part,hits = separate_solids(t,b,None,None,recover=True)
+        self.assertEqual(len(np.unique(part)),2)
+        self.assertTrue(len(hits))
+        self.assertIn('ordinary two-face',' '.join(m.notes))
+        with self.assertRaises(ValueError):
+            separate_solids(t[:-1],b,None,None,recover=True)
+        with self.assertRaises(InterruptedError):
+            separate_solids(t,b,None,lambda:True,recover=True)
+
     def test_nested_union(self):
         inside = box([.1,.1,.1],[.2,.2,.2])
         a = box([0.]*3,[1.]*3)

@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 
 from .topology import (Mesh,check,contacts,edge_index,norm,normals,orient,
-                       winding,index,_prepare_connected)
+                       winding,index,_assemble_pec)
 
 
 def coincident_patches(p,f,ids,span,cancel):
@@ -83,7 +83,10 @@ def conforming(t,block,weld,cancel):
         buried[group] = True
     if not buried.any() or buried.all():
         raise ValueError("No matching interior face pairs")
-    outside = _prepare_connected(p[f[~buried]],labels[~buried],weld=weld,cancel=cancel,join=False)
+    # Removing a complete paired interface can expose two solids
+    # that still meet over only part of a face. Keep the ordinary
+    # closure and union checks. Never recurse on more face pairs.
+    outside = _assemble_pec(p[f[~buried]],labels[~buried],weld,cancel,paired=False)
     # A patch edge may lie on a conforming exterior edge. A cut or
     # coplanar overlap with an exterior triangle would invalidate
     # the inside test at a representative point of that patch.

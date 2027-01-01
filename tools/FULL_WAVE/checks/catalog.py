@@ -33,6 +33,7 @@ GROUPS = [
         'LOCAL':'Local geometry refinement versus full original sheet solves',
         'ORDERING':'Shuffled and labeled contacts, sealed cavities and equal exteriors',
         'EXTERIOR':'Joined PEC shell and solid envelope against the independent dense solver',
+        'NONMATCHING':'Anonymous solids with partial contact over a patch or through a volume',
         'CHALLENGE':'Awkward input meshes, independent exteriors, orientation and refusals',
         'MERIDIANS':'GHOST checks on a duct, thin disk, coatings and material junctions',
         'GAPS':'Independent vector multipole translations between two spheres',

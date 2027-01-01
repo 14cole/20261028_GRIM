@@ -447,8 +447,24 @@ def _sequential_groups(t,cancel):
     return groups
 
 
-def separate_solids(t,block,weld,cancel):
-    """Recover independent named blocks or complete consecutive STL skins."""
+def _regular_groups(t,labels,cancel):
+    """Cross only edges with two incident faces and exact endpoints.
+
+    If this disconnects the mesh, the caller still checks that each
+    candidate closes on its own, without adding or removing any face.
+    """
+    check(cancel)
+    p,f = np.unique(t.reshape(-1,3),axis=0,return_inverse=True)
+    part,_ = orient(Mesh(p,f.reshape(-1,3),labels),junctions=True)
+    check(cancel)
+    counts = np.bincount(part)
+    if len(counts)<2 or counts.min()<4:
+        raise ValueError("The ordinary edges do not identify independent solids")
+    return np.split(np.argsort(part,kind='stable'),np.cumsum(counts[:-1]))
+
+
+def separate_solids(t,block,weld,cancel,*,recover=False):
+    """Recover independent named blocks, consecutive skins or closed edge groups."""
     t = np.asarray(t,float)
     labels = np.zeros(len(t),int) if block is None else np.asarray(block,int)
     if t.shape!=(len(t),3,3) or labels.shape!=(len(t),) or len(t)<8:
@@ -482,19 +498,26 @@ def separate_solids(t,block,weld,cancel):
             return combine([np.flatnonzero(labels==i) for i in ids])
         except ValueError:
             pass
-    return combine(_sequential_groups(t,cancel))
-
-
-def prepare_pec(t, block=None, *, weld=None, cancel=None, join=True):
-    """Handle general contacts and coincident assembly vertices."""
     try:
-        return _prepare_connected(t,block,weld=weld,cancel=cancel,join=join)
-    except ValueError as cause:
-        if not join:
+        return combine(_sequential_groups(t,cancel))
+    except ValueError:
+        if not recover:
             raise
+    m,owner,pairs = combine(_regular_groups(t,labels,cancel))
+    m.notes.append("Separated interleaved conductors across ordinary two-face edges")
+    return m,owner,pairs
+
+
+def _assemble_pec(t,block,weld,cancel,*,paired):
+    """Try ordinary surfaces and groups before considering a paired interface."""
+    try:
+        return _prepare_connected(t,block,weld=weld,cancel=cancel,join=True)
+    except ValueError as cause:
         try:
-            m,part,hits = separate_solids(t,block,weld,cancel)
+            m,part,hits = separate_solids(t,block,weld,cancel,recover=True)
         except ValueError:
+            if not paired:
+                raise cause from None
             from .bonds import conforming
             try:
                 return _joined(conforming(t,block,weld,cancel))
@@ -506,6 +529,13 @@ def prepare_pec(t, block=None, *, weld=None, cancel=None, join=True):
             return _union(m,part,hits,cancel)
         except ValueError as exc:
             raise ValueError(f"Unable to join solids. {exc}") from exc
+
+
+def prepare_pec(t, block=None, *, weld=None, cancel=None, join=True):
+    """Handle general contacts and coincident assembly vertices."""
+    if not join:
+        return _prepare_connected(t,block,weld=weld,cancel=cancel,join=False)
+    return _assemble_pec(t,block,weld,cancel,paired=True)
 
 
 def _prepare_connected(t, block=None, *, weld=None, cancel=None, join=True):

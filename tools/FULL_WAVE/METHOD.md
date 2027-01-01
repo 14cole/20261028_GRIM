@@ -80,13 +80,22 @@ edges at all coincident vertices. Recheck the manifold and intersections.
 Refuse unresolved topology. A buried PEC shell is electromagnetically
 invisible from outside an unbroken PEC enclosure.
 
-If neither connected topology, block labels nor consecutive STL
-runs identify the solids, try one additional construction for PEC.
-Mark repeated triangle pairs using exact coordinates. Split remaining
+When connected topology, block labels and consecutive STL runs
+fail, try separating bare PEC solids by crossing only edges with
+exactly two incident triangles. Use exact coordinates for that
+adjacency. Then weld, orient and check closure on each candidate
+separately. Require unambiguous pair intersections and a valid
+exterior after cutting. [Partial contacts](results/NONMATCHING.md)
+expose the distinction between a shared edge in the input and
+solids whose only physical contact is a line.
+
+If the groups cannot close, mark repeated triangle pairs using
+exact coordinates. Split remaining
 faces at multiway edges. Two planar patches can match if their
 boundary edges agree exactly, the patches have the same area
 and plane and neither self-intersects. Remove candidates on a trial
-copy. Require a closed manifold without intersections and no cuts
+copy. Permit one further ordinary solid union on the remainder.
+Require a closed manifold without intersections and no cuts
 between candidate faces and that skin. Test both sides of every
 discarded triangle by winding. They must lie inside. A real gap
 does not supply a pair. This test cannot resolve arbitrary

@@ -2,6 +2,8 @@
 from argparse import ArgumentParser
 from itertools import product
 from time import perf_counter
+from unittest.mock import patch
+from contextlib import nullcontext
 
 import numpy as np
 from scipy.spatial.transform import Rotation
@@ -102,8 +104,13 @@ def run(name,mode,seed):
 
 if __name__=='__main__':
     p = ArgumentParser()
+    p.add_argument('--regular-only',action='store_true')
     p.add_argument('--names',nargs='+',choices=list(CASES),default=list(CASES))
     p.add_argument('--seeds',nargs='+',type=int,default=[208,209,210,211])
     args = p.parse_args()
-    for q in product(args.names,MODES,args.seeds):
-        run(*q)
+    from fullwave import bonds,topology
+    def close(t,b,weld,cancel,*,paired):
+        return topology._prepare_connected(t,b,weld=weld,cancel=cancel,join=False)
+    with patch.object(bonds,'_assemble_pec',close) if args.regular_only else nullcontext():
+        for q in product(args.names,MODES,args.seeds):
+            run(*q)

@@ -5355,3 +5355,17 @@ was 2.583e−12 or less. Linux EPYC 9V74, shared four-core quota,
 one worker, 11.3391 s total and 64.15 MiB. Next attempt to
 recover each solid from the unambiguous edge adjacency alone
 and recheck each closed component and the resultant union.
+
+## Separate ordinary edge groups and repeat contact recovery on the remainder
+
+`python -m checks.nonmatching_report`. Recover 40 of the previous 44
+refusals by grouping conductors across ordinary two-face edges then
+rechecking every shell. Resolve the other four with a further ordinary
+union after removing paired interfaces. All 168 valid inputs had the
+correct volume, area and occupancy and all 60 invalid inputs were
+refused. Worst winding error 2.5822e−12. Linux EPYC 9V74, one
+low-priority worker sharing a four-core quota, 14.5724 s summed
+and 63.98 MiB. Named material contacts keep the original stricter
+grouping. The bond, topology, contact, joint symmetry and region
+suites passed 30 tests on Linux. Next check whether shuffling
+changes the fields despite the geometric agreement.

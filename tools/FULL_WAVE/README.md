@@ -237,8 +237,10 @@ scratch paths.
   Check the units first if small gaps seem to have closed.
 
 For touching metal solids, give each part a separate block if possible.
-The solver can also recover interleaved triangles with exact matching
-contact faces or paired planar patches on identical rims. A union
+For interleaved triangles it can try to close each solid using
+[unambiguous edge adjacency](results/NONMATCHING.md). It can also
+recover exact matching contact faces or paired planar patches on
+identical rims. A union
 that seals a cavity removes shielded surfaces. Edge-only or point-only
 bonds are ambiguous. Give the contact finite area or leave a real gap.
 See the [order and contact tests](results/ORDERING.md).
