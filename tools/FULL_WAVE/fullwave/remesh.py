@@ -24,6 +24,19 @@ def _feature_edges(mesh, angle):
              (mesh.block[a]!=mesh.block[b])]
 
 
+def cone_tips(mesh, lines=None):
+    """Isolated angular deficits, excluding edges already treated as features."""
+    if lines is None:
+        lines = _feature_edges(mesh, 24.)
+    t = mesh.triangles
+    edges = unit(np.roll(t, -1, axis=1)-t)
+    angle = np.arccos(np.clip(-dot(edges, np.roll(edges, 1, axis=1)), -1, 1))
+    sums = np.bincount(mesh.faces.ravel(), weights=angle.ravel(), minlength=len(mesh.points))
+    sharp = (sums>0.) & (sums<np.deg2rad(300.))
+    sharp[lines.ravel()] = False
+    return mesh.points[sharp]
+
+
 def _flags(p, lines, corner_angle, anchors):
     fixed = np.zeros(len(p), bool)
     on = np.zeros(len(p), bool)
@@ -256,14 +269,8 @@ def remesh(original, h, *, grading=.8, crease=24., corner=26., rounds=6,
         raise ValueError("Specify positive target spacing and grading between 0.15 and 1")
     mesh = Mesh(original.points.copy(), original.faces.copy(), original.block.copy(), original.notes.copy())
     cad = original.triangles
-    # Protect isolated cone tips even when every individual dihedral is small.
-    edges = unit(np.roll(cad, -1, axis=1)-cad)
-    angle = np.arccos(np.clip(-dot(edges, np.roll(edges, 1, axis=1)), -1, 1))
-    sums = np.bincount(original.faces.ravel(), weights=angle.ravel(), minlength=len(mesh.points))
     lines = _feature_edges(original, crease)
-    sharp = sums<np.deg2rad(300.)
-    sharp[lines.ravel()] = False
-    anchors = original.points[sharp]
+    anchors = cone_tips(original, lines)
     protected = anchors if pinned is None else np.vstack([anchors,pinned])
     boundary = original.points[lines[:, [0, 1, 1]]]
     def targets(p):

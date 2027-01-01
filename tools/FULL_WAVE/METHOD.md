@@ -89,6 +89,20 @@ reduce jumps across thin sections. A large angle deficit protects a cone
 tip and reduces target spacing nearby. Projection and the symmetry check
 are sampled numerical safeguards. They do not establish a Hausdorff bound.
 
+A smooth cone tip can have no large dihedral. The sum of the corner
+angles there can still be far below a full turn. Cutting the mesh
+on a symmetry plane turns that point into a rim vertex and hides
+it from the local test. With `tip_refine`, compute the angle sums
+before cutting, using the base skin for a generated coating. Keep
+vertices below 300° except on open edges, junctions, seams or
+dihedrals above 24°. At distance d from this set use a further
+edge size cap 0.16 h + 0.055 d, preserving tighter bounds including
+those from narrow gaps. Pin the original selected vertices during
+remeshing and limit surface fit motion to 0.1 d. With no added
+setting the triangle remesher uses the shorter sector-local cap
+0.14 h + 0.21 d. The [tip experiment](results/TIPS.md) varies
+these sizes without the added fit motion limit.
+
 After topology repair, compare each retained boundary separately
 against the final discretization. A missing boundary stops the run.
 Compute point-to-triangle distances for centers, vertices and edge

@@ -4157,3 +4157,18 @@ through the floor and 0.7572 dB below, both in the bulk case.
 These are comparable discretizations on very coarse aligned panels.
 The two larger grids, quadrature checks and public API runs remain
 in the measurement queue. Next test pre-cut feature sizing.
+
+## Protect isolated angular deficits across symmetry cuts
+
+Added `tip_refine=true`. Apply the extended size field from
+TIPS on the uncut skin and limit fit motion near each point.
+The aim is to retain a physical tip at a mirror while keeping
+the tighter of any gap and rim bounds. The option overrides
+automatic ring detection and refuses conflicting settings.
+Leave it opt-in pending separate shapes and frequencies.
+Linux passed twelve tests with `python -m unittest checks.test_tips
+checks.test_preflight checks.test_displacement -q`, including
+a translated tip on the axis of symmetry and a cache hit.
+Windows 9163793 passed in 53087935437. Catalog passed.
+The largest plans are about to finish. Next record their bounds
+and compare automatic, triangle and graded tip meshes.

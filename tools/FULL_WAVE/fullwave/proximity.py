@@ -125,6 +125,25 @@ def discover(mesh,sign,h,cancel=None,*,sag=.0225):
     return Clearance(x[keep],y[keep],size[keep],pins)
 
 
+class TipSizing:
+    """Preserve the whole-skin tip field through sector and component cuts."""
+    def __init__(self,base,points,h):
+        self.base = base
+        self.tree = cKDTree(points)
+        self.tip = .16*h
+        self.growth = .055
+        self.pins = points if base is None else np.vstack([points,base.pins])
+
+    def sizes_at(self,p):
+        limit = self.tip+self.growth*self.tree.query(p)[0]
+        return limit if self.base is None else np.minimum(limit,self.base.sizes_at(p))
+
+    def motion(self,p):
+        # Prevent the smooth surface fit from rounding a prescribed singularity.
+        cap = .1*self.tree.query(p)[0]
+        return cap if self.base is None else np.minimum(cap,self.base.motion(p))
+
+
 class RimSizing:
     """Add a local edge size cap while retaining exterior gap protection."""
     def __init__(self,base,segments,h):
