@@ -1,9 +1,10 @@
-"""other_meshers.py make FOLDER NAME[,NAME…] ROW[,ROW…] [METHOD[,METHOD…]]
+"""other_meshers.py make FOLDER NAME[,NAME…] ROW[,ROW…] [METHOD[,METHOD…]] [first]
 other_meshers.py says CHECKOUT FOLDER
 
 Does the number in the tab depend on who made the mesh? The vehicles of PO_full_wave_trial/cad.py, meshed by the rows
 of the mesh table (ROW is the highest frequency in GHz) with every surface method of gmsh that can do it: "adapt",
 "delaunay", "frontal" (the one behind the table), "parallel", and "quads", which GRIM splits in two when it reads them.
+With "first" the rows are those of the first table, made for triangles that lie in even rows.
 "delaunay*1.04" makes the same with 1.04 times the size and the angle of the row: another draw of the same kind of mesh.
 "says" prints what MeshShape.coarse_above_ghz of CHECKOUT says of each mesh, and how many times its row that is.
 Environment for "make": PRODUCT, CSG and GMSH as in PO_full_wave_trial/places.py.
@@ -13,7 +14,8 @@ import sys
 
 import numpy as np
 
-ROWS = {1: (2.0, 12), 2: (1.5, 9), 3: (1.25, 7), 4: (1.0, 6), 6: (0.9, 5), 10: (0.7, 4), 18: (0.5, 3)}
+FIRST = {1: (2.0, 12), 2: (1.5, 9), 3: (1.25, 7), 4: (1.0, 6), 6: (0.9, 5), 10: (0.7, 4), 18: (0.5, 3)}
+ROWS = {1: (1.5, 9), 2: (1.0, 6), 3: (0.8, 4.5), 4: (0.7, 4), 6: (0.5, 3), 10: (0.45, 2.5), 18: (0.3, 1.75)}
 METHODS = {"adapt": 1, "delaunay": 5, "frontal": 6, "quads": 8, "parallel": 9}
 
 
@@ -35,7 +37,7 @@ def make(folder, names, rows, methods):
     folder.mkdir(parents=True, exist_ok=True)
     for name in names:
         for row in rows:
-            size, angle = ROWS[row]
+            size, angle = (FIRST if sys.argv[-1] == "first" else ROWS)[row]
             for method in methods:
                 kind, _, scale = method.partition("*")
                 mesher = {"__name__": "gm", "__file__": str(trial / "gm.py"), "METHOD": METHODS[kind],
@@ -66,6 +68,6 @@ def says(checkout, folder):
 if __name__ == "__main__":
     if sys.argv[1] == "make":
         make(pathlib.Path(sys.argv[2]), sys.argv[3].split(","), [int(r) for r in sys.argv[4].split(",")],
-             sys.argv[5].split(",") if len(sys.argv) > 5 else list(METHODS))
+             sys.argv[5].split(",") if sys.argv[5:] not in ([], ["first"]) else list(METHODS))
     else:
         says(pathlib.Path(sys.argv[2]).resolve(), pathlib.Path(sys.argv[3]))
