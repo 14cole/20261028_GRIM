@@ -5823,3 +5823,21 @@ Windows runs 53126319312 and 53126416635 passed, including the
 older-wheel projection test. The second ran 501 quick and 11 long
 checks, the rebuild, archived score checks and 57 compatibility tests.
 Next wire the advisory into surface solves and review both grids.
+
+## Expose geometry sensitivity per direction
+
+Surface runs now report `geometry_sensitivity` for each directly
+solved grid. `python -m fullwave.review output.grim --motion --csv
+sensitivity.csv` recovers the final and optional first amplitudes,
+geometric indicators and masks from the archive. Strict mode
+refuses an alerted case. The existing measured mesh changes
+remain available without this test. Run `python -m unittest
+checks.test_frequency checks.test_preflight checks.test_pair_budget
+checks.test_ring_change checks.test_motion checks.test_review
+checks.test_checkpoint checks.test_power`. All 50 passed on
+Linux, as did the separate standalone and agreement checks.
+`python -m checks.lobe_motion_report` compared all masks to
+the independent offline implementation. Restarted the tensor
+depth batch after an import during a source edit. Next check
+the queued public controls, the Windows workflow and the larger
+resin aircraft with the fixed rule.

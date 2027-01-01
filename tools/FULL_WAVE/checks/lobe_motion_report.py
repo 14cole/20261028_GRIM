@@ -41,6 +41,10 @@ def run(case,results,w):
     fields = [c,f]
     records = [dict(details=r['details']['coarser'],tx=r.get('tx')),r]
     old,new = [dict(single(v,axes,kR,rec)) for v,rec in zip(fields,records)]
+    from fullwave.refinement import motion_values
+    for v,rec,mask in zip(fields,records,(old,new)):
+        flagged,_ = motion_values(v,rec['details'],axes,kR,rec.get('tx') is None)
+        np.testing.assert_array_equal(flagged,mask['change'])
     check = dict(indicators(f,c,axes,kR,r))
     if key.endswith('-paged'):
         group += ' (paged)'

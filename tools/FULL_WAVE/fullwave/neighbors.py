@@ -40,9 +40,9 @@ def window(kR,monostatic):
     return float(np.degrees(1./((2. if monostatic else 1.)*(1.+kR))))
 
 
-def nearby(change,az,el,kR,monostatic=True,cancel=None):
+def nearby(change,az,el,kR,monostatic=True,cancel=None,*,width=1.):
     """Largest change on either cut within a nominal radian of angular phase."""
-    radius = window(kR,monostatic)
+    radius = min(width*window(kR,monostatic),np.nextafter(180.,0.))
     d = np.asarray(change,dtype=float)
     shaped = d.reshape(len(az),len(el),-1)
     a = _along(az,shaped,radius,True,cancel)

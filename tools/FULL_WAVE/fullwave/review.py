@@ -14,7 +14,7 @@ from zipfile import BadZipFile
 import numpy as np
 
 from .files import direct_fields
-from .refinement import angular_change,compare_samples,phase,MAIN,WEAK
+from .refinement import angular_change,compare_samples,phase,motion_values,MAIN,WEAK
 
 
 @dataclass
@@ -64,9 +64,11 @@ def read(path,*,refined=False):
             raise ValueError("Invalid field array or inconsistent axis order")
         if refined and 'full_wave_change_complex' not in data:
             raise ValueError("No complex refinement data. Rerun with --verify or give a --reference file")
-        delta = data['full_wave_change_complex'] if refined else None
+        need = refined or (refined is None and 'full_wave_change_complex' in data)
+        delta = data['full_wave_change_complex'] if need else None
         diagnostics = json.loads(str(data['full_wave_diagnostics_json'])) if 'full_wave_diagnostics_json' in data else []
-        if not isinstance(diagnostics,list) or not all(isinstance(row,dict) for row in diagnostics):
+        if (not isinstance(diagnostics,list) or (diagnostics and len(diagnostics)!=shape[2])
+                or not all(isinstance(row,dict) for row in diagnostics)):
             raise ValueError("Expected a list of per-frequency diagnostics")
     return Grid(axes,field,conventions,delta,diagnostics)
 
@@ -141,9 +143,54 @@ def evaluate(axes,test,other,*,reference=False,writer=None,diagnostics=None):
     return result
 
 
-def review(path,reference=None,csv_path=None):
-    grid = read(path,refined=reference is None)
-    if reference is None:
+def sensitivity(axes,test,other,diagnostics,writer=None):
+    """Repeat the same diagnostic on the direct fields. Never interpret an absent test as zero."""
+    az,el,ghz,pol = axes
+    if not diagnostics or not any('geometry_sensitivity' in r for r in diagnostics):
+        raise ValueError("No geometry sensitivity data. Use a direct surface solve from this version")
+    result = []
+    if writer is not None:
+        writer.writerow(['GHz','azimuth_deg','elevation_deg','channel','motion_flag',
+                         'final_m','final_proxy_m','final_flag','coarse_m','coarse_proxy_m','coarse_flag'])
+    for n,g in enumerate(ghz):
+        info = diagnostics[n]
+        record = info.get('geometry_sensitivity')
+        if record is None:
+            result.append(dict(GHz=float(g),available=False))
+            continue
+        if not isinstance(record,dict) or ('coarse' in record)!=(other is not None):
+            raise ValueError("Inconsistent geometry sensitivity record and refinement fields")
+        def compute(x,source):
+            v = x[:,:,n]
+            m,p = motion_values(v,source,(az,el),record['electrical_radius'],record['monostatic'])
+            return abs(v),p,m
+        final = compute(test,info)
+        earlier = compute(other,info['coarser']) if other is not None else None
+        flagged = final[2] if earlier is None else final[2]|earlier[2]
+        result.append(dict(GHz=float(g),available=True,window_deg=record['window_deg'],
+                           count=int(flagged.sum()),recorded_count=record['count'],
+                           final_count=int(final[2].sum()),
+                           coarse_count=None if earlier is None else int(earlier[2].sum())))
+        if writer is not None:
+            for i,j,k in np.ndindex(flagged.shape):
+                def cols(v):
+                    if v is None:
+                        return ['','','']
+                    return [v[0][i,j,k],v[1][i,j,k],int(v[2][i,j,k])]
+                writer.writerow([g,az[i],el[j],pol[k],int(flagged[i,j,k])]+cols(final)+cols(earlier))
+    return result
+
+
+def review(path,reference=None,csv_path=None,*,motion=False):
+    if motion and reference is not None:
+        raise ValueError("Use --motion with the surface output alone")
+    grid = read(path,refined=None if motion else reference is None)
+    if motion:
+        test,other = ((grid.field,None) if grid.delta is None else
+                      direct_fields(grid.field,grid.delta,grid.diagnostics))
+        desc = 'geometry sensitivity of direct fields, before extrapolation'
+        control = []
+    elif reference is None:
         test,other = direct_fields(grid.field,grid.delta,grid.diagnostics)
         desc = 'fine minus coarse, before extrapolation'
         control = []
@@ -155,9 +202,13 @@ def review(path,reference=None,csv_path=None):
     def alerts(records):
         return [dict(GHz=d.get('ghz'),alerts=d['alerts']) for d in records if d.get('alerts')]
     out = dict(comparison=desc,alerts=alerts(grid.diagnostics),control_alerts=alerts(control))
+    def produce(writer=None):
+        if motion:
+            return sensitivity(grid.axes,test,other,grid.diagnostics,writer)
+        return evaluate(grid.axes,test,other,reference=reference is not None,
+                        writer=writer,diagnostics=grid.diagnostics)
     if csv_path is None:
-        out['frequencies'] = evaluate(grid.axes,test,other,reference=reference is not None,
-                                      diagnostics=grid.diagnostics)
+        out['frequencies'] = produce()
         return out
     csv_path = Path(csv_path)
     if csv_path.suffix.lower()!='.csv' or any(csv_path.resolve()==Path(p).resolve()
@@ -168,8 +219,7 @@ def review(path,reference=None,csv_path=None):
         with NamedTemporaryFile(mode='w',encoding='utf8',newline='',dir=csv_path.parent,
                                 delete=False,suffix='.tmp') as stream:
             tmp = Path(stream.name)
-            out['frequencies'] = evaluate(grid.axes,test,other,reference=reference is not None,
-                                          writer=csv.writer(stream,lineterminator='\n'),diagnostics=grid.diagnostics)
+            out['frequencies'] = produce(csv.writer(stream,lineterminator='\n'))
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(tmp,csv_path)
@@ -184,6 +234,7 @@ def main(argv=None):
     p = ArgumentParser(description=__doc__)
     p.add_argument('path',type=Path,help='FULL_WAVE .grim archive')
     p.add_argument('--reference',type=Path,help='Compare against a second compatible .grim file')
+    p.add_argument('--motion',action='store_true',help='Inspect geometry sensitivity on one or both grids')
     p.add_argument('--csv',dest='csv_path',type=Path,help='Write every sample to a CSV file')
     try:
         print(json.dumps(review(**vars(p.parse_args(argv))),allow_nan=False,indent=2))
@@ -191,7 +242,7 @@ def main(argv=None):
     except KeyboardInterrupt:
         print("Review canceled.",file=sys.stderr)
         return 130
-    except (ValueError,KeyError,TypeError,BadZipFile,OSError,EOFError,MemoryError,OverflowError) as exc:
+    except (ValueError,KeyError,IndexError,TypeError,AttributeError,BadZipFile,OSError,EOFError,MemoryError,OverflowError) as exc:
         print(f"Cannot compare fields. {exc or 'Insufficient memory'}",file=sys.stderr)
         return 2
 

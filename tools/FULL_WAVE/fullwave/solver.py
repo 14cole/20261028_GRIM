@@ -22,7 +22,7 @@ from .materials import C0, SCALES
 from . import displacement
 from .remesh import fit_surface
 from .refinement import (COARSE_TARGET, THIN_WALL, compare as _compare,
-                         compare_surfaces, surface_resolution)
+                         compare_surfaces, surface_resolution, record_motion)
 from .symmetry import Symmetry, detect, fold_looks, sectors, symmetric_mesh
 from .topology import Mesh, check, contacts, norm, orient, prepare_pec, prepare_sheets
 from .trace_law import spatial, SurfaceLaws
@@ -1452,7 +1452,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     if enabled and not plan and opts.frequency_tolerance is not None:
         from .frequency import schedule
         order = schedule(freq,data,diagnostics,world,r,tx_frame,opts.frequency_tolerance,cancel,progress,policy)
-    if not plan and (opts.verify or opts.strict):
+    if not plan:
         radius = .5*float(np.linalg.norm(np.ptp(world.reshape(-1,3),axis=0)))
     # Bind the observation frame on the first frequency that isn't restored.
     # A bare metal union can change the working axes of the input mesh.
@@ -1594,11 +1594,13 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                              axes=(az,el),progress=progress,electrical_radius=k*radius,
                              monostatic=transmitter is None,cancel=cancel)
             changes[:,:,i] = delta.reshape(len(az),len(el),4)
-            if opts.ring_extrapolate:
-                from .refinement import project_rings
-                project_rings(fields[-1],fields[0],info,cancel)
         else:
             info['notes'].append("Single discretization. Accuracy against truth is unverified")
+        record_motion(fields[-1],fields[0] if paired else None,info,(az,el),
+                      k*radius,transmitter is None,cancel)
+        if opts.ring_extrapolate:
+            from .refinement import project_rings
+            project_rings(fields[-1],fields[0],info,cancel)
         if opts.strict and info['alerts']:
             raise ValueError("Strict verification failed. "+' '.join(info['alerts']))
         if progress:

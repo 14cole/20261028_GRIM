@@ -286,3 +286,59 @@ def project_rings(fine,coarse,info,cancel=None):
     info['extrapolation_scale'] = factor
     info['notes'].append('Applied experimental second-order extrapolation to smooth metal rings. '
                          'Refinement, mirror and power checks refer to the direct fields')
+
+
+def motion_phase(info):
+    """Sampled two-way path change and potential sag on a rotational mesh."""
+    phase = max(2.*info.get('geometry_change',{}).get('max_rad',0.),
+                info.get('rings',{}).get('mesh_phase_rad',0.))
+    if not np.isfinite(phase) or phase<0.:
+        raise ValueError("Invalid phase scale for the surface sensitivity test")
+    return float(min(1.,phase))
+
+
+def motion_values(field,info,axes,kR,monostatic,cancel=None):
+    """Single-grid sensitivity to differential displacement near an angular null."""
+    from .neighbors import nearby
+    check(cancel)
+    phase = motion_phase(info)
+    if not phase:
+        return np.zeros(field.shape,bool),np.zeros(field.shape,float)
+    amplitude = abs(field)
+    peak = amplitude.max()
+    local = nearby(amplitude,*axes,kR,monostatic,cancel,width=2.*np.pi)
+    local -= amplitude
+    local *= phase
+    return (local>WEAK*amplitude)&(amplitude>=peak*1.e-4),local
+
+
+def record_motion(fine,coarse,info,axes,kR,monostatic,cancel=None):
+    """Keep the geometric warning separate from the measured two-grid changes."""
+    from .neighbors import window
+    from .files import CHANNELS
+    az,el = axes
+    detail = dict(electrical_radius=float(kR),monostatic=monostatic,
+                  window_deg=float(min(2.*np.pi*window(kR,monostatic),np.nextafter(180.,0.))))
+    combined = np.zeros(fine.shape,bool)
+    for name,field,row in (('final',fine,info),('coarse',coarse,info.get('coarser'))):
+        if field is None:
+            continue
+        mask,scale = motion_values(field,row,axes,kR,monostatic,cancel)
+        combined |= mask
+        counts = detail[name] = dict(phase_rad=motion_phase(row),count=int(mask.sum()))
+        if mask.any():
+            pos = int(np.argmax(np.where(mask,scale,-1.)))
+            i,j,k = np.unravel_index(pos,(len(az),len(el),4))
+            counts['largest'] = dict(azimuth_deg=float(az[i]),elevation_deg=float(el[j]),
+                                     channel=CHANNELS[k],amplitude_m=float(abs(field.flat[pos])),
+                                     proxy_m=float(scale.flat[pos]))
+        del mask,scale
+    count = detail['count'] = int(combined.sum())
+    info['geometry_sensitivity'] = detail
+    if count:
+        worst = max((detail[k]['largest'] for k in ('final','coarse')
+                     if k in detail and detail[k]['count']),key=lambda x:x['proxy_m'])
+        item = 'sample' if count==1 else 'samples'
+        info['alerts'].append(f"Geometry sensitivity at {count} {item} near larger returns. "
+                              f"Check {worst['channel']} at az {worst['azimuth_deg']:g}, "
+                              f"el {worst['elevation_deg']:g} degrees and inspect fullwave.review --motion")

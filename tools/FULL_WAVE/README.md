@@ -17,8 +17,10 @@ material, [METHOD.md](METHOD.md) for the equations and the
 The [UT Austin aircraft holdouts](results/PRIME.md) show a practical
 limit. Six of nine higher-frequency runs had no alert despite errors
 above 3 dB against a published computation. [Two-grid verification](results/PRIME_AUDIT.md)
-warned on every completed run, yet a 31.11 dB weak discrepancy on
-the resin aircraft had no local warning. Use `--verify` on a new
+warned on every completed run, yet the original local tests missed
+a 31.11 dB weak discrepancy on the resin aircraft. The newer
+[geometry check](results/MOTION.md) flagged that look and many
+accurate returns. Use `--verify` on a new
 geometry and check the input surface against a better tessellation
 where possible. A small residual only tests the equation solved.
 
@@ -819,6 +821,33 @@ error. See the [calibration](results/CALIBRATION.md) and
 stay blank for older archives, direct external comparisons and volume
 grids without this screen. The separate `complex_flag` column applies
 the complex threshold even below −80 dB.
+
+A separate geometric check is available even after a single direct
+surface solve. To list all looks of the surface grids that have this
+diagnostic, run
+
+~~~text
+python -m fullwave.review output.grim --motion --csv sensitivity.csv
+~~~
+
+For each grid, `final_proxy_m` or `coarse_proxy_m` scales the
+difference between this magnitude and a larger nearby one by
+a sampled phase displacement. This is a sensitivity indicator in
+meters. It can be large even at an accurate answer. `motion_flag`
+is the union of the two flags if two grids exist. `final_m` is the
+magnitude on the last direct grid before any extrapolation.
+`geometry_sensitivity` in the frequency diagnostics gives the count,
+angular window, phase scales and largest flagged proxies. A frequency
+without a direct surface test is marked unavailable in the summary
+and omitted from this CSV.
+
+Check an alert by inspecting the input tessellation, refining the
+surface and changing the angular step. Angular neighbors can be
+sparse or absent. An intentional polygon can trigger a warning from
+its radial difference to a circle. See [the comparison with
+independent controls](results/MOTION.md) for missed errors and the
+number of false alarms. The warning participates in strict refusal.
+It does not modify the direct field.
 
 Use `python -m fullwave.review test.grim --reference control.grim --csv errors.csv`
 to compare **stored** results, even without verification. The sign

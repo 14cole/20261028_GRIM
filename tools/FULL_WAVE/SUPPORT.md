@@ -49,6 +49,8 @@ the examples. There is no per-look bound for an arbitrary new target.
    **every** sample. [Review the two grids](README.md#review-every-sample)
    with `python -m fullwave.review output.grim --csv changes.csv`.
    Check the phase and report absolute leakage at mathematical zeros.
+   For surface grids inspect the separate [geometry flags](results/MOTION.md)
+   with `python -m fullwave.review output.grim --motion --csv sensitivity.csv`.
 3. Use `--strict` for jobs that should emit no file when alerts remain.
    A warning-free pair of meshes can share a systematic error. An
    independent measurement, analytic series or different formulation
