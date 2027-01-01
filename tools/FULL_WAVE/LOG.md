@@ -7555,3 +7555,14 @@ displacement test on a box. The three traction tests pass. The
 public solver is unchanged. Next compare normal displacements
 for an explicit interface with the exact radius derivative and
 retain both the angular and phase-sensitive results.
+
+## Compare the complete assembly on one Windows worker
+
+Add a separate opt-in timing job to the solver's Windows test
+workflow. Time the same fixed meshes, channels and 360 directions,
+recover the actual complex fields and check GRIM imports. Only
+the comparison needs psutil. Fetch its pinned Git object without
+changing the working tree. Keep any preflight refusal in the
+record. Tested both preflights and lossless data transport on
+all ten Linux controls. Next recover and independently score the
+Windows job and finish the fresh Linux comparisons.

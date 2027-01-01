@@ -8,7 +8,7 @@ import importlib.util
 from pathlib import Path
 import subprocess
 import sys
-from time import perf_counter
+from time import perf_counter,process_time
 
 import numpy as np
 from .metrics import report, score
@@ -55,6 +55,7 @@ def main():
     p.add_argument('--factor', type=float, default=1.)
     p.add_argument('--plan', action='store_true')
     p.add_argument('--limit', type=float, default=11., help='GiB, allocation guard')
+    p.add_argument('--record-guard',action='store_true',help='Report a memory refusal as a JSON plan')
     p.add_argument('--compare')
     p.add_argument('--save')
     version = p.add_mutually_exclusive_group()
@@ -66,7 +67,7 @@ def main():
     from GRIM_Backend.po.calculation.mesh_estimate import MeshShape
     t, az, el, truth = fixture(args.name, args.ghz)
     r, _, _ = bodies.looks_of(az, el)
-    start = perf_counter()
+    start,work = perf_counter(),process_time()
     shape = MeshShape(t)
     skin = base.skin_of(shape)
     side = base.Size.of(shape).side(args.ghz)*args.factor
@@ -74,6 +75,10 @@ def main():
     system = base.System(mesh, args.ghz, threads=4)
     gib = base._bytes(system.size, len(r))/2**30
     if args.plan or gib > args.limit:
+        if args.record_guard:
+            return report('plan',start,name=args.name,ghz=args.ghz,dof=int(system.size),
+                          rev=revision,side=side,estimated_GiB=gib,over_limit=bool(gib>args.limit),
+                          limit_GiB=args.limit,elapsed_cpu_s=process_time()-work)
         print(dict(case=args.name, ghz=args.ghz, dof=system.size, side=side, GiB=gib))
         if not args.plan:
             raise SystemExit('Baseline exceeds memory budget')
@@ -90,6 +95,7 @@ def main():
     scores = score(field[:, :2], truth) if truth is not None else {'truth': 'pending'}
     report('baseline', start, name=args.name, ghz=args.ghz, rev=revision, dof=system.size,
            factor=args.factor, side=side, mesh_s=made-start, fill_s=filled-made,
+           elapsed_cpu_s=process_time()-work,limit_GiB=args.limit,estimated_GiB=gib,
            factor_s=factored-filled, fields_s=done-factored, **scores)
     if args.save:
         np.save(args.save, field)
