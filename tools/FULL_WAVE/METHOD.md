@@ -1533,6 +1533,12 @@ permittivity of 5.9. Recognizing the exact constant brought
 all nonzero returns within 0.708 dB of the sphere series.
 A small residual and a small lossless power mismatch were
 present even on the inaccurate run.
+Sizing on the actual knots improved the graded sphere from
+2.1032 to 0.45626 dB worst and the radial tensor sphere from
+0.75635 to 0.33077 dB above the floor. The warped sphere was
+already at 0.14572 dB and went to 0.14884 dB. Its worst weak
+sample went from 0.36582 to 0.48154 dB. The index bound controls
+sampling cost. It cannot guarantee improvement in a specific look.
 
 This matters on the [high-contrast sphere](results/HIGH_CONTRAST.md)
 with εᵣ = 5.9 and μᵣ = 1.05. At k₀a = 2.3 the 44 and 71 cell

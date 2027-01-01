@@ -6601,3 +6601,15 @@ rounded curls no longer scales correctly. The native experiment
 therefore integrates the analytic remainder. Continue with a
 separate compilation to check ordinary kernel cost and with
 exterior, buried, junction and layered tests.
+
+## Score the full spatial-material archive
+
+Checked both planners against continuous radial, transformed and
+graded sphere references. [Fields and times](results/GRID_WAVES.md)
+include trilinear interpolation and the original surface geometry.
+Among finite returns the automatic runs for these three laws have
+no misses over 1 dB, including weak samples. For the radial law
+and transformation the largest weak error grew with a denser grid.
+Keep the warning for sampling. Rebuilt the complete report, opened
+all raw records and checked the catalog. Next verify production
+low-frequency regions and the nearly transparent sphere control.

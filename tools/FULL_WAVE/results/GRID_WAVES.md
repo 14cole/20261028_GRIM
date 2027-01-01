@@ -54,6 +54,12 @@ See [every signed miss over 1 dB](grid_misses.csv).
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | uniform | header | 644/0 | 35.40 | 13.139/– | 136/0 | 0/0 | 177.05 | 101.76 | 201.1 |
 | uniform | auto | 644/0 | 100.00 | 0.70759/– | 0/0 | – | 22.23 | 10.25 | 254.1 |
+| radial | header | 636/8 | 100.00 | 0.75635/0.41653 | 0/0 | 0/0 | 52.23 | 9.54 | 160.0 |
+| radial | auto | 636/8 | 100.00 | 0.33077/0.54181 | 0/0 | 0/0 | 155.38 | 40.95 | 409.4 |
+| warped | header | 628/16 | 100.00 | 0.14572/0.36582 | 0/0 | 0/0 | 53.45 | 13.11 | 158.9 |
+| warped | auto | 628/16 | 100.00 | 0.14884/0.48154 | 0/0 | 0/0 | 88.43 | 38.44 | 407.8 |
+| graded | header | 644/0 | 97.98 | 2.1032/– | 0/0 | 0/0 | 69.10 | 12.83 | 122.4 |
+| graded | auto | 644/0 | 100.00 | 0.45626/– | 0/0 | 0/0 | 207.10 | 92.87 | 471.2 |
 
 Power is the normalized worst violation for losslessness on the
 uniform case and passivity elsewhere. A small value cannot certify
@@ -63,6 +69,12 @@ an individual channel. The field error is max |ΔF| / max |F|.
 |---|---|---:|---:|---:|---:|---:|---:|
 | uniform | header | 106314 | 6 | 0.000728 | 0.3199 | 28 | 0.007614 |
 | uniform | auto | 6336 | 1 | 5.67e-05 | 0.01226 | 28 | 1.521e-05 |
+| radial | header | 64320 | 3 | 0 | 0.006264 | 28 | 2.37e-05 |
+| radial | auto | 314766 | 1 | 0 | 0.001447 | 28 | 8.978e-06 |
+| warped | header | 64320 | 5 | 0 | 0.004148 | 28 | 2.224e-05 |
+| warped | auto | 294240 | 3 | 0 | 0.0006444 | 28 | 9.173e-06 |
+| graded | header | 40104 | 6 | 0 | 0.02864 | 28 | 0.0005786 |
+| graded | auto | 298272 | 4 | 0 | 0.005191 | 28 | 0.0001366 |
 
 ## Repeat from the tool directory
 
@@ -75,5 +87,10 @@ for name in uniform radial warped graded; do
     nice -n 19 python -m checks.grid_waves "$name" "$p" --plan || exit
   done
 done >results/npz_plan.jsonl
-python -m checks.grid_waves_report
+for name in radial warped graded; do
+  for p in header auto; do
+    nice -n 19 python -m checks.grid_waves "$name" "$p" || exit
+  done
+done >results/npz_fields.jsonl
+python -m checks.grid_waves_report --full
 ```
