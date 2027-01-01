@@ -1,11 +1,11 @@
 """cover.py mesh FOLDER                          environment GMSH, LD_LIBRARY_PATH (gmsh 5)
-cover.py looks BEFORE AFTER FOLDER [CASE,...]
+cover.py looks CHECKOUT,CHECKOUT[,...] FOLDER [CASE,...]
 
 The limit that UPD-281 names: a low cover along the tube whose sides are beveled by 45 degrees can lose its edges,
 because its sides face as the skin does and lie close to it. How much does that change? The body of the finned rocket,
 96 in long and 8 in wide, with a cover 60 in long and half an inch wide on top, in irregular triangles by the mesh table. "looks"
-solves it with "Solve the round body with GHOST" in two checkouts, 361 azimuths at elevation 0 and at 20 degrees, and up
-to 1 GHz with GRIM's Full wave besides, which says which of the two is closer.
+solves it with "Solve the round body with GHOST" in each checkout, 361 azimuths at elevation 0 and at 20 degrees, and up
+to 1 GHz with GRIM's Full wave besides, which says which of them is closest. Runs that are there already aren't repeated.
 """
 import json
 import math
@@ -19,7 +19,7 @@ import numpy as np
 ROWS = {"1": (23, 1.25, 0.3), "3": (40, 0.8, 0.2), "10": (72, 0.45, 0.1)}
 CASES = {f"{high:g}_{row}": (high, row) for row in ROWS for high in (0.05, 0.09, 0.15, 0.3)}
 AZ = np.arange(-90.0, 90.01, 0.5)
-HALF = 0.25                                # half the width of its top
+HALF = float(os.environ.get("HALF", 0.25))      # half the width of its top, in inches; only for "mesh"
 
 
 def mesh(folder, case):
@@ -59,7 +59,7 @@ def mesh(folder, case):
     gmsh.finalize()
 
 
-def one(tree, folder, case, way):
+def one(tree, folder, case, way, file):
     """Levels of one mesh in one checkout, and how much edge along the body counts."""
     sys.path[:0] = [str(tree), str(tree / "tools/GHOST")]
     import struct
@@ -81,27 +81,29 @@ def one(tree, folder, case, way):
         edges = m._real_edges(edges, body, shape.triangles)
     lengthwise = edges.length[np.abs(edges.along @ body.axis) > 0.99].sum() / 0.0254
     rcs = np.abs(np.asarray(RcsGrid.load(said["output"]).rcs)[:, :, 0, :2])
-    np.savez(folder / f"{tree.name}_{case}_{way}.npz", level=20 * np.log10(np.maximum(rcs, 1e-30)), lengthwise=lengthwise)
+    np.savez(file, level=20 * np.log10(np.maximum(rcs, 1e-30)), lengthwise=lengthwise)
 
 
-def looks(before, after, folder, cases):
+def looks(trees, folder, cases):
     for case in cases:
         high, row = CASES[case]
-        runs = [(before, "round_body"), (after, "round_body")] + [(after, "full_wave")] * (float(row) <= 1)
-        for tree, way in runs:
-            subprocess.run([sys.executable, "-W", "ignore", __file__, "one", str(tree), str(folder), case, way], check=True)
-        old, new, *right = (np.load(folder / f"{tree.name}_{case}_{way}.npz") for tree, way in runs)
-        seen = np.maximum(old["level"], new["level"]) > -40
-        apart = np.abs(new["level"] - old["level"])[seen]
-        told = ""
-        for full in right:
-            seen = full["level"] > -40
-            told = "; against Full wave within 3 dB (1 dB) " + " -> ".join(
-                f"{100 * np.mean(off < 3):.1f} ({100 * np.mean(off < 1):.1f})%, most {off.max():.1f} dB"
-                for off in (np.abs(each["level"] - full["level"])[seen] for each in (old, new)))
-        print(f"{high:g} in high, {row} GHz: edges along the body {old['lengthwise']:.0f} -> {new['lengthwise']:.0f} in; looks above -40 dBsm "
-              f"change by {apart.max():.2f} dB at most, {np.median(apart):.2f} in the middle, {100 * np.mean(apart > 1):.1f}% by more than "
-              f"1 dB{told}", flush=True)
+        runs = [(tree, "round_body") for tree in trees] + [(trees[-1], "full_wave")] * (float(row) <= 1)
+        files = [folder / (f"{case}_full_wave.npz" if way == "full_wave" else f"{tree.name}_{case}_{way}.npz") for tree, way in runs]
+        for (tree, way), file in zip(runs, files):
+            if not file.exists():
+                subprocess.run([sys.executable, "-W", "ignore", __file__, "one", str(tree), str(folder), case, way, str(file)], check=True)
+        found = [np.load(file) for file in files]
+        levels = np.stack([each["level"] for each in found[:len(trees)]])
+        seen = levels.max(axis=0) > -40
+        apart = np.abs(levels - levels[0])[:, seen]
+        print(f"{high:g} in high, {row} GHz, {seen.sum()} looks above -40 dBsm", flush=True)
+        for tree, each, change in zip(trees, found, apart):
+            told = f"  {tree.name}: edges along the body {each['lengthwise']:.0f} in; changed by {change.max():.2f} dB at most, {100 * np.mean(change > 1):.1f}% by more than 1"
+            for full in found[len(trees):]:
+                there = full["level"] > -40
+                off = np.abs(each["level"] - full["level"])[there]
+                told += f"; against Full wave {100 * np.mean(off < 3):.1f}% within 3 dB, {100 * np.mean(off < 1):.1f}% within 1, most {off.max():.1f}"
+            print(told, flush=True)
 
 
 if __name__ == "__main__":
@@ -112,7 +114,7 @@ if __name__ == "__main__":
             for each in CASES:
                 subprocess.run([sys.executable, __file__, "mesh", sys.argv[2], each], timeout=200)
     elif sys.argv[1] == "one":
-        one(pathlib.Path(sys.argv[2]).resolve(), pathlib.Path(sys.argv[3]), sys.argv[4], sys.argv[5])
+        one(pathlib.Path(sys.argv[2]).resolve(), pathlib.Path(sys.argv[3]), *sys.argv[4:7])
     else:
-        looks(*(pathlib.Path(each).resolve() for each in sys.argv[2:4]), pathlib.Path(sys.argv[4]),
-              sys.argv[5].split(",") if len(sys.argv) > 5 else list(CASES))
+        looks([pathlib.Path(each).resolve() for each in sys.argv[2].split(",")], pathlib.Path(sys.argv[3]),
+              sys.argv[4].split(",") if len(sys.argv) > 4 else list(CASES))
