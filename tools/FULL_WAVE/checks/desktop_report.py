@@ -145,7 +145,8 @@ def write(files,store=False):
     lines = ['# Desktop plans and complete sweeps','',
          f"Linux x64 on {first['cpu']}, four-core quota with four native and BLAS workers. "
          'Use a fresh process for each entry, one large solver run at a time. '
-         'Short checks, builds and report generation share the host. The machine has a '
+         'Short checks, builds and report generation share the host. The early plan '
+         'calls overlapped a low-priority Bempp smoke test. The machine has a '
          '16 GiB memory limit. The solver applies a smaller limit based on available memory, '
          'which varies with host load. GB are decimal. MiB are process peak RSS. '
          'The case is the 100 inch assembly rocket at 360 equatorial azimuths '

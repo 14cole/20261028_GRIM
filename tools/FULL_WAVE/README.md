@@ -740,6 +740,15 @@ exceeded the one-hour goal. The [10 GHz PEC test](results/LARGE_PEC.md)
 fit that time but reported poor interior cancellation. Both cuts use
 the survey mesh. Neither has a measured field reference.
 
+See the [desktop plans](results/DESKTOP.md) before choosing a large
+mesh. At 10 GHz the standard impedance mesh for that airframe needed
+730,320 currents. The plan predicted 26.978 GB of RAM and 72.241 GB
+of scratch before packing. The test machine could not run it within
+its memory budget. The automatically beveled 2 mm physical coating
+hit the surface mesh limit before assembly. Resolving a physical
+layer and applying a surface impedance have different costs and
+different fields.
+
 For a closed conductor a reciprocal alternative is
 `{"algorithm":"symmetric","share":0,"chief_points":20}`. This fits
 the interior field on up to 32 points and measures it on a different

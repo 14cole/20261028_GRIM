@@ -4172,3 +4172,22 @@ a translated tip on the axis of symmetry and a cache hit.
 Windows 9163793 passed in 53087935437. Catalog passed.
 The largest plans are about to finish. Next record their bounds
 and compare automatic, triangle and graded tip meshes.
+
+## Current desktop budgets and refusals
+
+Thirteen plans in [DESKTOP](results/DESKTOP.md) cover the
+100 inch assembly with PEC, impedance and a 2 mm physical
+layer. Use `python -m checks.desktop_report --collect
+results/large_plans.jsonl`. Only planning time and memory
+were measured here. At 10 GHz, the 730,320-current standard
+impedance mesh predicted 26.978 GB of RAM and 72.241 GB
+of uncompressed scratch. Its 14.840 GB minimum exceeded
+even the 13.744 GB solver limit here. The layer reached a
+surface sizing refusal at 10 GHz after beveling. Smaller
+physical layer runs are possible at 3 and 4 GHz. The planned
+10 GHz survey mesh with corrected factors fits the RAM
+estimate. The scratch forecast exceeds the cap and needs
+the packed storage measured separately. Catalog passed.
+Next finish the extra 4 GHz equal-accuracy baseline,
+queue more tip references and profile the large sweeps
+before repeating them.
