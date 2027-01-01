@@ -43,6 +43,30 @@ Closest uses the original nearest-facet rule with one cell per H before applying
 | 4 | 0.27914 | 2.4681 | 0/0 | 0/0 |
 | 5 | 0.2289 | 0.87576 | 0/0 | 0/0 |
 
+## Installed rule and additional cases
+
+Choose at least four cells per H at standard quality. In the controlled set it is the least expensive tested depth that meets both the main and weak 3 dB limits on all six bodies. Use the centered fraction gradient only with a single material against air, a known bound on internal index and internal electrical size at most 0.5. Here each run uses the installed automatic grid. The final three triaxial bodies were set aside before testing this selection.
+
+| body | semiaxes / a | x,y,z deg | εᵣ principal | μᵣ principal | N₁,N₂,N₃ | integral error |
+|---|---|---|---|---|---|---:|
+| skew | (1.0, 0.46, 0.25) | (39.0, -63.0, 13.0) | ((1.02-0.03j), (4.25-0.07j), (1.1-0.02j)) | ((2.4-0.012j), (1.6-0.02j), (1.25-0.03j)) | 0.10777, 0.304566, 0.587663 | 1.11e-16 |
+| thin | (1.0, 0.86, 0.097) | (-33.0, -27.0, 61.0) | (2.84-0.03j) | (1.04-0.01j) | 0.0648026, 0.080528, 0.854669 | 1.39e-17 |
+| pin | (1.0, 0.245, 0.172) | (-69.0, 57.0, 44.0) | (1.2-0.02j) | (3.93-0.1j) | 0.0573492, 0.385383, 0.557268 | 2.22e-16 |
+
+| body | rule | grids | depth | unknowns | wall s | CPU s | MiB | main % in 1 dB | worst dB | over 3 dB | flags | quiet | ΔF |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| round | public | 16+26 | 5.313 | 64032 | 5.629 | 3.658 | 148.4 | 100.00 | 0.075132/– | 0/0 | 0 | 0/0 | 0.008607 |
+| slant | public | 16+26 | 4.371 | 43152 | 9.000 | 2.683 | 125.0 | 100.00 | 0.1356/0.19115 | 0/0 | 1 | 0/0 | 0.008661 |
+| blade | public | 32+52 | 4.069 | 65394 | 26.653 | 11.038 | 232.3 | 100.00 | 0.26566/2.4681 | 0/0 | 5 | 0/0 | 0.00823 |
+| tilted | public | 16+26 | 4.205 | 40632 | 3.122 | 2.471 | 126.0 | 100.00 | 0.27914/0.43041 | 0/0 | 0 | 0/0 | 0.008902 |
+| long | public | 26+42 | 4.147 | 27720 | 17.849 | 4.194 | 119.9 | 100.00 | 0.11833/– | 0/0 | 0 | 0/0 | 0.00954 |
+| ferrite | public | 20+32 | 4.010 | 45504 | 29.454 | 5.321 | 133.0 | 100.00 | 0.26129/0.10334 | 0/0 | 4 | 0/0 | 0.008542 |
+| skew | public | 29+47 | 4.127 | 61932 | 20.796 | 6.677 | 164.4 | 100.00 | 0.24415/0.58885 | 0/0 | 1 | 0/0 | 0.008601 |
+| thin | public | 61+98 | 4.028 | 358704 | 444.032 | 125.568 | 985.8 | 100.00 | 0.22173/0.82717 | 0/0 | 40 | 0/0 | 0.007777 |
+| pin | public | 41+66 | 4.031 | 76704 | 25.777 | 17.900 | 263.2 | 100.00 | 0.22102/0.75083 | 0/0 | 4 | 0/0 | 0.008186 |
+
+The maximum discrepancy from the matched pilot at the chosen depth was 0 relative to peak. This checks implementation agreement, including the two underlying fields. The independent test is the comparison with the static solution in the table.
+
 ## Repeat from the tool directory
 
 Use `scratch/base` from the [interface experiment](INTERFACE.md) to freeze the old grid choice. The area experiment is unnecessary.
@@ -58,5 +82,8 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
     nice -n 19 python -P -m checks.ellipsoid_depth "$i" || exit
   done >results/ellipsoid_depth.jsonl
 )
-python -m checks.ellipsoid_depth_report
+for k in round slant blade tilted long ferrite skew thin pin; do
+  nice -n 19 python -m checks.ellipsoid "$k" 0 || exit
+done >results/ellipsoid_public.jsonl
+python -m checks.ellipsoid_depth_report --public
 ```

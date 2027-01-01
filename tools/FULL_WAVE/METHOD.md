@@ -1938,6 +1938,15 @@ errors. Use the smaller of the passing values for standard
 quality. The checks use the [static limit](results/ELLIPSOIDS.md)
 with independent principal axes for geometry, εᵣ and μᵣ.
 
+On three [additional ellipsoids](results/CELL_DEPTH.md#installed-rule-and-additional-cases)
+at k₀a = 2e−8 the largest errors were 0.24415 dB in the main
+set and 0.82717 dB below it. Forty local flags on the thinnest
+body illustrate the conservatism of the two-grid comparison.
+The [first-order null test](results/BORN_NULLS.md) also
+fired on accurate samples, including all 64 selected polarizations
+of the flat weak-contrast body at the larger surface minimum.
+It did catch the rod's 61 errors over 3 dB on that grid.
+
 [The wavelength study](results/ELECTRICAL.md) compares five media on
 the same shape. With the former standard minimum of 16 cells across
 the diameter followed by 26, the dense lossless material at k₀a =

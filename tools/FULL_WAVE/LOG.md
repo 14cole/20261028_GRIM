@@ -6817,3 +6817,22 @@ tests from `python -m unittest checks.test_fraction_normals checks.test_volume c
 Public ellipsoid repeats are still in progress. Next test the
 static mean polarization by integrating a constant surface
 charge for each coordinate direction.
+
+## Check the installed gradient and the selected warnings
+
+The [nine ellipsoid runs](results/CELL_DEPTH.md#installed-rule-and-additional-cases)
+reproduced all saved pilot fields at the selected depth.
+The additional skew, thin and pin cases had 100% in 1 dB
+above the floor and at worst 0.82717 dB below. Forty samples
+on the thin case still triggered local change flags.
+The [installed sphere checks](results/INTERFACE.md#installed-gradient)
+matched the gradient pilot at ordinary tolerance.
+
+[First-order cancellations](results/BORN_NULLS.md) selected
+every miss over 3 dB on the tilted weak bodies but also some
+accurate returns. On the rod at a surface minimum of 500, 61
+selected weak samples missed by up to 51.687 dB. At 32 volume
+cells the worst was 2.7554 dB. On the flat case the surface
+minimum of 500 gave 0.7247 dB and 32 volume cells gave 6.6081.
+Next evaluate uniform-polarization integral corrections, keeping
+these fields and times as controls.

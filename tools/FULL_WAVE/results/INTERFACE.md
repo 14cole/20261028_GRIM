@@ -107,6 +107,29 @@ Each method uses the same clipped volume fractions and the same laminate formula
 | weak / 2e-08 | 18 | area | 6.37e-15 | 1.825e-15 | 0.075076/– | 0/0 | 2.267e-16 | 0.0086062 | 6.502 | 0.895 | 0.716 | 82.7 |
 | weak / 2e-08 | 18 | moment | 6.37e-15 | 1.462e-15 | 0.075076/– | 0/0 | 1.809e-16 | 0.0086062 | 4.892 | 0.785 | 0.621 | 83.6 |
 
+## Installed gradient
+
+Recheck the first tolerance table with the installed direction at `1059fb6`. Repeat with tighter iteration requested as before. Every run starts a fresh process on the same machine with one worker. For comparison with the installed ordinary tolerance, the gradient pilot used a full padded array. The solver reads only six neighboring cells. ΔF is the maximum difference from that pilot divided by the reference peak. Lost counts unresolved directions in partial cells.
+
+| material / k₀a | grid | requested | lost | iterations | residual | worst dB | leakage | ΔF | wall s | CPU s | peak MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| weak / 0.02 | 12 | 2e-07 | 0 | 2 | 1.8073e-10 | 0.075092/0.53163 | 1.141e-11 | 0 | 0.597 | 0.280 | 74.1 |
+| weak / 0.02 | 12 | 1e-13 | 0 | 3 | 4.4741e-15 | 0.075092/0.53135 | 1.141e-11 | 2.715e-11 | 0.890 | 0.425 | 74.0 |
+| weak / 0.02 | 18 | 2e-07 | 0 | 2 | 1.5028e-10 | 0.075079/0.38709 | 5.118e-12 | 0 | 0.536 | 0.422 | 82.9 |
+| weak / 0.02 | 18 | 1e-13 | 0 | 3 | 3.8231e-15 | 0.075079/0.38678 | 5.118e-12 | 1.842e-11 | 0.696 | 0.539 | 82.9 |
+| weak / 0.02 | 26 | 2e-07 | 0 | 2 | 1.2704e-10 | 0.075077/0.31584 | 2.489e-12 | 0 | 7.045 | 1.528 | 110.8 |
+| weak / 0.02 | 26 | 1e-13 | 0 | 3 | 3.4213e-15 | 0.075077/0.31552 | 2.489e-12 | 1.333e-11 | 3.710 | 1.276 | 111.0 |
+| weak / 0.02 | 36 | 2e-07 | 0 | 2 | 1.0938e-10 | 0.075077/0.26849 | 2.115e-12 | 0 | 3.796 | 2.955 | 139.7 |
+| weak / 0.02 | 36 | 1e-13 | 0 | 3 | 6.0582e-15 | 0.075077/0.26816 | 2.115e-12 | 9.752e-12 | 3.889 | 3.116 | 141.7 |
+| weak / 0.02 | 48 | 2e-07 | 0 | 2 | 9.5083e-11 | 0.075076/0.23672 | 2.007e-12 | 0 | 31.332 | 8.811 | 254.8 |
+| weak / 0.02 | 48 | 1e-13 | 0 | 3 | 1.1282e-14 | 0.075076/0.23638 | 2.007e-12 | 7.25e-12 | 32.106 | 7.429 | 257.2 |
+| weak / 2e-08 | 18 | 1e-13 | 0 | 3 | 3.7263e-15 | 0.075076/– | 2.719e-16 | 1.832e-11 | 1.619 | 0.768 | 82.8 |
+| solid / 2e-08 | 18 | 1e-13 | 0 | 18 | 5.2866e-14 | 0.07482/– | 7.343e-17 | 3.283e-09 | 2.248 | 1.835 | 92.5 |
+| magnetic / 2e-08 | 18 | 1e-13 | 0 | 21 | 3.412e-14 | 0.064419/– | 2.144e-16 | 2.407e-09 | 5.939 | 2.611 | 94.5 |
+| matched / 2e-08 | 18 | 1e-13 | 0 | 13 | 2.6777e-14 | 0.07345/0.07345 | 8.681e-17 | 1.096e-09 | 2.269 | 1.797 | 94.6 |
+| strong / 2e-08 | 18 | 1e-13 | 0 | 34 | 7.0602e-14 | 0.075033/0.075033 | 1.481e-16 | 3.484e-09 | 4.902 | 2.567 | 95.4 |
+| matched / 0.02 | 18 | 1e-13 | 0 | 13 | 3.041e-14 | 0.073467/0.07346 | 1.533e-08 | 1.457e-09 | 6.971 | 2.127 | 92.6 |
+
 At 18 cells the weak-channel maximum was 45 dB using the nearest face, 0.38709 with centered differences and 0.4762 using clipped surface area. The tighter iteration alone did little. The two discrete normal integrations and the centered difference preserve the input symmetry to much higher precision here. A shape without that symmetry is a separate test.
 
 ## Repeat from the tool directory
@@ -122,5 +145,11 @@ for i in {0..15}; do nice -n 19 python -P -m checks.transparent_cells "$i" || ex
 for i in {0..10}; do nice -n 19 python -P -m checks.interface_probe "$i" || exit; done >results/interface_probe.jsonl
 zig cc -target x86_64-linux-gnu.2.28 -march=x86_64 -std=c11 -O3 -ffp-contract=off -fno-math-errno -Wall -Wextra -Werror -shared -s -fPIC checks/section.c -o scratch/section.so -lm
 for i in {0..10}; do nice -n 19 python -P -m checks.section_probe "$i" || exit; done >results/section_probe.jsonl
-python -m checks.interface_report
+unset PYTHONPATH
+mkdir -p scratch/gradient_control
+git archive 1059fb6 -- fullwave | tar -xf - -C scratch/gradient_control
+export PYTHONPATH="$PWD/scratch/gradient_control:$PWD"
+for i in {0..15}; do nice -n 19 python -P -m checks.transparent_cells "$i" || exit; done >results/transparent_gradient.jsonl
+unset PYTHONPATH
+python -m checks.interface_report --public
 ```

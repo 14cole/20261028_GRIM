@@ -1,4 +1,5 @@
 """Audit polarization near zeros using exact cell volumes with six normals."""
+from argparse import ArgumentParser
 import csv
 
 import numpy as np
@@ -43,7 +44,38 @@ def detail(sink,r,s):
                        m['dB'],m['delta_m']])
 
 
-def write():
+def verify_installed(text,sink,groups,truth,tolerances):
+    rows = read(ROOT/'transparent_gradient.jsonl')
+    assert len(rows)==len(tolerances)
+    text += [
+        '','## Installed gradient','',
+        'Recheck the first tolerance table with the installed direction at '
+        '`1059fb6`. Repeat with tighter iteration requested as before. '
+        'Every run starts a fresh process on the same machine with one worker. '
+        'For comparison with the installed ordinary tolerance, the gradient '
+        'pilot used a full padded array. The solver reads only six neighboring '
+        'cells. ΔF is the maximum difference from that pilot divided by the '
+        'reference peak. Lost counts unresolved directions in partial cells.','',
+        '| material / k₀a | grid | requested | lost | iterations | residual | worst dB | leakage | ΔF | wall s | CPU s | peak MiB |',
+        '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+    for r,old in zip(rows,tolerances):
+        assert all(r[k]==old[k] for k in ('index','cpu','kind','ka','cells','requested','tolerance'))
+        key = r['kind'],r['ka'],r['cells']
+        d = r['detail']
+        a = d['volume_resolution']
+        assert a['interface_normal']=='fraction_gradient'
+        s,score = assess(r,truth[key[:2]])
+        detail(sink,dict(r,method='installed'),s)
+        delta = abs(field(r)-field(groups[key]['gradient'])).max()/s['peak_m']
+        if r['requested'] is None:
+            assert delta<2.e-12
+        text.append(f"| {key[0]} / {key[1]:g} | {key[2]} | {r['tolerance']:.2g} | "
+                    f"{a['ambiguous_normals']} | {d['max_iterations']} | {d['relative_residual']:.5g} | "
+                    f"{score} | {s['max_leakage_m']/s['peak_m']:.4g} | {delta:.4g} | "
+                    f"{r['wall']:.3f} | {r['cpu_s']:.3f} | {r['peak_MiB']:.1f} |")
+
+
+def write(public=False):
     tolerances,groups = collect()
     host = tolerances[0]
     truth = references()
@@ -123,6 +155,8 @@ def write():
                             f"{p['integral_error']:.4g} | {score} | {s['over_3dB']}/{s['weak_over_3dB']} | "
                             f"{s['max_leakage_m']/s['peak_m']:.4g} | {s['all_complex_peak']:.5g} | "
                             f"{1000*r['norm_cpu']:.3f} | {r['wall']:.3f} | {r['cpu_s']:.3f} | {r['peak_MiB']:.1f} |")
+        if public:
+            verify_installed(text,sink,groups,truth,tolerances)
     case = groups['weak',.02,18]
     largest = lambda name: case[name]['score']['weak_worst_dB']
     text += [
@@ -146,9 +180,19 @@ def write():
         'for i in {0..10}; do nice -n 19 python -P -m checks.interface_probe "$i" || exit; done >results/interface_probe.jsonl',
         'zig cc -target x86_64-linux-gnu.2.28 -march=x86_64 -std=c11 -O3 -ffp-contract=off -fno-math-errno -Wall -Wextra -Werror -shared -s -fPIC checks/section.c -o scratch/section.so -lm',
         'for i in {0..10}; do nice -n 19 python -P -m checks.section_probe "$i" || exit; done >results/section_probe.jsonl',
-        'python -m checks.interface_report','```','']
+        'unset PYTHONPATH']
+    if public:
+        text += [
+            'mkdir -p scratch/gradient_control',
+            'git archive 1059fb6 -- fullwave | tar -xf - -C scratch/gradient_control',
+            'export PYTHONPATH="$PWD/scratch/gradient_control:$PWD"',
+            'for i in {0..15}; do nice -n 19 python -P -m checks.transparent_cells "$i" || exit; done >results/transparent_gradient.jsonl',
+            'unset PYTHONPATH']
+    text += ['python -m checks.interface_report'+(' --public' if public else ''),'```','']
     (ROOT/'INTERFACE.md').write_text('\n'.join(text),encoding='utf-8')
 
 
 if __name__=='__main__':
-    write()
+    p = ArgumentParser()
+    p.add_argument('--public',action='store_true')
+    write(**vars(p.parse_args()))
