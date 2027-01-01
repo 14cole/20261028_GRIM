@@ -17,6 +17,7 @@ GROUPS = [
         'FAMILY':'Sphere series, round-body controls and the external dense solver',
         'BEMPP':'Independent 3-D quadrature on folded sheets and nonmagnetic or magnetic bricks',
         'AUSTIN':'Published computations and measured RCS, separated by source',
+        'CHORD':'Curvature between straight input vertices compared to analytic surfaces and aircraft',
         'AIRFRAME':'Geometry sensitivity with fixed aircraft connectivity and finer source surfaces',
         'CALIBRATION':'Choosing a local warning rule on round bodies',
         'WARNINGS':'Testing the preselected warning on other geometries',

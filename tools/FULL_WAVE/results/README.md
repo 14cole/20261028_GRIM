@@ -12,6 +12,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [All four polarizations on the supplied round-body angles](FAMILY_ANGLE.md) — All four channels at original fixture angles with independently refined meridians.
 * [Supplied sphere, can, disk and spindle](FAMILY.md) — Sphere series, round-body controls and the external dense solver.
 * [Austin RCS Benchmark Suite](AUSTIN.md) — Published computations and measured RCS, separated by source.
+* [How much geometry could be missing between input vertices?](CHORD.md) — Curvature between straight input vertices compared to analytic surfaces and aircraft.
 * [Can one mesh comparison warn about a missed null?](CALIBRATION.md) — Choosing a local warning rule on round bodies.
 * [Checking the calibrated warning on different bodies](WARNINGS.md) — Testing the preselected warning on other geometries.
 * [How often did the verification warning identify a bad look?](PRIME_AUDIT.md) — How often the two-grid check catches aircraft errors point by point.

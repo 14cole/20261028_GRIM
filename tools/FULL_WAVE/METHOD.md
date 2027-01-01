@@ -157,6 +157,26 @@ but the worst weak disagreement rose from 2.829 to 8.193 dB.
 Keep the small magnetic share and offer the longer cap as an
 option. These trials do not establish truth on a finned body.
 
+### What a straight input edge can hide
+
+The [chord experiment](results/CHORD.md) treats the supplied
+geometry as a sampling of a smooth part. Keep separate normals
+on each side of a crease. For directed chord e and endpoint
+normals n₀ and n₁, define pᵢ = e − nᵢ (nᵢ · e).
+A cubic Hermite fit predicts a transverse correction
+
+~~~text
+s = (I − e eᵀ / |e|²) (p₀ − p₁) / 8
+~~~
+
+at the midpoint. For the 36-sided can, leaving rims unchanged,
+the predicted area-weighted RMS correction was 199.48 μm. The
+original distance to the analytic cylinder was 200.62 μm RMS
+and the displaced points were within 1.1437 μm RMS.
+The method still underestimated the distance on 36 edges.
+A polygonal body might also have been intended. The experiment
+does not change the shapes used for ordinary predictions.
+
 ### Narrow air channels
 
 The [groove trials](results/GROOVE.md) found a missed resonance on

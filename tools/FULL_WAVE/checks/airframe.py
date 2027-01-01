@@ -48,12 +48,20 @@ def remap(t,cc,choice,options,stats):
             np.testing.assert_array_equal(out.faces,mesh.faces)
             return out
         a = set_target(original)
-        b = set_target(target) if choice=='refit' else a
+        if choice in ('tangent','crease'):
+            from .chord import reconstruct
+            trial = reconstruct(original,mode=choice,cancel=cancel)
+            refined = trial.split(original)
+            if len(solver.contacts(refined,cancel)):
+                raise ValueError('The reconstructed chords caused an intersection')
+            b = set_target(refined)
+        else:
+            b = set_target(target) if choice=='refit' else a
         d = norm(b.points-a.points)
         assert not stats
         stats.update(faces=len(a.faces),moved=int((d>1.e-12*h).sum()),max_m=float(d.max()),
                      rms_m=float(np.sqrt(np.mean(d*d))),starting=distances(a,target),
-                     ending=distances(b,target) if choice=='refit' else None,
+                     ending=distances(b,target) if b is not a else None,
                      connectivity=hashlib.sha256(np.asarray(mesh.faces,'<i8').tobytes()).hexdigest())
         return b
     return modified
@@ -64,7 +72,7 @@ def run(name,choice,band,plan):
     options = solver.Options(angular_interpolation=False)
     stats = {}
     start = perf_counter()
-    mesh = 'AA' if choice=='refit' else choice
+    mesh = 'AA' if choice in ('refit','tangent','crease') else choice
     obj = surface(name,mesh)
     alignment(obj)
     xyz = obj*[-1.,-1.,1.]
@@ -90,13 +98,13 @@ def run(name,choice,band,plan):
 if __name__=='__main__':
     p = ArgumentParser()
     p.add_argument('name',choices=['IVA','IVB','IVC'])
-    p.add_argument('choice',choices=['AA','AB','BB','BC','CC','refit'])
+    p.add_argument('choice',choices=['AA','AB','BB','BC','CC','refit','tangent','crease'])
     p.add_argument('--band',type=int,choices=[1,2,3],default=2)
     p.add_argument('--geometry',action='store_true')
     p.add_argument('--plan',action='store_true')
     a = p.parse_args()
     if a.geometry:
-        if a.plan or a.choice=='refit':
+        if a.plan or a.choice in ('refit','tangent','crease'):
             p.error('For geometric comparisons choose a supplied shape without --plan')
         geometric(a.name,a.choice)
     else:

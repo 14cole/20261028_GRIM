@@ -5635,3 +5635,18 @@ catalog check passed. Next compare estimated chord departures
 to known smooth surfaces and the finer aircraft inputs. A pilot
 cylinder test used the wrong axis for the analytic distance.
 Use the y axis of `bodies.turned` and rerun.
+
+## Estimate possible input curvature without changing the part
+
+Windows run 53122311102 passed quick, long, the older wheels
+and byte-exact Zig checks at `fe54735`. `python -m unittest
+checks.test_chord` passes after correcting the analytic cylinder
+axis. `python -m checks.chord_report` records both transverse
+Hermite rules on 22 analytic cases. Midpoint RMS error for
+the level 3 sphere decreased from 289.94 to 6.5552 μm, but
+the predicted magnitude was too small on 1,380 edges. Keep
+both rules in checks only. Next test the two estimates on
+different aircraft inputs using the finer CC mesh, then
+use each as a target for the same AA current mesh. Do not
+change the connected faces. Continue the extra reference
+resolution and FEM separator comparisons.
