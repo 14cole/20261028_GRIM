@@ -4177,8 +4177,8 @@
       "title": "PO Solver: \"Solve the round body with GHOST\" leaves out false creases on the round skin",
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "9d50044c731c3a1058b7b705362b9ccfa91df23e",
-      "state": "In review",
-      "next": "Checks",
+      "state": "Changes requested",
+      "next": "PO Solver session: keep real edges beside small triangles",
       "comment": 8290496939,
       "base": "7ddeb487e8779178d87efbc969203eee0d201e4a"
     }
