@@ -1584,6 +1584,14 @@ length of unique edges. A longer miter already has its own alert.
 [Tests](checks/test_acute.py) check subdivision, junctions and
 reversal of one shared interface.
 
+[Seventeen preflight replays](results/EDGE_LAYER.md) preserve
+the current counts on the prior models. For example the
+144-sided explicit bicone now warns about an 11.4239° edge.
+In the medium bicone trial the angle rule also flagged the
+ordinary transmission calculation, which was within 0.4542 dB
+at standard quality. The warning indicates a shape at risk.
+It does not predict the actual error.
+
 #### Metal ridge at the base of a bevel
 
 A flat cap adds triangles to the outer surface. On each of these

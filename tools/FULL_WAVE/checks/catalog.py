@@ -54,6 +54,7 @@ GROUPS = [
         'RANKS':'Effects of block width and local rank thresholds on impedance fields',
         'COATING':'Keep the local surface model separate from the resolved dielectric',
         'MITER':'Corner offsets, physical displacement and resource limits',
+        'EDGE_LAYER':'Physical checks and preflight replay of the material edge warning',
         'WEDGE':'Sampling at the projected metal rim inside a layered point',
         'CAPS':'Prisms over a conducting ridge with a regularized tangential field',
         'BEVEL':'Flat ridge caps and pointed miters with separate independent meridians',

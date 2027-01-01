@@ -5622,3 +5622,16 @@ has the old alerts. On its slope 0.4, prism1 standard missed
 warning. Next use `checks.acute_replay` on preflight only and
 `checks.edge_layer` on three reserved slopes. Continue integration
 checks and the cap retries.
+
+## Replay transmission and prism plans
+
+All 40 local integration checks passed, including material
+junctions, stacks, modal operators and sheets embedded in
+materials. `python -m checks.edge_layer_report` rechecked all
+17 corresponding preflights with unchanged dimensions. The
+new warning covers the 144-side bicone error and several
+accurate solves. The three other profiles are running. The
+catalog check passed. Next compare estimated chord departures
+to known smooth surfaces and the finer aircraft inputs. A pilot
+cylinder test used the wrong axis for the analytic distance.
+Use the y axis of `bodies.turned` and rerun.
