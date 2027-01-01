@@ -41,7 +41,9 @@ def check(r):
     return s
 
 
-def render(public,extra):
+def render(public,extra,depth_check=False):
+    if depth_check and not extra:
+        raise ValueError('Select --public --extra with --depth-check')
     if extra and not public:
         raise ValueError('Select --public with --extra')
     by_file = {'tensor_shell':inputs('tensor_shell',24)}
@@ -54,8 +56,15 @@ def render(public,extra):
         assert set(map(key,by_file['tensor_plans']))==set(product(CASES,('survey','standard'),(1,),(False,)))
     if extra:
         by_file['tensor_fitted'] = inputs('tensor_fitted')
-    plans = by_file.get('tensor_plans',[])
-    rows = sum([v for k,v in by_file.items() if k!='tensor_plans'],[])
+    if depth_check:
+        by_file['tensor_depth_plan'] = inputs('tensor_depth_plan',12)
+        by_file['tensor_depth'] = inputs('tensor_depth',6)
+        for kind,names in [('tensor_depth_plan',CASES),('tensor_depth',('long','short','plain'))]:
+            assert set(map(key,by_file[kind]))=={(n,m,d,False) for n in names
+                                               for m,d in (('standard',2),('fine',1))}
+    planned = ('tensor_plans','tensor_depth_plan')
+    plans = sum([v for k,v in by_file.items() if k in planned],[])
+    rows = sum([v for k,v in by_file.items() if k not in planned],[])
     cpu, = {r['cpu'] for r in rows+plans}
     assert len(set(map(key,rows)))==len(rows)
     assert all(r['threads']==1 and r['system']=='linux' for r in rows+plans)
@@ -146,13 +155,13 @@ def render(public,extra):
         lines.append('(')
         for r in group:
             args = ' --mono' if r['mono'] else ''
-            if file=='tensor_plans':
+            if file in planned:
                 args += ' --plan'
             lines.append(f"  nice -n 19 python -m checks.transformed_layer {r['name']} {r['mode']} "
                          f"{r['depth']}{args} || exit")
         lines.append(') >results/'+file+'.jsonl')
     lines += ['python -m checks.transformed_layer_report'+(' --public' if public else '')+
-              (' --extra' if extra else ''),'~~~','']
+              (' --extra' if extra else '')+(' --depth-check' if depth_check else ''),'~~~','']
     (ROOT/'TENSOR_SHELL.md').write_text('\n'.join(lines),encoding='utf8')
 
 
@@ -160,4 +169,5 @@ if __name__=='__main__':
     p = ArgumentParser()
     p.add_argument('--public',action='store_true')
     p.add_argument('--extra',action='store_true')
+    p.add_argument('--depth-check',action='store_true')
     render(**vars(p.parse_args()))

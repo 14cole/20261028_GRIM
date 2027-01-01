@@ -5841,3 +5841,14 @@ the independent offline implementation. Restarted the tensor
 depth batch after an import during a source edit. Next check
 the queued public controls, the Windows workflow and the larger
 resin aircraft with the fixed rule.
+
+## Separate depth error from surface error on the mapped shells
+
+`python -m checks.transformed_layer_report --public --extra
+--depth-check` covers three further mesh comparisons and plans
+for all six profiles. For the long stretch, increasing the
+standard depth count to two raised the weak maximum from
+3.0436 to 3.0510 dB. Fine with one interval reached 2.8682 dB.
+The in-band maximum did not decrease. Do not rely on a depth
+test alone. Next continue the nested symmetric factor trial,
+finish the public circular cases and score the paged aircraft.

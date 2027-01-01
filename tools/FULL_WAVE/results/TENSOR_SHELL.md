@@ -54,6 +54,12 @@ Linux x64 on AMD EPYC 9V74 80-Core Processor, one worker at reduced priority sha
 | mix-standard-1-B | 3,978 | 1 | 23.79 | 18.57 | 469.8 | 3.652e-14 | 20,448 |
 | band-standard-1-B | 18,258 | 1 | 417.90 | 252.70 | 1621.4 | 7.33e-05 | 93,888 |
 | spin-standard-1-B | 12,210 | 1 | 342.72 | 204.12 | 3583.0 | 2.175e-13 | 62,784 |
+| long-standard-2-B | 16,548 | 8 | 54.05 | 26.31 | 787.1 | 2.766e-14 | 108,288 |
+| long-fine-1-B | 23,690 | 8 | 162.11 | 67.92 | 1385.7 | 3.534e-13 | 121,824 |
+| short-standard-2-B | 16,812 | 8 | 28.92 | 17.49 | 808.4 | 1.192e-13 | 110,016 |
+| short-fine-1-B | 23,522 | 8 | 205.58 | 63.05 | 1370.3 | 3.026e-13 | 120,960 |
+| plain-standard-2-B | 6,516 | 8 | 8.61 | 3.55 | 261.0 | 2.581e-14 | 42,624 |
+| plain-fine-1-B | 8,346 | 8 | 19.40 | 14.77 | 345.8 | 2.001e-14 | 42,912 |
 
 ## Every channel
 
@@ -96,6 +102,12 @@ Split at −40 dB of peak. For ideal zeros below 10⁻¹² of peak use absolute 
 | mix-standard-1-B | 644 | 100.000% | 0 | 0.79802 | 0 | 0 | 0 | 28 | 4.429e-05 | 0.0097268 |
 | band-standard-1-B | 640 | 100.000% | 0 | 0.63215 | 4 | 0 | 2.3212 | 28 | 6.1088e-05 | 0.0075223 |
 | spin-standard-1-B | 644 | 99.689% | 0 | 1.0538 | 0 | 0 | 0 | 28 | 7.0458e-05 | 0.0069811 |
+| long-standard-2-B | 640 | 99.688% | 0 | 1.1704 | 4 | 2 | 3.051 | 28 | 8.407e-05 | 0.007613 |
+| long-fine-1-B | 640 | 99.688% | 0 | 1.1789 | 4 | 0 | 2.8682 | 28 | 7.2254e-05 | 0.0071277 |
+| short-standard-2-B | 644 | 100.000% | 0 | 0.73058 | 0 | 0 | 0 | 28 | 6.7912e-05 | 0.0068126 |
+| short-fine-1-B | 644 | 100.000% | 0 | 0.72015 | 0 | 0 | 0 | 28 | 6.6611e-05 | 0.0066159 |
+| plain-standard-2-B | 644 | 99.689% | 0 | 1.1443 | 0 | 0 | 0 | 28 | 7.9541e-05 | 0.0077603 |
+| plain-fine-1-B | 644 | 99.689% | 0 | 1.0664 | 0 | 0 | 0 | 28 | 6.1504e-05 | 0.0071328 |
 
 ## Preflight
 
@@ -115,6 +127,18 @@ Actual wall seconds and peak RSS for planning. Later columns are estimates.
 | mix-standard-1-B | 12.15 | 88.0 | 3,978 | 1 | 1.258 | 31.8 |
 | band-survey-1-B | 12.52 | 130.3 | 15,066 | 1 | 12.930 | 559.4 |
 | band-standard-1-B | 14.70 | 131.3 | 18,258 | 1 | 2.946 | 639.8 |
+| plain-standard-2-B | 8.45 | 87.2 | 6,516 | 8 | 0.478 | 13.2 |
+| plain-fine-1-B | 2.87 | 96.9 | 8,346 | 8 | 0.643 | 47.7 |
+| short-standard-2-B | 9.00 | 110.5 | 16,812 | 8 | 1.380 | 52.5 |
+| short-fine-1-B | 10.20 | 119.0 | 23,522 | 8 | 2.227 | 313.8 |
+| long-standard-2-B | 7.14 | 110.0 | 16,548 | 8 | 1.351 | 52.9 |
+| long-fine-1-B | 14.48 | 118.9 | 23,690 | 8 | 2.251 | 318.1 |
+| mix-standard-2-B | 6.18 | 93.5 | 6,252 | 1 | 2.639 | 73.8 |
+| mix-fine-1-B | 6.38 | 103.0 | 7,786 | 1 | 3.865 | 305.0 |
+| band-standard-2-B | 14.73 | 156.3 | 28,692 | 1 | 4.976 | 1613.9 |
+| band-fine-1-B | 27.10 | 162.8 | 41,106 | 1 | 7.631 | 8246.4 |
+| spin-standard-2-B | 19.00 | 138.7 | 19,188 | 1 | 3.120 | 707.8 |
+| spin-fine-1-B | 17.24 | 137.7 | 24,474 | 1 | 4.128 | 2905.8 |
 
 ## Warnings and refusals
 
@@ -139,10 +163,26 @@ Actual wall seconds and peak RSS for planning. Later columns are estimates.
 * band-standard-1-B. Projected current residual exceeds 5e-5. Tighten the rank tolerance
 * spin-standard-1-B. Experimental tensor coating. Check both the surface mesh and prism_intervals against a finer solve. Small material features can fall between samples
 * spin-standard-1-B. High material contrast. Check the fields with finer interior resolution
+* long-standard-2-B. Experimental tensor coating. Check both the surface mesh and prism_intervals against a finer solve. Small material features can fall between samples
+* long-standard-2-B. High material contrast. Check the fields with finer interior resolution
+* long-standard-2-B. Geometry sensitivity at 30 direction and polarization samples near larger returns. Check the surface and inspect fullwave.review --motion
+* long-fine-1-B. Experimental tensor coating. Check both the surface mesh and prism_intervals against a finer solve. Small material features can fall between samples
+* long-fine-1-B. High material contrast. Check the fields with finer interior resolution
+* long-fine-1-B. Geometry sensitivity at 29 direction and polarization samples near larger returns. Check the surface and inspect fullwave.review --motion
+* short-standard-2-B. Experimental tensor coating. Check both the surface mesh and prism_intervals against a finer solve. Small material features can fall between samples
+* short-standard-2-B. High material contrast. Check the fields with finer interior resolution
+* short-standard-2-B. Geometry sensitivity at 25 samples near larger returns. Check VV at az 143, el -61 degrees and inspect fullwave.review --motion
+* short-fine-1-B. Experimental tensor coating. Check both the surface mesh and prism_intervals against a finer solve. Small material features can fall between samples
+* short-fine-1-B. High material contrast. Check the fields with finer interior resolution
+* short-fine-1-B. Geometry sensitivity at 21 samples near larger returns. Check VH at az -157, el -61 degrees and inspect fullwave.review --motion
+* plain-standard-2-B. Experimental tensor coating. Check both the surface mesh and prism_intervals against a finer solve. Small material features can fall between samples
+* plain-standard-2-B. Geometry sensitivity at 42 samples near larger returns. Check HH at az -112, el 38 degrees and inspect fullwave.review --motion
+* plain-fine-1-B. Experimental tensor coating. Check both the surface mesh and prism_intervals against a finer solve. Small material features can fall between samples
+* plain-fine-1-B. Geometry sensitivity at 26 samples near larger returns. Check VV at az 143, el -61 degrees and inspect fullwave.review --motion
 
 ## Reproduce
 
-Use [tensor_shell](tensor_shell.jsonl), [tensor_coating](tensor_coating.jsonl), [tensor_plans](tensor_plans.jsonl), [tensor_fitted](tensor_fitted.jsonl) to repeat the offline comparisons.
+Use [tensor_shell](tensor_shell.jsonl), [tensor_coating](tensor_coating.jsonl), [tensor_plans](tensor_plans.jsonl), [tensor_fitted](tensor_fitted.jsonl), [tensor_depth_plan](tensor_depth_plan.jsonl), [tensor_depth](tensor_depth.jsonl) to repeat the offline comparisons.
 
 ~~~bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
@@ -202,5 +242,27 @@ python -m unittest checks.test_prism_laws checks.test_prism_inputs
   nice -n 19 python -m checks.transformed_layer band standard 1 || exit
   nice -n 19 python -m checks.transformed_layer spin standard 1 || exit
 ) >results/tensor_fitted.jsonl
-python -m checks.transformed_layer_report --public --extra
+(
+  nice -n 19 python -m checks.transformed_layer plain standard 2 --plan || exit
+  nice -n 19 python -m checks.transformed_layer plain fine 1 --plan || exit
+  nice -n 19 python -m checks.transformed_layer short standard 2 --plan || exit
+  nice -n 19 python -m checks.transformed_layer short fine 1 --plan || exit
+  nice -n 19 python -m checks.transformed_layer long standard 2 --plan || exit
+  nice -n 19 python -m checks.transformed_layer long fine 1 --plan || exit
+  nice -n 19 python -m checks.transformed_layer mix standard 2 --plan || exit
+  nice -n 19 python -m checks.transformed_layer mix fine 1 --plan || exit
+  nice -n 19 python -m checks.transformed_layer band standard 2 --plan || exit
+  nice -n 19 python -m checks.transformed_layer band fine 1 --plan || exit
+  nice -n 19 python -m checks.transformed_layer spin standard 2 --plan || exit
+  nice -n 19 python -m checks.transformed_layer spin fine 1 --plan || exit
+) >results/tensor_depth_plan.jsonl
+(
+  nice -n 19 python -m checks.transformed_layer long standard 2 || exit
+  nice -n 19 python -m checks.transformed_layer long fine 1 || exit
+  nice -n 19 python -m checks.transformed_layer short standard 2 || exit
+  nice -n 19 python -m checks.transformed_layer short fine 1 || exit
+  nice -n 19 python -m checks.transformed_layer plain standard 2 || exit
+  nice -n 19 python -m checks.transformed_layer plain fine 1 || exit
+) >results/tensor_depth.jsonl
+python -m checks.transformed_layer_report --public --extra --depth-check
 ~~~
