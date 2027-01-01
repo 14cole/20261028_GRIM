@@ -3629,3 +3629,24 @@ three new defaults in `revised` and six further settings in
 
 [Windows 7ae1bcb](https://github.com/14cole/20261028_GRIM/actions/runs/53077767002)
 passed including the new right-coordinate experiments.
+
+## One setting must pass on both controls
+
+Add `checks.revised_report`. Keep the updated baseline isolated
+by source pin and filename. A time ratio at a common criterion
+requires one setting to pass on the original control and the
+new one. Also count individual angles at which the revised
+external default is closer, and report the largest disadvantage
+for the FULL_WAVE default. Reuse the field collector and rescore
+functions. Seven completed historical scale sweeps round-tripped
+through this audit in a temporary directory. Tested the new
+tables with the historical fields and a repeated control for
+structure only. No temporary scores have been retained.
+The original run at 3 GHz and scale 0.78 cleared 3 dB through
+the floor but missed 19 weaker values by more than 3 dB. Check
+against the other grid before drawing conclusions.
+
+[Windows 2982372](https://github.com/14cole/20261028_GRIM/actions/runs/53078348627)
+passed both test sets, archive validation and the byte checks.
+Next finish the historical scaling reports after the 4 GHz run
+and plan the large-run storage policy.

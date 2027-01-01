@@ -9,8 +9,8 @@ from .rocket_report import read
 from .rocket_suite import detail
 
 
-def audit(rows,collect,controls):
-    path = ROOT/'equal_fields.csv'
+def audit(rows,collect,controls,prefix='equal'):
+    path = ROOT/(prefix+'_fields.csv')
     if collect:
         with path.open('w',encoding='ascii',newline='') as f:
             w = csv.writer(f,lineterminator='\n')
@@ -30,7 +30,7 @@ def audit(rows,collect,controls):
             assert len(parts)==int(i)
             parts.append([float(v) for v in args])
     assert len(rows)==len(values)
-    with (ROOT/'equal_misses.csv').open('w',encoding='ascii',newline='') as f:
+    with (ROOT/(prefix+'_misses.csv')).open('w',encoding='ascii',newline='') as f:
         w = csv.writer(f,lineterminator='\n')
         w.writerow(['GHz','scale','azimuth','channel','control_dB_below_peak','test_minus_control_dB',
                     'weak','abs_field_error_m'])
@@ -49,6 +49,7 @@ def audit(rows,collect,controls):
             for i,j in np.argwhere(abs(db)>1):
                 w.writerow([g,scale,i,('VV','HH')[j],depth[i,j],db[i,j],int(depth[i,j]>40.),abs(x[i,j]-y[i,j])])
             row.update(cross_m=float(abs(a[:,2]).max()),**score)
+    return {key:np.array(v).view(complex) for key,v in values.items()}
 
 
 def pass_band(row):

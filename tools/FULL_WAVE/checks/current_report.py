@@ -61,8 +61,7 @@ def write(files,collect,external):
     old = restore()
     base = [r for r in read(ROOT/'matched.jsonl') if r['case']=='baseline']
     extra = [r for path in external for r in read(path) if r['case']=='baseline']
-    if extra:
-        audit(extra,False,old)
+    extra_data = audit(extra,False,old) if extra else {}
     assert all(r['cpu']==cases[0]['cpu'] and r['threads']==4 for r in base+extra+new)
     lines = ['# Current solver on the 100 inch finned body','',
         f"Linux x64 on {cases[0]['cpu']}, four-core quota, four native and BLAS workers. "
@@ -123,13 +122,10 @@ def write(files,collect,external):
                         w.writerow([g,ref_name,r['tag'],i,('VV','HH')[j],delta[i,j],
                                     int(abs(target[i,j])<peak*.01),abs(x[i,j]-target[i,j])])
                 if extra:
-                    with (ROOT/'equal_fields.csv').open(encoding='ascii') as fp:
-                        values = list(csv.reader(fp))[1:]
                     for cand in extra:
                         if cand['ghz']!=g:
                             continue
-                        a = np.array([row[3:] for row in values if float(row[0])==g and
-                                      float(row[1])==cand['factor']],float).view(complex)
+                        a = extra_data[g,cand['factor']]
                         assert a.shape==(360,3)
                         pair += compare_to([(dict(cand,tag=f"×{cand['factor']:g}"),a)],target)
                 compare_crossings(speed,dominate,pair,g,ref_name)

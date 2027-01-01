@@ -16,6 +16,7 @@ GROUPS = [
         'PRIME_AUDIT':'How often the two-grid check catches aircraft errors point by point',
         'PRIME':'UT Austin metal, resin and open-duct aircraft holdouts',
         'CURRENT':'Delivered edge ordering, comparison solver and multiple finned-body controls',
+        'REVISED':'Updated comparison solver with independent edge settings on both controls',
         'MATCHED':'Fresh processes, same host and common finer-mesh controls',
         'COHERENCE':'Local phasor changes even when RCS agrees',
         'EQUAL':'Baseline mesh sensitivity and the fastest runs at common error targets',
