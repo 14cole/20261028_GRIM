@@ -6460,3 +6460,23 @@ a complex passive load. The Windows job on `22b923f` passed
 578 quick, 11 long and 103 compatibility tests. The production
 sphere sweeps in `checks.sheet_charges` are running on Linux.
 Revisit mixed returns and their alerts before final acceptance.
+
+## Separate algebraic stability from loss of input symmetry
+
+The Windows quick, long and compatibility tests passed at `bcd43fa`.
+[Production sheet controls](results/SHEET_CHARGES.md) account for
+all channels and nonzero samples. All four standard settings stayed
+within 0.105 dB of the analytic sphere. The coarse sweeps missed
+98 samples below the floor and none above it by more than 3 dB.
+All large errors occur at HH azimuth offsets of 90 degrees where
+the leading isotropic dipole gives zero. Tiny power and matrix
+residuals can coexist with a 146.2 dB error. The signed CSV and
+JSON retain the details.
+
+Test a group average on the original labeled geometry in
+`checks.cycle_sweeps`. At fixed factors, rotate the incident and
+receive look and polarization together then restore the translation
+phase. Compare identity, three axis cycles, the twelve proper
+cyclic signed permutations and all twenty-four. Use timings, weak
+errors, absolute leakage at true nulls, and the warning sensitivity
+in `checks.cycle_sweeps_report` to decide on a correction.

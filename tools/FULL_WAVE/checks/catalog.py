@@ -79,6 +79,8 @@ GROUPS = [
         'HIGH_CONTRAST':'The volume grid against both sphere theory and surface transmission',
         'LONG_WAVE':'Charge cancellation and conditioning at small electrical sizes',
         'SHEET_LIMIT':'Comparing loaded cycle bases on sheets and a three-way conductor edge',
+        'SHEET_CHARGES':'Power and angular nulls on dissipative spherical sheets',
+        'AXIS_CYCLE':'Which exact isometries to average before scoring weak returns',
         'KRYLOV':'Volume iteration, memory use and short recurrences',
         'VOLUME_TIME':'Forecasting iteration counts before allocating the volume grid',
         'RECURRENCE':'High contrast and near cancellation in volume iteration',

@@ -1049,6 +1049,16 @@ power. Currents here are normalized by η₀. Report the mismatch
 in spectral norm relative to the larger of the total-power scale
 and the load loss. Retain a warning when it exceeds one percent.
 
+The [public free-sheet trials](results/SHEET_CHARGES.md) use three
+loads spanning 0.003 to 2,000,000 ohms per square. On the four
+standard grids the worst errors were 0.1045 dB through the floor
+and 0.105 dB below. On the twelve intentionally coarse grids the
+worst errors were 0.287 and 146.2 dB. At a 90° azimuth offset
+the incident horizontal electric dipole contributes zero to HH.
+Even a small directional bias in the numerical mesh can dominate
+the remaining radiation. Such a change may have very little
+effect on a total power measurement.
+
 ### Graded and directional surface laws
 
 Let U have two rows, a unit tangent and its cross product with n
