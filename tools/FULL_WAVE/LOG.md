@@ -5863,3 +5863,17 @@ Repeating the first four runs will also check for changes after the
 separate motion diagnostic. Windows 53127818877 passed 505 quick,
 11 long and 57 older-wheel tests plus reproducibility and archives.
 Next score the completed paged aircraft and the nested sector trials.
+
+## Paged verification and the next aircraft test
+
+`python -m checks.prime_audit_report --paged --collect --check`,
+`python -m checks.uncertainty_report angular --paged` and
+`python -m checks.lobe_motion_report --paged` check the field
+records of the 10.25 GHz resin aircraft. The reciprocal disk run
+completed in 2,965.04 s at 2,577.8 MiB on the Linux EPYC with
+four workers and other jobs. The fine grid missed ten looks in
+band and two below by over 3 dB versus the published calculation.
+The new rule still misses 6.5° VV by 4.4203 dB and warns on
+18 accurate main returns. It catches both weak errors. Next
+separate CAD and solver mesh changes and check the nested
+preconditioner against the complete retained matrix.

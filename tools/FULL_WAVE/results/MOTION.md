@@ -18,6 +18,8 @@ Use W = 1 / [D (1 + kR)] radians where D is two for monostatic and one for fixed
 
 Keep **change** as a separate advisory and pair-change alongside verification. The period maximum catches more misses in some experiments. It also flags many accurate directions with little local variation. Subtracting A gives zero for a constant magnitude, even when the inferred phase scale is large. Previous aircraft scores and the meridian data informed this decision. Do not interpret them as held-out validation. Keep the original rule and the additional geometry test visible separately. The indicator cannot validate input CAD, resolve a resonance or establish an RCS tolerance.
 
+The paged high-band resin case was still running when this rule was chosen.
+
 ## Meridians coarse on verified fields
 
 | Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
@@ -126,6 +128,33 @@ Keep **change** as a separate advisory and pair-change alongside verification. T
 | mixed | weak | 18 | 3 | 3 | 18 | 3 | 0 | 0 | 0.0000 | 22.0154 |
 | coarse-change | weak | 18 | 3 | 3 | 18 | 3 | 0 | 0 | 0.0000 | 22.0154 |
 
+## PRIME AA (paged) on verified fields
+
+| Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| angular | main | 719 | 593 | 10 | 3 | 0 | 123 | 8 | 6.1706 | 6.1706 |
+| wider | main | 719 | 593 | 10 | 3 | 0 | 123 | 8 | 6.1706 | 6.1706 |
+| radian | main | 719 | 593 | 10 | 3 | 0 | 123 | 8 | 6.1706 | 6.1706 |
+| half | main | 719 | 593 | 10 | 18 | 2 | 110 | 2 | 4.4203 | 6.1706 |
+| swing | main | 719 | 593 | 10 | 10 | 0 | 116 | 3 | 4.7298 | 6.1706 |
+| cut | main | 719 | 593 | 10 | 443 | 318 | 1 | 0 | 1.0210 | 6.1706 |
+| pair-period | main | 719 | 593 | 10 | 91 | 44 | 79 | 0 | 2.8734 | 6.1706 |
+| pair-change | main | 719 | 593 | 10 | 48 | 18 | 96 | 1 | 4.4203 | 6.1706 |
+| pair-swing | main | 719 | 593 | 10 | 17 | 2 | 111 | 2 | 4.4203 | 6.1706 |
+| mixed | main | 719 | 593 | 10 | 33 | 11 | 104 | 1 | 4.4203 | 6.1706 |
+| coarse-change | main | 719 | 593 | 10 | 48 | 18 | 96 | 1 | 4.4203 | 6.1706 |
+| angular | weak | 3 | 0 | 2 | 1 | 0 | 2 | 1 | 9.5966 | 9.5966 |
+| wider | weak | 3 | 0 | 2 | 1 | 0 | 2 | 1 | 9.5966 | 9.5966 |
+| radian | weak | 3 | 0 | 2 | 1 | 0 | 2 | 1 | 9.5966 | 9.5966 |
+| half | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
+| swing | weak | 3 | 0 | 2 | 2 | 0 | 1 | 1 | 9.5966 | 9.5966 |
+| cut | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
+| pair-period | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
+| pair-change | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
+| pair-swing | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
+| mixed | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
+| coarse-change | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
+
 ## Meridians coarse on first fields
 
 | Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
@@ -209,6 +238,27 @@ Keep **change** as a separate advisory and pair-change alongside verification. T
 | rms | weak | 18 | 2 | 8 | 18 | 2 | 0 | 0 | 0.0000 | 20.7741 |
 | both | weak | 18 | 2 | 8 | 18 | 2 | 0 | 0 | 0.0000 | 20.7741 |
 | cut | weak | 18 | 2 | 8 | 18 | 2 | 0 | 0 | 0.0000 | 20.7741 |
+
+## PRIME AA (paged) on first fields
+
+| Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| no_check | main | 719 | 575 | 10 | 0 | 0 | 144 | 10 | 6.0433 | 6.0433 |
+| half | main | 719 | 575 | 10 | 31 | 8 | 121 | 2 | 4.4553 | 6.0433 |
+| swing | main | 719 | 575 | 10 | 17 | 2 | 129 | 2 | 4.4553 | 6.0433 |
+| period | main | 719 | 575 | 10 | 91 | 42 | 95 | 0 | 2.9250 | 6.0433 |
+| change | main | 719 | 575 | 10 | 48 | 18 | 114 | 1 | 4.4553 | 6.0433 |
+| rms | main | 719 | 575 | 10 | 279 | 155 | 20 | 0 | 2.3562 | 6.0433 |
+| both | main | 719 | 575 | 10 | 279 | 155 | 20 | 0 | 2.3562 | 6.0433 |
+| cut | main | 719 | 575 | 10 | 540 | 396 | 0 | 0 | 0.8607 | 6.0433 |
+| no_check | weak | 3 | 0 | 2 | 0 | 0 | 3 | 2 | 9.5768 | 9.5768 |
+| half | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5768 |
+| swing | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5768 |
+| period | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5768 |
+| change | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5768 |
+| rms | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5768 |
+| both | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5768 |
+| cut | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5768 |
 
 ## Meridians coarse on fine fields
 
@@ -294,10 +344,31 @@ Keep **change** as a separate advisory and pair-change alongside verification. T
 | both | weak | 18 | 3 | 3 | 18 | 3 | 0 | 0 | 0.0000 | 22.0154 |
 | cut | weak | 18 | 3 | 3 | 18 | 3 | 0 | 0 | 0.0000 | 22.0154 |
 
+## PRIME AA (paged) on fine fields
+
+| Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
+|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| no_check | main | 719 | 593 | 10 | 0 | 0 | 126 | 10 | 6.1706 | 6.1706 |
+| half | main | 719 | 593 | 10 | 18 | 2 | 110 | 2 | 4.4203 | 6.1706 |
+| swing | main | 719 | 593 | 10 | 10 | 0 | 116 | 3 | 4.7298 | 6.1706 |
+| period | main | 719 | 593 | 10 | 48 | 18 | 96 | 1 | 4.4203 | 6.1706 |
+| change | main | 719 | 593 | 10 | 33 | 11 | 104 | 1 | 4.4203 | 6.1706 |
+| rms | main | 719 | 593 | 10 | 171 | 88 | 43 | 0 | 2.9449 | 6.1706 |
+| both | main | 719 | 593 | 10 | 171 | 88 | 43 | 0 | 2.9449 | 6.1706 |
+| cut | main | 719 | 593 | 10 | 443 | 318 | 1 | 0 | 1.0210 | 6.1706 |
+| no_check | weak | 3 | 0 | 2 | 0 | 0 | 3 | 2 | 9.5966 | 9.5966 |
+| half | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
+| swing | weak | 3 | 0 | 2 | 2 | 0 | 1 | 1 | 9.5966 | 9.5966 |
+| period | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
+| change | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
+| rms | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
+| both | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
+| cut | weak | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0.0000 | 9.5966 |
+
 ## Reproduce
 
 Use the raw fields from the linked comparisons. Download the Austin data using [these commands](PRIME.md).
 
 ~~~sh
-python -m checks.lobe_motion_report
+python -m checks.lobe_motion_report --paged
 ~~~

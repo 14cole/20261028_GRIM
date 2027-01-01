@@ -20,8 +20,8 @@ above 3 dB against a published computation. [Two-grid verification](results/PRIM
 warned on every completed run, yet the original local tests missed
 a 31.11 dB weak discrepancy on the resin aircraft. The newer
 [geometry check](results/MOTION.md) flagged that look and many
-accurate returns. Use `--verify` on a new
-geometry and check the input surface against a better tessellation
+accurate returns. It still missed a 4.42 dB error at 10.25 GHz.
+Use `--verify` on a new geometry and check the input surface against a better tessellation
 where possible. A small residual only tests the equation solved.
 
 ## First run

@@ -2695,6 +2695,17 @@ warnings on 5,177 accurate in-band returns, up from 172. This
 tradeoff and the other candidates are recorded before the
 paged, finned assembly and oblique trials.
 
+The [10.25 GHz resin aircraft run](results/PRIME_AUDIT.md)
+finished with 39,606 and 69,282 currents, using disk for reciprocal
+factors. In the fixed-rule replay, the original angular tests missed
+eight of ten in-band and one of two weak errors over 3 dB. With
+the separate geometry indicator, one in-band error remained quiet.
+At 6.5° azimuth and 0° elevation, VV was high by 4.4203 dB against
+the published calculation. The union flagged 18 of the 593
+in-band samples accurate to 1 dB. There is no independent claim
+of truth for the computational reference. Against the measurement,
+72 in-band samples differed by over 3 dB.
+
 #### Interior tests and field changes
 
 On a closed body, the exterior equivalent currents continued into its

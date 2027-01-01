@@ -10,10 +10,10 @@ This is an offline replay. No change to the predicted fields or to past solver l
 
 | Rule | Band | Samples | Within 1 dB | >3 dB | Flags | Flags ≤1 dB | Quiet >1 dB | Quiet >3 dB | Worst quiet dB | Worst dB |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| point | main | 5740 | 5177 | 51 | 313 | 172 | 422 | 25 | 5.7625 | 8.6894 |
-| angular | main | 5740 | 5177 | 51 | 313 | 172 | 422 | 25 | 5.7625 | 8.6894 |
-| point | weak | 36 | 4 | 25 | 29 | 3 | 6 | 5 | 31.1059 | 31.1059 |
-| angular | weak | 36 | 4 | 25 | 30 | 3 | 5 | 4 | 31.1059 | 31.1059 |
+| point | main | 6459 | 5770 | 61 | 316 | 172 | 545 | 33 | 6.1706 | 8.6894 |
+| angular | main | 6459 | 5770 | 61 | 316 | 172 | 545 | 33 | 6.1706 | 8.6894 |
+| point | weak | 39 | 4 | 27 | 30 | 3 | 8 | 6 | 31.1059 | 31.1059 |
+| angular | weak | 39 | 4 | 27 | 31 | 3 | 7 | 5 | 31.1059 | 31.1059 |
 
 ## PRIME AB
 
@@ -52,11 +52,13 @@ Missed / off counts the quiet subset of all errors above 3 dB. Max quiet is in d
 | IVA-AA-10.25 | angular | 35.53 | 0.7109 | 23 | 2/5 | 3.8522 | 4 | 2/4 | 8.3401 |
 | IVC-AA-10.24 | point | 35.16 | 0.7338 | 12 | 14/17 | 5.7625 | 3 | 0/2 | 0.8973 |
 | IVC-AA-10.24 | angular | 35.16 | 0.7338 | 12 | 14/17 | 5.7625 | 3 | 0/2 | 0.8973 |
+| IVB-AA-10.25-paged | point | 35.53 | 0.7675 | 3 | 8/10 | 6.1706 | 1 | 1/2 | 9.5966 |
+| IVB-AA-10.25-paged | angular | 35.53 | 0.7675 | 3 | 8/10 | 6.1706 | 1 | 1/2 | 9.5966 |
 
 ## Reproduce
 
 Obtain the pinned PRIME data as described in [the original audit](PRIME_AUDIT.md). Use the committed fields and diagnostics for each group. The report verifies the rule selection and reproduces every original pointwise mask.
 
 ~~~bash
-python -m checks.uncertainty_report angular
+python -m checks.uncertainty_report angular --paged
 ~~~
