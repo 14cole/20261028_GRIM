@@ -251,7 +251,7 @@ def direct_fields(value,delta,diagnostics):
     for i,row in enumerate(diagnostics):
         scale = float(row.get('extrapolation_scale',0.))
         if not np.isfinite(scale) or scale<0.:
-            raise ValueError("Invalid volume extrapolation coefficient")
+            raise ValueError("Invalid extrapolation coefficient")
         if scale:
             fine[:,:,i] -= scale*delta[:,:,i]
     return fine,fine-delta
@@ -285,7 +285,7 @@ class Result:
         return 4*np.pi*np.abs(self.field)**2
 
     def comparison(self):
-        """Recover direct fine and coarse fields, before volume extrapolation."""
+        """Recover direct fine and coarse fields, before extrapolation."""
         if self.change_field is None:
             raise ValueError("No complex refinement data. Run with verify enabled")
         return direct_fields(self.field,self.change_field,self.diagnostics)

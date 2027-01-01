@@ -280,6 +280,24 @@ shows how that distinction can affect a weak return. You can combine
 both options. They require recognized rotational strips and the
 in-memory cyclic solver.
 
+For a bare metal body of revolution, you can try
+`"smooth_rings": true, "ring_extrapolate": true`. This runs standard
+and fine resolutions and applies a second-order correction to the
+complex amplitude. It enables verification. Use direct frequencies,
+monostatic directions, a positive magnetic share and default mesh
+sizes. The [four-channel calculations](results/FAMILY_CHANGE.md)
+show why weak cross-polar directions can benefit. The
+[slot trials](results/ROUND_CHANGE.md) test a different shape.
+The assumed order can fail, particularly near a sharp feature or
+a null. The default leaves this correction off.
+
+Read `ring_extrapolation.applied` at each frequency. If the mesh
+fails to refine or the proposed correction is too large, the solver
+returns the direct fine field with an alert. Strict mode stops on
+alerts. Use `result.comparison()` or the
+[review command](#review-every-sample) to inspect both direct
+fields. The stored `rcs_complex` includes an accepted correction.
+
 For faceted parts with **noncircular repeated sectors**, try
 `"algorithm": "dihedral"`. This is an explicit, in-memory option for
 surface equations with a rotation order from 3 through 32 and mirrors
@@ -632,7 +650,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | Option | Meaning |
 | --- | --- |
 | `quality` | `survey` is for screening. Start at `standard`, then run `fine` for shorter edges and higher integration order. |
-| `verify` | Repeat on a finer mesh, return the fine solution and keep the signed dB and complex field changes per sample. The volume solver can apply extrapolation after the comparison. |
+| `verify` | Repeat on a finer mesh, return the fine solution and keep the signed dB and complex field changes per sample. The volume solver and the optional coating-free circular correction can extrapolate after the comparison. |
 | `strict` | Request verification and refuse a result with outstanding alerts. An alert-free result can still have discretization error. |
 | `spacing`, `grading`, `minimum` | Override the target edge in local wavelengths, feature-to-bulk edge ratio, and minimum target resolution based on total area. The final number of currents can differ. A bulk edge target longer than the survey target triggers an alert. See [two large misses](results/BAND_DETAIL.md) despite power balance within 0.5%. |
 | `near_tolerance` | Optional control of ordered near-panel integration, e.g. `0.0001`. Expect substantial extra cost. Look at `near_integrals`. |
@@ -640,6 +658,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `algorithm` | `auto`, `dense`, `hierarchical`, `axial`, `symmetric`, `cyclic` or `dihedral`. Complete regular rings can use Fourier sectors. Long PEC bodies can use [automatic axial compression](results/CROSSOVER.md). Other in-memory surfaces normally start with dense LU when it fits. |
 | `prism_intervals` | Optional positive number of linear edge-element intervals for a complete metal-backed stack. See [scalar](examples/prism.json) and [tensor](examples/gradient_layer.json) examples. |
 | `smooth_rings` | False by default. Interpret complete regular rings as sampled circles. Requires in-memory cyclic symmetry and the same law around every strip. |
+| `ring_extrapolate` | Experimental two-grid field estimate for smooth circular PEC bodies. Requires `smooth_rings` and the automatic standard resolution. See [circular cross sections](#circular-cross-sections). |
 | `memory_gb`, `scratch_dir` | RAM budget in decimal GB. Set a directory on a local drive for temporary factors. Use `algorithm: hierarchical` with scratch for compressed pieces. Always check the plan first. |
 | `precision` | `auto`, `double`, or `mixed`. Dense mixed LU checks and corrects solutions using the original double matrix. Compressed single factors have a separate projected residual test. |
 | `factor_tolerance` | Optional looser factor with iterative current correction against the retained hierarchical matrix. See [the sweeps](results/DEFECT.md). |
@@ -766,7 +785,7 @@ relative to the larger amplitude. An undefined phase is null.
 The terminal shows the worst main case, changes over 3 dB in the
 two weaker groups, and any additional phase flag before a strict
 refusal. Changes below −80 dB can be numerical noise and do not
-trigger refusal on their own. For volume extrapolation these
+trigger refusal on their own. For either extrapolation option these
 comparisons use the direct fields.
 
 ### Review every sample
@@ -782,7 +801,7 @@ python -m fullwave.review examples/sheet.grim --csv errors.csv
 
 The sign is fine minus coarse. Use `fine, coarse = result.comparison()`
 in Python. The archive keeps `full_wave_change_complex` in meters and
-`full_wave_change_db` in dB, both before any volume extrapolation.
+`full_wave_change_db` in dB, both before any extrapolation.
 The review command undoes that extrapolation to recover the direct
 grids to roundoff. It holds both fields in RAM.
 

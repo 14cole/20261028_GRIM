@@ -244,3 +244,45 @@ def compare(f,other,info,*,out=None,axes=None,progress=None,electrical_radius=No
             and 'dof' in coarse and info['dof']<=coarse['dof']):
         info['alerts'].append("Refinement did not increase the current count. Check mesh resolution")
     return change
+
+
+def project_rings(fine,coarse,info,cancel=None):
+    """Try a leading h² term on smooth PEC ring meshes. Keep both direct grids recoverable."""
+    first = info['coarser']
+    ratio = info['target_m']/first['target_m']
+    test = info['ring_extrapolation'] = dict(target_ratio=ratio,order=2,applied=False)
+    change = info['mesh_comparison']
+    if (not 0.<ratio<1. or change['identical'] or change['panel_ratio']<=1. or
+            change['edge_ratio']>=1. or first['dof']>=info['dof']):
+        info['alerts'].append('Ring extrapolation rejected. The surface did not refine. Returning the fine grid')
+        return
+    factor = ratio**2/(1.-ratio**2)
+    check(cancel)
+    peak = float(abs(fine).max())
+    increment = factor*(fine-coarse)
+    amount = float(abs(increment).max())
+    test.update(maximum_correction_m=amount,proposed_scale=factor)
+    # No amplification beyond the size of a one-decibel change at peak.
+    if not peak or not np.isfinite(amount) or amount>MAIN*peak:
+        info['alerts'].append('Ring extrapolation rejected. Large correction or zero peak. Returning the fine grid')
+        return
+    predicted = fine+increment
+    sample = compare_samples(predicted,fine,reference=True)
+    active = sample.stronger>=1.e-4*sample.peak
+    main = sample.main & (abs(sample.db)>1.)
+    weak = ~sample.main & active & (abs(sample.db)>3.)
+    test.update(applied=True,main_over_1db=int(main.sum()),weak_over_3db=int(weak.sum()),
+                main_max_db=float(abs(sample.db[sample.main]).max(initial=0.)),
+                weak_max_db=float(abs(sample.db[~sample.main]).max(initial=0.)))
+    if main.any() or weak.any():
+        info['alerts'].append('Ring extrapolation moved a main return by over 1 dB or a visible weak '
+                              'return by over 3 dB. Inspect both direct grids')
+    mismatch = abs(predicted[:,2]-predicted[:,3]).max()/abs(predicted).max()
+    test['reciprocity_relative_peak'] = float(mismatch)
+    if mismatch>.003:
+        info['alerts'].append('Extrapolated cross-polar reciprocity mismatch exceeds 0.3% of peak')
+    check(cancel)
+    fine[:] = predicted
+    info['extrapolation_scale'] = factor
+    info['notes'].append('Applied experimental second-order extrapolation to smooth metal rings. '
+                         'Refinement, mirror and power checks refer to the direct fields')

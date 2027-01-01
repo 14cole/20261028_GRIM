@@ -84,12 +84,13 @@ class Options:
     tip_refine: bool = False
     geometry_tolerance: float | None = None
     prism_intervals: int | None = None
+    ring_extrapolate: bool = False
 
     def settings(self):
         # Strings such as "false" are truthy in Python. Catch type mistakes
         # here, before a flag can change the geometry or the solution method.
         for name in ('symmetry','align','angular_interpolation','fit','gap_refine',
-                     'verify','strict','pack_scratch','smooth_rings','compress_joins','mirror_rings',
+                     'verify','strict','pack_scratch','smooth_rings','compress_joins','mirror_rings','ring_extrapolate',
                      'defer_merges','tip_refine'):
             if type(getattr(self,name)) is not bool:
                 raise ValueError(f"{name} must be true or false")
@@ -1301,6 +1302,13 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         raise ValueError("Use an Options object or a dictionary for options")
     opts = Options(**options) if isinstance(options, dict) else (options or Options())
     opts.settings()
+    if opts.ring_extrapolate:
+        if (not opts.smooth_rings or transmitter is not None or opts.quality!='standard' or
+                any(v is not None for v in (opts.spacing,opts.grading,opts.minimum,opts.frequency_tolerance))
+                or opts.band_mesh or opts.share==0.):
+            raise ValueError("ring_extrapolate needs smooth_rings=true on a monostatic PEC body, "
+                             "automatic standard mesh sizes, positive share and direct frequencies")
+        opts = replace(opts,verify=True)
     if opts.scratch_dir is not None:
         opts = replace(opts,scratch_dir=Path(root)/opts.scratch_dir)
     freq, az, el = [axis(v, name) for v, name in zip((frequencies, azimuths, elevations),
@@ -1492,6 +1500,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                 r,pol = local.apply(r,pol)
                 if tx_frame is not None:
                     tx_frame = local.apply(*tx_frame)
+        if opts.ring_extrapolate and (scene is None or scene.kind!='pec' or scene.profile is None):
+            raise ValueError("ring_extrapolate needs a closed PEC surface with recognized circular rings")
         if scene is None:
             if opts.chief_points:
                 raise ValueError("CHIEF needs a scattering boundary")
@@ -1509,7 +1519,9 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         looks = len(r) if transmitter is not None or opts.chief_points else len(
             fold_looks(scene.symmetry, 0., r, pol)[0])
         runs = [opts]
-        if opts.verify or opts.strict:
+        if opts.ring_extrapolate:
+            runs.append(replace(opts,quality='fine'))
+        elif opts.verify or opts.strict:
             spacing, grade, minimum = opts.settings()
             runs.append(replace(opts, spacing=max(.01, spacing*.77), minimum=min(300000, int(minimum*1.6)),
                                 grading=max(.15, grade*.9), quality='fine',
@@ -1569,6 +1581,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                     value *= propagation
                 del propagation
         if plan:
+            if opts.ring_extrapolate:
+                info['notes'].append("Planned standard and fine runs for second-order ring extrapolation")
             if enabled and opts.frequency_tolerance is not None:
                 info['notes'].append("Budgeted a full solve. Frequency interpolation is tested at run time")
             diagnostics.extend(records)
@@ -1580,6 +1594,9 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                              axes=(az,el),progress=progress,electrical_radius=k*radius,
                              monostatic=transmitter is None,cancel=cancel)
             changes[:,:,i] = delta.reshape(len(az),len(el),4)
+            if opts.ring_extrapolate:
+                from .refinement import project_rings
+                project_rings(fields[-1],fields[0],info,cancel)
         else:
             info['notes'].append("Single discretization. Accuracy against truth is unverified")
         if opts.strict and info['alerts']:

@@ -358,6 +358,22 @@ the seven reserved profiles and frequencies the largest
 discrepancy fell from 0.45711 to 0.23059 dB. None of these
 groove samples fell below the floor.
 
+The experimental `ring_extrapolate` option applies the same formula
+to monostatic circular PEC grids with automatic standard and fine
+sizes. Let r = h_f / h_s, using the requested bulk lengths. Add
+(r² / (1 − r²)) (F_f − F_s) to F_f, channel by channel, after
+translating both solutions to the mesh origin. This cancels a
+leading error proportional to h² under the hypothesis that its
+coefficient is unchanged. We have no such guarantee for edge
+singularities, geometry error or nulls. Preserve F_f − F_s and
+the scale in the output for the review tools. Refuse the correction
+if the target, area-weighted edge size, panel or current counts do
+not refine, the peak vanishes or the largest complex correction
+exceeds (1 − 10^(−1/20)) times the fine peak. Keep direct-grid tests
+and flag extra magnitude or reciprocity changes on the corrected
+fields. The treatment of ideal zeros is unchanged. See
+`python -m unittest checks.test_ring_change`.
+
 [The isolated runs](results/MATCHED.md) use the pinned dense comparator,
 the standard mesh at `adbd234`, and a refined fin mesh with automatic
 or axial factorization. From the saved complex fields, compare the

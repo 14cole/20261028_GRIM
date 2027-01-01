@@ -5771,3 +5771,18 @@ wheels and `OPENBLAS_CORETYPE=Haswell`. Freeze the input panel
 for both paths, including the smaller slabs. Keep bitwise
 equality for stored entries and the original tight tolerance for
 the higher precision sketches. Next check the Windows rerun.
+
+## Make the circular estimate reversible and optional
+
+`ring_extrapolate=true` with `smooth_rings=true` runs the
+two public resolutions, preserves the direct comparisons and
+checks the proposed complex correction. Limit the option to
+monostatic PEC rings at direct frequencies with a positive
+magnetic share. Reject unchanged resolution and large changes.
+`python -m unittest checks.test_ring_change checks.test_input
+checks.test_review checks.test_pair_budget` passed all 25
+checks on Linux, including file round trips and recovering
+both independent fields. The projection tests also passed on
+both sets of Linux wheels after freezing the test matrix.
+Next run `checks.ring_cut` on the weak examples and more
+general sharp profiles and compare against GHOST.
