@@ -759,6 +759,15 @@ its entries as needed. The plan includes `fft_shape` for the padded
 grid and `estimated_spectrum_bytes` for the operator alone. After
 a solve, `spectrum_bytes` gives the actual operator size.
 
+On direct volume sweeps the solver can reuse the clipped mesh at
+nearby frequencies within the same call. Read `volume_reuse.mode`
+and `volume_reuse.reused` to see whether it kept geometry or also
+the constant contrast tensors. Tables and spatial laws still run
+at each frequency. The plan budgets this extra storage only when
+there is room. The time estimate assumes a fresh grid.
+[All seven test sweeps](results/VOLUME_SERIES.md) gave identical
+complex fields with and without grid reuse.
+
 The volume solver checks the residual of the original polarization
 equation after every solve. With `volume_iteration` set to `"auto"`,
 the default, it normally starts with GMRES. When the estimated

@@ -2082,6 +2082,21 @@ controls in that test was 0.96097 dB through the floor and
 CPU time, processor, memory and fields, including leakage
 at theoretical zeros.
 
+For direct volume sweeps with no conductor or sheet, key each
+grid by shape, cell width, boundary normal rule and use of the
+static correction. Reuse clipped cell indices, fractions and
+directions on matching grids in the same call. A constant,
+nondispersive medium can also reuse the final susceptibility
+tensors when the material key still matches. Resample
+callables, tables, profiles and property grids at every
+frequency. Disable reuse on tabulated static corrections.
+Keep only the matching current coarse and fine sizes, with
+a cap of 256 MiB, a twelfth of the job budget and the
+available headroom, whichever is smallest. Include both
+levels in the memory estimate. In the [cells trial](results/VOLUME_SERIES.md)
+the grid cost fell to 3.884 CPU seconds and all output fields
+agreed bit for bit. Whole-sweep timings varied with load.
+
 ### Short recurrences for volume polarizations
 
 [Six volume iterations](results/KRYLOV.md) reuse the same field

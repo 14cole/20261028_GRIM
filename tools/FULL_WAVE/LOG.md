@@ -6954,3 +6954,16 @@ timings on this shared machine. All main samples stayed within
 1 dB against independent controls, with a weak maximum of 1.48.
 Next validate the separate grid reuse change, then put hard memory
 and extrapolation guards on the better starting guesses.
+
+## Reuse material cells in direct sweeps
+
+Installed bounded per-call reuse for nonhybrid volume grids.
+Constant media reuse effective tensors too. Dynamic properties
+are resampled, including every tabulated frequency. A change
+of normal rule or grid invalidates the saved data. On the
+[seven sweeps](results/VOLUME_SERIES.md) the clipping kernel
+ran once per grid. All fields were bit-identical and grid CPU
+time changed from 10.592 to 3.884 seconds. Six new reuse tests
+and 58 neighboring Linux tests passed. Rebuilt the portable
+archive. Next add a separate guarded warm start for GMRES and
+pin the cells-only replay to this commit.

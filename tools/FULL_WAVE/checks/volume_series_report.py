@@ -58,6 +58,11 @@ def record(r,base,y,sink):
     assert x.shape==y.shape==z.shape and np.isfinite(x).all()
     assert len(r['details'])==x.shape[1]
     name = r['name']
+    if r['label']=='cells':
+        np.testing.assert_array_equal(x,z)
+        assert r['profile']['fraction']['calls']==1+(name in COMPARE)
+        for d in grids(r):
+            assert d['volume_reuse']['reused']==(d['ghz']!=r['details'][0]['ghz'])
     az,el,_ = directions(name=='mono')
     levels,sizes = samples(name)
     a,b = error(x,y),error(x,z)
@@ -134,6 +139,13 @@ def run(labels):
             'weights sum above 32. Match the grid, direction and source polarization. '
             'Retain the same residual test. An initial guess adds an operator product '
             'before the first step. Count that product and the independent final check.']
+    if 'cells' in labels:
+        text += ['','## Reuse the clipped mesh','',
+                 'Cells keeps the original starting values. Keep the full polarization '
+                 'tensors for uniform, nondispersive properties. For the table, mapped '
+                 'and graded cases keep only the geometry and resample the material. '
+                 'The clipping kernel ran once on each distinct grid in this experiment. '
+                 'The reporter requires every complex value to equal the original one.']
     text += [
         '','## Whole sweeps','',
         'Grid and product CPU seconds are subsets of the total. Nearest-facet projection '
@@ -198,14 +210,19 @@ def repeat(text,labels):
              'mkdir -p scratch/direct_sweeps',
              'git archive a577fd0 -- fullwave | tar -xf - -C scratch/direct_sweeps',
              'export PYTHONPATH="$PWD/scratch/direct_sweeps:$PWD"']
-    for k in [BASE,*labels]:
+    for k in [BASE,*(k for k in labels if k in STARTS)]:
         program = 'volume_start' if k in STARTS else 'volume_series'
         priority = 18 if k in STARTS else 17
         text += [f"for c in {' '.join(CASES)}; do",
                  f'  nice -n {priority} python -P -m checks.{program} "$c" {k} || exit',
                  f'done >results/v_series_{k}.jsonl']
-    text += ['unset PYTHONPATH',
-             ('python -m checks.volume_series_report '+' '.join(labels)).rstrip(),'```','']
+    text.append('unset PYTHONPATH')
+    for k in labels:
+        if k not in STARTS:
+            text += [f"for c in {' '.join(CASES)}; do",
+                     f'  nice -n 17 python -m checks.volume_series "$c" {k} || exit',
+                     f'done >results/v_series_{k}.jsonl']
+    text += [('python -m checks.volume_series_report '+' '.join(labels)).rstrip(),'```','']
 
 
 if __name__=='__main__':

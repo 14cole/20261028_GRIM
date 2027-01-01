@@ -228,8 +228,7 @@ def _fraction_normals(f,flat,active,cancel):
     return normals,ambiguous
 
 
-def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel,info=None,
-          *,mean_cache=None,threads=1):
+def _domain(mesh,pairs,media,shape,d,lower,samples,cancel,info,mean_cache,threads):
     fills = {}
     combined = np.zeros(shape)
     t = mesh.triangles
@@ -269,6 +268,21 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel,info=N
         interface = t[np.array([a!=b and (a in media or b in media)
                                 for a,b in pairs])[mesh.block]]
         normal = normals(interface)[project(interface,points)[1]]
+    external = _exterior(mesh,pairs,combined,shape,lower,d,samples,cancel)
+    return active,points,fills,flat,normal,external
+
+
+def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel,info=None,
+          *,mean_cache=None,threads=1,cache=None):
+    complete = cache is not None and cache.properties is not None
+    data = None if cache is None else cache.get(info,cancel)
+    if data is None:
+        data = _domain(mesh,pairs,media,shape,d,lower,samples,cancel,info,mean_cache,threads)
+        if cache is not None and not complete:
+            cache.put(info,data)
+    elif complete:
+        return data
+    active,points,fills,flat,normal,external = data
     # Continuity of tangential E and normal D for a local laminate.
     # For A = eps or mu store averages over each cell of
     # chi - chi*n*n.T*chi/q, chi*n/q, 1/q, where q=n.T*A*n.
@@ -277,7 +291,6 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel,info=N
     chi = np.zeros((len(active),2,3,3),complex)
     vec = np.zeros((len(active),2,3),complex)
     inv = np.ones((len(active),2),complex)
-    external = _exterior(mesh,pairs,combined,shape,lower,d,samples,cancel)
     if external is not None:
         # Adjacent to PEC the electric field is sampled on the exterior
         # of the metal. Homogenize only that exterior and scale the
@@ -322,7 +335,7 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel,info=N
         if np.any(partial):
             # The slab correction is relative to the metal surface.
             # At a junction it can differ from the laminate normal.
-            walls = t[np.array(['pec' in p for p in pairs])[mesh.block]]
+            walls = mesh.triangles[np.array(['pec' in p for p in pairs])[mesh.block]]
             normal[partial] = normals(walls)[project(walls,points[partial])[1]]
             chi = _cut_contrast(chi,v,normal)
     if info is not None and not np.any(chi) and variable(media):
@@ -330,7 +343,10 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel,info=N
                               "Check the input or whether a narrow feature lies between samples")
     if not np.any(chi[:,1]):
         chi = chi[:,:1]
-    return active,points,chi
+    result = active,points,chi
+    if complete:
+        cache.put(info,result)
+    return result
 
 
 def _apply(tensor, x):
@@ -633,6 +649,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
     center = (domain.min(0)+domain.max(0))/2
     depths = _depths(mesh,pairs,distinct)
     mean_cache = {}
+    from .volume_reuse import Cells
+    cache = Cells() if not hybrid and len(freq)>1 else None
     thin = min(depths,key=depths.get)
     if depths[thin]<=0:
         raise ValueError(f"No enclosed positive volume for material {thin!r}")
@@ -813,17 +831,22 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 info['angular_plan'] = dict(requested=len(r),estimated_looks=illuminations,
                     fallback_looks=len(r)+sampling.count*len(sampling.fixed))
                 info['notes'].append("Time estimate assumes the angular holdout and Fourier tail pass")
+            if mem>budget and not plan:
+                raise ValueError(f"FFT and sweep workspace need approximately {mem/1e9:.2f} GB, "
+                                 f"over the memory budget of {budget/1e9:.2f} GB")
+            pending.append([wall,choice,d,shape,info,sampling,perf_counter()-start])
+        if cache is not None:
+            cache.plan(distinct,records,budget)
+        for info in records:
+            mem,seconds = info['estimated_bytes'],info['estimated_seconds']
             if progress:
-                progress(f"{ghz:g} GHz, volume grid {shape}. Estimated {mem/1e9:.2f} GB and {seconds:.1f} s.")
+                progress(f"{ghz:g} GHz, volume grid {info['shape']}. Estimated {mem/1e9:.2f} GB and {seconds:.1f} s.")
             if mem>budget:
                 message = (f"FFT and sweep workspace need approximately {mem/1e9:.2f} GB, "
                            f"over the memory budget of {budget/1e9:.2f} GB")
-                if not plan:
-                    raise ValueError(message)
                 info['alerts'].append(message)
                 if progress:
                     progress(f"Warning at {ghz:g} GHz. {message}")
-            pending.append([wall,choice,d,shape,info,sampling,perf_counter()-start])
         # Both FFT and conductor budgets must pass before the first
         # cell classification, convolution kernel or factorization.
         if hybrid and len(pending)==2 and pending[0][0] is not pending[1][0]:
@@ -843,6 +866,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 wall = make_wall(choice,d)
             lower = center-.5*d*np.array(shape)
             extra = dict(mean_cache=mean_cache,threads=opts.threads) if static else {}
+            if 'volume_reuse' in info:
+                extra['cache'] = cache
             active,points,chi = _grid(mesh,pairs,distinct,ghz,root,shape,d,lower,4,cancel,info,**extra)
             principal = np.max(np.linalg.norm(chi+np.eye(3),ord=2,axis=(2,3)),axis=0)
             index = np.sqrt(np.prod(principal))

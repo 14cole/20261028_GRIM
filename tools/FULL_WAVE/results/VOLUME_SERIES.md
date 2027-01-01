@@ -22,6 +22,10 @@ Use fixed volume counts across the diameter except for automatic selection on th
 
 Start each column of GMRES from the last solved polarization (carry) or a Lagrange prediction in frequency using up to three preceding solves (quadratic). For rotate and quartic, first remove the incident phase at every active cell, predict with at most three or five preceding solutions, then apply the new phase. Drop old nodes when the absolute weights sum above 32. Match the grid, direction and source polarization. Retain the same residual test. An initial guess adds an operator product before the first step. Count that product and the independent final check.
 
+## Reuse the clipped mesh
+
+Cells keeps the original starting values. Keep the full polarization tensors for uniform, nondispersive properties. For the table, mapped and graded cases keep only the geometry and resample the material. The clipping kernel ran once on each distinct grid in this experiment. The reporter requires every complex value to equal the original one.
+
 ## Whole sweeps
 
 Grid and product CPU seconds are subsets of the total. Nearest-facet projection is part of grid time. The maximum residual covers both resolutions. Separate the samples through −40 dB from each frequency peak and those below. Give the percentage of the former within 1 dB. The leak column gives the largest returned amplitude in meters at reference zeros (at most 1e−12 of peak), which are excluded from dB errors. A zero weak maximum can indicate no finite weak samples. ΔF and Δcold are maximum complex differences relative to peak against the independent reference and before respectively. Alerts count all messages on the returned grids. See [samples](volume_series.csv) for reference zeros, discrepancies over 1 dB and changes over 0.05 dB from the original fields.
@@ -63,6 +67,13 @@ Grid and product CPU seconds are subsets of the total. Nearest-facet projection 
 | graded | quartic | 112 | 0.709 | 5.502 | 4.505 | 0.727 | 0.256 | 1.971 | 85.5 | 1.89e-07 | 100.00 | 0.96097/1.48 | 0/0 | 3.68e-05 | 0.007058 | 4.98e-08 | 12 |
 | weak | quartic | 100 | 0.833 | 14.895 | 8.985 | 2.574 | 0.000 | 2.538 | 117.4 | 1.41e-11 | 100.00 | 0.075065/0.21391 | 0/0 | 7e-17 | 0.008605 | 6.955e-12 | 0 |
 | mono | quartic | 376 | 0.712 | 4.390 | 3.184 | 0.264 | 0.128 | 1.271 | 80.4 | 1.83e-07 | 100.00 | 0.057575/0 | 0/0 | 1.63e-06 | 0.006615 | 4.978e-08 | 6 |
+| glass | cells | 288 | 1.000 | 25.600 | 16.228 | 0.464 | 0.242 | 10.452 | 114.7 | 1.41e-07 | 100.00 | 0.077592/0.088722 | 0/0 | 1.37e-06 | 0.001627 | 0 | 6 |
+| ferrite | cells | 128 | 1.000 | 8.426 | 5.890 | 0.082 | 0.038 | 3.821 | 96.1 | 1.85e-07 | 100.00 | 0.13988/0.18479 | 0/0 | 3.04e-06 | 0.004272 | 0 | 6 |
+| table | cells | 148 | 1.000 | 8.698 | 4.186 | 0.271 | 0.026 | 2.211 | 83.3 | 1.67e-07 | 100.00 | 0.21502/0.21895 | 0/0 | 6.98e-06 | 0.005268 | 0 | 6 |
+| mapped | cells | 321 | 1.000 | 15.249 | 13.788 | 1.622 | 0.276 | 8.600 | 121.3 | 1.96e-07 | 100.00 | 0.090938/0 | 0/0 | 3.77e-06 | 0.001368 | 0 | 16 |
+| graded | cells | 158 | 1.000 | 5.143 | 4.009 | 0.343 | 0.050 | 1.884 | 83.5 | 1.66e-07 | 100.00 | 0.96097/1.48 | 0/0 | 3.68e-05 | 0.007058 | 0 | 12 |
+| weak | cells | 120 | 1.000 | 15.247 | 12.101 | 1.028 | 0.000 | 6.102 | 112.3 | 4.68e-15 | 100.00 | 0.075065/0.21391 | 0/0 | 7e-17 | 0.008605 | 0 | 0 |
+| mono | cells | 528 | 1.000 | 4.898 | 3.967 | 0.074 | 0.034 | 1.608 | 80.6 | 9.37e-08 | 100.00 | 0.057575/0 | 0/0 | 1.63e-06 | 0.006615 | 0 | 6 |
 
 ## Totals across the seven sweeps
 
@@ -75,6 +86,7 @@ Report the highest memory in any process. For predictions the final column is th
 | rotate | 1,286 | -23.95 | 8.523 | 36.079 | 80.353 | 55.794 | -16.13 | 132.1 | 5.17 |
 | carry | 1,568 | -7.27 | 9.831 | 39.235 | 83.060 | 57.879 | -12.99 | 124.6 | 1.72 |
 | quartic | 1,229 | -27.32 | 9.165 | 30.618 | 91.476 | 48.518 | -27.07 | 135.0 | 8.61 |
+| cells | 1,691 | +0.00 | 3.884 | 47.156 | 83.262 | 60.170 | -9.55 | 121.3 | 0.00 |
 
 ## Repeat from the tool directory
 
@@ -101,5 +113,8 @@ for c in glass ferrite table mapped graded weak mono; do
   nice -n 18 python -P -m checks.volume_start "$c" quartic || exit
 done >results/v_series_quartic.jsonl
 unset PYTHONPATH
-python -m checks.volume_series_report quadratic rotate carry quartic
+for c in glass ferrite table mapped graded weak mono; do
+  nice -n 17 python -m checks.volume_series "$c" cells || exit
+done >results/v_series_cells.jsonl
+python -m checks.volume_series_report quadratic rotate carry quartic cells
 ```
