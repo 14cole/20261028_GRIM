@@ -1538,6 +1538,38 @@ above 0.01 maximum absolute complex difference. It does not
 adjust the answer. Verification doubles intervals and refines
 the lateral mesh at the same time.
 
+#### Spatial tensors on the fitted layer
+
+For a tensor material evaluate both properties at each physical
+integration point. Use E ε Eᵀ in the mass term and H μ⁻¹ Hᵀ in
+the curl term. Here rows of E are the mapped electric shapes
+and rows of H are their physical curls. The transpose has no
+conjugation. Test passivity, reciprocity and positive real
+principal values at each sample. The direct prism form has no
+iteration on material contrast. [Constant fields and linear
+rotations](checks/test_prism_laws.py) give exact independent
+tests of the electric and magnetic terms respectively.
+
+For [a transformed sphere](checks/transformed_layer.py) a
+physical shell a ≤ r ≤ b corresponds to a virtual shell with
+radial coordinate f = b + s (r − b). In addition rotate each
+radial vector about a fixed oblique axis u by t (r/b − 1).
+This transformation is continuous with the identity in air.
+The image of the conducting boundary is still a sphere, with
+radius b − s (b − a). If n is radial and v = u × n, the derivative
+in the rotated frame is
+
+~~~text
+D = (f/r)(I − nnᵀ) + s nnᵀ + (f t/b) v nᵀ.
+~~~
+
+Multiply the scalar relative ε and μ by det(D) D⁻¹ D⁻ᵀ to
+construct the physical tensors. Require the same exterior
+amplitudes as the scalar coated sphere with its virtual
+metal radius. The test differentiates the transformation
+independently to check that the numerical tensors transform
+back to the identity.
+
 #### Oblique transfer as an independent check of the prism interior
 
 In a homogeneous slab use z measured outward from the backing,

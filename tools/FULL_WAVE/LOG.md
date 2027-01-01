@@ -5699,3 +5699,16 @@ Each group had no weak returns. Next check exposed profiles,
 including tips, and preserve both direct answers when
 providing a user option. Check the new anisotropic element
 on exactly solvable physical layers in parallel.
+
+## Integrate tensor properties at fitted prism sites
+
+The edge element now evaluates both world-coordinate tensors at
+the physical points. Retain the original scalar code. The direct
+equations allow the same passivity and reality checks without
+the FFT contrast restriction. `python -m unittest
+checks.test_prism_laws checks.test_prisms checks.test_subcell`
+checks the original path and analytic integrals, gradients and
+rotation. The added change of coordinates test also passes.
+`checks.transformed_layer` compares anisotropic shells with the
+exact transformed PEC radius. Collect the fixed-mesh controls,
+then connect fitted layers to the user input and validate again.

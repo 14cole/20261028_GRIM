@@ -7,8 +7,8 @@ from .spatial import _gradient
 from .topology import check
 
 
-def validate(a,key):
-    """Apply the volume iteration's assumptions before any averaging."""
+def validate(a,key,*,polarization=True):
+    """Check tensors before averaging. Only the polarization iteration limits contrast."""
     if not np.isfinite(a).all():
         raise ValueError(f"Nonfinite volume material in {key}")
     if a.ndim==1:
@@ -18,12 +18,13 @@ def validate(a,key):
             raise ValueError(f"Only reciprocal symmetric tensors are supported for {key}")
         gain = np.max(np.linalg.eigvalsh(a.imag))
         minimum = np.min(np.linalg.eigvalsh(a.real))
-        contrast = np.max(np.linalg.norm(a-np.eye(3),ord=2,axis=(1,2)))
+        if polarization:
+            contrast = np.max(np.linalg.norm(a-np.eye(3),ord=2,axis=(1,2)))
     if gain>1.e-12:
         raise ValueError("Active tensor. Imaginary part must be negative semidefinite")
     if minimum<=0.:
         raise ValueError("The volume method requires positive real principal values")
-    if contrast>8.:
+    if polarization and contrast>8.:
         raise ValueError("Volume contrast is too high for the polarization iteration")
     return np.asarray(a)
 

@@ -84,7 +84,9 @@ def check_jacobian(bottom,delta):
     return float(lo.min())
 
 
-def element(bottom,top,k,eps,mu,order,cancel=None):
+def element(bottom,top,k,eps,mu,order,cancel=None,*,samples=None):
+    if callable(eps)!=callable(mu):
+        raise ValueError('Provide both prism material samplers or two scalars')
     delta = top-bottom
     detmin = check_jacobian(bottom,delta)
     local = np.zeros((len(top),9,9),complex)
@@ -108,7 +110,17 @@ def element(bottom,top,k,eps,mu,order,cancel=None):
             h = (curl@jac)/det[:,None,None]
             weight3 = .5*site[3]*weight*det
             volume += weight3.sum()
-            local += weight3[:,None,None]*((h@h.transpose(0,2,1))/mu-k*k*eps*(e@e.transpose(0,2,1)))
+            if callable(eps):
+                points = l@t
+                dielectric,magnetic = eps(points),mu(points)
+                if samples is not None:
+                    samples.observe((dielectric,magnetic))
+                # No complex conjugate in the reciprocal weak form.
+                curl_term = (h@np.linalg.inv(magnetic))@h.transpose(0,2,1)
+                mass_term = (e@dielectric)@e.transpose(0,2,1)
+                local += weight3[:,None,None]*(curl_term-k*k*mass_term)
+            else:
+                local += weight3[:,None,None]*((h@h.transpose(0,2,1))/mu-k*k*eps*(e@e.transpose(0,2,1)))
     return local,volume,detmin
 
 
@@ -121,7 +133,11 @@ def assemble(dom,k,media,order=3,*,batch=4096,base=None,cancel=None):
     v = 0.
     a = None
     minimum = np.inf
+    tensors = []
     for i,(eps,mu) in enumerate(media):
+        if callable(eps):
+            from .prism_laws import Samples
+            tensors.append(dict(interval=i))
         skip = 0 if i else 3
         height = dom.layers-1-i
         for start in range(0,len(edge),batch):
@@ -133,6 +149,11 @@ def assemble(dom,k,media,order=3,*,batch=4096,base=None,cancel=None):
             args = dom.x[i,f],dom.x[i+1,f],k,eps,mu,order
             if not i and base is not None:
                 local,volume,dmin = base(sl,*args)
+            elif callable(eps):
+                stats = Samples()
+                local,volume,dmin = element(*args,cancel=cancel,samples=stats)
+                stats.include(tensors[-1])
+                del stats
             else:
                 local,volume,dmin = element(*args,cancel=cancel)
             v += volume
@@ -144,8 +165,11 @@ def assemble(dom,k,media,order=3,*,batch=4096,base=None,cancel=None):
             a = z if a is None else a+z
     if not np.isclose(v,dom.volume,rtol=2.e-9,atol=0.):
         raise ValueError('Prism volume differs from enclosed shell volume')
-    return a,dict(volume_m3=dom.volume,integrated_m3=float(v),min_det=float(minimum),
-                  nnz=int(a.nnz),cells=len(edge)*dom.layers,private=dom.unknowns-m)
+    details = dict(volume_m3=dom.volume,integrated_m3=float(v),min_det=float(minimum),
+                   nnz=int(a.nnz),cells=len(edge)*dom.layers,private=dom.unknowns-m)
+    if tensors:
+        details['tensor_intervals'] = tensors
+    return a,details
 
 
 def traces(mesh,pairs,media,subdivisions,cancel=None):
