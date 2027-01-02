@@ -5038,7 +5038,8 @@
     "**PO Solver, how fine a mesh has to be** (2027-01-01): the tab always shows up to which frequency the loaded mesh is fine enough, and the PO Solver guide gets the table of mesh size and angle by frequency with its picture. Nothing else new in the window ([measurements](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/mesh_fineness.md)).",
     "**PO Solver, one Method list** (2027-01-02): one list in place of the two check boxes, with PO, PO with GHOST's round body, and Full wave. GRIM keeps one full-wave solver: once it is picked, it is compared once with SENTRi, and after that only faults are fixed",
     "**PO Solver and Full Wave, a tab each** (2027-01-02): the same layout in both, each with its own methods and options. The **PO Solver** tab keeps its **Method** list, with PO and PO with GHOST's round body. One simple button in each tab, such as **Mimic PO tab setup**, enters what stands in the other.",
-    "**Full Wave, two updates** (2027-01-02): GRIM keeps its own full-wave solver, and Codex's stays out. The PO Solver session builds the corrections for long bodies first and a compressed matrix second, each submitted by itself. Nothing new in the window. After both comes the one comparison with SENTRi, and then only faults are fixed ([measurements](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/full_wave_long_bodies/README.md))."
+    "**Full Wave, two updates** (2027-01-02): GRIM keeps its own full-wave solver, and Codex's stays out. The PO Solver session builds the corrections for long bodies first and a compressed matrix second, each submitted by itself. Nothing new in the window. After both comes the one comparison with SENTRi ([measurements](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/full_wave_long_bodies/README.md)).",
+    "**Full Wave, time and memory** (2027-01-02): once both updates are in, Codex and a Claude session each look for ways to save memory and time at the same accuracy, then review each other."
   ],
   "branch": "claude/pensive-thompson-qgtjro",
   "reviews": [
@@ -5047,6 +5048,12 @@
       "brief": "full_wave_solvers.md",
       "reviewer": "Full-wave solver review, session_01YC27ByqMfrju6x4P286FGB",
       "state": "Decided by the owner on 2027-01-02: GRIM keeps **Full Wave**, and Codex's solver stays out. The review came to the same result ([report](https://github.com/14cole/20261028_GRIM/blob/claude/full-wave-solver-review/orchestration/cross_review/results/full_wave_solvers/README.md)). On an 84 in long round body with an exact answer both solvers miss looks near the nose at 6 and 10 GHz. For **Full Wave** the causes are found, and a trial outside GRIM cures them ([page](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/full_wave_long_bodies/README.md)). The PO Solver session builds it in two updates: the corrections for long bodies, then a compressed matrix that brings 10 GHz within reach of a PC."
+    },
+    {
+      "area": "Full Wave: less memory and less time at the same accuracy",
+      "brief": "full_wave_efficiency.md",
+      "reviewer": "Codex and a new Claude session, each by itself, then each the other",
+      "state": "Not started. It begins once both updates of **Full Wave** are in `main`. Both measure with the same script on the same vehicles. The owner then picks from one list what is built."
     },
     {
       "area": "The coupled solver (round body in rings, fins in full wave): is it worth having at 10 GHz?",
