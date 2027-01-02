@@ -113,8 +113,9 @@ def main():
         print(f"{'right' if ended < 2.0 and not new and not left else 'WRONG'} canceled after 8 s: ended {ended:.2f} s later, new files {sorted(new)}, processes left {len(left)}")
         if os.environ.get("PICTURES"):
             page.grab().save(os.path.join(os.environ["PICTURES"], "full_wave.png"))
-    sys.stdout.flush()
     shutil.rmtree(work, ignore_errors=True)
+    going = sorted(each.name for each in threading.enumerate() if each is not threading.main_thread())
+    print(f"the end; threads that still go on: {going}, programs: {[each.name() for each in psutil.Process().children(recursive=True)]}", flush=True)
     os._exit(0)
 
 

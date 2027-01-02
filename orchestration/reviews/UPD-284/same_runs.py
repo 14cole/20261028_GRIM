@@ -79,16 +79,21 @@ def make(tree, work, count, runs):
     memory = full_wave.psutil.virtual_memory
     full_wave.psutil.virtual_memory = lambda: mock.Mock(total=16 << 30, available=14 << 30)
     chance, told = random.Random(283), []
+    for page in pages.values():
+        page.mesh._choose(str(Path("rocket.exo").resolve()))
+        page._choose_units("inches")
+        ready()
+        looks("1", "0, 90, 180", "0")
     for _ in range(count):
         what = chance.choice(("mesh", "method", "method", "method", "units", "looks", "bounces", "normals", "coating"))
         page = pages[chance.random() < 0.5]
         full = page is pages[True]
         if what == "mesh":
-            page.mesh._choose(str(Path(chance.choice(("rocket.exo", "rocket.stl", "hole.stl", "slab.stl"))).resolve()))
+            page.mesh._choose(str(Path(chance.choice(("rocket.exo", "rocket.exo", "rocket.stl", "rocket.stl", "hole.stl", "slab.stl"))).resolve()))
         elif what == "units":
-            page._choose_units(chance.choice(("inches", "feet", "meters", "millimeters")))
+            page._choose_units(chance.choice(("inches", "inches", "feet", "meters", "millimeters")))
         elif what == "looks":
-            looks(chance.choice(("1", "0.5, 2", "3", "")), chance.choice(("0", "0, 90, 180", "10, 20")), chance.choice(("0", "-10, 30")))
+            looks(chance.choice(("1", "0.5, 2", "3", "0.7", "1.2, 2.5", "")), chance.choice(("0", "0, 90, 180", "10, 20")), chance.choice(("0", "-10, 30")))
         elif what == "bounces":
             page.advanced.set_bounces(chance.choice((None, 1, 2, 3)))
         elif what == "normals":

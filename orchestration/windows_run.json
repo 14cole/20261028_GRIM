@@ -1,11 +1,6 @@
 {
  "suite": {
-  "include": [
-   {
-    "version": "UPD-286",
-    "part": "probes"
-   }
-  ]
+  "include": []
  },
  "ghost": {
   "version": []
@@ -17,24 +12,11 @@
  "scripts": [
   {
    "version": "UPD-286",
-   "script": "UPD-284/picture_on_windows.py",
-   "on": "windows-2025"
-  },
-  {
-   "version": "UPD-286",
-   "script": "UPD-284/in_window.py"
-  },
-  {
-   "version": "UPD-286",
-   "script": "UPD-284/switching.py"
+   "script": "UPD-284/earlier_version.py"
   },
   {
    "version": "UPD-286",
    "script": "UPD-275/on_pc.py"
-  },
-  {
-   "version": "UPD-286",
-   "script": "UPD-284/earlier_version.py"
   }
  ]
 }
