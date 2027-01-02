@@ -9,7 +9,7 @@ For the [check of PO at 6 to 10 GHz](../../cross_review/po_at_6_to_10_ghz.md): w
 | Vehicle ([drawings](../accuracy_goal/drawings)) | 6 GHz, bare | 6 GHz, coated all over | 10 GHz, bare |
 |---|---|---|---|
 | Finned rocket, `cad_codex` | [`codex_6.npz`](codex_6.npz) | [`codex_6_coated.npz`](codex_6_coated.npz) | being made |
-| Four canards, `cad_canards` | [`canards_6.npz`](canards_6.npz) | being made | being made |
+| Four canards, `cad_canards` | [`canards_6.npz`](canards_6.npz) | [`canards_6_coated.npz`](canards_6_coated.npz) | being made |
 | Straight wings and a tail, `cad_cruise` | [`cruise_6.npz`](cruise_6.npz) | – | – |
 | Mid wings and tail fins, `cad_cruciform` | [`cruciform_6.npz`](cruciform_6.npz) | – | – |
 | Seven fins (one tail fin missing) | [`pec_6.npz`](../codex_full_wave/one_mirror) | – | – |
