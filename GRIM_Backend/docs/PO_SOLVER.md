@@ -9,9 +9,9 @@ computer has the memory for it, **Full wave** solves the whole body with all its
 1. **Body**: choose the surface mesh, or drop its file anywhere on the tab. The list beside the
    name holds the meshes that you solved lately. The units are inches unless you choose others.
    Compare the size that the tab shows, because mesh files do not say their units.
-   Check **Full wave** if the tab says that it fits this computer. For a rocket or a missile at
-   higher frequencies, check **Solve the round body with GHOST** (see
-   [Round body with GHOST](#round-body-with-ghost)).
+   As **Method** choose **Full wave** if the tab says that it fits this computer. For a rocket or a
+   missile at higher frequencies, choose **PO with GHOST's round body** (see
+   [Round body with GHOST](#round-body-with-ghost)). Else leave it at **PO**.
 2. **Material**: bare metal, one coating, or a material for each block of the mesh. You can drop a
    material file on a block.
 3. **Radar looks**: enter the frequencies, azimuths and elevations, each as a list or a range.
@@ -206,13 +206,13 @@ disks one of five or six looks was more than 3 dB off with the first, and up to 
 
 It needs a closed mesh. Solids may lie apart from each other, but not touch, nearly touch or
 run into each other, because current flows from one to the other there: join them to one solid in CAD. If a mesh
-cannot be solved, the box cannot be checked, and its tooltip says why.
+cannot be solved, **Full wave** is gray in the list, and its tooltip says why.
 
 ## Round body with GHOST
 
 PO reads the nose and the tail of a rocket too low, because it leaves out the waves that run along the
-body. GHOST's solver for bodies of revolution has them, but it cannot solve fins. With **Solve the
-round body with GHOST** each does its part, in one run:
+body. GHOST's solver for bodies of revolution has them, but it cannot solve fins. With **PO with
+GHOST's round body** each does its part, in one run:
 
 1. GRIM finds the round body in your mesh, between the fins, and outlines it in the view. No other
    file is needed.
@@ -223,12 +223,12 @@ Up to 4 GHz mesh by the row of your highest frequency in [the table](#how-fine-t
 6 GHz take the row for 10 GHz, and for 10 GHz the row for 18 GHz. On a plain round body 99% or more of the looks above
 -40 dBsm are within 3 dB then. By their own rows it is about 98% at 6 and 10 GHz.
 
-It can be checked when most of the skin lies around one straight axis, in any direction. Materials
+It can be chosen when most of the skin lies around one straight axis, in any direction. Materials
 must go all the way around the body, such as a coated nose on a metal tube. Fins can have any.
 
 The body can be made of several solids, as in a CAD assembly: a nose whose shoulder sits in the bored tube,
 or a tube between two caps. They must touch, go into each other, or lie within 0.2% of the body's length
-of each other, about 0.25 in on 10 ft. If they lie farther apart, the box cannot be checked, and its tooltip
+of each other, about 0.25 in on 10 ft. If they lie farther apart, the method is gray in the list, and its tooltip
 says how long the longest of them is, or that a part inside or around it lies apart. A sleeve or a layer
 around the tube is part of the body, and a ring wing on struts stays with PO, as fins do.
 

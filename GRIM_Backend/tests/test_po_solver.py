@@ -25,12 +25,13 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 try:
     from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSettings, QSize, Qt, QUrl
     from PySide6.QtGui import (
-        QCloseEvent, QColor, QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent, QDropEvent, QMouseEvent, QWheelEvent,
+        QCloseEvent, QColor, QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent, QDropEvent, QHelpEvent, QMouseEvent,
+        QWheelEvent,
     )
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
         QApplication, QColorDialog, QFileDialog, QGroupBox, QLineEdit, QMessageBox, QStyle,
-        QStyleOptionComboBox,
+        QStyleOptionComboBox, QToolTip,
     )
     from GRIM_Backend.assembly.model import MESH_ESTIMATE_KEY
     from GRIM_Backend.assembly.response_comparison import _readable
@@ -81,8 +82,8 @@ class PoSolver(BuildFiles):
         self.app = QApplication.instance() or QApplication([])
         self.page = self.new_page()
 
-    def new_page(self):
-        page = PoSolverWorkspace()
+    def new_page(self, settings=None):
+        page = PoSolverWorkspace(settings=settings)
         page.show()
         self.addCleanup(self.app.processEvents)
         self.addCleanup(page.deleteLater)
@@ -123,6 +124,18 @@ class PoSolver(BuildFiles):
 
     def coat(self, path, key=""):
         return self.material(key, "Material file\u2026", path)
+
+    def solve_by(self, method):
+        """Choose this method, as a click on its entry in the list does."""
+        choice = self.page.method
+        choice.setCurrentIndex(choice.findData(method))
+        choice.activated.emit(choice.currentIndex())
+
+    def method_tip(self, method):
+        """What the entry of this method says, and whether it can be chosen."""
+        choice = self.page.method
+        item = choice.model().item(choice.findData(method))
+        return item.toolTip(), item.isEnabled()
 
     def solve(self):
         self.page.solve_button.click()
@@ -1967,22 +1980,24 @@ class PoSolver(BuildFiles):
         self.assertEqual(model.group("body").style["alpha"], 1.0)
 
     def test_ghost_solves_the_round_body(self):
-        """A check box adds it. It is there for a mesh with a round body, and the view outlines that."""
+        """It can be chosen for a mesh with a round body, and the view outlines that."""
         write_stl(self.dir / "rocket.stl", np.concatenate([round_mesh(OUTLINE, 24), fins()]) @ CAD2AXIS)
-        page, box_ = self.page, self.page.round_body
+        page, method = self.page, self.page.method.currentData
         names = lambda: set(page.canvas.model.group_ids)
         self.enter("rocket.stl", azimuths="0:360:45")
         self.until(lambda: not page._survey.running())
         self.look()
-        self.assertTrue(box_.isEnabled() and not box_.isChecked())
-        self.assertIn("without its fins", box_.toolTip())
+        tip, offered = self.method_tip("po_ghost")
+        self.assertEqual((method(), page.method.toolTip(), offered), ("po", "", True))
+        self.assertIn("without its fins", tip)
         self.assertNotIn("round body", names())
         seconds = lambda: page.run_time.text()
         told = []
         with mock.patch.object(po.estimate_advice, "in_words", side_effect=lambda each: told.append(each) or "1"):
             page._tell_the_looks()
-            box_.click()
+            self.solve_by("po_ghost")
         self.assertGreater(told[-1], 2.0 * told[0])
+        self.assertEqual(page.method.toolTip(), tip)        # the closed list has that of its choice
         self.assertIn("8 looks", seconds())
         self.assertEqual(Path(page.output.path()).stem, "rocket_po_ghost")
         self.assertIn("round body", names())
@@ -1998,19 +2013,19 @@ class PoSolver(BuildFiles):
         self.assertTrue(run.record["round_body"])
         self.assertIn("the round body solved by GHOST", run.tip())
         self.assertEqual(run.looks(), "3 GHz, el 0\u00b0, with GHOST")
-        box_.setChecked(False)
+        self.solve_by("po")
         self.assertEqual(Path(page.output.path()).stem, "rocket_po")
         page.runs.use_button.click()
         self.look()
-        self.assertTrue(box_.isChecked())
+        self.assertEqual(method(), "po_ghost")
         self.reuse(run.path)                                # from the file alone
-        self.assertTrue(box_.isChecked())
+        self.assertEqual(method(), "po_ghost")
         # Another mesh has none, and says so.
         self.choose(page.mesh, self.dir / "box.stl")
         self.until(lambda: page._survey.round_body is not None)
         self.look()
-        self.assertFalse(box_.isEnabled() or box_.isChecked())
-        self.assertEqual(box_.toolTip(), "This mesh has no round body.")
+        self.assertEqual(method(), "po")
+        self.assertEqual(self.method_tip("po_ghost"), ("This mesh has no round body.", False))
         self.assertEqual(Path(page.output.path()).stem, "box_po")
         self.assertNotIn("round body", names())
         # When Solve was pressed before that was known, nothing else is solved in its place.
@@ -2024,8 +2039,9 @@ class PoSolver(BuildFiles):
         self.choose(page.mesh, self.dir / "apart.stl")
         self.until(lambda: page._survey.round_body is not None)
         self.look()
-        self.assertFalse(box_.isEnabled())
-        self.assertIn("lie apart", box_.toolTip())
+        tip, offered = self.method_tip("po_ghost")
+        self.assertIn("lie apart", tip)
+        self.assertFalse(offered)
 
     def test_a_mesh_that_is_saved_anew_while_it_is_read(self):
         """An export that ends after one is back in GRIM shows as soon as the reading ends."""
@@ -2042,7 +2058,7 @@ class PoSolver(BuildFiles):
 
         with mock.patch.object(po.full_wave, "even", wait_for_export):
             try:
-                page.full_wave.click()
+                self.solve_by("full_wave")
                 self.until(started.is_set)
                 write_stl(self.dir / "other.stl", box((0.2, 0.4, 0.1)))
                 os.replace(self.dir / "other.stl", mesh)
@@ -2065,7 +2081,7 @@ class PoSolver(BuildFiles):
             shapes.append(weakref.ref(shape))
             return shape
 
-        page.full_wave.click()
+        self.solve_by("full_wave")
         enter_samples(page.axes["frequencies_ghz"], "1")
         with mock.patch.object(po.estimate_advice, "shape_of", observe), \
                 mock.patch.object(po.estimate_advice, "measured_speed",
@@ -2081,7 +2097,7 @@ class PoSolver(BuildFiles):
             full_trials = dict(survey.full_trials)
             self.assertTrue(full_trials)
             for full in (False, True, False):
-                page.full_wave.click()
+                self.solve_by("full_wave" if full else "po")
                 self.look()
                 self.assertIs(page._survey, survey)
                 self.assertTrue(page.run_time.text().startswith("Takes "))
@@ -2112,29 +2128,30 @@ class PoSolver(BuildFiles):
                 page.mesh.set_path(str(mesh))
                 page.mesh.editing_finished.emit()
                 self.until(started.is_set)
-                page.full_wave.click()
+                self.solve_by("full_wave")
             finally:
                 release.set()
             self.look()
             self.assertTrue(stopped.is_set())
             self.assertEqual(len(page._survey.speeds), 1)
             self.assertIn(" GB", page.run_time.text())
-            page.full_wave.click()
+            self.solve_by("po")
             self.look()
             self.assertEqual(len(page._survey.speeds), 4)
             self.assertEqual(len(calls), 5)
             self.assertEqual(calls.count(calls[0]), 1)
 
     def test_solves_in_full_wave(self):
-        """A check box solves the whole body in full wave. The tab says what it takes, and what it cannot."""
+        """The whole body can be solved in full wave. The tab says what it takes, and what it cannot."""
         write_stl(self.dir / "body.stl", box((0.1, 0.3, 0.05)))
-        page, full = self.page, self.page.full_wave
+        page, method = self.page, self.page.method.currentData
         name = lambda: Path(page.output.path()).stem
         self.enter("body.stl", frequencies="1", azimuths="0:360:45")
         page.advanced.set_bounces(2)
-        self.assertTrue(full.isEnabled() and not full.isChecked())
-        full.click()
+        self.assertEqual((method(), self.method_tip("full_wave")[1]), ("po", True))
+        self.solve_by("full_wave")
         self.look()
+        self.assertIn("currents on the whole skin", page.method.toolTip())
         self.assertRegex(page.run_time.text(),
                          r"^Takes a few seconds and 0\.\d GB of memory for 8 looks\.$")
         self.assertEqual(name(), "body_full_wave")
@@ -2145,14 +2162,13 @@ class PoSolver(BuildFiles):
         self.assertEqual((run.state, run.looks()), (po.DONE, "1 GHz, el 0\u00b0, full wave"))
         self.assertIn("bare metal, full wave", run.tip())
         self.assertTrue(run.record["full_wave"])
-        # GHOST's round body and full wave are never both checked.
-        page.round_body.setChecked(True)
-        self.assertEqual((full.isChecked(), page.advanced.button.isEnabled()), (False, True))
+        self.solve_by("po")
+        self.assertTrue(page.advanced.button.isEnabled())
         page.runs.use_button.click()
         self.look()
-        self.assertEqual((full.isChecked(), page.round_body.isChecked(), page.advanced.bounces()), (True, False, 2))
+        self.assertEqual((method(), page.advanced.bounces()), ("full_wave", 2))
         self.reuse(run.path)                                # from the file alone
-        self.assertTrue(full.isChecked())
+        self.assertEqual(method(), "full_wave")
         # Too much for this computer: said beside the mesh, and again when Solve is pressed.
         enter_samples(page.axes["frequencies_ghz"], "300")
         self.look()
@@ -2184,14 +2200,133 @@ class PoSolver(BuildFiles):
         # A mesh that it cannot solve says why, also when Solve was pressed before that was known.
         write_stl(self.dir / "open.stl", box()[1:])
         self.choose(page.mesh, self.dir / "open.stl")
-        self.assertFalse(full.isEnabled() or full.isChecked())
-        self.assertIn("This mesh has holes.", full.toolTip())
-        self.assertEqual(name(), "open_po")
+        tip, offered = self.method_tip("full_wave")
+        self.assertEqual((method(), offered, name()), ("po", False, "open_po"))
+        self.assertIn("This mesh has holes.", tip)
         page._solve(tuple(page.materials.lines()), "full_wave")
         self.assertRegex(page.error.text(), "This mesh has holes. Press Solve again to solve it by physical optics.")
         self.assertFalse(page.job_is_running())
         self.choose(page.mesh, self.dir / "body.stl")
-        self.assertTrue(full.isEnabled())
+        self.assertTrue(self.method_tip("full_wave")[1])
+
+    def test_a_method_that_the_mesh_does_not_allow(self):
+        """It is gray in the list, with the reason. PO takes its place, and the tab says so until the next choice."""
+        page = self.page
+        write_stl(self.dir / "body.stl", box((0.1, 0.3, 0.05)))
+        write_stl(self.dir / "open.stl", box((0.1, 0.3, 0.05))[1:])
+        self.enter("body.stl", frequencies="1", azimuths="0:360:45")
+        none, holes = "This mesh has no round body.", "The mesh has holes. A closed one is safer."
+        choice, view = page.method, page.method.view()
+        self.assertEqual([choice.itemText(index) for index in range(choice.count())],
+                         ["PO", "PO with GHOST's round body", "Full wave"])
+
+        def point_at(method):
+            """Rest the pointer on this entry of the open list, then click it. Returns what is told."""
+            choice.showPopup()
+            place = view.visualRect(choice.model().index(choice.findData(method), 0)).center()
+            there = view.viewport().mapToGlobal(place)
+            self.app.sendEvent(view.viewport(), QHelpEvent(QEvent.Type.ToolTip, place, there))
+            told = QToolTip.text()
+            QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=place)
+            choice.hidePopup()
+            return told
+
+        self.assertEqual((point_at("po_ghost"), choice.currentData()), (none, "po"))
+        self.assertFalse(page.mesh_hint.isVisible())        # it was not chosen
+        choice.setFocus()
+        QTest.keyClick(choice, Qt.Key.Key_Down)
+        self.assertEqual(choice.currentData(), "full_wave")
+        QTest.keyClick(choice, Qt.Key.Key_Up)
+        self.assertIn("currents on the whole skin", point_at("full_wave"))
+        self.assertEqual(choice.currentData(), "full_wave")
+        # Another mesh takes it away.
+        self.choose(page.mesh, self.dir / "open.stl")
+        self.look()
+        told = self.method_tip("full_wave")[0] + " The method is now PO."
+        self.assertEqual((choice.currentData(), page.mesh_hint.text()), ("po", told))
+        self.assertTrue(page.mesh_hint.isVisible())
+        enter_samples(page.axes["frequencies_ghz"], "2")    # it stays with other entries
+        self.look()
+        self.assertEqual(page.mesh_hint.text(), told)
+        self.solve()
+        self.assertEqual((page.runs.runs[-1].looks(), page.mesh_hint.text()), ("2 GHz, el 0\u00b0", told))
+        point_at("po")                                      # the choice that the list shows already
+        self.assertEqual((choice.currentData(), page.mesh_hint.text()), ("po", holes))
+        # Another mesh ends the line as well, and the round body has one of its own.
+        write_stl(self.dir / "rocket.stl", np.concatenate([round_mesh(OUTLINE, 24), fins()]) @ CAD2AXIS)
+        for mesh, line in (("body.stl", none + " The method is now PO."),
+                           ("open.stl", none + " The method is now PO. " + holes)):
+            self.choose(page.mesh, self.dir / "rocket.stl")
+            self.look()
+            self.assertNotIn("now PO", page.mesh_hint.text())
+            self.solve_by("po_ghost")
+            self.choose(page.mesh, self.dir / mesh)
+            self.look()
+            self.assertEqual((choice.currentData(), page.mesh_hint.text()), ("po", line))
+        self.choose(page.mesh, self.dir / "body.stl")       # took nothing away, as PO was there already
+        self.look()
+        self.assertFalse(page.mesh_hint.isVisible())
+
+    def test_the_method_comes_back(self):
+        """With Use, also while a mesh is open that does not allow it, and when GRIM starts again."""
+        kept = QSettings(str(self.dir / "kept.ini"), QSettings.IniFormat)
+        page = self.page = self.new_page(kept)
+        write_stl(self.dir / "rocket.stl", round_mesh(OUTLINE, 24) @ CAD2AXIS)
+        write_stl(self.dir / "open.stl", box((0.1, 0.3, 0.05))[1:])
+        self.enter("rocket.stl", frequencies="1", azimuths="0:360:45")
+        for row, method in enumerate(("po", "po_ghost", "full_wave")):
+            with self.subTest(method):
+                self.solve_by(method)
+                self.look()
+                self.assertEqual((page.entries()["round_body"], page.entries()["full_wave"]),
+                                 (method == "po_ghost", method == "full_wave"))
+                self.solve()
+                self.assertEqual(Path(page.runs.runs[row].path).stem, f"rocket_{method}")
+                self.choose(page.mesh, self.dir / "open.stl")
+                self.look()
+                self.assertEqual(page.method.currentData(), "po")
+                page.runs.use_button.click()
+                self.look()
+                self.assertEqual((page.method.currentData(), page.mesh_hint.isVisible()), (method, False))
+                again = self.new_page(kept)
+                self.until(lambda: not again._look.isActive())
+                self.assertEqual((again.method.currentData(), again.mesh_hint.isVisible()), (method, False))
+                again.close()
+        # The mesh of the run was saved anew with holes, and later without them.
+        now = lambda: (page.method.currentData(), page.mesh_hint.text())
+        sound = (self.dir / "rocket.stl").read_bytes()
+
+        def save(data):
+            (self.dir / "rocket.stl").write_bytes(data)
+            self.app.sendEvent(page, QEvent(QEvent.Type.WindowActivate))    # back from the CAD program
+            self.look()
+
+        save((self.dir / "open.stl").read_bytes())
+        lost = ("po", self.method_tip("full_wave")[0] + " The method is now PO.")
+        self.assertEqual(now(), lost)
+        self.solve_by("po")
+        self.assertNotIn("now PO", now()[1])
+        page.runs.use_button.click()
+        self.assertIn("rocket.stl has changed since", page.error.text())
+        self.assertEqual(now(), lost)
+        save(sound)
+        self.assertEqual((now(), self.method_tip("full_wave")[1]), (("po", "The method is now PO."), True))
+        page.runs.use_button.click()
+        self.look()
+        self.assertEqual(now(), ("full_wave", ""))
+
+    def test_the_wheel_leaves_the_method(self):
+        """It scrolls the entries, and does not turn the list under the pointer."""
+        choice = self.page.method
+        self.enter("box.stl")
+        choice.setFocus()
+        place = choice.rect().center()
+        for method, turned in (("po", -120), ("full_wave", 120)):
+            self.solve_by(method)
+            self.app.sendEvent(choice, QWheelEvent(
+                QPointF(place), QPointF(choice.mapToGlobal(place)), QPoint(), QPoint(0, turned), Qt.NoButton,
+                Qt.NoModifier, Qt.NoScrollPhase, False))
+            self.assertEqual(choice.currentData(), method)
 
     def test_frequencies_on_the_way_to_others(self):
         """No time is told for the 0 that 0.5 begins with. With Python 3.11 an error in ``event`` would end GRIM."""
@@ -2200,7 +2335,7 @@ class PoSolver(BuildFiles):
         self.enter("body.stl", frequencies="1")
         frequencies = page.axes["frequencies_ghz"]
         for full in (True, False):
-            page.full_wave.setChecked(full)
+            self.solve_by("full_wave" if full else "po")
             self.look()
             self.assertRegex(page.run_time.text(), "^Takes ")
             for typed in ("0", "-1", "0, 1", "0:3:1", "-1e308:1e308:1e307", "1e-300", "1e200"):
