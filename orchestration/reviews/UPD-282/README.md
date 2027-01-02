@@ -2,7 +2,7 @@
 
 Plotting session, `721cef9b` and `e30a0a34` on `claude/great-wozniak-0th2pz`, starting at `main` 7ddeb487 (with UPD-280).
 
-**State: in review.**
+**State: in `main` since 2027-01-02** (`67fe59ba`).
 
 ## What it does
 
@@ -20,3 +20,7 @@ Importers of GRIM don't write such a declaration, so the owner's files are hardl
 - **The guide's example** for scripts runs as printed and gives the same numbers as `coherent_subtract` ([`guide_example.py`](guide_example.py)). Its new sentence is right: different calibration IDs or measurement geometries stop the script call and not **Coherent -**.
 - **Names and paths:** the two places of **SENTRi El→GRIM** are found in the window now, and no button **Support Ref -** is left in the guide.
 - **Its two changed test files**, 24 and 9 tests, pass on Python 3.11 and 3.13.
+- **Complete tests** on `main` plus this update: 129 of 129 files on Linux. On Windows all 115 test files, the 14 window checks and 4,151 random actions, no error ([run](https://github.com/14cole/20261028_GRIM/actions/runs/53217257670)).
+- **Random use** of the running window on Linux: 4,692 actions, no error.
+
+Left as it is: a comment in `GRIM_Backend/datasets/calibration.py` still names the button **Support Ref -**. Nobody sees it in the window.

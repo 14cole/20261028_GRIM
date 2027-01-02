@@ -2,6 +2,7 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-282 | **Plotting, ISAR** · Files that declare opposite phase signs are refused, and the main guide names what the window has | [`67fe59ba`](https://github.com/14cole/20261028_GRIM/commit/67fe59bafa1b374f08eb6618e46c6e1d2104835c) | 2027-01-02 |
 | UPD-281 | **PO Solver** · PO Solver: no false edges on the round skin with "Solve the round body with GHOST" | [`d897b763`](https://github.com/14cole/20261028_GRIM/commit/d897b7639667083f5ad4a7f1f4549d05a6731700) | 2027-01-01 |
 | UPD-280 | **PO Solver** · PO Solver: the tab shows up to which frequency the mesh is fine enough, and the guide gets the table | [`7ddeb487`](https://github.com/14cole/20261028_GRIM/commit/7ddeb487e8779178d87efbc969203eee0d201e4a) | 2027-01-01 |
 | UPD-279 | **PO Solver** · PO Solver: a smaller share of the magnetic equation in "Full wave" | [`4b2e81a6`](https://github.com/14cole/20261028_GRIM/commit/4b2e81a60cf80b59177b2243c3d99b9fc0110740) | 2027-01-01 |
