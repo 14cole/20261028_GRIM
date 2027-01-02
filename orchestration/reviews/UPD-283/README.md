@@ -22,7 +22,7 @@ No result changes, and files and runs of earlier versions open as before.
 - **Entries and results of the version before** bring their method back, and `main` also understands those of this version ([`earlier_version.py`](earlier_version.py)).
 - **On a real Windows screen** ([`on_windows.py`](on_windows.py), [`picture_on_windows.py`](picture_on_windows.py)), Server 2022 and 2025, in all four themes: the open list looks like the one for the units.
 - **A change of method** takes 2 to 50 ms, also with a mesh of 64,704 triangles, no longer than in `main` ([`change_time.py`](change_time.py)).
-- **Would its tests notice a fault?** Broken versions of the list are still being tried ([`mutants.py`](mutants.py)).
+- **Would its tests notice a fault?** Of 21 versions with one fault each, its tests notice 20 ([`mutants.py`](mutants.py)). The one left, **Use these settings** not ending the line about a lost method, is tested in the running window above.
 - **Earlier window checks** of the tab, made for UPD-274 to 278, pass with the list as they did with the check boxes: entries that make no sense, coatings by block and on a part, a mesh that is replaced while it is open, runs that are canceled, the tab closed while it still tries the solver, and random changes of everything at once.
 - **Complete tests** on `main` plus this update: 129 of 129 files on Linux, and `test_po_solver.py` on Python 3.13. On Windows all 115 test files, the 14 window checks and 4,601 random actions, no error ([run](https://github.com/14cole/20261028_GRIM/actions/runs/53248594361)).
 - **Random use** of the running window on Linux: 2,871 actions, no error.
