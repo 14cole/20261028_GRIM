@@ -23,11 +23,13 @@ What you will notice:
 
 Earlier changes: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2027-01-02 21:05 UTC.
+Last updated 2027-01-02 21:18 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-287 | **PO Solver and Full Wave** · Full Wave: corrections for long bodies | [`b3275780`](https://github.com/14cole/20261028_GRIM/commit/b327578055aba5b46c2e05be38d7b889a2161a76) | In review | Solving the long round body and the finned vehicles again with the submitted version and with `main`, against the exact answers and the finer solutions |
 
 ## Skeptical review of `main`
 
