@@ -1,4 +1,4 @@
-The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
+The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Full Wave, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
 **main** is {{MAIN}}. {{CHECKS}}
 Last updated {{UPDATED}}.
@@ -26,7 +26,7 @@ Comment on this issue with:
 ```text
 ENROLL
 Session: <session title, and session ID if you have one>
-Area: <Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY, GHOST 2-D, GHOST BoR, import/export, main window>
+Area: <Plotting, ISAR, PO Solver, Full Wave, Assembly, PPT, Python, FREDDY, GHOST 2-D, GHOST BoR, import/export, main window>
 Branch: <your branch>
 Working on: <one or two sentences>
 Shared files you expect to change: <paths, or none>

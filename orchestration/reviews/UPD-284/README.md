@@ -2,7 +2,7 @@
 
 PO Solver session, `ead93e17`, `1fe80036` and `66b81949` on `claude/dazzling-clarke-601v96`, each on top of the one before, starting at `main` fd2fc961. The owner asked for it on 2027-01-02.
 
-**State: in review.** The three were checked together.
+**State: in `main` since 2027-01-02** ([6a23cafb](https://github.com/14cole/20261028_GRIM/commit/6a23cafbd41c46b788cb6f57a8884463eada69ca)). The three were checked together.
 
 ## What they do
 
@@ -32,4 +32,10 @@ No result changes. After the update PO Solver begins with the last entries, by P
 - **Back and forth at random** ([`switching.py`](switching.py)): four runs with 919 actions in all, 220 of them changes between the two tabs and 52 setups taken over by the buttons, with meshes saved anew, deleted and brought back, runs begun and canceled. Nothing is tried behind another tab or beside a run, and in the end each tab tells the same as a new one with its entries.
 - **On a real Windows screen** ([`picture_on_windows.py`](picture_on_windows.py)), Server 2025, with the real mouse: the two pictures above.
 - **The same results** ([`same_runs.py`](same_runs.py)): the example rocket, bare and with coated fins, by PO, by PO with GHOST's round body and by full wave gives the same files as `main` fd2fc961, to the last bit in all 24 arrays. 600 random entries give the same order to the solver, the same name and the same looks, or are refused as before.
-- **On Windows** (Server 2022, Python 3.11): all 115 test files and all 14 probes pass; 7,987 random actions in the whole window without an error; the window script above, the clicks back and forth, and the script for the owner's PC.
+- **Themes and narrow windows** ([`pictures.py`](pictures.py)): both tabs in all four themes, in a wide and in a narrow window. No button and no word is cut off.
+- **All tests** on Linux with Python 3.11 (129 files), and those about the two tabs and Assembly with Python 3.13, too. Of the 2,308 results that the tests record none has changed against `main`; only the names and the order of the tabs have.
+- **On Windows** (Server 2022, Python 3.11): all 115 test files and all 14 probes pass; 7,987 random actions in the whole window without an error; the clicks back and forth; the script for the owner's PC ([`on_pc.py`](../UPD-275/on_pc.py)), whose full-wave levels are within 0.005 dB of the ones in the reviews. The window script above passes on Server 2022 and on Server 2025.
+- **Random use on Linux:** 1,475 actions in the whole window and 1,132 on the Full Wave tab, where 30 runs were done, without an error.
+- **How a program ends on Windows after a run that was canceled** ([`ends_after_cancel.py`](ends_after_cancel.py)): closed the way GRIM closes, all of 200 programs with the two tabs ended without an error, and all of 200 with `main`. Programs that stop at once with the window still open, as some scripts here did, crash now and then, 5 of 200 with the two tabs and 4 of 200 with `main`.
+
+Left as it is: [`ASSEMBLY_WORKFLOW.md`](https://github.com/14cole/20261028_GRIM/blob/main/GRIM_Backend/docs/ASSEMBLY_WORKFLOW.md) says of a body from either tab that it is marked as an estimate. Assembly calls one from Full Wave "Body (full wave)", as before.

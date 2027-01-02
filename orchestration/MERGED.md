@@ -2,6 +2,9 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-286 | **PO Solver** · The Mimic button takes a chosen results folder along | [`6a23cafb`](https://github.com/14cole/20261028_GRIM/commit/6a23cafbd41c46b788cb6f57a8884463eada69ca) | 2027-01-02 |
+| UPD-285 | **PO Solver** · A button in each tab that takes over the setup of the other | [`fb3709c1`](https://github.com/14cole/20261028_GRIM/commit/fb3709c1a4f2ec88a134e1d61421070d66c57001) | 2027-01-02 |
+| UPD-284 | **PO Solver** · PO and Full wave in tabs of their own | [`05667264`](https://github.com/14cole/20261028_GRIM/commit/05667264ead839aa3ae1046e5c5b841fa5dbb245) | 2027-01-02 |
 | UPD-283 | **PO Solver** · One "Method" list in place of the two check boxes | [`fd2fc961`](https://github.com/14cole/20261028_GRIM/commit/fd2fc961b4c70cbf3449f1b1b818e4fd41cfa8ec) | 2027-01-02 |
 | UPD-282 | **Plotting, ISAR** · Files that declare opposite phase signs are refused, and the main guide names what the window has | [`67fe59ba`](https://github.com/14cole/20261028_GRIM/commit/67fe59bafa1b374f08eb6618e46c6e1d2104835c) | 2027-01-02 |
 | UPD-281 | **PO Solver** · PO Solver: no false edges on the round skin with "Solve the round body with GHOST" | [`d897b763`](https://github.com/14cole/20261028_GRIM/commit/d897b7639667083f5ad4a7f1f4549d05a6731700) | 2027-01-01 |
