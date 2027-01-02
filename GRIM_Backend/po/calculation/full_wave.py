@@ -22,6 +22,7 @@ from typing import NamedTuple
 import numpy as np
 import psutil
 
+from GRIM_Backend.po.calculation.ringing import Ringing
 from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
 
 # The side that the triangles aim at, in wavelengths: the long one, and down to the short one where
@@ -37,16 +38,14 @@ _ROUNDS = 6
 _CUT_DEG, _TIP = 42.0, 0.5
 # The triangles there are cut at this part of their height, but no side below the second, per wanted side.
 _CUT, _SHORTEST = 0.33, 0.15
-# The share of the magnetic field equation on bare metal. The electric one alone has false resonances
-# of the closed body, at single frequencies.
-_SHARE = 0.01
-# And the least loss of the inner side of a coating, per size of its impedance.
-_LOSS = 0.1
+# The least resistance of the inner side of a coating, per size of its impedance, but no more than the second number
+# times that of free space. It is the conductance where the impedance is larger than that of free space.
+_LOSS, _MOST_LOSS = 0.3, 0.1
 # Waves along a coating that lose more than this per 1/k are gone before they matter, and no triangles
 # are finer for one than by the second number.
 _DAMPED, _FINEST = 0.5, 2.5
 # How much longer a pair of triangles takes on coated skin, over that on metal.
-_COATED_PAIR = 0.4
+_COATED_PAIR = 1.0
 # Solids nearer to each other than this, per body size, touch.
 _MEET = 1e-5
 # Frequencies this near to each other are solved on the same triangles.
@@ -77,8 +76,9 @@ def _library():
     points = _toward_the_sides(4)
     library.fw_points(_at(points), len(points))
     library.fw_mesh.restype = ctypes.c_void_p
-    for function in (library.fw_mesh_take, library.fw_mesh_free):
-        function.argtypes = [ctypes.c_void_p] * (4 if function is library.fw_mesh_take else 1)
+    library.fw_mesh_take.argtypes = [ctypes.c_void_p] * 4
+    library.fw_mesh_beside.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p]
+    library.fw_mesh_free.argtypes = [ctypes.c_void_p]
     return library
 
 
@@ -104,12 +104,14 @@ def _toward_the_sides(count):
 
 class Skin(NamedTuple):
     """The closed skin of a body: ``faces`` number their three ``points``, with the outer side to the
-    right hand. ``part`` numbers the solid of each, and ``coat`` what covers it."""
+    right hand. ``part`` numbers the solid of each, and ``coat`` what covers it. ``beside`` (faces, 7) is how
+    far outside its seven points the drawn skin lies that an even triangle stands for."""
 
     points: np.ndarray
     faces: np.ndarray
     part: np.ndarray
     coat: np.ndarray
+    beside: np.ndarray = None
 
     @property
     def triangles(self):
@@ -201,12 +203,15 @@ def even(skin, side, stop=None):
     try:
         if library.fw_mesh_take(mesh, _at(points), _at(faces), _at(number)):
             raise MemoryError
+        part, coat = np.divmod(number, int(skin.coat.max()) + 1)
+        if _touches(found := Skin(points, faces, part, coat), 2.0 * _ALLOW * side):
+            raise _joined_needed()
+        found = _finer_at_edges(found, _SHORTEST * side)
+        beside, corners = np.empty((len(found.faces), 7)), np.ascontiguousarray(found.triangles)
+        library.fw_mesh_beside(mesh, _at(corners), len(corners), _at(beside))
+        return found._replace(beside=beside)
     finally:
         library.fw_mesh_free(mesh)
-    part, coat = np.divmod(number, int(skin.coat.max()) + 1)
-    if _touches(found := Skin(points, faces, part, coat), 2.0 * _ALLOW * side):
-        raise _joined_needed()
-    return _finer_at_edges(found, _SHORTEST * side)
 
 
 def _finer_at_edges(skin, shortest):
@@ -294,9 +299,14 @@ def _coat(z):
     """What ``fw_rows`` needs of the impedances of the triangles, zero for metal.
 
     The closed skin has a field inside, too, which must be zero. It is, as the inner side of a coating
-    has an impedance as well and takes its energy, if it has enough loss."""
-    inside = np.maximum(z.real, _LOSS * np.abs(z)) + 1j * z.imag
-    both, found = np.where(z == 0.0, 1.0, z + inside), np.zeros((len(z), 3), complex)
+    has an impedance as well and takes its energy, if it has enough loss. With too little the wave that the coating
+    guides runs along both sides in step, and uneven triangles let one leak into the other."""
+    outside = np.where(z == 0.0, 1.0, z)
+    large = np.abs(outside) > 1.0
+    inside = np.where(large, 1.0 / outside, outside)
+    inside = np.maximum(inside.real, np.minimum(_LOSS * np.abs(inside), _MOST_LOSS)) + 1j * inside.imag
+    inside = np.where(large, 1.0 / inside, inside)
+    both, found = outside + inside, np.zeros((len(z), 3), complex)
     found[:] = np.stack([z * inside / both, 1.0 / both, 0.5 * (inside - z) / both], axis=1)
     found[z == 0.0] = 0.0
     return np.ascontiguousarray(found.view(float).reshape(-1, 6))
@@ -309,46 +319,85 @@ class System:
     for metal. Without it all is metal."""
 
     def __init__(self, skin, frequency_ghz, threads=1, impedance=None):
-        self.corners = np.ascontiguousarray(skin.triangles, dtype=float)
+        self.skin, self.corners = skin, np.ascontiguousarray(skin.triangles, dtype=float)
+        self.beside = None if skin.beside is None else np.ascontiguousarray(skin.beside, dtype=float)
         self.k = 2.0 * math.pi * frequency_ghz * 1e9 / C0
         z = np.zeros(len(skin.faces), complex) if impedance is None else np.asarray(impedance, complex)[skin.coat]
         self.electric, self.magnetic, self.size = _unknowns(skin, z != 0.0)
         self.metal = int(np.abs(self.electric).max())       # so many electric currents, before the others
-        self.coat = None if self.magnetic is None else _coat(z)
+        self.coat, self.bare = None if self.magnetic is None else _coat(z), z == 0.0
         self.threads = threads
-        self.matrix = self.factors = None
+        self.matrix = self.factors = self.ringing = None
 
-    def rows(self, some):
-        """Some triangles against every one: the rows of the matrix that they add to, and what."""
-        currents = [self.electric] if self.magnetic is None else [self.electric, self.magnetic]
-        wanted, place = np.unique(np.abs([each[some] for each in currents]), return_inverse=True)
-        first = int(wanted[0] == 0)             # no current
-        place = np.ascontiguousarray(place.reshape(len(currents), -1, 3) - first, dtype=np.int32)
-        found = np.zeros((len(wanted) - first, self.size), np.complex64)
+    def against_all(self, some, place, turned=False):
+        """Some triangles against every one: the rows that they add to, and what. ``place`` has the row of
+        each unknown, from 1 on, or -1."""
+        magnetic = None if turned else self.magnetic
+        currents = [self.electric] if magnetic is None else [self.electric, magnetic]
+        rows, into = np.unique(place[np.abs([each[some] for each in currents])], return_inverse=True)
+        first = int(rows[0] < 0)
+        into = np.ascontiguousarray(into.reshape(len(currents), -1, 3) - first, dtype=np.int32)
+        found = np.zeros((len(rows) - first, self.size), np.complex64)
         if _library().fw_rows(
                 _at(self.corners), ctypes.c_int64(len(self.corners)), _at(self.electric), _at(self.magnetic),
-                _at(self.coat), _at(some.astype(np.int64)), ctypes.c_int64(len(some)), _at(place[0]),
-                None if self.magnetic is None else _at(place[1]), ctypes.c_int64(self.size),
-                ctypes.c_double(self.k), ctypes.c_double(_SHARE), _at(found)):
+                _at(self.coat), _at(self.beside), _at(some.astype(np.int64)), ctypes.c_int64(len(some)), _at(into[0]),
+                None if magnetic is None else _at(into[1]), ctypes.c_int64(self.size), ctypes.c_double(self.k),
+                int(turned), _at(found)):
             raise MemoryError
-        return wanted[first:] - 1, found
+        return rows[first:], found
+
+    def rows(self, numbers, turned=False, told=lambda share: None):
+        """The rows of these unknowns, or with ``turned`` those of the turned magnetic equation for currents on
+        bare metal. ``told`` hears the share that is done."""
+        place = np.full(self.size + 1, -1, np.int32)        # the first is no current
+        place[numbers + 1] = np.arange(len(numbers))
+        currents = [self.electric] if turned or self.magnetic is None else [self.electric, self.magnetic]
+        wanted = np.flatnonzero(np.any([(place[np.abs(each)] >= 0).any(axis=1) for each in currents], axis=0))
+        found, lock, done = np.zeros((len(numbers), self.size), np.complex64), threading.Lock(), [0]
+
+        def add(first):
+            some = wanted[first:first + _ROWS]
+            rows, part = self.against_all(some, place, turned)
+            with lock:
+                found[rows] += part
+                done[0] += len(some)
+                told(done[0] / len(wanted))
+
+        with ThreadPoolExecutor(self.threads) as pool:
+            for _ in pool.map(add, range(0, len(wanted), _ROWS)):
+                pass
+        return found
+
+    def waves(self, *looks, numbers=None):
+        """(2, looks, unknowns): the right sides of the equations for a wave from each look, first with V and
+        then with H. ``looks`` are the ways toward the radar, and V and H. With ``numbers`` those of ``rows`` with
+        ``turned``."""
+        corners, electric, magnetic, size = self.corners, self.electric, self.magnetic, self.size
+        if turned := numbers is not None:
+            place = np.zeros(size + 1, np.int32)
+            place[numbers + 1] = np.arange(1, len(numbers) + 1)
+            electric = np.sign(electric) * place[np.abs(electric)]
+            some = electric.any(axis=1)
+            corners, electric, magnetic, size = corners[some], electric[some], None, len(numbers)
+        steps = np.linspace(0, len(looks[0]), min(self.threads, len(looks[0])) + 1).astype(int)
+        found = np.empty((2, len(looks[0]), size), complex)
+
+        def some_looks(begin, end):
+            # V and H lie apart in the results, so they come one after the other here.
+            out = np.zeros((2, end - begin, size), complex)
+            _library().fw_waves(
+                _at(corners), ctypes.c_int64(len(corners)), _at(electric), _at(magnetic),
+                *(_at(each[begin:end]) for each in looks), ctypes.c_int64(end - begin), ctypes.c_int64(size),
+                ctypes.c_double(self.k), int(turned), _at(out))
+            found[:, begin:end] = out
+
+        with ThreadPoolExecutor(self.threads) as pool:
+            list(pool.map(some_looks, steps[:-1], steps[1:]))
+        return found
 
     def fill(self, told=lambda share: None):
         """Every triangle against every other. ``told`` hears the share that is done."""
-        self.matrix = matrix = np.zeros((self.size, self.size), np.complex64)
-        lock, done, count = threading.Lock(), [0], len(self.corners)
-
-        def add(first):
-            some = np.arange(first, min(first + _ROWS, count))
-            rows, found = self.rows(some)
-            with lock:
-                matrix[rows] += found
-                done[0] += len(some)
-                told(done[0] / count)
-
-        with ThreadPoolExecutor(self.threads) as pool:
-            for _ in pool.map(add, range(0, count, _ROWS)):
-                pass
+        self.matrix = self.rows(np.arange(self.size), told=told)
 
     def factor(self):
         from scipy.linalg.lapack import cgetrf
@@ -358,41 +407,34 @@ class System:
         self.matrix = None
         if problem:
             raise ArithmeticError("The equations of this body have no solution at this frequency.")
+        if self.bare.any():
+            self.ringing = Ringing(self)
+
+    def solved(self, sides):
+        """The currents for these right sides, (unknowns, some), which are used up."""
+        from scipy.linalg.lapack import cgetrs
+
+        return cgetrs(self.factors, self.order, sides, trans=1, overwrite_b=True)[0]
 
     def fields(self, directions, told=lambda share: None):
         """(looks, 3): F of VV, HH and VH in meters, in the frame of the mesh."""
-        from scipy.linalg.lapack import cgetrs
-
-        library, looks = _library(), np.ascontiguousarray(directions, dtype=float)
-        vertical, horizontal = (np.ascontiguousarray(each, dtype=float) for each in _pol_unit_vectors(looks))
-        result = np.empty((len(looks), 3), complex)
-        with ThreadPoolExecutor(self.threads) as pool:
-            for first in range(0, len(looks), _LOOKS):
-                count = min(_LOOKS, len(looks) - first)
-                wave = np.zeros((2, count, self.size), complex)
-                sides = np.zeros((2, count, self.size), np.complex64)
-                steps = np.linspace(0, count, min(self.threads, count) + 1).astype(int)
-
-                def some(at):
-                    begin, end = steps[at], steps[at + 1]
-                    # V and H lie apart in the results, so they come one after the other here.
-                    out, right = (np.zeros((2, end - begin, self.size), kind) for kind in (complex, np.complex64))
-                    d, v, h = (each[first + begin:first + end] for each in (looks, vertical, horizontal))
-                    library.fw_waves(
-                        _at(self.corners), ctypes.c_int64(len(self.corners)), _at(self.electric),
-                        _at(self.magnetic), _at(self.coat), _at(d), _at(v), _at(h),
-                        ctypes.c_int64(end - begin), ctypes.c_int64(self.size), ctypes.c_double(self.k),
-                        ctypes.c_double(_SHARE), _at(out), _at(right))
-                    out[..., self.metal:] *= -1.0       # what a magnetic current sends has the other sign
-                    wave[:, begin:end], sides[:, begin:end] = out, right
-
-                list(pool.map(some, range(len(steps) - 1)))
-                current, _problem = cgetrs(self.factors, self.order, sides.reshape(-1, self.size).T,
-                                           trans=1, overwrite_b=True)
-                current = current.T.reshape(2, count, self.size)
-                for column, (got, by) in enumerate(((0, 0), (1, 1), (1, 0))):
-                    result[first:first + count, column] = np.einsum("ln,ln->l", wave[got], current[by])
-                told((first + count) / len(looks))
+        looks = [np.ascontiguousarray(each, dtype=float) for each in (directions, *_pol_unit_vectors(directions))]
+        result = np.empty((len(directions), 3), complex)
+        for first in range(0, len(directions), _LOOKS):
+            some = [each[first:first + _LOOKS] for each in looks]
+            wave = self.waves(*some)
+            current = self.solved(wave.reshape(-1, self.size).astype(np.complex64).T)
+            wave[..., self.metal:] *= -1.0          # what a magnetic current sends has the other sign
+            left = None
+            if self.ringing is not None:
+                current, left = self.ringing.cleared(current, wave, some)
+            current = current.T.reshape(wave.shape)
+            for column, (got, by) in enumerate(((0, 0), (1, 1), (1, 0))):
+                found = np.einsum("ln,ln->l", wave[got], current[by])
+                if left is not None:
+                    found -= np.einsum("ln,ln->l", current[got], left[by])
+                result[first:first + _LOOKS, column] = found
+            told((first + len(wave[0])) / len(looks[0]))
         return result * (-1j * self.k / (4.0 * math.pi))
 
 
@@ -482,8 +524,8 @@ class Plan:
         for group, _top, side in self.groups:
             triangles, unknowns = self.triangles(side), self.unknowns(side)
             pair = speed.pair * (1.0 + _COATED_PAIR * self.size.coated)
-            found += [(pair * triangles ** 2, speed.step * _steps(unknowns), self.looks * (
-                3.0 * speed.step * unknowns ** 2 + 1.5 * speed.pair * triangles))] * len(group)
+            found += [(pair * triangles ** 2, speed.step * unknowns ** 3 / 3.0, self.looks * (
+                2.0 * speed.step * unknowns ** 2 + 1.5 * speed.pair * triangles))] * len(group)
         return found
 
     def seconds(self, speed):
@@ -540,9 +582,10 @@ def measured_speed(skin, frequency_ghz):
     threads, count = threads_here(), len(skin.faces)
     system, begin = System(skin, frequency_ghz, threads), np.linspace(0, max(0, count - _ROWS), 2 * threads)
     some = [np.arange(first, min(first + _ROWS, count)) for first in begin.astype(int)]
+    every = np.arange(-1, system.size)
     with ThreadPoolExecutor(threads) as pool:
         begun = time.perf_counter()
-        for _ in pool.map(system.rows, some):
+        for _ in pool.map(lambda each: system.against_all(each, every), some):
             pass
         spent = time.perf_counter() - begun
     return Speed(spent / (sum(map(len, some)) * count), _measured_step())
@@ -557,12 +600,7 @@ def _measured_step(size=3200):
     trial[np.arange(size), np.arange(size)] += 30.0 * size
     begun = time.perf_counter()
     cgetrf(trial, overwrite_a=True)
-    return (time.perf_counter() - begun) / _steps(size)
-
-
-def _steps(unknowns):
-    """How long the factors of a system take, but for the speed of the computer."""
-    return unknowns ** 3 / 3.0 + 2000.0 * unknowns ** 2 / 3.0
+    return (time.perf_counter() - begun) / (size ** 3 / 3.0)
 
 
 # ---- the run ---------------------------------------------------------------

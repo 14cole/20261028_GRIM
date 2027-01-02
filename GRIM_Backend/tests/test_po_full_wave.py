@@ -8,6 +8,7 @@ import unittest
 from unittest import mock
 
 import numpy as np
+from scipy.spatial import Delaunay
 from scipy.spatial.transform import Rotation
 from scipy.special import spherical_jn, spherical_yn
 
@@ -21,6 +22,13 @@ from GRIM_Backend.tests.test_assembly_mesh import in_four, round_mesh
 from GRIM_Backend.tests.test_assembly_round_body import OUTLINE, by_hand, grown
 from GRIM_Backend.tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
 from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
+
+
+# Points of a triangle with their weights, right up to the fifth power.
+SEVEN = np.array([[1 / 3, 1 / 3, 1 / 3, 0.225]] + [
+    [*np.roll([1.0 - 2.0 * b, b, b], turn), weight]
+    for b, weight in ((0.101286507323456, 0.125939180544827), (0.470142064105115, 0.132394152788506))
+    for turn in range(3)])
 
 
 def level(field):
@@ -66,6 +74,13 @@ def toward_radar(*from_axis, around=20.0):
 
 
 class FullWave(unittest.TestCase):
+    def beside(self, skin, radius):
+        """How far outside the seven points of each triangle a sphere around the origin lies, along its normal."""
+        at = np.einsum("qi,tij->tqj", SEVEN[:, :3], skin.triangles)
+        normal = np.cross(*(skin.triangles[:, corner] - skin.triangles[:, 0] for corner in (1, 2)))
+        up = (at * (normal / np.linalg.norm(normal, axis=1)[:, None])[:, None]).sum(axis=-1)
+        return np.sqrt(up ** 2 + radius ** 2 - (at ** 2).sum(axis=-1)) - up
+
     def test_the_library_is_built_from_its_sources(self):
         library = full_wave._library()
         library.fw_sources.restype = ctypes.c_char_p
@@ -86,32 +101,118 @@ class FullWave(unittest.TestCase):
 
     def test_a_resonance_inside_the_body_does_not_show(self):
         """The electric field equation alone returns a wrong field at the frequency at which the inside of a
-        thin closed box resonates, and a share of the turned magnetic one takes that away."""
+        thin closed box resonates. Some rows of the magnetic one say how much of that current there is."""
         skin = even(skin_of(MeshShape(box((0.15, 0.15, 0.0127)))), 0.0233)
         looks = toward_radar(20.0, 50.0, 80.0, 110.0, 140.0)
 
-        def solved(ghz, share):
-            with mock.patch.object(full_wave, "_SHARE", share):
-                system = System(skin, ghz, full_wave.threads_here())
-                system.fill()
-                matrix = system.matrix.copy()
-                system.factor()
-                return matrix, system.fields(looks)[:, :2]
+        def matrix(ghz):
+            system = System(skin, ghz, full_wave.threads_here())
+            system.fill()
+            return system.matrix
 
-        # The resonance of these triangles: there the matrix of the electric equation has no inverse.
+        def solved(ghz, cleared=False):
+            system = System(skin, ghz, full_wave.threads_here())
+            system.fill()
+            system.factor()
+            if not cleared:
+                system.ringing = None
+            return system.fields(looks)[:, :2]
+
+        # The resonance of these triangles: there the matrix has no inverse.
         ghz = 1.4137
         for _again in range(2):
-            there, slope = solved(ghz, 0.0)[0], (solved(ghz + 2e-4, 0.0)[0] - solved(ghz - 2e-4, 0.0)[0]) / 4e-4
+            there, slope = matrix(ghz), (matrix(ghz + 2e-4) - matrix(ghz - 2e-4)) / 4e-4
             inverse = np.linalg.eigvals(np.linalg.solve(there.astype(complex), slope))
             ghz -= (1.0 / inverse[np.argmax(np.abs(inverse))]).real
-        beside = (solved(ghz - 5e-4, 0.0)[1] + solved(ghz + 5e-4, 0.0)[1]) / 2.0
+        beside = (solved(ghz - 5e-4) + solved(ghz + 5e-4)) / 2.0
+        # A kilohertz beside it: nearer, single precision decides.
+        off = lambda field: np.abs(level(field) - level(beside)).max()
+        self.assertGreater(off(solved(ghz + 1e-6)), 3.0)
+        self.assertLess(off(solved(ghz + 1e-6, cleared=True)), 0.2)
 
-        def off(share):
-            """The largest difference in dB, a kilohertz beside it: nearer, single precision decides."""
-            return np.abs(level(solved(ghz + 1e-6, share)[1]) - level(beside)).max()
+    def test_the_currents_that_ring_are_sought_where_the_magnetic_equation_holds(self):
+        """On bare metal and away from sharp edges. What the matrix turns them into is next to nothing."""
+        mesh = box((0.2, 0.2, 0.1))
+        skin = even(skin_of(MeshShape(mesh, skin=np.isclose(mesh[:, :, 2].mean(axis=1), 0.05).astype(int))), 0.02)
+        system = System(skin, 1.5, full_wave.threads_here(), [0.0, 0.3 + 0.4j])
+        system.fill()
+        matrix = system.matrix.copy()
+        system.factor()
+        ringing, place = system.ringing, skin.points[skin.faces]
+        for number in ringing.numbers:
+            corners = place[(np.abs(system.electric) == number + 1).any(axis=1)]
+            self.assertTrue((corners[..., 2] < 0.05 - 1e-9).all())
+            self.assertTrue(((np.abs(corners) > np.array([0.1, 0.1, 0.05]) - 1e-9).sum(axis=-1) < 2).all())
+        self.assertEqual(ringing.v.shape, (system.size, 16))
+        found = matrix @ ringing.v
+        found[system.metal:] *= -1.0
+        np.testing.assert_allclose(ringing.zv, found, atol=1e-3 * np.abs(found).max())
+        self.assertLess(np.linalg.norm(found, axis=0).max(), 0.05 * np.linalg.norm(matrix, axis=0).mean())
 
-        self.assertGreater(off(0.0), 3.0)
-        self.assertLess(off(full_wave._SHARE), 0.2)
+    def test_a_wave_along_flat_skin_is_summed_up_right(self):
+        """What a current that runs along the skin sends to skin far ahead: little, as what its flow and its charge
+        send nearly cancels there. With three points half way to the corners it would be 2% off."""
+        wave, k = 0.1, 2.0 * np.pi / 0.1
+        row, along = np.mgrid[-4:5, -5:6]
+        points = 0.22 * wave * np.stack([along + 0.5 * (row % 2), 0.75 ** 0.5 * row], axis=-1).reshape(-1, 2)
+        faces, reach = Delaunay(points).simplices, np.abs(points).max(axis=0)
+        points = np.column_stack([points, np.zeros(len(points))])
+        both = np.concatenate([points, points + [7.0 * wave, 0.0, 0.0]])
+        faces = np.concatenate([faces, faces + len(points)]).astype(np.int32)
+        count, none = len(faces) // 2, np.zeros(len(faces), np.int32)
+        system = System(full_wave.Skin(both, faces, none, none), C0 / wave / 1e9)
+
+        def flow(way, home):
+            """Through the side across from each corner of each triangle, of a current that fades toward the rim."""
+            a, b = (both[np.roll(faces, turn, axis=1)] for turn in (-1, 1))
+            middle = 0.5 * (a + b) - home
+            fades = np.prod(np.cos(0.5 * np.pi * np.clip(middle[..., :2] / reach, -1.0, 1.0)) ** 2, axis=-1)
+            return fades * np.exp(-1j * way * k * middle[..., 0]) * (b - a)[..., 1]
+
+        def numbered(through):
+            found = np.zeros(system.size, complex)
+            found[np.abs(system.electric) - 1] = np.sign(system.electric) * through
+            return found
+
+        here, there = flow(1, 0.0), flow(-1, [7.0 * wave, 0.0, 0.0])
+        here[count:] = there[:count] = 0.0
+        a, b = numbered(here), numbered(there)
+        rows = np.flatnonzero(b)
+        found = b[rows] @ system.rows(rows) @ a
+        # The same with seven points in every triangle.
+        corner = both[faces]
+        at = np.einsum("qi,tij->tqj", SEVEN[:, :3], corner)
+        sent = lambda through, some: (
+            np.einsum("ti,tqic->tqc", through[some], at[some][:, :, None] - corner[some][:, None]) / 2.0,
+            np.repeat(through[some].sum(axis=1)[:, None], 7, axis=1))
+        (j, charge), (i, other) = sent(here, slice(count)), sent(there, slice(count, None))
+        apart = np.linalg.norm(at[count:].reshape(-1, 1, 3) - at[:count].reshape(1, -1, 3), axis=2)
+        weight = np.tile(SEVEN[:, 3], count)
+        green = np.exp(-1j * k * apart) / (4.0 * np.pi * apart) * np.outer(weight, weight)
+        exact = 1j * k * (np.einsum("ac,ab,bc->", i.reshape(-1, 3), green, j.reshape(-1, 3))
+                          - other.ravel() @ green @ charge.ravel() / k ** 2)
+        self.assertLess(abs(found - exact), 0.005 * abs(exact))
+
+    def test_flat_triangles_count_as_the_round_skin_that_they_stand_for(self):
+        """A sphere of a few triangles with their corners on it, so that all else of them lies inside."""
+        radius, ghz, looks = 0.1, 2.0, toward_radar(0.0, 37.0, 80.0, 143.0)
+        skin = skin_of(MeshShape(ball(6, radius), skin=np.ones(720, int)))
+        for z in (0.0, 0.5, 0.3 + 0.4j):
+            exact = sphere_field(2.0 * np.pi * ghz * 1e9 / C0, radius, z)
+            off = []
+            for beside in (None, self.beside(skin, radius)):
+                system = System(skin._replace(beside=beside), ghz, full_wave.threads_here(), [0.0, z])
+                system.fill()
+                system.factor()
+                off.append(np.abs(system.fields(looks)[:, :2] - exact).max() / abs(exact))
+            with self.subTest(z):
+                self.assertGreater(off[0], 0.035)
+                self.assertLess(off[1], 0.01)
+        # The mesher tells it.
+        skin = even(skin_of(MeshShape(ball(72, radius))), 0.025)
+        np.testing.assert_allclose(skin.beside, self.beside(skin, radius), atol=5e-5)
+        self.assertGreater(np.ptp(skin.beside), 4e-4)
+        self.assertLess(np.abs(even(skin_of(MeshShape(box())), 0.1).beside).max(), 1e-9)
 
     def test_a_coated_sphere_returns_what_the_exact_solution_says(self):
         """Level and phase with loss, with either sign of the reactance, and with one for each frequency."""
@@ -175,6 +276,19 @@ class FullWave(unittest.TestCase):
                 self.assertLess(np.linalg.norm(field - exact), 0.02 * np.linalg.norm(exact))
                 strong = np.abs(exact[..., :2]) > 0.03 * np.abs(exact[..., :2]).max()
                 self.assertLess(np.abs(level(field[..., :2]) - level(exact[..., :2]))[strong].max(), 1.5)
+
+    def test_the_inner_side_of_a_coating_has_enough_loss(self):
+        """A part of its size, but no more than makes the two sides too unlike."""
+        z = np.array([0.0, 0.3 + 0.4j, 0.1j, 0.02 + 0.6j, 0.01 - 0.4j, 0.05 + 2j, 0.01 - 1.06j])
+        a, b, c = full_wave._coat(z).view(complex).T
+        self.assertEqual([a[0], b[0], c[0]], [0.0, 0.0, 0.0])
+        z, a, b, c = (each[1:] for each in (z, a, b, c))
+        inside = 1.0 / b - z
+        np.testing.assert_allclose(a, z * inside * b, atol=1e-12)
+        np.testing.assert_allclose(c, 0.5 * (inside - z) * b, atol=1e-12)
+        np.testing.assert_allclose(inside[:4], [0.3 + 0.4j, 0.03 + 0.1j, 0.1 + 0.6j, 0.1 - 0.4j], atol=1e-12)
+        given = 1.0 / z[4:]
+        np.testing.assert_allclose(1.0 / inside[4:], 0.1 + 1j * given.imag, atol=1e-12)
 
     def test_what_a_coating_takes(self):
         """Finer triangles where the wave along it is shorter, and a second current where it lies."""

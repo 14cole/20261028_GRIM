@@ -644,6 +644,22 @@ EXPORT int fw_mesh_take(const Mesh *m, double *points, int *faces, int *part)
     free(number); return 0;
 }
 
+extern const double SEVEN[7][4];        /* points of a triangle with their weights, in full_wave.c */
+
+/* How far outside the seven points of some triangles the given skin lies: out (count, 7). */
+EXPORT void fw_mesh_beside(const Mesh *m, const double *corners, int count, double *out)
+{
+    for (int i = 0; i < count; i++) {
+        const double *a = corners + 9*i, *b = a + 3, *c = b + 3; double n[3], x[3], y[3], way[3];
+        normal(a, b, c, n);
+        for (int at = 0; at < 7; at++) {
+            for (int k = 0; k < 3; k++) x[k] = SEVEN[at][0]*a[k] + SEVEN[at][1]*b[k] + SEVEN[at][2]*c[k];
+            out[7*i + at] = 0.0;
+            if (nearest(&m->skin, x, n, 0, 2*m->want, y) < INFINITY) {less(y, x, way); out[7*i + at] = dot(way, n);}
+        }
+    }
+}
+
 /* The first triangle that comes nearer than ``reach`` to one of another part, or -1; -2 without memory. */
 EXPORT int fw_contact(const double *corners, int count, const int *part, double reach)
 {
