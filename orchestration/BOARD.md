@@ -30,7 +30,7 @@ What you will notice:
 
 Earlier changes: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2027-01-02 05:48 UTC.
+Last updated 2027-01-02 06:40 UTC.
 
 ## Submissions
 
@@ -162,7 +162,8 @@ None.
 - **PO Solver, finer edges in Full wave** (2026-12-31): the PO Solver session builds finer triangles along sharp edges and at pointed tips into **Full wave**, with nothing new in the window. To solve only half of a vehicle whose left and right sides match waits until Codex's solver has been reviewed ([measurements](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/full_wave.md)).
 - **PO Solver, smaller share of the second equation in Full wave** (2027-01-01): the PO Solver session lowers it from 0.05 to 0.01, as a small update after the finer edges, with nothing new in the window ([measurements](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/full_wave.md)).
 - **PO Solver, how fine a mesh has to be** (2027-01-01): the tab always shows up to which frequency the loaded mesh is fine enough, and the PO Solver guide gets the table of mesh size and angle by frequency with its picture. Nothing else new in the window ([measurements](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/mesh_fineness.md)).
-- **PO Solver, one Method list** (2027-01-02): one list in place of the two check boxes, with PO, PO with GHOST's round body, and Full wave. Full wave stays in this tab. GRIM keeps one full-wave solver: once it is picked, it is compared once with SENTRi, and after that only faults are fixed
+- **PO Solver, one Method list** (2027-01-02): one list in place of the two check boxes, with PO, PO with GHOST's round body, and Full wave. GRIM keeps one full-wave solver: once it is picked, it is compared once with SENTRi, and after that only faults are fixed
+- **PO Solver and Full Wave, a tab each** (2027-01-02): the same layout in both, each with its own methods and options. The **PO Solver** tab keeps its **Method** list, with PO and PO with GHOST's round body.
 
 ## Enrolled sessions
 
@@ -170,7 +171,7 @@ None.
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | All its updates are in `main`, the last one UPD-273, approved by the owner: Assembly corrects fasteners on curved skins by itself. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | All its updates are in `main`, the last one UPD-260. |
-| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | All its updates are in `main`, the last ones UPD-274 to 283: **Full wave**, in bare metal and with coatings, up to which frequency a mesh is fine enough, no false edges with GHOST's round body, and one **Method** list in place of the two check boxes. The trial before **Full wave** stands [here](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PO_full_wave_trial/README.md). |
+| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | Builds a tab of its own for **Full wave**, with the layout of the PO Solver tab, which the owner asked for on 2027-01-02. All its other updates are in `main`, the last ones UPD-274 to 283: **Full wave**, in bare metal and with coatings, up to which frequency a mesh is fine enough, no false edges with GHOST's round body, and one **Method** list in place of the two check boxes. The trial before **Full wave** stands [here](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PO_full_wave_trial/README.md). |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | All its updates are in `main`, the last ones UPD-253 and 254. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | All its updates are in `main`, the last one UPD-255. |
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | All its updates are in `main`, the last one UPD-282. |
