@@ -1050,24 +1050,27 @@ class SolverWorkspace(QWidget):
         if not (last := self._last(self._others)).get("mesh"):
             self._offer_to_mimic()              # it is gone since this tab was opened
             return
-        self.enter(last)
-        self._agreed = dict(last["agreed"])
+        self._enter_last(last)
         self._may_replace = None
         self._look_at_files()
         self.materials.repaint_as(last["paint"])
+
+    def _enter_last(self, last):
+        """Enter these, which ``_last`` gave, and the folder for results if one was chosen."""
+        self.enter(last)
+        self._agreed = dict(last["agreed"])
+        if last["folder"] and Path(last["folder"]).is_dir():
+            self.output.set_folder(last["folder"])
+            self.output.next()
 
     def _restore(self):
         """Enter what was entered last in this tab."""
         try:
             last = self._last(self._remembered)
             recent = {str(path): str(units) for path, units in last["recent"].items()}
-            self.enter(last)
-            self._agreed = dict(last["agreed"])
+            self._enter_last(last)
             self.mesh.use_recent(recent)
             self.materials.repaint_as(last["paint"])
-            if last["folder"] and Path(last["folder"]).is_dir():
-                self.output.set_folder(last["folder"])
-                self.output.next()
         except (AttributeError, KeyError, TypeError, ValueError, OSError):
             pass                                # nothing was kept, or by another version
 

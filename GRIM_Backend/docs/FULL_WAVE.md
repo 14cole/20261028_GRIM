@@ -23,8 +23,10 @@ The tab looks and works like the PO Solver tab, so the guide of that one says th
 - [materials](PO_SOLVER.md#material), also on a part of the body only
 
 The tab has entries, runs and a plot of its own, and starts with its entries of the last time. **Mimic PO tab
-setup**, below them, enters the mesh, units, materials and looks of the PO Solver tab here. The button is gray
-while there is no mesh to take. Full wave needs Windows or Linux on a 64-bit Intel or AMD processor.
+setup**, below them, enters the mesh, units, materials and looks of the PO Solver tab here. A folder that you
+chose there for the results comes along. The button is gray while there is no mesh to take.
+
+Full wave needs Windows or Linux on a 64-bit Intel or AMD processor.
 
 ## The mesh
 

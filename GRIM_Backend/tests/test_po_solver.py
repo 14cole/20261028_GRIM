@@ -2366,17 +2366,19 @@ class PoSolver(BuildFiles):
             solver.materials._pick("")
         solver.advanced.set_bounces(2)
         solver.flip_normals.setChecked(True)
+        (self.dir / "runs").mkdir()
         solver.output.set_folder(self.dir / "runs")
         self.assertTrue(leave_for(full))
         full.mimic_button.click()
         self.look()
         self.assertEqual(taken(full), taken(solver))
         self.assertEqual((full.entries()["materials"], full.materials.colors()), ({"": str(ram)}, {"": "#123456"}))
-        self.assertEqual(full.output.path(), str(self.dir / "box_full_wave_ram.grim"))
+        self.assertEqual(full.output.path(), str(self.dir / "runs" / "box_full_wave_ram.grim"))
         self.assertEqual({key: full.settings()[key] for key in ("full_wave", "bounces", "flip_normals")},
                          {"full_wave": True, "bounces": None, "flip_normals": False})
         # And back, with another mesh. It takes the place of what was entered.
         self.enter("body.stl", frequencies="1")
+        full.output.set_folder(self.dir)                    # beside the mesh: none is chosen here
         self.material("", "Metal (PEC)")
         self.assertTrue(leave_for(solver))
         solver.axes["elevations_deg"].list.setText("no number")
@@ -2392,7 +2394,6 @@ class PoSolver(BuildFiles):
         self.assertRegex(solver.run_time.text(), "^Takes ")
         # It waits while Solve reads the mesh, as the other entries do.
         os.utime(self.dir / "body.stl", (1, 1))
-        (self.dir / "runs").mkdir()
         solver.solve_button.click()
         self.assertFalse(solver.mimic_button.isEnabled())
         self.until(lambda: not solver.job_is_running())
@@ -3185,7 +3186,12 @@ class MainWindow(BuildFiles):
             try:
                 solver.solve_button.click()
                 self.until(lambda: begun == [False])
-                page = self.open(window.full_wave, "body.stl", "1")
+                page, running = self.open(window.full_wave, "body.stl", "1"), dict(solver.runs.runs[0].settings)
+                page.mimic_button.click()                   # the run that goes on is not changed
+                self.assertEqual((page.mesh.path(), page.output.path()), (
+                    solver.mesh.path(), str(self.dir / "box_full_wave.grim")))
+                self.assertEqual(solver.runs.runs[0].settings, running)
+                self.open(window.full_wave, "body.stl", "1")
                 self.assertEqual((page._survey.trials, page.run_time.text()), ({}, ""))     # it would seem slow
                 solver._worker.request_cancel()
                 release.set()
