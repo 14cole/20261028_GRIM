@@ -57,6 +57,34 @@ With the dielectric coating at 5 GHz (12 + 123j ohm) and the tab's own sides (0.
 | With 1 and 2 | 182 | 108 | 159 | 88.7% | 66.5% | 10.3 dB |
 | With 1, 2 and more loss inside (a resistance of 0.35 of the size) | 24 | 17 | 16 | 98.9% | 92.6% | 16.7 dB |
 
+### Does more loss inside harm elsewhere?
+
+Coatings that absorb next to nothing, on two disks, a tube with flat ends and a cone with a round base, 0.75 to 3 GHz, against GHOST's exact answers; 11 cases each, both with the three points of 1:
+
+| Coating in ohm | Within 3 dB, 0.1 as in GRIM | Within 3 dB, 0.3 | Within 1 dB, 0.1 | Within 1 dB, 0.3 |
+|---|---|---|---|---|
+| 5 - 150j | 92.4% | 92.3% | 65.7% | 67.6% |
+| 0.5 + 188j | 99.8% | 99.8% | 96.8% | 96.9% |
+| 60 + 170j, 30 - 60j (not changed by it) | 100.0% | 100.0% | 99.1%, 99.8% | 99.1%, 99.8% |
+
+So short bodies stay as they are. The first coating stays GRIM's weak spot.
+
+## A packed matrix
+
+**Full Wave** keeps its whole matrix in memory. That sets the highest frequency that fits. Codex's solver keeps a compressed one. [`packed_matrix.py`](packed_matrix.py) does that for GRIM's own equations, in about 200 lines of NumPy and SciPy. It cuts the body in two, and each part in two again, always where the cut meets the least skin: across the body between two sets of fins, or along the root of a wing. What the two sides of a cut do to each other is kept as the product of two thin matrices. The equations are still solved directly, so every further look costs little, and nothing is iterated.
+
+- [`whole_body.py`](whole_body.py) has it, and the correction for the flat triangles, inside GRIM's own class `System`. It needs no mirror plane.
+- [`packed_planes.py`](packed_planes.py) uses mirror planes, too.
+
+Against the whole matrix, the same triangles, `tol=3e-4`:
+
+| | Unknowns | Whole matrix | Packed | Farthest apart at -40 dBsm or more |
+|---|---|---|---|---|
+| The long round body, 3 GHz | 16,461 | 2.17 GB | 0.55 GB | 0.01 dB |
+| 84 in vehicle with four canards and four tail fins, 3 GHz | 17,931 | 2.57 GB | 0.62 GB | 0.02 dB |
+
+At 6 GHz the long round body as a whole takes 1.66 GB instead of 7.65 GB (30,918 unknowns, at most 2.98 GB in use). With 1, 2 and a share of 0.004 it misses 15 of the 1,448 looks; 97.3% are within 1 dB, the farthest is 4.2 dB off.
+
 ## To repeat it
 
 ```

@@ -1,0 +1,188 @@
+"""packed_matrix.py: solve a large dense system of equations directly, without ever having its matrix as a whole. A trial, outside GRIM.
+
+Every unknown has a place in space. The body is cut in two, and each part in two again, always by the flat cut that meets the
+least skin: across the body between two sets of fins, or along the root of a wing. What the two sides of a cut do to each other
+is of low rank. So it is kept as the product of two thin matrices, with an error of at most ``tol`` of the block. The small
+parts at the end are solved as usual, and joined two by two. Nothing is iterated, so every further look costs little.
+
+    solver = Packed(place, rows, near)      place (n, 3); rows(numbers) -> those rows of the matrix, (len(numbers), n)
+    x = solver.solve(b)                         b (n, right sides)
+
+``near`` is the side of the triangles: a cut "meets" the unknowns that lie no further from it. The idea is the one of Codex's
+solver. The code is my own. It needs NumPy and SciPy only.
+"""
+import copy
+import time
+
+import numpy as np
+from scipy.linalg import lu_factor, lu_solve, qr
+from scipy.sparse import csr_matrix
+
+WAYS = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [1, -1, 0], [1, 0, 1], [1, 0, -1], [0, 1, 1], [0, 1, -1]], float)
+WAYS /= np.linalg.norm(WAYS, axis=1)[:, None]
+
+
+def squeeze(a, tol, first=96):
+    """(u, v) with a = u v but for ``tol`` of its norm. ``a`` has its columns one after the other and is used up. Where that
+    would save nothing, u is the identity."""
+    m, n = a.shape
+    whole = np.linalg.norm(a)
+    if whole == 0.0 or min(m, n) == 0:
+        return np.zeros((m, 0), a.dtype, order="F"), np.zeros((0, n), a.dtype, order="F")
+    rng, us, vs, rank, k, before = np.random.default_rng(5), [], [], 0, min(first, m, n), 1.0
+    while rank + k <= 0.85 * min(m, n):
+        # k random sums of the columns tell where the columns of what is left point
+        mix = csr_matrix((rng.choice([-1.0, 1.0], n).astype(np.float32), (rng.integers(k, size=n), np.arange(n))), shape=(k, n))
+        u = qr(np.asfortranarray((mix @ a.T).T), mode="economic", overwrite_a=True, check_finite=False)[0]
+        v = u.conj().T @ a
+        a -= u @ v
+        us.append(u)
+        vs.append(v)
+        rank += k
+        left = np.linalg.norm(a) / whole                    # measured, not guessed
+        if left <= tol:
+            tail = np.sqrt(np.cumsum((np.abs(v[::-1]) ** 2).sum(1))) / whole
+            drop = min(k - 1, int(np.searchsorted(tail, 0.96 * tol - left))) if left < 0.96 * tol else 0
+            us[-1], vs[-1] = u[:, :k - drop], v[:k - drop]
+            return np.asfortranarray(np.concatenate(us, 1)), np.asfortranarray(np.concatenate(vs, 0))
+        rate = max(0.01, np.log(before / left))
+        before, k = left, int(np.clip(1.1 * k * np.log(left / tol) / rate + 8, 32, 256))
+        k = min(k, m - rank, n - rank)
+        if k <= 0:
+            break
+    for u, v in zip(us, vs):                                # no gain: put it together again
+        a += u @ v
+    return np.eye(m, dtype=a.dtype, order="F"), a
+
+
+def total(tree):
+    return tree if isinstance(tree, int) else total(tree[0]) + total(tree[1])
+
+
+class Packed:
+    def __init__(self, place, rows, near, tol=3e-4, leaf=1024, solve_now=True):
+        self.place, self.rows, self.near, self.tol, self.leaf = place, rows, near, tol, leaf
+        self.cuts = []
+        self.tree, self.sorted = self._parts(np.arange(len(place)))
+        if solve_now:
+            self.factor()
+
+    def factor(self):
+        self.ranks, self.seconds = [], dict(rows=0.0, squeeze=0.0, merge=0.0, join=0.0)
+        self.solver, _none = self._part(self.tree, 0, [])
+
+    def like(self, rows):
+        """Another matrix with the same order of the unknowns."""
+        other = copy.copy(self)
+        other.rows = rows
+        return other
+
+    # ---- the order ----
+
+    def _parts(self, some):
+        """(tree, order): a leaf of the tree is its number of unknowns, a node the pair of its parts."""
+        if len(some) <= 1.5 * self.leaf:
+            return len(some), some
+        order, cut, met = self._cut(self.place[some])
+        self.cuts.append((len(some), cut, met))
+        some = some[order]
+        (one, first), (two, second) = self._parts(some[:cut]), self._parts(some[cut:])
+        return (one, two), np.concatenate([first, second])
+
+    def _cut(self, place):
+        """(order, where to cut it, how many it meets)."""
+        n, best = len(place), (np.inf,)
+        low = max(0.5 * self.leaf / n, 0.08)
+        at = np.unique((n * np.linspace(low, 1.0 - low, 201)).astype(int))
+        share = at / n
+        worth = -(share * np.log2(share) + (1 - share) * np.log2(1 - share))        # 1 for halves, 0.72 for a fifth
+        for way in WAYS:
+            along = place @ way
+            order = np.argsort(along, kind="stable")
+            along = along[order]
+            met = np.searchsorted(along, along[at] + self.near) - np.searchsorted(along, along[at] - self.near)
+            cost = (met + 30) / worth
+            i = int(cost.argmin())
+            if cost[i] < best[0]:
+                best = cost[i], order, int(at[i]), int(met[i])
+        return best[1:]
+
+    def expected_bytes(self, per_met=1.75):
+        """The memory of the factors, told from the shape alone: the rank of a cut is ``per_met`` times the unknowns it meets."""
+        leaves, todo = 0, [self.tree]
+        while todo:
+            tree = todo.pop()
+            if isinstance(tree, int):
+                leaves += tree ** 2
+            else:
+                todo += tree
+        return 8.0 * (leaves + 2.0 * per_met * sum(n * met for n, _cut, met in self.cuts))
+
+    # ---- the solution ----
+
+    def _part(self, tree, lo, others):
+        """Solve a part by itself. ``others`` are the ranges of unknowns on the other side of the cuts further up: what these do
+        to the part comes back, too, each as (u, v)."""
+        n = total(tree)
+        if isinstance(tree, int):
+            begun = time.time()
+            rows = self.rows(self.sorted[lo:lo + n])
+            self.seconds["rows"] += time.time() - begun
+            begun = time.time()
+            strips = [squeeze(np.asfortranarray(rows[:, self.sorted[a:b]]), 0.5 * self.tol) for a, b in others]
+            node = lu_factor(np.asfortranarray(rows[:, self.sorted[lo:lo + n]]), overwrite_a=True, check_finite=False),
+            self.seconds["squeeze"] += time.time() - begun
+            return node, strips
+        cut = total(tree[0])
+        one, left = self._part(tree[0], lo, others + [(lo + cut, lo + n)])
+        two, right = self._part(tree[1], lo + cut, others + [(lo, lo + cut)])
+        begun = time.time()
+        (u1, v1), (u2, v2) = left.pop(), right.pop()            # the first part hears u1 v1 x2, the second one u2 v2 x1
+        self.ranks.append((n, len(v1), len(v2)))
+        y1, y2 = self._solved(one, u1), self._solved(two, u2)
+        # With p = v1 x2, q = v2 x1 and c the parts solved by themselves: q + g p = v2 c1, p + f q = v1 c2.
+        f, g = v1 @ y2, v2 @ y1
+        small = np.asfortranarray(-(f @ g))
+        small[np.arange(len(small)), np.arange(len(small))] += 1.0
+        node = one, two, cut, y1, v1, y2, v2, f, g, lu_factor(small, overwrite_a=True, check_finite=False)
+        self.seconds["join"] += time.time() - begun
+        begun, strips = time.time(), []
+        for (ua, va), (ub, vb) in zip(left, right):
+            q, v = squeeze(np.asfortranarray(np.concatenate([va, vb])), 0.3 * self.tol)
+            u = np.empty((n, len(v)), va.dtype, order="F")
+            u[:cut], u[cut:] = ua @ q[:len(va)], ub @ q[len(va):]
+            strips.append((u, v))
+        self.seconds["merge"] += time.time() - begun
+        return node, strips
+
+    def _solved(self, node, b):
+        """The solution, in the place of b."""
+        if len(node) == 1:
+            return lu_solve(node[0], b, overwrite_b=True, check_finite=False)
+        one, two, cut, y1, v1, y2, v2, f, g, small = node
+        b[:cut], b[cut:] = self._solved(one, np.asfortranarray(b[:cut])), self._solved(two, np.asfortranarray(b[cut:]))
+        q = v2 @ b[:cut]
+        p = lu_solve(small, np.asfortranarray(v1 @ b[cut:] - f @ q), overwrite_b=True, check_finite=False)
+        q -= g @ p
+        b[:cut] -= y1 @ p
+        b[cut:] -= y2 @ q
+        return b
+
+    def solve(self, b):
+        x = np.empty_like(b)
+        x[self.sorted] = self._solved(self.solver, np.asfortranarray(b[self.sorted]))
+        return x
+
+    def bytes(self, node=None):
+        node = self.solver if node is None else node
+        if len(node) == 1:
+            return node[0][0].nbytes
+        return self.bytes(node[0]) + self.bytes(node[1]) + sum(each.nbytes for each in node[3:9]) + node[9][0].nbytes
+
+    def told(self):
+        n = len(self.place)
+        top = sorted(self.ranks, reverse=True)[:5]
+        met = {size: met for size, _cut, met in self.cuts}
+        return (f"packed: tol {self.tol:g}, {self.bytes() / 1e9:.2f} GB ({self.bytes() / (8e-9 * n * n) / 1e9:.1%} of the whole matrix; "
+                f"{self.expected_bytes() / 1e9:.2f} told from the shape); largest cuts (unknowns, ranks, met) "
+                f"{[(size, max(a, b), met[size]) for size, a, b in top]}; seconds {({k: round(v, 1) for k, v in self.seconds.items()})}")
