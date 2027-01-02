@@ -83,7 +83,7 @@ wide with a pointed nose, for which GHOST has an exact answer, at the same looks
 | 1.4 + 65j ohm all over, absorbs little | 3 GHz | 100% | 99.3% | 1.8 dB |
 | 27.5 + 159j ohm all over, absorbs little | 6 GHz | 98.7% | 90.0% | 9.0 dB |
 | 12 + 123j ohm all over, absorbs little | 5 GHz | 98.9% | 92.7% | 9.9 dB |
-| 8 + 226j ohm all over, absorbs little | 3 GHz | 98.6% | 81.1% | 12.9 dB |
+| 8 + 226j ohm all over, absorbs little | 3 GHz | 98.6% | 81.2% | 12.9 dB |
 | 8 + 226j ohm all over, absorbs little | 5 GHz | 87.0% | 67.8% | 12.8 dB |
 
 A coating has the same impedance at every angle, as in PO. If it absorbs little, it guides a wave along the skin,
@@ -91,7 +91,7 @@ and the larger its reactance, and the longer the body is in wavelengths, the les
 the last rows. A reactance that is negative or about as large as the impedance of free space, such as 5 - 150j or 5
 + 400j ohm, is the hardest. On two disks one of six or seven looks was more than 3 dB off with the first, and up to
 one of 15 with the second. On a thin plate with a bare rim it was more than one of three with the first. On the
-long body it was one of seven with 5 - 400j ohm at 2 GHz, and one of eight with 11 + 377j ohm at 3 GHz.
+long body it was one of seven with 5 - 400j ohm at 2 GHz, and one of nine with 11 + 377j ohm at 3 GHz.
 
 ## Time and memory
 
@@ -280,7 +280,7 @@ solution, and within 1.3 dB with 75+188j ohm. Without the cut in GRIM 98.2 to 98
 were within 3 dB of it, now 98.3 to 99.6%.
 
 The time that is told is reckoned from some of the triangles of the body itself, which are tried against
-all of them, and from a system of 3,200 unknowns. Runs with 5,900 to 26,600 unknowns took 0.7 to 1.2 times as
+all of them, and from a system of 3,200 unknowns. Runs with 5,900 to 39,700 unknowns took 0.7 to 1.2 times as
 long as told, bare or coated, also those with 14,400 looks.
 
 The solution runs in a process of its own. It says that it is ready before it gets its work, and GRIM looks
