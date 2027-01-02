@@ -12,6 +12,7 @@ parts at the end are solved as usual, and joined two by two. Nothing is iterated
 solver. The code is my own. It needs NumPy and SciPy only.
 """
 import copy
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -124,8 +125,60 @@ class Packed:
             self.factor()
 
     def factor(self):
+        """Solve the small parts and join them. ``at_once`` threads work side by side, each needs the rows of a small part. Each one
+        takes the next small part along the tree, and whoever has the second half of a larger part joins the two at once. So few
+        strips wait in memory, and no thread waits for another. Those that find nothing left to do help with the last joints."""
         self.ranks, self.seconds = [], dict(rows=0.0, squeeze=0.0, merge=0.0, join=0.0)
-        self.solver, _none = self._part(self.tree, 0, [], self.at_once)
+        small, above, found, lock = [], {}, {}, threading.Lock()
+
+        def plan(tree, lo, others):                             # a part is known by its range (first, last + 1)
+            n = total(tree)
+            if isinstance(tree, int):
+                small.append((lo, lo + n, others))
+                return
+            cut = lo + total(tree[0])
+            above[lo, cut] = above[cut, lo + n] = lo, cut, lo + n, others
+            plan(tree[0], lo, others + [(cut, lo + n)])
+            plan(tree[1], cut, others + [(lo, cut)])
+
+        plan(self.tree, 0, [])
+        small.reverse()
+        self.busy = self.at_once
+
+        def work(_):
+            try:
+                while True:
+                    with lock:
+                        if not small:
+                            return
+                        lo, hi, others = small.pop()
+                    part = self._small(lo, hi, others)
+                    while (lo, hi) in above:
+                        first, cut, last, others = above[lo, hi]
+                        with lock:
+                            found[lo, hi] = part
+                            if (first, cut) not in found or (cut, last) not in found:
+                                part = None
+                                break
+                            halves = found.pop((first, cut)), found.pop((cut, last))
+                        part = None
+                        lo, hi, part = first, last, self._joined(cut - first, last - first, others, *halves)
+                        halves = None
+                    else:
+                        self.solver = part[0]
+            except BaseException:
+                with lock:
+                    small.clear()
+                raise
+            finally:
+                with lock:
+                    self.busy -= 1
+
+        if self.at_once < 2:
+            work(0)
+        else:
+            with ThreadPoolExecutor(self.at_once) as pool:
+                list(pool.map(work, range(self.at_once)))
 
     def like(self, rows):
         """Another matrix with the same order of the unknowns."""
@@ -176,35 +229,28 @@ class Packed:
 
     # ---- the solution ----
 
-    def _part(self, tree, lo, others, at_once=1):
-        """Solve a part by itself. ``others`` are the ranges of unknowns on the other side of the cuts further up: what these do
-        to the part comes back, too, each as (u, v). ``at_once`` parts go on at the same time, each needs the rows of a leaf."""
-        n = total(tree)
-        if isinstance(tree, int):
-            begun = time.time()
-            rows = self.rows(self.sorted[lo:lo + n])
-            self.seconds["rows"] += time.time() - begun
-            begun = time.time()
-            strips = []
-            for a, b in others:
-                u, v = squeeze(np.asfortranarray(rows[:, self.sorted[a:b]]), 0.5 * self.tol)
-                strips.append((u, self.keep(v)))
-            node = lu_factor(np.asfortranarray(rows[:, self.sorted[lo:lo + n]]), overwrite_a=True, check_finite=False),
-            self.seconds["squeeze"] += time.time() - begun
-            return node, strips
-        cut = total(tree[0])
-        first, second = (tree[0], lo, others + [(lo + cut, lo + n)]), (tree[1], lo + cut, others + [(lo, lo + cut)])
-        if at_once > 1:
-            with ThreadPoolExecutor(1) as beside:
-                job = beside.submit(self._part, *first, at_once // 2)
-                two, right = self._part(*second, at_once // 2)
-                one, left = job.result()
-        else:
-            (one, left), (two, right) = self._part(*first), self._part(*second)
+    def _small(self, lo, hi, others):
+        """Solve a small part by itself. ``others`` are the ranges of unknowns on the other side of the cuts further up: what these
+        do to the part comes back, too, each as (u, v)."""
+        begun = time.time()
+        rows = self.rows(self.sorted[lo:hi])
+        self.seconds["rows"] += time.time() - begun
+        begun = time.time()
+        strips = []
+        for a, b in others:
+            u, v = squeeze(np.asfortranarray(rows[:, self.sorted[a:b]]), 0.5 * self.tol)
+            strips.append((u, self.keep(v)))
+        node = lu_factor(np.asfortranarray(rows[:, self.sorted[lo:hi]]), overwrite_a=True, check_finite=False),
+        self.seconds["squeeze"] += time.time() - begun
+        return node, strips
+
+    def _joined(self, cut, n, others, first, second):
+        """Two parts that are solved by themselves, as one."""
+        (one, left), (two, right) = first, second
         begun = time.time()
         (u1, v1), (u2, v2) = left.pop(), right.pop()            # the first part hears u1 v1 x2, the second one u2 v2 x1
         self.ranks.append((n, u1.shape[1], u2.shape[1]))
-        y1, y2 = self._solved(one, u1), self._solved(two, u2)
+        y1, y2 = self._shared(one, u1), self._shared(two, u2)
         # With p = v1 x2, q = v2 x1 and c the parts solved by themselves: q + g p = v2 c1, p + f q = v1 c2.
         f, g = v1.times(y2), v2.times(y1)
         small = np.asfortranarray(-(f @ g))
@@ -222,6 +268,15 @@ class Packed:
             strips.append((u, self.keep(v)))
         self.seconds["merge"] += time.time() - begun
         return node, strips
+
+    def _shared(self, node, b):
+        """As _solved, by all the threads that have nothing else to do."""
+        threads = self.at_once // max(1, self.busy)
+        if threads < 2 or b.shape[1] < 32 * threads:
+            return self._solved(node, b)
+        with ThreadPoolExecutor(threads) as pool:
+            return np.asfortranarray(np.concatenate(list(pool.map(
+                lambda some: self._solved(node, np.asfortranarray(some)), np.array_split(b, threads, axis=1))), axis=1))
 
     def _solved(self, node, b):
         """The solution, in the place of b."""

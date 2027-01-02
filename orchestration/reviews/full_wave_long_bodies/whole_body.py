@@ -7,8 +7,8 @@ quarters of a body to save memory; this one shows how the corrections would stan
 - ``Corrected`` corrects the field for the flat triangles after the solution (flat_triangles.py says how). It needs one sum per
   triangle when the mesh is made, and the currents, which ``fields`` has at hand.
 - ``Compressed`` solves the same equations without the whole matrix (packed_matrix.py). It is taken where ``tol`` is given; the
-  word half keeps its factors in half the memory, and at_once=4 solves four parts of the body at the same time (1, 2, 4, 8, …;
-  each takes the memory for the rows of 1,024 unknowns). Take one thread for the BLAS library then (OPENBLAS_NUM_THREADS=1).
+  word half keeps its factors in half the memory, and with at_once=4 four threads solve parts of the body side by side. Each
+  takes the memory for the rows of 1,024 unknowns. Take one thread for the BLAS library then (OPENBLAS_NUM_THREADS=1).
 
 MESH.npy holds triangles in meters. 724 looks: elevations 0, 10, 20 and 30, azimuth from the nose to the tail. out=FILE.npz gets F
 of VV, HH and VH as solved, FILE_fixed.npz with the correction for the flat triangles.
