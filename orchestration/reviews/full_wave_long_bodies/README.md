@@ -1,0 +1,46 @@
+# Full wave on long bodies at 3 to 10 GHz: why looks near the nose are off, and what cures it
+
+**State: a trial outside GRIM, 2027-01-02. Nothing of it is in GRIM.** The runs at 10 GHz, with coatings and on finned vehicles are still going on.
+
+The body: 84 in long, 6 in across, with an ogive nose, a boat tail and a flat base ([`round_body.py`](round_body.py)). It is round, so GHOST has an exact answer for it. Full wave gets it as 4,560 drawn triangles and doesn't know that it is round. 1,448 looks: elevations 0, 10, 20 and 30, azimuth from the nose to the tail in 1-degree steps, VV and HH. A look is missed if it is more than 3 dB off where the right level is -40 dBsm or more, or if it reaches -40 dBsm where it should lie below.
+
+All runs here use GRIM's own equations and triangles, in quarters of the body to save memory ([`mirrored.py`](../accuracy_goal/mirrored.py), my script, not part of GRIM).
+
+## What is off
+
+| Bare metal, as the tab solves it | Missed | Of these within 30° of the nose | More than 3 dB off | Within 1 dB | Most |
+|---|---|---|---|---|---|
+| 3 GHz, sides of 0.179 wavelengths | 1 | 1 | 1 | 98.5% | 4.2 dB |
+| 6 GHz, 0.22 | 79 | 63 | 55 | 87.0% | 9.1 dB |
+| 10 GHz, 0.22 | 100 | 74 | 57 | 84.3% | 18.5 dB |
+
+GRIM's guide says about 99% within 3 dB at 3.5 to 6 GHz, from two shorter round bodies. On this one it is 95.9% at 6 GHz.
+
+## Three causes
+
+1. **The sums between triangles that lie apart are too coarse.** They take three points in each triangle. For a wave that runs along the skin this is wrong by a little everywhere, by the fourth power of the side, and it adds up over the length of the body. So it shows near the nose and the tail. Cure: the three points a little nearer to the middle of the triangle and a little lighter. Then the error is zero for waves that run along the skin with the speed of light ([`three_points.diff`](three_points.diff)). It costs no time.
+2. **The triangles are flat.** At 6 GHz they lie up to 0.28 mm beside the round skin. Cure: the field is corrected after the solution, to first order in that distance, with the currents that are there anyway ([`flat_triangles.py`](flat_triangles.py)). It costs next to no time or memory. The formula holds on balls of metal and of coated skin, against exact series ([`moved_ball.py`](moved_ball.py)).
+3. **The share of the magnetic equation, 0.01.** It keeps bare metal right on false resonances, but it is the less accurate equation. At 6 GHz a smaller share brings the looks closer; 10 GHz is being checked. On the false resonance of a thin closed box at 1.4 GHz a share of 0.002 protects as well as 0.01 (0.009 and 0.010 dB off).
+
+At 6 GHz, bare metal, sides of 0.22 wavelengths:
+
+| | Share | Missed | Within 30° of the nose | More than 3 dB off | Within 1 dB | Most |
+|---|---|---|---|---|---|---|
+| As the tab solves it | 0.01 | 79 | 63 | 55 | 87.0% | 9.1 dB |
+| With 1 | 0.01 | 38 | 21 | 16 | 88.7% | 5.4 dB |
+| With 1 and 2 | 0.01 | 20 | 10 | 7 | 94.8% | 6.3 dB |
+| | 0.004 | 12 | 4 | 1 | 97.4% | 4.3 dB |
+| | 0.002 | 9 | 4 | 1 | 98.4% | 3.4 dB |
+| | none | 4 | 1 | 0 | 98.4% | 2.5 dB |
+
+## To repeat it
+
+```
+git -C CHECKOUT apply three_points.diff                         # and build the library: GRIM_Backend/po/calculation/native/build.py
+python round_body.py make body.npy
+python round_body.py exact CHECKOUT 6 exact.npz
+python flat_triangles.py CHECKOUT body.npy 6 nose=y side=0.22 share=0.004 out=found.npz
+python round_body.py score exact.npz found.npz found_fixed.npz
+```
+
+The first takes a `main` from 2027-01-01 on. At 6 GHz the solution takes about a minute and 2 GB on four cores.
