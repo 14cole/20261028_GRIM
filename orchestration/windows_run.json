@@ -1,23 +1,23 @@
 {
-  "suite": {
-    "include": []
+ "suite": {
+  "include": []
+ },
+ "ghost": {
+  "version": []
+ },
+ "random": {
+  "version": [],
+  "seed": []
+ },
+ "scripts": [
+  {
+   "version": "UPD-283",
+   "script": "UPD-283/on_windows.py"
   },
-  "ghost": {
-    "version": []
-  },
-  "random": {
-    "version": [],
-    "seed": []
-  },
-  "scripts": [
-    {
-      "version": "UPD-283",
-      "script": "UPD-283/on_windows.py"
-    },
-    {
-      "version": "UPD-283",
-      "script": "UPD-283/on_windows.py",
-      "on": "windows-2025"
-    }
-  ]
+  {
+   "version": "UPD-283",
+   "script": "UPD-283/on_windows.py",
+   "on": "windows-2025"
+  }
+ ]
 }

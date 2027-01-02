@@ -11,6 +11,8 @@ import tempfile
 import time
 from pathlib import Path
 
+if sys.platform == "win32":
+    os.environ["QT_QPA_PLATFORM"] = "windows"            # the tests' helper would take "offscreen"
 tree = Path(sys.argv[1]).resolve()
 folder = Path(sys.argv[2]) if len(sys.argv) > 2 else None
 here = Path(__file__).resolve()
