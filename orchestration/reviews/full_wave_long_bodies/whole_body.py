@@ -7,7 +7,8 @@ quarters of a body to save memory; this one shows how the corrections would stan
 - ``Corrected`` corrects the field for the flat triangles after the solution (flat_triangles.py says how). It needs one sum per
   triangle when the mesh is made, and the currents, which ``fields`` has at hand.
 - ``Compressed`` solves the same equations without the whole matrix (packed_matrix.py). It is taken where ``tol`` is given; the
-  word half keeps its factors in half the memory, and at_once=4 solves four parts of the body at the same time.
+  word half keeps its factors in half the memory, and at_once=4 solves four parts of the body at the same time (1, 2, 4, 8, …;
+  each takes the memory for the rows of 1,024 unknowns). Take one thread for the BLAS library then (OPENBLAS_NUM_THREADS=1).
 
 MESH.npy holds triangles in meters. 724 looks: elevations 0, 10, 20 and 30, azimuth from the nose to the tail. out=FILE.npz gets F
 of VV, HH and VH as solved, FILE_fixed.npz with the correction for the flat triangles.
@@ -70,7 +71,8 @@ class Corrected(fw.System):
             x = self.solved(factors, order, sides)
             begun, count = time.time(), x.shape[1] // 2
             current = x.T.reshape(2, count, self.size)
-            blocks.append(np.concatenate([self.moved(current[:, at:at + 8]) for at in range(0, count, 8)]))
+            with ThreadPoolExecutor(self.threads) as pool:
+                blocks.append(np.concatenate(list(pool.map(lambda at: self.moved(current[:, at:at + 8]), range(0, count, 8)))))
             self.spent += time.time() - begun
             return x, 0
 
@@ -124,7 +126,8 @@ class Compressed(Corrected):
         self.solver = packed_matrix.Packed(place, self.rows_of, side, tol=self.tol, leaf=self.leaf, half=self.half, at_once=self.at_once)
 
     def solved(self, factors, order, sides):
-        return self.solver.solve(sides)
+        with ThreadPoolExecutor(self.threads) as pool:          # some of the looks in each thread
+            return np.concatenate(list(pool.map(self.solver.solve, np.array_split(sides, self.threads, axis=1))), axis=1)
 
 
 def places(corners, *currents, count=None):

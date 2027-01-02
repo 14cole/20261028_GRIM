@@ -105,6 +105,11 @@ class Half:
             b -= self._rows(slice(at, at + 64)).T @ p[at:at + 64]
 
 
+def lu_solved(factor, b):
+    """The solution, in the place of b. SciPy adds one to the row numbers while it works, so threads must not share them."""
+    return lu_solve((factor[0], factor[1].copy()), b, overwrite_b=True, check_finite=False)
+
+
 def total(tree):
     return tree if isinstance(tree, int) else total(tree[0]) + total(tree[1])
 
@@ -221,11 +226,11 @@ class Packed:
     def _solved(self, node, b):
         """The solution, in the place of b."""
         if len(node) == 1:
-            return lu_solve(node[0], b, overwrite_b=True, check_finite=False)
+            return lu_solved(node[0], b)
         one, two, cut, y1, v1, y2, v2, f, g, small = node
         b[:cut], b[cut:] = self._solved(one, np.asfortranarray(b[:cut])), self._solved(two, np.asfortranarray(b[cut:]))
         q = v2.times(b[:cut])
-        p = lu_solve(small, np.asfortranarray(v1.times(b[cut:]) - f @ q), overwrite_b=True, check_finite=False)
+        p = lu_solved(small, np.asfortranarray(v1.times(b[cut:]) - f @ q))
         q -= g @ p
         y1.off(b[:cut], p)
         y2.off(b[cut:], q)

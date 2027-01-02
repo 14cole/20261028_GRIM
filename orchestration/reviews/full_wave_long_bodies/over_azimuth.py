@@ -48,7 +48,7 @@ def main(exact, out, elevation, title, *ways, floor=-40.0):
             axis.axhline(0, color="#b5b5b5", lw=1)
             axis.plot(angle, np.where(up, off, np.nan), color=color, lw=2)
             axis.plot(angle[bad], np.clip(off[bad], -9.3, 9.3), "x", color=INK, ms=7, mew=1.6)
-            axis.set_title(f"{name}: {bad.sum()} of 181 looks missed", loc="left", fontsize=12)
+            axis.set_title(f"{name}: {bad.sum()} of 181 looks missed (×)", loc="left", fontsize=12)
             axis.set(ylim=(-10, 10), yticks=(-6, -3, 0, 3, 6))
             print(f"{pol}, {name}: {bad.sum()} of 181 missed, {np.mean(np.abs(off[up]) <= 3):.1%} of {up.sum()} looks at {floor:g} dBsm or more within 3 dB, most {np.abs(off[up]).max():.1f} dB")
         below[-1].set_xlabel("Angle off the nose in azimuth (deg)")

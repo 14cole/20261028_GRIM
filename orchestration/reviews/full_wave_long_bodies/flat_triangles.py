@@ -8,9 +8,9 @@ order the field of a look changes by
 when the skin moves outward by d. J and M are the electric and the magnetic current of the same look, in one unit: J times the
 impedance of free space. On bare metal M is zero. This follows from the reciprocity of the field of the skin that is moved with
 that of the skin before. The currents are there after the solution, so it costs next to nothing. d is measured at seven points
-of every triangle, along its normal, to the drawn skin. moved_ball.py holds the formula against exact series. On a coated skin
-one more term, z/(jk) [(trace K) J.J - 2 J.K J] with the bending K of the skin (1/R around a tube), is left out here; it is
-zero on a ball.
+of every triangle, along its normal, to the drawn skin. moved_ball.py holds the formula against exact series. A coated skin has
+one more term, z/(jk) [(trace K) J.J - 2 J.K J] with the bending K of the skin, 1/R around a tube (moved_tube.py). It is left
+out here, because it changes nothing: with it 26 instead of 25 looks are missed on the long body with the coating at 5 GHz.
 
 out=FILE.npz gets the fields as mirrored.py gives them, and FILE_fixed.npz the corrected ones. coated=no leaves the triangles
 of a coated skin as they are.
