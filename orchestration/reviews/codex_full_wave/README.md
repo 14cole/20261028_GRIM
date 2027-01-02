@@ -47,6 +47,8 @@ I solved the same vehicle with GRIM's equations on triangles of my own ([`mirror
 
 ![Level and difference over azimuth at 6 GHz](one_mirror/6_GHz.png)
 
+The gray line is my solution: the code behind GRIM's **Full wave** check box with its own settings, run by a script that solves the two mirrored halves one at a time. It uses nothing of Codex's. It is a calculation, not a measurement.
+
 - **Strong looks are right.** At -20 dBsm or more, every look is within 3 dB at 6 GHz and with the coating. At 3 GHz in bare metal 3 of 1,213 aren't, by up to 4.3 dB.
 - **The cause is the mesh, not the equations.** When I make my own triangles as coarse, 0.208 wavelengths and nothing finer at the edges, I miss 48 looks at 3 GHz. 37 of them are Codex's misses, and that solution differs from Codex's on only 7 looks.
 - **Finer triangles along the sharp edges cure it.** With one cut there I miss 5 looks instead of 48, for 16% more unknowns.

@@ -74,7 +74,7 @@ def plot(own, case, po_file, out, title, floor=-40.0):
         weak = right[:, column] < floor
         top.axhspan(high - 75, floor, color="#f1f1f1", zorder=0, lw=0)
         top.text(90, floor - 1, f"below {floor:g} dBsm", ha="center", va="top", color=SOFT, fontsize=11)
-        top.plot(angle, right[:, column], color=INK, lw=4.2, alpha=.28, solid_capstyle="round", label="Separate full-wave solution")
+        top.plot(angle, right[:, column], color=INK, lw=4.2, alpha=.28, solid_capstyle="round", label="GRIM's Full wave (test script)")
         below.axhspan(-3, 3, color="#ebebeb", zorder=0, lw=0, label="Within 3 dB of it")
         below.axhline(0, color="#b5b5b5", lw=1)
         for label, color, mine in ways:
@@ -84,7 +84,7 @@ def plot(own, case, po_file, out, title, floor=-40.0):
             print(f"{pol}, {label}: {np.mean(np.abs(off[~weak]) <= 3):.1%} of {(~weak).sum()} looks above {floor:g} dBsm within 3 dB, "
                   f"{np.mean(np.abs(off[~weak]) <= 1):.1%} within 1, most {np.abs(off[~weak]).max():.1f} dB")
         top.set_title(f"{pol}: level", loc="left")
-        below.set_title(f"{pol}: less the separate solution (gaps: below {floor:g} dBsm)", loc="left")
+        below.set_title(f"{pol}: less GRIM's Full wave (gaps: below {floor:g} dBsm)", loc="left")
         below.set_xlabel("Angle off the nose in azimuth (deg)")
     axes[0, 0].set(ylabel="dBsm", ylim=(high - 75, high + 2), xlim=(0, 180), xticks=range(0, 181, 30))
     axes[1, 0].set(ylabel="dB", ylim=(-25, 25), yticks=(-20, -10, -3, 3, 10, 20))
