@@ -96,6 +96,9 @@ with p.step('PO Solver'):
     tabs.setCurrentIndex(next(i for i in range(tabs.count()) if 'PO' in tabs.tabText(i)))
     p.pump()
     page = window.po_solver.workspace
+    sys.path.insert(1, str(Path(__file__).resolve().parents[2] / 'checks'))
+    from po_method import with_boxes
+    with_boxes(page)             # the "Method" list, since UPD-283
     page.mesh.set_path(str(p.work / 'rocket.stl'))
     page.mesh.editing_finished.emit()
     p.pump(lambda: page._survey is not None and page._survey.blocks is not None and 'body' in page.canvas.model.group_ids, timeout=60, what='the mesh')

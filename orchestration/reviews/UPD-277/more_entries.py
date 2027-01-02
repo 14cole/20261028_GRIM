@@ -26,6 +26,9 @@ tab.resize(1300, 900)
 tab.show()
 tab.ensure_loaded()
 page = tab.workspace
+sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'checks'))
+from po_method import with_boxes
+with_boxes(page)             # the "Method" list, since UPD-283
 
 
 def until(what, most=90.):

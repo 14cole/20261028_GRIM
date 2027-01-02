@@ -42,6 +42,9 @@ def main():
     tab.resize(1400, 900)
     tab.show()
     page = tab.workspace
+    sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "checks"))
+    from po_method import with_boxes
+    with_boxes(page)             # the "Method" list, since UPD-283
 
     def until(done, limit=900.0):
         begun = time.perf_counter()

@@ -47,12 +47,15 @@ def main():
     for mesh in meshes:
         shutil.copy(store / "ball.stl", mesh)
 
+    sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "checks"))
+    from po_method import with_boxes
+
     def new_tab():
         tab = PoSolverTab()
         tab.ensure_loaded()
         tab.resize(1400, 900)
         tab.show()
-        return tab, tab.workspace
+        return tab, with_boxes(tab.workspace)   # the "Method" list, since UPD-283
 
     def spin(seconds):
         begun = time.perf_counter()

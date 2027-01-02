@@ -17,7 +17,7 @@ INSIDE = r'''
 import faulthandler, os, sys, time
 faulthandler.enable()
 tree, mesh, full, wait = sys.argv[1], sys.argv[2], sys.argv[3] == "full", float(sys.argv[4])
-sys.path.insert(0, tree)
+sys.path[:0] = [tree, sys.argv[5]]
 os.chdir(tree)
 
 
@@ -33,6 +33,8 @@ def run():
             names = [w.main_tabs.tabText(k) for k in range(w.main_tabs.count())]
             w.main_tabs.setCurrentIndex(next(k for k, name in enumerate(names) if "PO" in name))
             page = w.po_solver.workspace
+            from po_method import with_boxes
+            with_boxes(page)             # the "Method" list, since UPD-283
             page.mesh._choose(mesh)
             page._choose_units("inches")
             for key, text in (("frequencies_ghz", "1, 3"), ("azimuths_deg", "0, 90, 180"), ("elevations_deg", "0")):
@@ -87,7 +89,8 @@ def main():
             env.setdefault('QT_QPA_PLATFORM', 'offscreen')
         mesh, full, wait = ("small", "large")[k % 2], ("po", "full")[k // 2 % 2], 0.2 + 4.8 * (k * 0.381966 % 1.0)
         try:
-            done = subprocess.run([sys.executable, '-W', 'ignore', str(work / "inside.py"), str(tree), str(work / f"{mesh}.stl"), full, str(wait)],
+            done = subprocess.run([sys.executable, '-W', 'ignore', str(work / "inside.py"), str(tree), str(work / f"{mesh}.stl"), full, str(wait),
+                                   str(Path(__file__).resolve().parents[2] / "checks")],
                                   env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
             ended, code, said = time.time(), f'{done.returncode & 0xFFFFFFFF:#x}', done.stdout.decode('utf-8', 'replace')
         except subprocess.TimeoutExpired as late:

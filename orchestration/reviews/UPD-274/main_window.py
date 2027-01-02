@@ -50,6 +50,9 @@ def main():
 
     until(lambda: getattr(window.po_solver, "workspace", None) is not None)
     page = window.po_solver.workspace
+    sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "checks"))
+    from po_method import with_boxes
+    with_boxes(page)             # the "Method" list, since UPD-283
     ready = lambda: (page._survey is not None and not page._reading() and not page._look.isActive() and not page._survey.running())
     shutil.copy(tree / "GRIM_Backend/po/example/rocket.exo", work / "rocket.exo")
     page.mesh._choose(str(work / "rocket.exo"))

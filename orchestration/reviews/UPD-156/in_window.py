@@ -299,6 +299,9 @@ def times():
 window = open_window(1500, 950); settle(window, .2)
 window.main_tabs.setCurrentWidget(window.po_solver); settle(window, .3)
 page = window.po_solver.workspace
+sys.path.insert(1, str(Path(__file__).resolve().parents[2] / 'checks'))
+from po_method import with_boxes
+with_boxes(page)             # the "Method" list, since UPD-283
 for part in sys.argv[1:] or ['solve', 'ghost', 'cancel', 'replace', 'waiting', 'others', 'closed']:
     began = time.monotonic()
     try:

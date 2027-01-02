@@ -36,6 +36,8 @@ if sys.argv[3:] != ['plots']:
     window.main_tabs.setCurrentWidget(window.po_solver)
     settle(window, .3)
     page = window.po_solver.workspace
+    from po_method import with_boxes
+    with_boxes(page)             # the "Method" list, since UPD-283
     with mock.patch.object(QFileDialog, 'getOpenFileName', return_value=(str(files / 'rocket.stl'), '')):
         page.mesh.button.click()
     page.units.setCurrentIndex(page.units.findData('inches'))

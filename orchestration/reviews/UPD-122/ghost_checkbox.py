@@ -39,6 +39,8 @@ exodus.write_exodus(work / 'blocks.exo', (exodus.CORNERS - .5) * [.4, 1., .2], s
 window = open_window(1400, 860); settle(window, .2)
 window.main_tabs.setCurrentWidget(window.po_solver); settle(window, .3)
 page = window.po_solver.workspace
+from po_method import with_boxes
+with_boxes(page)             # the "Method" list, since UPD-283
 
 
 def choose(name):
