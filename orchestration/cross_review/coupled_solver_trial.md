@@ -2,6 +2,26 @@
 
 For a Codex session, best the one that did the PO Solver reviews, because this solver is its own work. From the orchestrator session, 2027-01-02.
 
+## Outcome: ended at step 1 on 2027-01-02
+
+[Codex's report](https://github.com/14cole/20261028_GRIM/blob/e5c9971c093f8d384a584973c4767ac27fe01b20/COUPLED_TRIAL/HANDOFF.md): by its count the solver as it is written needs 55 GB at 10 GHz on the simplest of the five bodies and 238 to 2,582 GB on the others, and on those it would take two to eight times as long as Codex's full-wave solver. So the trial ended before a look was solved, as the rule below says. What stays unknown is its accuracy with unlike fins, two sets of them, and coatings.
+
+**What I checked.** The table follows from Codex's counts (`trial.py --check`). Its share of the fins and the skin around them comes out alike on other triangles, those of GRIM's own **Full wave**. With these I counted what such a solver would need at 10 GHz if it were written anew: single precision, one part between mirror planes at a time, the tables of the joint made piece by piece ([`count.py`](results/coupled_trial/count.py)).
+
+| Body | Mirror planes | Fins and the skin around them, share of the unknowns (Codex's count) | Work, against a direct solution of the whole skin | Memory for one part: whole skin | With rings |
+|---|---|---|---|---|---|
+| `cad_codex` | 2 | 13% (14%) | 17 times less | 10.1 GB | 0.2 GB |
+| `cad_canards` | 2 | 44% (50%) | 2.3 times less | 10.2 GB | 1.9 GB |
+| `cad_cruise` | 2 | 43% (45%) | 2.5 times less | 20.9 GB | 3.9 GB |
+| `cad_cruciform` | 2 | 61% (64%) | 1.4 times less | 22.5 GB | 8.3 GB |
+| Seven fins | 1 | 40% (45%) | 2.6 times less | 36.3 GB | 5.9 GB |
+
+- **The stop is right.** With two sets of fins the rings have little left to save, and joining them to the triangles costs most of it again. Three times as fast is out of reach on four of the five bodies, however it is written. The count leaves out the filling of the tables, which the hybrid needs in addition.
+- **The reason that Codex gives first, the size of the joint's tables, is a matter of how the program is written:** it keeps twelve orders of them at once in double precision, 9 to 106 GB. One order at a time in single precision would take 0.4 to 4.4 GB.
+- **What is left of the idea is memory,** about a third to a sixth of that for the whole skin on the four larger bodies. That would matter if accurate runs of a full-wave solver turned out to take too much memory or time at 10 GHz. The [review of the two full-wave solvers](full_wave_solvers.md) tells. Until then nobody works on the hybrid.
+
+The brief, as it was given:
+
 **The question.** The round skin is solved in rings, as GHOST does it, the fins and the skin around them with triangles, and currents flow across the joint. Does that give full-wave accuracy for whole vehicles up to 10 GHz, bare and coated, and is it clearly faster than a full-wave solver of the whole skin? A no is a good result, too: then the idea ends there.
 
 **10 GHz on one desktop PC is what counts.** Up to about 5 GHz GRIM has a full-wave solver for that already, and at 10 GHz it is out of memory.
