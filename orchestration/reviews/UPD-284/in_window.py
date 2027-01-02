@@ -1,4 +1,4 @@
-"""in_window.py CHECKOUT [layout;surveys;runs;names;results;handover;cannot;restart;closing]: PO Solver and Full Wave in GRIM's window.
+"""in_window.py CHECKOUT [layout;surveys;runs;names;results;mimic;handover;cannot;restart;closing]: PO Solver and Full Wave in GRIM's window.
 
 Uses both tabs as a person would, with GRIM's example rocket, and says for each step what the window shows.
 Lines that begin with WRONG are faults. Every part starts with a new window, so they can also run one by one.
@@ -16,15 +16,15 @@ tree = Path(sys.argv[1]).resolve()
 HERE = Path(__file__).resolve()
 sys.path[:0] = [str(tree), str(tree / "tools/GHOST"), str(tree / "GRIM_Backend/tests"),
                 str(HERE.parents[2] / "checks"), str(HERE.parents[2] / "checks/full_wave")]
-PARTS = "layout;surveys;runs;names;results;handover;cannot;restart;closing"
+PARTS = "layout;surveys;runs;names;results;mimic;handover;cannot;restart;closing"
 
 
 def main():
     import numpy as np
     from GRIM_Backend.tests import test_plot_window as W
-    from PySide6.QtCore import QEvent, QPoint, QSettings, Qt
+    from PySide6.QtCore import QEvent, QSettings, Qt
     from PySide6.QtTest import QTest
-    from PySide6.QtWidgets import QApplication, QFileDialog, QGroupBox, QLabel, QMessageBox, QPushButton, QWidget
+    from PySide6.QtWidgets import QAbstractButton, QApplication, QFileDialog, QGroupBox, QLabel, QMessageBox
     from bodies import box, write_stl
     from GRIM_Backend.datasets.grid import RcsGrid
     from GRIM_Backend.geometry.surface import read_surface_blocks
@@ -107,8 +107,19 @@ def main():
             entry.mode.setCurrentIndex(0)
         ready(page)
 
+    def type_in(field, text):
+        """Type this in the place of what stands there, and leave the field."""
+        field.setFocus()
+        field.selectAll()
+        QTest.keyClick(field, Qt.Key.Key_Delete)
+        QTest.keyClicks(field, text)
+        QTest.keyClick(field, Qt.Key.Key_Tab)
+
+    def press(button):
+        QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+
     def solve(page, wait=True):
-        QTest.mouseClick(page.solve_button, Qt.MouseButton.LeftButton)
+        press(page.solve_button)
         if page.error.isVisible():
             return page.error.text()
         if wait:
@@ -132,10 +143,12 @@ def main():
         seen = {}
         for name in ("PO Solver", "Full Wave"):
             page = w.go(name)
-            enter(page, rocket, "1, 1.5", "0:355:5")
+            enter(page, rocket, "1, 1.5", "0")
+            page.axes["azimuths_deg"].set_range(0., 355., 5.)
+            ready(page)
             rest(0.5)
-            groups = [(g.title(), g.geometry().getRect()[:3]) for g in page.findChildren(QGroupBox) if g.isVisible()]
-            buttons = [b.text() for b in page.findChildren(QPushButton) if b.isVisible() and b.text()]
+            groups = [(g.title(), g.geometry().getRect()) for g in page.findChildren(QGroupBox) if g.isVisible()]
+            buttons = [b.text() for b in page.findChildren(QAbstractButton) if b.isVisible() and b.text()]
             labels = [l.text() for l in page.findChildren(QLabel) if l.isVisible() and l.text()]
             seen[name] = groups, buttons, labels
             print("  ", name, "|", page.mesh_size.text(), "|", page.run_time.text(), "|", Path(page.output.path()).stem)
@@ -143,9 +156,11 @@ def main():
             print("    buttons", buttons)
             print("    labels", labels)
         a, b = seen["PO Solver"], seen["Full Wave"]
-        check("the same groups, at the same places", a[0], b[0])
-        check("buttons only in PO Solver", sorted(set(a[1]) - set(b[1])), ["Advanced…"])
-        print("     buttons only in Full Wave:", sorted(set(b[1]) - set(a[1])))
+        row = a[0][1][1][1] - b[0][1][1][1]
+        check("the same groups, as wide, and lower in PO Solver by the row of the Method list", ([g for g, _ in a[0]], [(x, y - (row if i else 0), wide) for i, (_, (x, y, wide, _tall)) in enumerate(a[0])], 0 < row < 50),
+              ([g for g, _ in b[0]], [(x, y, wide) for _, (x, y, wide, _tall) in b[0]], True))
+        check("buttons only in PO Solver", sorted(set(a[1]) - set(b[1])), ["Advanced", "Mimic Full Wave tab setup", "Show bounces"])
+        check("buttons only in Full Wave", sorted(set(b[1]) - set(a[1])), ["Mimic PO tab setup"])
         check("labels only in PO Solver", "Method" in a[2] and "Method" not in b[2], True)
         page = w.window.po_solver.workspace
         check("the Method list", [page.method.itemText(i) for i in range(page.method.count())], ["PO", "PO with GHOST's round body"])
@@ -153,14 +168,15 @@ def main():
 
     if "surveys" in parts:
         print("== only the tab that is shown reads and tries")
+        from GRIM_Backend.po import surveys
         calls = []
-        start = workspace.Survey._start
+        start = surveys.Survey._start
 
-        def noted(self, work_=None):
-            calls.append((type(self).__name__, getattr(work_, "__name__", "read")))
-            return start(self, work_) if work_ is not None else start(self)
+        def noted(self, what, *files):
+            calls.append((type(self).__name__, what.__name__))
+            return start(self, what, *files)
 
-        workspace.Survey._start = noted
+        surveys.Survey._start = noted
         w = Window()
         po = w.go("PO Solver")
         enter(po, rocket)
@@ -220,7 +236,7 @@ def main():
             ready(page)
             check("  then it tells the time", page.run_time.text().startswith("Takes "), True)
         w.close()
-        workspace.Survey._start = start
+        surveys.Survey._start = start
 
     if "runs" in parts:
         print("== a run in each tab at the same time")
@@ -296,19 +312,15 @@ def main():
         enter(po, rocket)
         check("name proposed in PO Solver", Path(po.output.path()).stem, "rocket_po")
         for typed in ("rocket_full_wave", "ROCKET_Full_Wave.grim"):
-            po.output.edit.setText(typed)
-            po.output.edit.editingFinished.emit()
+            type_in(po.output.edit, typed)
             said = solve(po, wait=False)
             check(f"the other tab's file, typed {typed}", said, f"A run in the Full Wave tab will write {typed.removesuffix('.grim')}.grim. Enter another name.")
-        po.output.edit.setText("")
-        po.output.edit.editingFinished.emit()
-        ready(po)
-        print("   emptied:", po.output.edit.text())
+        type_in(po.output.edit, "")
+        check("  emptied, the name is proposed again", po.output.edit.text(), "rocket_po")
         # A name that PO Solver proposes steps over one that Full Wave will write.
         until(lambda: not full.job_is_running())
         w.go("Full Wave")
-        full.output.edit.setText("rocket_po")
-        full.output.edit.editingFinished.emit()
+        type_in(full.output.edit, "rocket_po")
         enter(full, rocket, "1, 1.5", "0", "10")
         solve(full, wait=False)
         w.go("PO Solver")
@@ -356,13 +368,14 @@ def main():
         enter(po, slab, "2", "5", "0", "feet")
         po.method.setCurrentIndex(0)
         po.advanced.set_bounces(3)
+        po.flip_normals.setChecked(True)
         po.runs.select(po.runs.runs[-1])
         po.runs.use_button.click()
         ready(po)
         entries = po.entries()
-        check("Use these settings on a run in full wave, in PO Solver: bounces and method stay",
-              (Path(entries["mesh"]).name, entries["units"], [po.axes[k].list.text() for k in po.axes], po.method.currentData(), entries["bounces"], Path(po.output.path()).stem),
-              ("rocket.exo", "inches", ["1.5", "0, 20, 40", "5"], "po", 3, "rocket_po_2"))
+        check("Use these settings on a run in full wave, in PO Solver: bounces, flipped normals and method stay",
+              (Path(entries["mesh"]).name, entries["units"], [po.axes[k].list.text() for k in po.axes], po.method.currentData(), entries["bounces"], entries["flip_normals"], Path(po.output.path()).stem),
+              ("rocket.exo", "inches", ["1.5", "0, 20, 40", "5"], "po", 3, True, "rocket_po_2"))
         po.method.setCurrentIndex(1)
         po.runs.select(po.runs.runs[-1])
         po.runs.use_button.click()
@@ -371,7 +384,105 @@ def main():
         po.runs.select(po.runs.runs[0])
         po.runs.use_button.click()
         ready(po)
-        check("  a run of its own brings its method and bounces", (po.method.currentData(), po.advanced.bounces()), ("po_ghost", 2))
+        check("  a run of its own brings its method, bounces and normals", (po.method.currentData(), po.advanced.bounces(), po.flip_normals.isChecked()), ("po_ghost", 2, False))
+        w.close()
+
+    if "mimic" in parts:
+        print("== the Mimic buttons")
+        from PySide6.QtGui import QColor
+        w = Window()
+        po = w.go("PO Solver")
+        other = work / "other"
+        other.mkdir()
+        taken = lambda page: {key: page.entries()[key] for key in ("mesh", "units", "area", "materials", "looks")}
+        rest_of = lambda page: (page.method.currentData(), page.advanced.bounces(), page.flip_normals.isChecked())
+        check("PO Solver, while Full Wave has nothing", (po.mimic_button.text(), po.mimic_button.isEnabled(), po.mimic_button.toolTip()),
+              ("Mimic Full Wave tab setup", False, "There is no mesh to take from the Full Wave tab."))
+        enter(po, rocket, "1, 2", "0", "0, 10")
+        po.axes["azimuths_deg"].set_range(0., 90., 30.)
+        blocks = list(po.materials.lines())
+        with_file = lambda page, block, path: (setattr(QFileDialog, "getOpenFileName", staticmethod(lambda *_a, **_k: (str(path), ""))),
+                                               (choice := page.materials.choice(block)).setCurrentIndex(choice.findText("Material file…")),
+                                               choice.activated.emit(choice.currentIndex()))
+        with_file(po, "body", work / "magnetic.csv")
+        po.method.setCurrentIndex(1)
+        po.advanced.set_bounces(2)
+        ready(po)
+        full = w.go("Full Wave")
+        check("Full Wave opened for the first time", (full.mimic_button.text(), full.mimic_button.isEnabled(), full.mesh.path(), full.mimic_button.toolTip()),
+              ("Mimic PO tab setup", True, "", "Enter the mesh, units, materials and radar looks of the PO Solver tab here."))
+        begun = time.perf_counter()
+        press(full.mimic_button)
+        ready(full)
+        print(f"   one click, {time.perf_counter() - begun:.1f} s until the time is told: {full.mesh_size.text()} | {full.run_time.text()} | {Path(full.output.path()).name}")
+        check("  no window, no question, no error", (QApplication.activeModalWidget(), full.error.isVisible()), (None, False))
+        check("  the same mesh, units, materials, looks", taken(full) == taken(po), True)
+        check("  materials and colors of the blocks", (dict(full.materials.materials()), full.materials.colors()), (dict(po.materials.materials()), po.materials.colors()))
+        check("  name for its own method", Path(full.output.path()).name, "rocket_full_wave_body_magnetic.grim")
+        full.axes["azimuths_deg"].set_range(0., 90., 45.)
+        ready(full)
+        run = solve(full)
+        check("  Solve runs at once", getattr(run, "state", run), "Done")
+        # Another setup back: PO keeps its method, bounces and runs.
+        enter(full, slab, "1.5", "5, 15", "0", "feet")
+        QFileDialog.getExistingDirectory = staticmethod(lambda *_a, **_k: str(other))
+        press(full.output.button)
+        w.go("PO Solver")
+        solve(po)
+        before, runs = rest_of(po), [r.path for r in po.runs.runs]
+        press(po.mimic_button)
+        ready(po)
+        check("back: the same mesh, units, looks; metal", (taken(po) == taken(full), po.units.currentData(), dict(po.materials.materials())), (True, "feet", dict(full.materials.materials())))
+        print("   method, bounces, flipped:", before, "->", rest_of(po), "| hint:", po.mesh_hint.text() if po.mesh_hint.isVisible() else "")
+        check("  bounces stay, runs stay", (rest_of(po)[1:], [r.path for r in po.runs.runs]), (before[1:], runs))
+        check("  the chosen folder comes along", Path(po.output.path()).parent.name, "other")
+        # A name that was typed stays; text that is still being typed in the other tab counts.
+        type_in(po.output.edit, "my name")
+        w.go("Full Wave")
+        field = full.axes["frequencies_ghz"].list
+        field.setFocus()
+        field.selectAll()
+        QTest.keyClicks(field, "0.9, 1.1")                  # and on to the other tab without leaving the field
+        w.go("PO Solver")
+        press(po.mimic_button)
+        ready(po)
+        check("typed without leaving the field, and a typed name", (po.axes["frequencies_ghz"].list.text(), Path(po.output.path()).stem), ("0.9, 1.1", "my name"))
+        # Text that no run can take comes along as it is, and Solve says what is wrong.
+        w.go("Full Wave")
+        type_in(field, "1, x")
+        w.go("PO Solver")
+        press(po.mimic_button)
+        ready(po)
+        print("   a text that can't be read:", repr(po.axes["frequencies_ghz"].list.text()), "| Solve says", repr(solve(po, wait=False)))
+        # While a run goes on in either tab.
+        w.go("Full Wave")
+        enter(full, rocket, "1, 1.5, 2", "0", "0")
+        full.axes["azimuths_deg"].set_range(0., 180., 1.)
+        ready(full)
+        long = solve(full, wait=False)
+        w.go("PO Solver")
+        press(po.mimic_button)
+        until(lambda: not po._reading())
+        check("while Full Wave solves", (full.job_is_running(), taken(po) == taken(full), po.error.isVisible()), (True, True, False))
+        quick = solve(po, wait=False)
+        w.go("Full Wave")
+        enter(full, slab, "3", "1", "1", "feet")
+        press(full.mimic_button)
+        check("  and back while both solve", (taken(po) == taken(full), long.settings["frequencies_ghz"], getattr(quick, "state", quick)), (True, (1.0, 1.5, 2.0), quick.state))
+        until(lambda: not (po.job_is_running() or full.job_is_running()))
+        check("  both runs end as they were started", (long.state, quick.state, Path(long.settings["mesh"]).name if "mesh" in long.settings else ""), ("Done", "Done", Path(long.settings["mesh"]).name if "mesh" in long.settings else ""))
+        # The mesh is gone.
+        gone = work / "gone.stl"
+        shutil.copy(slab, gone)
+        ready(full)
+        enter(full, gone, "1", "0", "0")
+        w.go("PO Solver")
+        now = po.entries()
+        os.unlink(gone)
+        check("the button, as the tab was opened", po.mimic_button.isEnabled(), True)
+        press(po.mimic_button)
+        check("  the mesh went since: nothing changes, and it turns gray", (po.entries() == now, po.mimic_button.isEnabled(), po.mimic_button.toolTip()),
+              (True, False, "There is no mesh to take from the Full Wave tab."))
         w.close()
 
     if "handover" in parts:
@@ -438,7 +549,7 @@ def main():
         po.advanced.set_bounces(2)
         w.go("Full Wave")
         enter(full, slab, "1.5", "20, 40", "0", "feet")
-        full.output.edit.setText("mine")
+        type_in(full.output.edit, "mine")
         w.go("Plotting")
         kept.sync()
         again = Window(kept)
@@ -469,8 +580,7 @@ def main():
                 enter(page, rocket, "1, 1.5, 2", "0", "0, 10, 20, 30")
                 page.axes["azimuths_deg"].set_range(0., 180., .5)
                 ready(page)
-                page.output.edit.setText(f"closed_{name.split()[0]}_{len(said)}")
-                page.output.edit.editingFinished.emit()
+                type_in(page.output.edit, f"closed_{name.split()[0]}")
                 solve(page, wait=False)
             w.go(shown)
             still = [name for name in running if pages[name].job_is_running()]

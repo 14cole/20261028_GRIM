@@ -6,7 +6,7 @@ Buttons, lists, combo boxes, number fields, menus, plots and dialogs of every ta
 and goes from one simulated monitor to another with a different scaling. Errors
 are grouped by the line of GRIM that raised them, each with the last actions before it. An error that appears
 here need not come from a submitted update, so run the same on main as well. Not part of run.py, because two runs
-never do the same: jobs end at different moments. With TAB, such as "PO Solver", it stays on this tab.
+never do the same: jobs end at different moments. With TAB, such as "PO Solver" or "Full Wave", it stays on this tab.
 
 GRIM runs in a process of its own. If that ends with a crash, the last actions are printed. COLLECT_IN_THREAD=SECONDS in the environment lets only a
 background thread collect Python's garbage, that often: what the collector must not free outside the main thread then shows much sooner.
@@ -437,13 +437,19 @@ def bar(root):
         one.trigger()
 
 
+def solver_pages():
+    """The pages of PO Solver and, since UPD-284, Full Wave that have been opened."""
+    return [tab.workspace for tab in getattr(w, 'solver_tabs', (w.po_solver,)) if tab.workspace is not None]
+
+
 def solve(root):
-    """Only on the PO Solver tab: a mesh and looks that are right, then Solve. The random texts alone hardly ever lead to a run."""
-    page, mesh = w.po_solver.workspace, rng.choice([x for x in data if x.name in ('box.stl', 'long box.stl', 'blocks.exo')])
-    if not page.isVisible():                    # "Show in Plotting" may have gone to another tab, where nobody can press Solve
+    """Only on the PO Solver and Full Wave tabs: a mesh and looks that are right, then Solve. The random texts alone hardly ever lead to a run."""
+    page = next((page for page in solver_pages() if page.isVisible()), None)
+    if page is None:                            # "Show in Plotting" may have gone to another tab, where nobody can press Solve
         return
+    mesh, full = rng.choice([x for x in data if x.name in ('box.stl', 'long box.stl', 'blocks.exo')]), page is not w.po_solver.workspace
     note(f'solve: {mesh.name}')
-    for key, texts in (('frequencies_ghz', ('3', '2, 4')), ('azimuths_deg', ('0:360:30', '0, 90, 180', '0:90:5')), ('elevations_deg', ('0', '-20, 0, 20'))):
+    for key, texts in (('frequencies_ghz', ('0.5', '0.3, 0.6') if full else ('3', '2, 4')), ('azimuths_deg', ('0:360:30', '0, 90, 180', '0:90:5')), ('elevations_deg', ('0', '-20, 0, 20'))):
         hand.enter(page, key, rng.choice(texts))
     hand.drop(page, mesh)
     for _ in range(rng.choice([1, 20, 60])):
@@ -459,7 +465,7 @@ def act(root):
         settle(1)
     window = root is w                      # the others only make sense for GRIM's own window
     rng.choices((press, pick, rows, number, words, plot, tab, drop, key, solve, monitor, size, bar), (
-        30, 12, 26, 8, 8 if not only else 16, 10, 4 * (window and not only), 2 * window, 3, 12 * (window and only.startswith('PO')), .7 * window, .7 * window, 2 * window))[0](root)
+        30, 12, 26, 8, 8 if not only else 16, 10, 4 * (window and not only), 2 * window, 3, 12 * (window and only.startswith(('PO', 'Full'))), .7 * window, .7 * window, 2 * window))[0](root)
 
 
 main_tabs = w.main_tabs
@@ -494,9 +500,9 @@ while time.time() < end:
 
 print(f'{p.name}: {steps} actions{f" on the {only} tab" if only else ""} in {seconds:.0f} s, {len(found)} different errors, {len(p.warned)} kinds of warning')
 print('   ' + ', '.join(f'{k} {n}' for k, n in done.most_common()))
-if only.startswith('PO'):
-    runs = w.po_solver.workspace.runs.runs
-    print(f"   {len(list(p.work.glob('*_po*.grim')))} results saved, in the list at the end: {dict(collections.Counter(run.state for run in runs))}")
+if only.startswith(('PO', 'Full')):
+    runs = [run for page in solver_pages() for run in page.runs.runs]
+    print(f"   {len([*p.work.glob('*_po*.grim'), *p.work.glob('*_full_wave*.grim')])} results saved, in the list at the end: {dict(collections.Counter(run.state for run in runs))}")
     for said, n in collections.Counter(re.sub(r'\d+', 'N', run.said) for run in runs if run.state == 'Failed').items():
         print(f'   {n}x failed: {said[:200]}')
 for (at, kind), entry in sorted(found.items(), key=lambda item: -item[1]['count']):

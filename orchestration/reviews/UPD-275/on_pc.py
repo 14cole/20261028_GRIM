@@ -1,4 +1,4 @@
-"""on_pc.py CHECKOUT [new=1]: "Full wave" in the PO Solver tab of a real PC, about two minutes.
+"""on_pc.py CHECKOUT [new=1]: full wave in its tab on a real PC, about two minutes.
 
 The example rocket at 1.5 GHz from nose to tail, in bare metal and coated all over: the levels against the ones that the
 reviews found, the time and the memory against what the tab tells before; and a coated run that is canceled. With new=1 it
@@ -33,18 +33,16 @@ def main():
     from unittest import mock
     app = QApplication.instance() or QApplication([])
     from GRIM_Backend.datasets.grid import RcsGrid
-    from GRIM_Backend.po.tab import PoSolverTab
+    sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "checks"))
+    from po_method import choose, new_tab
     work = Path(tempfile.mkdtemp())
     for name in ("rocket.exo", "magnetic_100mil.csv"):
         shutil.copy(tree / "GRIM_Backend/po/example" / name, work / name)
-    tab = PoSolverTab()
+    tab = new_tab("full_wave")           # the Full Wave tab, since UPD-284
     tab.ensure_loaded()
     tab.resize(1400, 900)
     tab.show()
     page = tab.workspace
-    sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "checks"))
-    from po_method import with_boxes
-    with_boxes(page)             # the "Method" list, since UPD-283
 
     def until(done, limit=900.0):
         begun = time.perf_counter()
@@ -62,7 +60,7 @@ def main():
     for key, text in (("frequencies_ghz", "1.5"), ("azimuths_deg", ", ".join(f"{a:g}" for a in AZIMUTHS)), ("elevations_deg", "0")):
         page.axes[key].list.setText(text)
         page.axes[key].mode.setCurrentIndex(0)
-    page.full_wave.click()
+    choose(page, "full_wave")
     until(ready)
 
     def run(what):
