@@ -1,4 +1,4 @@
-"""The runs of the PO solver tab: solved ones, the one that goes on, and those that wait."""
+"""The runs of the PO Solver or the Full Wave tab: solved ones, the one that goes on, and those that wait."""
 from __future__ import annotations
 
 from html import escape
@@ -37,7 +37,7 @@ def result_record(path):
     except Exception:                       # a damaged file can raise nearly anything
         record = {}
     if not record.get("mesh_sha256"):       # a sum of results has none
-        raise ValueError(f"{Path(path).name} is not a result of the PO solver.")
+        raise ValueError(f"{Path(path).name} is not a result of the PO Solver or Full Wave tab.")
     return record, axes
 
 

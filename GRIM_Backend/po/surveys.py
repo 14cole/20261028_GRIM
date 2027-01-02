@@ -1,4 +1,4 @@
-"""Files that the PO solver tab reads in the background, while the entries are made."""
+"""Files that the PO Solver and Full Wave tabs read in the background, while the entries are made."""
 from __future__ import annotations
 
 import os

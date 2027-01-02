@@ -1416,8 +1416,8 @@ class PanelGuidance(BuildFiles):
 
     def test_takes_the_body_from_the_po_solver(self):
         panel, solved = self.panel, self.solved("pod")
-        self.assertIn("or solve its mesh in the PO Solver tab", self.next_step)
-        self.assertIn("solve its mesh in the PO Solver tab", panel.body_response_summary.text())
+        self.assertIn("or solve its mesh in the PO Solver or Full Wave tab", self.next_step)
+        self.assertIn("solve its mesh in the PO Solver or Full Wave tab", panel.body_response_summary.text())
         # What was chosen for an earlier body does not carry over.
         panel.body_turn.setText("90")
         panel.study_fields["study_frequencies_ghz"].setText("9")

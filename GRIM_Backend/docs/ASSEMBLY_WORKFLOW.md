@@ -122,7 +122,7 @@ file dialog at once.
 | --- | --- |
 | BoR response with an embedded profile | Uses the embedded geometry for preview and placement checks. No separate mesh selection is required. |
 | Normal coherent 3-D GRIM response | Uses its existing frequency and angle grid. Choose the matching surface mesh when there are points or lines to check against the skin, or when the body should hide parts behind it. |
-| No response yet, but a surface mesh | The [PO Solver tab](PO_SOLVER.md) makes one; see below. |
+| No response yet, but a surface mesh | The [PO Solver tab](PO_SOLVER.md) or the [Full Wave tab](FULL_WAVE.md) makes one; see below. |
 | Body without other parts | Builds the body alone, as a baseline. |
 
 The body file and the mesh are taken to have the same axes: azimuth 0 is the mesh's +x and
@@ -137,7 +137,7 @@ counterclockwise seen from above, as phi does.
 | Body data | Turned from mesh |
 | --- | --- |
 | Solved from the same model as the mesh, such as by SENTRi or CST | Leave blank. |
-| BoR response, result of the PO Solver tab, or a finished vehicle | Leave blank; the file records it. |
+| BoR response, result of the PO Solver or Full Wave tab, or a finished vehicle | Leave blank; the file records it. |
 | The model was turned by 30 degrees counterclockwise before the solve | 30 |
 | Azimuth 0 of the file is at the mesh's +y axis | -90 |
 
@@ -161,7 +161,7 @@ A surface mesh can be an STL file, a facet file (`.facet`, `.fac`) or an Exodus 
 [PO solver guide](PO_SOLVER.md) says how to export one.
 
 Mesh units are independent of placement units and start at inches too. **Mesh size**
-shows whether they are right. For a body from the PO solver, GRIM fills in the mesh and its
+shows whether they are right. For a body from the PO Solver or Full Wave tab, GRIM fills in the mesh and its
 units when the mesh is in the same folder and has not changed since.
 
 A surface mesh supplies geometry; it is not a replacement for the body's electromagnetic
@@ -177,13 +177,14 @@ is nothing to flip. A fin without thickness can be red on one side: both of its 
 **Shadowing** leaves out a point or line at the angles where the body blocks the view of it. It is on by
 default. A vehicle that was saved without it stays without it.
 
-### A body from the PO solver
+### A body from the PO Solver or Full Wave tab
 
 Assembly puts files together; it solves nothing itself. When no solver has run the body yet,
-the [PO Solver tab](PO_SOLVER.md) makes its response from the surface mesh. **Use as the body
-in Assembly** there brings the response, the mesh and its units here at once, and so does
-choosing or dropping its file while the mesh is beside it. The body is
-marked as an estimate in the parts list, in the results, and in every vehicle built from it.
+the [PO Solver tab](PO_SOLVER.md) or the [Full Wave tab](FULL_WAVE.md) makes its response from
+the surface mesh. **Use as the body in Assembly** there brings the response, the mesh and its
+units here at once, and so does choosing or dropping its file while the mesh is beside it. The
+body is marked as an estimate in the parts list, in the results, and in every vehicle built
+from it.
 
 Wings, fins and stores belong in the body's mesh, so its response holds them. Assembly has no
 part of its own for a wing.

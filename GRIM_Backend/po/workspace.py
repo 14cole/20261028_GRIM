@@ -1,4 +1,4 @@
-"""The PO solver tab: a mesh, its materials and the looks in; a response file out.
+"""The page of the PO Solver tab and of the Full Wave tab: a mesh, its materials and the looks in; a response file out.
 
 The physics lives in ``GRIM_Backend.po.calculation.mesh_estimate``.
 """
@@ -43,27 +43,24 @@ from GRIM_Backend.po.runs import (
 )
 from GRIM_Backend.po.scene import LookScene
 from GRIM_Backend.po.surveys import Survey, last_saved, native_path
+from GRIM_Backend.po.tab import FULL_WAVE_TAB_TITLE, PO_TAB_TITLE, Solving
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
 
 _ROUND_BODY = "#38bdf8"                     # its outline, on the mesh
 _IN_NO_NAME = '<>:"|?*\\/'                  # what no file can have in its name
 _MOST_LETTERS = 100                         # for the materials in the name of a result
-_REMEMBERED = "po-solver/entries-v1"        # the key of the last entries in the settings of GRIM
 
 # The line for the skin of a mesh without blocks, or of its coated part, and that of the rest.
 _BODY, _REST = "", "rest"
 
-# What can solve a run: (the value of ``method_of``, its name in the list, what it is there for).
-_METHODS = (
-    ("po", "PO", ""),
-    ("po_ghost", "PO with GHOST's round body",
-     "For a rocket or a missile. GHOST solves the body without its fins, and PO adds the fins.\n"
-     "This is closer near the nose and the tail, and takes longer."),
-    ("full_wave", "Full wave",
-     "Solves the currents on the whole skin at once, with the waves that run along the body and its\n"
-     "fins. Its time and memory grow fast with the frequency."),
-)
+# What can solve a run on either tab: (the value of ``method_of``, its name in the list, what it is there for).
+# The list is shown where there is a choice.
+_PO = (("po", "PO", ""),
+       ("po_ghost", "PO with GHOST's round body",
+        "For a rocket or a missile. GHOST solves the body without its fins, and PO adds the fins.\n"
+        "This is closer near the nose and the tail, and takes longer."))
+_FULL_WAVE = (("full_wave", "Full wave", ""),)
 
 
 def method_of(entries):
@@ -94,25 +91,17 @@ def _impedance(file, _saved, frequencies):
 
 
 class MeshSurvey(Survey):
-    """The blocks of a mesh, its size, whether it is closed, and how fast its looks are."""
+    """The blocks of a mesh, its size and whether it is closed. What a tab needs for its methods is tried next."""
 
-    _turn = threading.Lock()
+    _turn = threading.Lock()                # one for both tabs, as what is tried is timed
     blocks = None                           # {name: share of the skin} once it is read
     shown = ()                              # (triangles, closed, normal) of each block for the view
     size = None                             # in units of the mesh
     count = open_parts = 0
     good_to_ghz = None                      # once the shape is known; were the units meters
-    round_body = None                       # as GHOST can solve it, or False if there is none
-    apart = None                            # or its parts lie apart: round_body.PartsApart
-    full_size = None                        # full_wave.Size of the shape, if that can solve it
-    no_full_wave = ""                       # or why it cannot
-    speeds = {}                             # (coated, one bounce only): estimate_advice.Speed
-    full_trials = {}                        # {(side, GHz): (triangles, full_wave.Speed), or what is wrong}
 
-    def __init__(self, *files, held=False, full=False):
-        self._full = full                   # whether full wave is tried, or the looks of PO
-        self._held = held                   # whether both wait, as a run goes on
-        self._halt = ctypes.c_int(0)
+    def __init__(self, *files, held=False):
+        self._held = held                   # whether trials wait, as a run goes on or the tab is not shown
         super().__init__(*files)
 
     def _read(self, mesh):
@@ -126,85 +115,103 @@ class MeshSurvey(Survey):
         shape = estimate_advice.shape_of(triangles, cancel_check=self._stop.is_set)
         self.open_parts = shape.open_part_count
         self.good_to_ghz = shape.coarse_above_ghz()
+        self._judge(shape)
+
+    def _stopped(self):
+        return self._held or self._stop.is_set()
+
+    def hold(self):
+        """Stop what is tried: it would take turns with a run. The mesh is read all the same."""
+        self._held = True
+
+    def resume(self):
+        """Let trials begin again, once the thread has ended."""
+        if self._held and not self.running():
+            self._held = False
+
+
+class PoSurvey(MeshSurvey):
+    """Whether GHOST can solve the round body of a mesh, and how fast its looks are."""
+
+    round_body = None                       # as GHOST can solve it, or False if there is none
+    apart = None                            # or its parts lie apart: round_body.PartsApart
+    speeds = {}                             # (coated, one bounce only): estimate_advice.Speed
+
+    def _judge(self, shape):
         try:
             self.round_body = round_body.find_round_body(
                 shape.triangles, cancel_check=self._stop.is_set) or False
         except round_body.PartsApart as apart:
             self.apart, self.round_body = apart, False
-        try:
-            self._skin = full_wave.skin_of(shape, self._stop.is_set)
-            self.full_size = full_wave.Size.of(shape)
-        except ValueError as exc:
-            self.no_full_wave = str(exc)
         self._try_looks(shape)
 
-    def select(self, full):
-        """Try only the method that is chosen. What was found for the other one stays."""
-        self._full = full
-        if not full:
-            self._halt.value = 1
-
-    def _stopped(self):
-        return self._held or self._stop.is_set()
-
-    def _no_looks(self):
-        return self._full or self._stopped()
-
     def ask_looks(self):
-        """Make the trial looks that are missing, as full wave was chosen or a run went on."""
-        if len(self.speeds) < 4 and not (self.problem or self.running() or self._no_looks()):
+        """Make the trial looks that are missing, as a run went on or the tab was left."""
+        if len(self.speeds) < 4 and not (self.problem or self.running() or self._stopped()):
             self._start(self._try_looks)
 
     def _try_looks(self, shape=None):
         """``shape`` is large and not kept. Without it the mesh is read again."""
         if shape is None:
             shape = estimate_advice.shape_of(
-                read_surface_blocks(self.files[0])[0], cancel_check=self._no_looks)
+                read_surface_blocks(self.files[0])[0], cancel_check=self._stopped)
         edges = None
         for once in (False, True):
             for coated in (False, True):
-                if self._no_looks():
+                if self._stopped():
                     return
                 if (coated, once) not in self.speeds:
-                    edges = edges or estimate_advice.tried_edges(shape, self._no_looks)
+                    edges = edges or estimate_advice.tried_edges(shape, self._stopped)
                     speed = estimate_advice.measured_speed(
                         shape, coated=coated, bounces=1 if once else None, edges=edges,
-                        cancel_check=self._no_looks)
+                        cancel_check=self._stopped)
                     self.speeds = {**self.speeds, (coated, once): speed}
 
-    def ask_full_wave(self, *wanted):
+
+class FullWaveSurvey(MeshSurvey):
+    """Whether a mesh can be solved in full wave, and how fast that is."""
+
+    size_of_skin = None                     # full_wave.Size of the shape, if that can solve it
+    no_full_wave = ""                       # or why it cannot
+    trials = {}                             # {(side, GHz): (triangles, full_wave.Speed), or what is wrong}
+
+    def __init__(self, *files, held=False):
+        self._halt = ctypes.c_int(0)        # ends a trial in the library
+        super().__init__(*files, held=held)
+
+    def _judge(self, shape):
+        try:
+            self._skin = full_wave.skin_of(shape, self._stop.is_set)
+            self.size_of_skin = full_wave.Size.of(shape)
+        except ValueError as exc:
+            self.no_full_wave = str(exc)
+
+    def ask(self, *wanted):
         """Make even triangles of this side, in units of the mesh, and try some of them at this frequency,
         as if those were meters. Returns what is found once it is, or what is wrong."""
         self._wanted = wanted
-        if self._full and wanted not in self.full_trials and not (
-                self.problem or self.running() or self._stopped()):
+        if wanted not in self.trials and not (self.problem or self.running() or self._stopped()):
             self._halt.value = 0                # only now, as the last trial had to see it
-            self._start(self._try_full_wave)
-        return self.full_trials.get(wanted)
+            self._start(self._try)
+        return self.trials.get(wanted)
 
-    def _try_full_wave(self):
-        while self._full and (wanted := self._wanted) not in self.full_trials and not self._stopped():
+    def _try(self):
+        while (wanted := self._wanted) not in self.trials and not self._stopped():
             side, frequency = wanted
             try:
                 skin = full_wave.even(self._skin, side, self._halt)
                 found = len(skin.faces), full_wave.measured_speed(skin, frequency)
             except ValueError as exc:
                 found = str(exc)
-            self.full_trials = {**self.full_trials, wanted: found}
+            self.trials = {**self.trials, wanted: found}
 
     def stop(self):
         super().stop()
         self._halt.value = 1
 
     def hold(self):
-        """Stop what is tried: it would take turns with a run. The mesh is read all the same."""
-        self._held = True
+        super().hold()
         self._halt.value = 1
-
-    def resume(self):
-        """Let trials begin again after a run, once the thread has ended."""
-        if self._held and not self.running():
-            self._held = False
 
 
 class AreaSurvey(Survey):
@@ -227,17 +234,27 @@ class _Splitter(QSplitter):
         return super().minimumSizeHint() + self.size() - self.contentsRect().size()
 
 
-class PoSolverWorkspace(QWidget):
-    """Mesh, materials and looks on the left; the shape, the runs and their plot on the right."""
+class SolverWorkspace(QWidget):
+    """Mesh, materials and looks on the left; the shape, the runs and their plot on the right.
+
+    It is the page of the PO Solver tab, or of the Full Wave tab. Either shows only what its methods need.
+    """
 
     status_changed = Signal(str)
     show_in_plotting = Signal(object)       # {"files", "cut", "note"}
     use_in_assembly = Signal(object)        # {"response", "mesh", "units", "flip_normals"}
 
-    def __init__(self, parent=None, settings=None):
-        """``settings`` is the QSettings that keeps the last entries, if any does."""
+    def __init__(self, parent=None, settings=None, *, full_wave=False, solving=None):
+        """``settings`` is the QSettings that keeps the last entries, if any does. ``solving`` knows the
+        runs of both tabs; without it the page is alone."""
         super().__init__(parent)
-        self._settings = settings
+        self.title, self._full = FULL_WAVE_TAB_TITLE if full_wave else PO_TAB_TITLE, full_wave
+        self._methods = _FULL_WAVE if full_wave else _PO
+        self._settings = settings           # of GRIM, and the key of the last entries there
+        self._remembered = f"{'full-wave' if full_wave else 'po-solver'}/entries-v1"
+        self._solving = solving or Solving(self)
+        self._solving.pages.append(self)
+        self._solving.changed.connect(self._runs_changed)
         self.setObjectName("poSolver")
         self.setStyleSheet("QWidget#poSolverSide QLabel { border: none; background: transparent; }")
         self._survey = self._area_survey = self._ray_survey = self._drawn = self._drawn_rays = None
@@ -332,9 +349,10 @@ class PoSolverWorkspace(QWidget):
         self.flip_normals.clicked.connect(lambda: self.show_normals.setChecked(True))
         body.addRow("", self.flip_row)
         self.method = NoWheelComboBox(self)
-        for method, name, _use in _METHODS:
+        for method, name, _use in self._methods:
             self.method.addItem(name, method)
         body.addRow("Method", self.method)
+        self._show_row(self.method, len(self._methods) > 1)
 
         skin = self._group("2. Material", column)
         self.materials = MaterialList(self)
@@ -365,7 +383,7 @@ class PoSolverWorkspace(QWidget):
             looks.addRow(label, entry)
 
         self.output = ResultName(self)
-        self.output.taken = lambda: [run.path for run in self.runs.runs if run.is_open()]
+        self.output.taken = self._solving.taken
         self._group("4. Result", column).addRow("Name", self.output)
         self.advanced = BounceChoice(self)
         column.addWidget(self.advanced)
@@ -399,11 +417,13 @@ class PoSolverWorkspace(QWidget):
         self.solve_button.clicked.connect(self.solve)
         row = QHBoxLayout()
         row.addWidget(self.advanced.button)
+        self.advanced.button.setHidden(self._full)      # full wave has no bounces to choose
         row.addWidget(self.run_time, 1)
         row.addWidget(self.solve_button)
         outer.addLayout(row)
         self.open_button = QPushButton("Open result\u2026", side)
-        self.open_button.setToolTip("Add a saved result of this solver to the list of runs.")
+        self.open_button.setToolTip(
+            f"Add a saved result of the {PO_TAB_TITLE} or {FULL_WAVE_TAB_TITLE} tab to the list of runs.")
         self.open_button.clicked.connect(self._choose_result)
         outer.addWidget(self.open_button, 0, Qt.AlignmentFlag.AlignLeft)
         outer.addStretch(1)
@@ -513,6 +533,8 @@ class PoSolverWorkspace(QWidget):
 
     def hideEvent(self, event):
         super().hideEvent(event)
+        if self._survey is not None:
+            self._survey.hold()                 # the tab that is shown gets the computer
         self._remember()
 
     def event(self, event):
@@ -548,10 +570,8 @@ class PoSolverWorkspace(QWidget):
         """Survey the chosen meshes, once each, while the entries are made."""
         if not self.isVisible():
             return
-        units, held = self.units.currentData(), self._thread is not None
-        self._survey = self._surveyed(
-            self._survey, lambda mesh: MeshSurvey(mesh, held=held, full=self.method.currentData() == "full_wave"),
-            self.mesh.path())
+        units, held, kind = self.units.currentData(), self._solving.goes_on(), FullWaveSurvey if self._full else PoSurvey
+        self._survey = self._surveyed(self._survey, lambda mesh: kind(mesh, held=held), self.mesh.path())
         self._area_survey = self._surveyed(
             self._area_survey, AreaSurvey, self.mesh.path(), self.area, extra=(units,),
             wanted=not self._has_blocks())
@@ -583,7 +603,7 @@ class PoSolverWorkspace(QWidget):
     def _advise(self):
         """Say what the mesh is and how long the run takes, and show the mesh and the looks."""
         survey = self._survey
-        if survey is not None and self._thread is None:
+        if survey is not None and self.isVisible() and not self._solving.goes_on():
             survey.resume()
         if not any(each is not None and each.running()
                    for each in (survey, self._area_survey, self._ray_survey)):
@@ -621,7 +641,7 @@ class PoSolverWorkspace(QWidget):
             tip = f"The size along x, y and z. The mesh has {survey.count:,} triangles."
             if self._lost:                      # the mesh may have been saved anew and allow it now
                 said = f"{self._not_possible(self._lost)} The method is now PO.".lstrip()
-            if survey.open_parts and "holes" not in said:
+            if survey.open_parts and not self._full:
                 said = f"{said} The mesh has holes. A closed one is safer.".lstrip()
             if survey.good_to_ghz is not None:
                 good_to = mesh_estimate.two_digits(survey.good_to_ghz / UNIT_SCALE_M[self.units.currentData()])
@@ -638,17 +658,17 @@ class PoSolverWorkspace(QWidget):
         self.mesh_size.setToolTip(tip)
         self.mesh_hint.setText(said.strip())
         self._show_row(self.mesh_hint, bool(said))
-        self._show_row(self.flip_row, bool(survey is not None and survey.open_parts)
-                       or self.flip_normals.isChecked())
+        self._show_row(self.flip_row, not self._full and (      # full wave needs a mesh without holes
+            bool(survey is not None and survey.open_parts) or self.flip_normals.isChecked()))
         self._show_the_normals()
 
     def _offer_methods(self):
-        """Gray out the methods that the mesh does not allow. PO takes the place of a chosen one."""
-        for index, (method, _name, use) in enumerate(_METHODS):
+        """Gray out the methods that the mesh does not allow. The first one takes the place of a chosen one."""
+        for index, (method, _name, use) in enumerate(self._methods):
             item, wrong = self.method.model().item(index), self._not_possible(method)
             item.setEnabled(not wrong)
             item.setToolTip(wrong or use)
-            if wrong and method == self.method.currentData():
+            if wrong and index and method == self.method.currentData():
                 self.method.setCurrentIndex(0)
                 self._lost = method
         self.method.setToolTip(self.method.currentData(Qt.ItemDataRole.ToolTipRole))
@@ -669,20 +689,21 @@ class PoSolverWorkspace(QWidget):
         """The full_wave.Plan of the entries, how fast full wave is once that is tried, and what keeps it
         from solving them."""
         survey, frequencies = self._survey, self._entered("frequencies_ghz")
-        if not (self.method.currentData() == "full_wave" and survey is not None and survey.full_size
-                and len(frequencies)):
+        if not self._full or survey is None:
             return None, None, ""
+        if survey.size_of_skin is None or not len(frequencies):
+            return None, None, self._not_possible("full_wave")
         scale, idle = UNIT_SCALE_M[self.units.currentData()], self._thread is None
         looks = math.prod(len(self._entered(key)) for key in ("azimuths_deg", "elevations_deg"))
         try:
             impedance, share = self._coated_skin(tuple(frequencies))
-            plan = full_wave.Plan(survey.full_size._replace(coated=share), frequencies, looks, impedance, scale)
+            plan = full_wave.Plan(survey.size_of_skin._replace(coated=share), frequencies, looks, impedance, scale)
         except (OSError, ValueError, ArithmeticError):      # Solve says what is wrong with the file, or
             return None, None, ""                           # with a frequency such as 1e200
         if said := plan.too_much(sure=3.0, idle=idle):      # whatever the count is
             return plan, None, said
         top, side = plan.largest()
-        found = survey.ask_full_wave(side / scale, top * scale)
+        found = survey.ask(side / scale, top * scale)
         if survey.running():
             self._look.start()
         if not isinstance(found, tuple):
@@ -707,11 +728,7 @@ class PoSolverWorkspace(QWidget):
     def _method_changed(self):
         """Another method is chosen, or PO takes the place of one that the mesh does not allow."""
         self.error.hide()
-        self._lost, full = "", self.method.currentData() == "full_wave"
-        if self._survey is not None:
-            self._survey.select(full)
-        for part in (self.advanced, self.advanced.button):      # full wave has no bounces to choose
-            part.setEnabled(not full)
+        self._lost = ""
         self._propose_name()
         self._tell_the_mesh()                   # it may have been read just now
         self._tell_the_skin()
@@ -721,10 +738,9 @@ class PoSolverWorkspace(QWidget):
     def _tell_the_looks(self):
         survey, takes = self._survey, ""
         frequencies, azimuths, elevations = map(self._entered, self.axes)
-        method, memory = self.method.currentData(), ""
-        full = method == "full_wave"
+        memory = ""
         plan, speed, _wrong = self._full_wave_plan()
-        if survey is not None and not full:
+        if survey is not None and not self._full:
             survey.ask_looks()
             if survey.running():
                 self._look.start()
@@ -732,11 +748,11 @@ class PoSolverWorkspace(QWidget):
                 (any(self.materials.materials().values()), self.advanced.bounces() == 1))
         if speed and frequencies and azimuths and elevations:
             looks = len(azimuths) * len(elevations)
-            if full:
+            if self._full:
                 seconds, memory = plan.seconds(speed), f" and {plan.bytes() / 1e9:,.1f} GB of memory"
             else:
                 seconds = speed.seconds(looks, len(frequencies))
-            if method == "po_ghost" and survey.round_body:
+            if self.method.currentData() == "po_ghost" and survey.round_body:
                 # The looks of the body alone take about as long as those of the whole mesh.
                 seconds = 2.0 * seconds + round_body.seconds_of(
                     survey.round_body, frequencies, UNIT_SCALE_M[self.units.currentData()])
@@ -846,7 +862,7 @@ class PoSolverWorkspace(QWidget):
         rays = self.bounce_row.wanted.isChecked()
         if rays:                                # the rays go through it, and have colors of their own
             colors = dict.fromkeys(colors, METAL_COLOR)
-        outlined = bool(survey.round_body) and self.method.currentData() == "po_ghost" and not rays
+        outlined = self.method.currentData() == "po_ghost" and bool(survey.round_body) and not rays
         drawn = (survey, units, tuple(colors.items()), part if len(area) else None, rays, hidden, outlined)
         if drawn == self._drawn:
             return
@@ -901,7 +917,7 @@ class PoSolverWorkspace(QWidget):
             if self._ray_survey is not None:
                 self._ray_survey.stop()
             self._ray_survey = None
-        row.setVisible(known)
+        row.setVisible(known and not self._full)
         self._draw_shape()
         self.canvas.show_looks(*(() if row.wanted.isChecked() else self._entered(key)      # rays of one look
                                  for key in ("azimuths_deg", "elevations_deg")))
@@ -974,12 +990,14 @@ class PoSolverWorkspace(QWidget):
                     looks={key: entry.entered() for key, entry in self.axes.items()})
 
     def enter(self, entries):
+        """Enter these. Those of the other tab leave the method of this one, and its bounces, as they are."""
         self.mesh.set_path(entries["mesh"])
         self._choose_units(entries["units"])
-        self.flip_normals.setChecked(bool(entries["flip_normals"]))
-        self.advanced.set_bounces(entries["bounces"])
+        self.flip_normals.setChecked(bool(entries["flip_normals"]) and not self._full)
         self._lost = ""
-        self.method.setCurrentIndex(self.method.findData(method_of(entries)))
+        if (row := self.method.findData(method_of(entries))) >= 0:
+            self.method.setCurrentIndex(row)
+            self.advanced.set_bounces(entries["bounces"])
         self.area = entries["area"]
         self.materials.use(entries["materials"])
         self._agreed = {key: file for key, file in self.materials.files.items() if file}
@@ -992,7 +1010,7 @@ class PoSolverWorkspace(QWidget):
         if self._settings is not None:
             # A coating can show in the list again with a block of a mesh before. Solve asks about it
             # until it is chosen anew, so what was chosen is kept beside what is shown.
-            self._settings.setValue(_REMEMBERED, json.dumps(dict(
+            self._settings.setValue(self._remembered, json.dumps(dict(
                 self.entries(), materials={**self._agreed, **self._coated_lines()},
                 agreed=self._agreed, recent=self.mesh.recent, folder=self.output.chosen_folder(),
                 paint=self.materials.paint())))
@@ -1000,7 +1018,7 @@ class PoSolverWorkspace(QWidget):
     def _restore(self):
         """Enter what was entered last. A mesh that is gone is left out, with its materials."""
         try:
-            last = json.loads(self._settings.value(_REMEMBERED))
+            last = json.loads(self._settings.value(self._remembered))
             recent = {str(path): str(units) for path, units in last["recent"].items()}
             if not Path(last["mesh"]).expanduser().is_file():
                 last.update(mesh="", flip_normals=False, area="", materials={})
@@ -1129,12 +1147,10 @@ class PoSolverWorkspace(QWidget):
             raise ValueError("Choose the surface mesh of the body.")
         if survey is not None and survey.problem and survey.blocks is None:
             raise ValueError(survey.problem)
-        method = self.method.currentData()
-        full = method == "full_wave"
         found = dict(mesh=str(mesh), units=str(self.units.currentData()), coating="",
-                     coated_area="", block_coatings={}, bounces=None if full else self.advanced.bounces(),
-                     flip_normals=self.flip_normals.isChecked(), round_body=method == "po_ghost",
-                     full_wave=full)
+                     coated_area="", block_coatings={}, bounces=None if self._full else self.advanced.bounces(),
+                     flip_normals=self.flip_normals.isChecked(),
+                     round_body=self.method.currentData() == "po_ghost", full_wave=self._full)
         for key, entry in self.axes.items():
             found[key] = entry.samples()
         mesh_estimate.check_estimate_grid(*(found[key] for key in self.axes))
@@ -1196,10 +1212,8 @@ class PoSolverWorkspace(QWidget):
                 raise ValueError("The mesh has other blocks than before. Check the materials, then "
                                  "press Solve again.")
             if method != self.method.currentData():
-                wrong = self._not_possible(method)
-                raise ValueError(
-                    f"{wrong} Press Solve again to solve it by physical optics." if method == "full_wave" else
-                    f"GHOST has nothing to solve. {wrong} Press Solve again to solve it without GHOST.")
+                raise ValueError(f"GHOST has nothing to solve. {self._not_possible(method)} Press Solve again to "
+                                 "solve it without GHOST.")
             settings = self.settings()
         except ValueError as exc:
             self._tell_error(str(exc))
@@ -1209,8 +1223,9 @@ class PoSolverWorkspace(QWidget):
             self._tell_error(f"{same[0]} is in the list with these settings already.")
             return
         output = Path(settings["output_grim"])
-        if str(output).lower() in {path.lower() for path in self.output.taken()}:
-            self._tell_error(f"A run in the list will write {output.name}. Enter another name.")
+        if (page := self._solving.writes(str(output))) is not None:
+            self._tell_error(f"A run in the {'list' if page is self else f'{page.title} tab'} will write "
+                             f"{output.name}. Enter another name.")
             return
         files, there = files_of(settings) if files is None else files, last_saved([str(output)])
         if there and there != self._may_replace:
@@ -1260,8 +1275,6 @@ class PoSolverWorkspace(QWidget):
                 f" {len(waiting)} run{'s' if len(waiting) > 1 else ''} waiting." if waiting else ""))
 
     def _start(self, run):
-        if self._survey is not None:
-            self._survey.hold()
         settings = run.settings
 
         def may_write(path):
@@ -1289,7 +1302,14 @@ class PoSolverWorkspace(QWidget):
         self._thread, self._worker, self._running = thread, worker, run
         run.state, run.started = RUNNING, time.monotonic()
         self.runs.refresh(run)
+        self._solving.changed.emit()
         thread.start()
+
+    def _runs_changed(self):
+        """A run has begun or ended, here or in the other tab. What is tried waits until all of them have."""
+        if self._solving.goes_on() and self._survey is not None:
+            self._survey.hold()
+        self._look_at_files()
 
     @Slot(int, str)
     def _progressed(self, percent, _message):
@@ -1349,7 +1369,7 @@ class PoSolverWorkspace(QWidget):
     def _ended(self):
         self._thread = self._worker = self._running = None
         self._go_on()
-        self._look_at_files()
+        self._solving.changed.emit()
 
     def _remove(self):
         """Take the marked run off the list, or cancel it when it goes on or waits."""
@@ -1368,6 +1388,14 @@ class PoSolverWorkspace(QWidget):
             self.runs.mark_what_is_seen()
             if plotted and not self.runs.plotted():
                 self.runs.plot_marked()         # the next one
+
+    def goes_on(self):
+        """Whether a run goes on."""
+        return self._thread is not None
+
+    def will_write(self):
+        """The files that the runs which wait or go on will write."""
+        return [run.path for run in self.runs.runs if run.is_open()]
 
     def job_is_running(self):
         """Whether a run goes on or waits."""
@@ -1474,7 +1502,7 @@ class PoSolverWorkspace(QWidget):
 
     def _choose_result(self):
         paths, _kind = QFileDialog.getOpenFileNames(
-            self, "Open results of the PO solver", self.result or self.output.path(),
+            self, f"Open results of {PO_TAB_TITLE} and {FULL_WAVE_TAB_TITLE}", self.result or self.output.path(),
             "GRIM response (*.grim);;All files (*)")
         for path in paths:
             self.open_result(path)
@@ -1527,7 +1555,7 @@ class PoSolverWorkspace(QWidget):
                     units=run.record.get("mesh_units", ""), flip_normals=bool(run.record.get("flip_normals")))
 
     def _use(self, run):
-        """Enter what this run was solved with, or will be."""
+        """Enter what this run was solved with, or will be, but the method if it is one of the other tab."""
         if self._waiting is not None:           # Solve still reads the mesh of the entries
             return
         files, odd = self._files_of(run)
@@ -1543,7 +1571,8 @@ class PoSolverWorkspace(QWidget):
         self.enter(entries)
         if self.units.findData(entries["units"]) < 0:
             odd.append("choose the units of the mesh")
-        self.output.follow(run.path, suggested_name(entries["mesh"], run.materials(), method_of(entries)))
+        self.output.follow(run.path, *(suggested_name(entries["mesh"], run.materials(), method)
+                                       for method in (method_of(entries), self.method.currentData())))
         self._may_replace = None
         self.error.hide()
         self._look_at_files()

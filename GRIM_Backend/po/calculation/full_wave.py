@@ -2,8 +2,8 @@
 
 So it has every wave that the estimate misses, such as those that run along and around a body and
 its fins. Even triangles are made on the skin of the mesh, and all of them act on all others, so the
-memory grows with the fourth power of the frequency and the time with up to the sixth. See "Full wave"
-in GRIM_Backend/docs/PO_SOLVER_METHOD.md.
+memory grows with the fourth power of the frequency and the time with up to the sixth. See
+GRIM_Backend/docs/FULL_WAVE.md.
 """
 from __future__ import annotations
 

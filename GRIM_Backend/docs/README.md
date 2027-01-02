@@ -1,12 +1,12 @@
 # GRIM application
 
 GRIM is the host application for this distribution. Its desktop tabs are
-**Plotting | FREDDY | GHOST | PO Solver | Assembly (BETA) | PPT | Python**. GHOST and FREDDY remain
+**Plotting | FREDDY | GHOST | PO Solver | Full Wave | Assembly (BETA) | PPT | Python**. GHOST and FREDDY remain
 self-contained tools under `tools/`; GRIM embeds their authoritative user
 interfaces instead of copying their numerical implementations into the
 plotting code.
 
-FREDDY, GHOST, PO Solver, and Assembly initialize when first opened or requested
+FREDDY, GHOST, PO Solver, Full Wave, and Assembly initialize when first opened or requested
 by another tool. Unopened workspaces avoid the cost of constructing their interfaces
 and plots. The first use may take a moment; afterward each workspace stays loaded
 and retains its state when switching tabs. Theme changes, dataset updates, and
@@ -130,7 +130,8 @@ storage usage/cleanup; automatic RAM/disk handling remains the default.
 The [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes building a vehicle
 from a body, 3-D parts, points and lines, and saving it for later. The
 [PO solver guide](PO_SOLVER.md) describes computing the response of a body from its
-surface mesh.
+surface mesh by physical optics, and the [full wave guide](FULL_WAVE.md) with all waves on
+its skin.
 
 ## Installation and launch
 
@@ -1521,8 +1522,8 @@ The GHOST tab loads the authoritative backend from
 `tools/GHOST/ghost_backend`. `GHOST_BACKEND_PATH` remains an optional development
 override. Solver exports are routed into GRIM's existing dataset loader.
 
-The PO Solver and Assembly tabs have their calculations in `GRIM_Backend/po/calculation` and
-`GRIM_Backend/assembly/calculation`, which use the solvers and fields of that backend.
+The PO Solver and Full Wave tabs have their calculations in `GRIM_Backend/po/calculation`, and the
+Assembly tab in `GRIM_Backend/assembly/calculation`. They use the solvers and fields of that backend.
 
 ## FREDDY integration
 

@@ -1,4 +1,4 @@
-"""Colors of texts and marks in the Assembly and PO Solver tabs that can be read on the theme in use."""
+"""Colors of texts and marks in the Assembly, PO Solver and Full Wave tabs that can be read on the theme in use."""
 from __future__ import annotations
 
 # On a light theme, on a dark one.

@@ -1343,7 +1343,7 @@ if GUI_AVAILABLE:
                 response_brief(self.body_response_summary.toolTip())
                 if values.base_grim else
                 "The clean body's response, from any solver. Without one, solve its "
-                "mesh in the PO Solver tab."
+                "mesh in the PO Solver or Full Wave tab."
             )
             has_placements = point_selected or line_selected
             has_enabled_features = bool(
@@ -1440,7 +1440,8 @@ if GUI_AVAILABLE:
             issues = self._open_issues(
                 (service_ready, "GHOST feature backend",
                  "the GHOST backend is unavailable; repair the GRIM installation"),
-                (has_body, "Clean-body response", "choose the body's response file, or solve its mesh in the PO Solver tab"),
+                (has_body, "Clean-body response",
+                 "choose the body's response file, or solve its mesh in the PO Solver or Full Wave tab"),
                 (body_ready or not has_body, "Clean-body response",
                  not_found(values.base_grim) if values.base_grim in missing else base_preflight.summary),
                 (not channel_problem, "Clean-body response", channel_problem),
@@ -1643,7 +1644,7 @@ if GUI_AVAILABLE:
             self._update_workflow_readiness()
 
         def _enter_solved_mesh(self, *, beside: bool) -> None:
-            """Fill in the mesh that the PO solver made the body from, and its units.
+            """Fill in the mesh that the body was solved from in GRIM, and its units.
 
             It is the chosen one, or else the one ``beside`` the response.
             """

@@ -1,22 +1,46 @@
-"""The place of the PO solver in the main window; the solver loads when its tab is opened."""
+"""The places of PO Solver and Full Wave in the main window; each loads when its tab is opened."""
 from __future__ import annotations
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
-PO_TAB_TITLE = "PO Solver"
+PO_TAB_TITLE, FULL_WAVE_TAB_TITLE = "PO Solver", "Full Wave"
 
 
-class PoSolverTab(QWidget):
-    """Hosts the PO solver, or says why it cannot be used."""
+class Solving(QObject):
+    """What goes on in the tabs of one window: their runs share the computer and its files."""
+
+    changed = Signal()                      # a run has begun or ended
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.pages = []                     # those that have been opened
+
+    def goes_on(self):
+        """Whether any run goes on."""
+        return any(page.goes_on() for page in self.pages)
+
+    def taken(self):
+        """The files that runs will still write."""
+        return [path for page in self.pages for path in page.will_write()]
+
+    def writes(self, path):
+        """The page with a run that will write this file, or None."""
+        return next((page for page in self.pages
+                     if path.lower() in (each.lower() for each in page.will_write())), None)
+
+
+class SolverTab(QWidget):
+    """Hosts the page of a solver, or says why it cannot be used."""
 
     status_changed = Signal(str)
     show_in_plotting = Signal(object)
     use_in_assembly = Signal(object)
 
-    def __init__(self, parent=None, settings=None):
+    def __init__(self, parent=None, settings=None, *, full_wave=False, solving=None):
         super().__init__(parent)
-        self.workspace, self._settings = None, settings
+        self.title, self._full_wave = FULL_WAVE_TAB_TITLE if full_wave else PO_TAB_TITLE, full_wave
+        self.workspace, self._settings, self._solving = None, settings, solving
         self._tried, self._palette = False, None
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -31,11 +55,12 @@ class PoSolverTab(QWidget):
             return self.workspace is not None
         self._tried = True
         try:
-            from GRIM_Backend.po.workspace import PoSolverWorkspace
-            self.workspace = PoSolverWorkspace(self, self._settings)
+            from GRIM_Backend.po.workspace import SolverWorkspace
+            self.workspace = SolverWorkspace(
+                self, self._settings, full_wave=self._full_wave, solving=self._solving)
         except Exception as exc:
             message = QLabel(
-                "The PO solver is unavailable. Keep tools/GHOST with this GRIM checkout, then "
+                f"{self.title} is unavailable. Keep tools/GHOST with this GRIM checkout, then "
                 f"restart GRIM.\n\nDetails: {exc}", self)
             message.setWordWrap(True)
             self.layout().addWidget(message)

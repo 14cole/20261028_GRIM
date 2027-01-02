@@ -545,7 +545,7 @@ def _solved_from_cached(path, size, modified):
 
 
 def solved_mesh(response, chosen="", *, beside=True, base_dir=None):
-    """The mesh that the PO solver made a response from: its path, ``units`` and ``flip_normals``.
+    """The mesh that a response was solved from in GRIM: its path, ``units`` and ``flip_normals``.
 
     It is recognized by its contents: the ``chosen`` one, or else the one ``beside`` the response.
     None if it is neither, or the response has no such mesh.

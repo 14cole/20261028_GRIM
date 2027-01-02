@@ -3103,18 +3103,19 @@ def prepare_feature_assembly(
 
     estimated_from_this_mesh = False
     if estimate is not None and sources.surface_path is not None:
+        solver = "Full Wave" if estimate.get("full_wave") else "PO Solver"
         estimated_from_this_mesh = (
             estimate.get("mesh_sha256") == sources.prepared_source_sha256[str(sources.surface_path)])
         if not estimated_from_this_mesh:
             pre_validation_warnings.append(
                 f"The body response was estimated from another mesh ({estimate.get('mesh')}) than "
                 f"{Path(sources.surface_path).name}. Parts are placed on the chosen mesh. Choose "
-                "the mesh of the estimate, or solve the body again in the PO Solver tab.")
+                f"the mesh of the estimate, or solve the body again in the {solver} tab.")
         elif sources.surface_scale != scale_for(estimate["mesh_units"]):
             raise ValueError(
                 f"The body was estimated with its mesh in {estimate['mesh_units']}, but the mesh "
                 f"units are now {request.surface_units}. Use the same units, or solve the "
-                "body again in the PO Solver tab.")
+                f"body again in the {solver} tab.")
         elif body_moved:
             raise ValueError(
                 f"{sources.base.name} was moved with Phase Center, but its mesh was not, so parts would be out of "
