@@ -1,34 +1,54 @@
-# Full wave on long bodies at 3 to 10 GHz: why looks near the nose are off, and what cures it
+# Full Wave on long bodies at 3 to 10 GHz: why looks near the nose are off, and what cures it
 
-**State: a trial outside GRIM, 2027-01-02. Nothing of it is in GRIM.** The runs at 10 GHz, with coatings and on finned vehicles are still going on.
+**State, 2027-01-02: trials outside GRIM. Nothing of it is in GRIM.**
 
-The body: 84 in long, 6 in across, with an ogive nose, a boat tail and a flat base ([`round_body.py`](round_body.py)). It is round, so GHOST has an exact answer for it. Full wave gets it as 4,560 drawn triangles and doesn't know that it is round. 1,448 looks: elevations 0, 10, 20 and 30, azimuth from the nose to the tail in 1-degree steps, VV and HH. A look is missed if it is more than 3 dB off where the right level is -40 dBsm or more, or if it reaches -40 dBsm where it should lie below.
+- On a round body 84 in long, **Full Wave** misses 5 to 12% of the looks from 5 GHz on, most of them near the nose. That holds for bare metal and for a coating that absorbs little; with one that absorbs well it is right. Four causes were found. Each one has a small cure, and together they cost next to no time and memory.
+- With the cures it misses 1 to 2% of them, also at 10 GHz and with coatings. Every look above -30 dBsm is within 3 dB then, at 10 GHz every look above -25 dBsm.
+- The matrix can be kept in packed form, with GRIM's own equations and triangles. That takes a fraction of the memory, so that 10 GHz comes within reach of a PC.
 
-All runs here use GRIM's own equations and triangles, in quarters of the body to save memory ([`mirrored.py`](../accuracy_goal/mirrored.py), my script, not part of GRIM).
+## The body and the rule
 
-## What is off
+The body is 84 in long and 6 in across, with an ogive nose, a boat tail and a flat base ([`round_body.py`](round_body.py)). It is round, so GHOST has an exact answer for it. Full Wave gets it as 4,560 drawn triangles and doesn't know that it is round. 1,448 looks: elevations 0, 10, 20 and 30, azimuth from the nose to the tail in 1-degree steps, VV and HH. A look is missed if it is more than 3 dB off where the right level is -40 dBsm or more, or if it reaches -40 dBsm where it should lie below.
 
-| As the tab solves it | Missed | Of these within 30° of the nose | More than 3 dB off | Within 1 dB | Most |
-|---|---|---|---|---|---|
-| Bare metal, 3 GHz, sides of 0.179 wavelengths | 1 | 1 | 1 | 98.5% | 4.2 dB |
-| Bare metal, 6 GHz, 0.220 | 79 | 63 | 55 | 87.0% | 9.1 dB |
-| Bare metal, 10 GHz, 0.220 | 100 | 74 | 57 | 84.3% | 18.5 dB |
-| Dielectric coating all over, 5 GHz (12 + 123j ohm), 0.209 | 171 | 105 | 151 | 67.0% | 22.5 dB |
+All runs use GRIM's own equations and triangles. Most solve quarters of the body to save memory ([`mirrored.py`](../accuracy_goal/mirrored.py), my script, not part of GRIM).
 
-GRIM's guide says about 99% within 3 dB at 3.5 to 6 GHz, bare and coated, from two shorter round bodies. On this one it is 95.9% bare at 6 GHz and 89.3% with the coating at 5 GHz.
+## What is off, and what the cures bring
+
+Sides of the triangles as the tab takes them. "Near the nose" is within 30 degrees of it.
+
+| Skin and frequency | | Missed | Near the nose | More than 3 dB off | Within 1 dB | Most |
+|---|---|---|---|---|---|---|
+| Bare, 3 GHz | as the tab solves it | 2 | 2 | 0 | 99.6% | 1.3 dB |
+| | cured | 1 | 1 | 0 | 100.0% | 0.7 dB |
+| Bare, 6 GHz | as the tab solves it | 79 | 63 | 55 | 87.0% | 9.1 dB |
+| | cured | 12 | 4 | 1 | 97.4% | 4.3 dB |
+| | Codex's solver, finer mesh of its handoff | 36 | 17 | 14 | 85.6% | 4.4 dB |
+| Bare, 10 GHz | as the tab solves it | 100 | 74 | 57 | 84.3% | 18.5 dB |
+| | cured | 21 | 11 | 9 | 94.7% | 8.5 dB |
+| | Codex's solver, finer mesh of its handoff ([from its review](../../cross_review/results/full_wave_solvers/README.md)) | 63 | – | 33 | – | 13.8 dB |
+| | the same with its standard fineness, sides of 0.19 wavelengths (from its review) | 43 | – | 15 | – | 10.5 dB |
+| Dielectric coating all over, 5 GHz (12 + 123j ohm) | as the tab solves it | 171 | 105 | 151 | 67.0% | 22.5 dB |
+| | cured | 25 | 17 | 16 | 91.8% | 20.9 dB |
+| Dielectric coating all over, 6 GHz (27.5 + 159j ohm) | as the tab solves it | 79 | 62 | 42 | 82.0% | 8.9 dB |
+| | cured | 25 | 20 | 13 | 88.4% | 14.2 dB |
+| | Codex's solver, finer mesh of its handoff | 33 | 11 | 26 | 82.9% | 7.0 dB |
+| Magnetic coating all over, 6 GHz (220 + 262j ohm) | as the tab solves it | 5 | 0 | 0 | 99.1% | 1.7 dB |
+| | cured | 5 | 0 | 0 | 99.4% | 1.4 dB |
+
+All looks that are still more than 3 dB off with the cures lie between -40 and -30 dBsm here. Solved as a whole at 10 GHz, five of 281 looks between -30 and -25 dBsm are off, too (see below). The farthest one in this table, 20.9 dB, lies 5 degrees of azimuth off the nose at elevation 20: -35.5 dBsm by GHOST, -56.4 by Full Wave with the cures.
+
+GRIM's guide says about 99% within 3 dB at 3.5 to 6 GHz, bare and coated, from two shorter round bodies. On this one it is 95.9% bare at 6 GHz and 89.3% with the dielectric coating at 5 GHz.
 
 ## Four causes
 
-1. **The sums between triangles that lie apart are too coarse.** They take three points in each triangle. For a wave that runs along the skin this is wrong by a little everywhere, by the fourth power of the side, and it adds up over the length of the body. So it shows near the nose and the tail. Cure: the three points a little nearer to the middle of the triangle and a little lighter. Then the error is zero for waves that run along the skin with the speed of light ([`three_points.diff`](three_points.diff)). It costs no time.
-2. **The triangles are flat.** At 6 GHz they lie up to 0.28 mm beside the round skin. Cure: the field is corrected after the solution, to first order in that distance, with the currents that are there anyway ([`flat_triangles.py`](flat_triangles.py)). It costs next to no time or memory. The formula holds on balls of metal and of coated skin, against exact series ([`moved_ball.py`](moved_ball.py)).
-3. **The share of the magnetic equation, 0.01.** It keeps bare metal right on false resonances, but it is the less accurate equation. At 6 GHz a smaller share brings the looks closer; 10 GHz is being checked. On the false resonance of a thin closed box at 1.4 GHz a share of 0.002 protects as well as 0.01 (0.009 and 0.010 dB off).
-4. **Coatings with little loss: too little loss on the inner side of the skin.** On coated skin **Full Wave** solves an electric and a magnetic current, and it is free to choose what the skin looks like from the inside. It takes the coating's own impedance with a resistance of at least 0.1 of its size (`_LOSS` in `full_wave.py`). A coating with little loss guides a wave along the skin. With so little loss inside, the same wave also runs along the inner side, in step with the outer one, and irregular triangles let one leak into the other. Cure: a resistance of at least 0.3 of its size. That is one number. Coatings that absorb well don't change.
+1. **The sums between triangles that lie apart are too coarse.** They take three points in each triangle. For a wave that runs along the skin this is wrong by a little everywhere, by the fourth power of the side, and it adds up over the length of the body. So it shows near the nose and the tail. Cure: the three points a little nearer to the middle of the triangle and a little lighter ([`three_points.diff`](three_points.diff)). It costs no time. [`wave_along.py`](wave_along.py) shows it within a minute: what a patch of such a wave sends to another patch is 2.6 to 3.1% off with sides of 0.22 wavelengths, depending on how the triangles lie, and 0.02 to 0.5% with the cure. Codex's solver takes the same three points and has the same error (see the finned rocket below).
+2. **The triangles are flat.** At 6 GHz they lie up to 0.28 mm beside the round skin. Cure: the field is corrected after the solution, to first order in that distance, with the currents that are there anyway ([`flat_triangles.py`](flat_triangles.py)). It costs next to no time or memory. The formula holds on balls of metal and of coated skin, against exact series ([`moved_ball.py`](moved_ball.py)). On coated skin there is one more term, with the bending of the skin. It holds on tubes, against exact series ([`moved_tube.py`](moved_tube.py)), but changes next to nothing on the long body: 26 looks missed instead of 25 with the dielectric coating at 5 GHz. So it is left out.
+3. **The share of the magnetic equation, 0.01.** It keeps bare metal right on false resonances, but it is the less accurate equation. A share of 0.004 brings the looks closer and still protects (see below). None at all is worse at 10 GHz: 55 looks missed instead of 33, both before cure 2.
+4. **Coatings with little loss: too little loss on the inner side of the skin.** On coated skin Full Wave solves an electric and a magnetic current, and it is free to choose what the skin looks like from the inside. It takes the coating's own impedance with a resistance of at least 0.1 of its size (`_LOSS` in `full_wave.py`). A coating with little loss guides a wave along the skin. With so little loss inside, the same wave also runs along the inner side, in step with the outer one, and irregular triangles let one leak into the other. Cure: a resistance of at least 0.3 of its size. That is one number. Coatings that absorb well don't change.
 
-### Bare metal
+### One after the other, bare metal at 6 GHz
 
-At 6 GHz, sides of 0.22 wavelengths:
-
-| | Share | Missed | Within 30° of the nose | More than 3 dB off | Within 1 dB | Most |
+| | Share | Missed | Near the nose | More than 3 dB off | Within 1 dB | Most |
 |---|---|---|---|---|---|---|
 | As the tab solves it | 0.01 | 79 | 63 | 55 | 87.0% | 9.1 dB |
 | With 1 | 0.01 | 38 | 21 | 16 | 88.7% | 5.4 dB |
@@ -37,7 +57,7 @@ At 6 GHz, sides of 0.22 wavelengths:
 | | 0.002 | 9 | 4 | 1 | 98.4% | 3.4 dB |
 | | none | 4 | 1 | 0 | 98.4% | 2.5 dB |
 
-### Coated skin with little loss
+### How much loss inside
 
 At 3 GHz with 1.4 + 65j ohm all over, cured of 1 and 2. The sides of 0.22 wavelengths are coarser than the tab's here (0.18, where only 1 look is missed), to bring the error out.
 
@@ -49,17 +69,29 @@ At 3 GHz with 1.4 + 65j ohm all over, cured of 1 and 2. The sides of 0.22 wavele
 | 0.4 | 10 | 99.4% | 88.7% | 4.3 dB |
 | 0.6 | 18 | 99.0% | 85.6% | 4.7 dB |
 
-With the dielectric coating at 5 GHz (12 + 123j ohm) and the tab's own sides (0.209 wavelengths):
+With the dielectric coating at 5 GHz and the tab's sides:
 
-| | Missed | Within 30° of the nose | More than 3 dB off | Within 3 dB | Within 1 dB | Most |
+| | Missed | Near the nose | More than 3 dB off | Within 3 dB | Within 1 dB | Most |
 |---|---|---|---|---|---|---|
 | As the tab solves it | 171 | 105 | 151 | 89.3% | 67.0% | 22.5 dB |
 | With 1 and 2 | 182 | 108 | 159 | 88.7% | 66.5% | 10.3 dB |
-| With 1, 2 and more loss inside (a resistance of 0.35 of the size) | 24 | 17 | 16 | 98.9% | 92.6% | 16.7 dB |
+| With 1, 2 and a resistance inside of 0.35 of the size | 24 | 17 | 16 | 98.9% | 92.6% | 16.7 dB |
+| of 0.6 of the size | 38 | 29 | 28 | 98.0% | 82.4% | 10.6 dB |
 
-### Does more loss inside harm elsewhere?
+## Do the cures harm elsewhere?
 
-Coatings that absorb next to nothing, on two disks, a tube with flat ends and a cone with a round base, 0.75 to 3 GHz, against GHOST's exact answers; 11 cases each, both with the three points of 1:
+**False resonances.** At rare, narrow frequencies the electric equation alone goes wrong, and the share of the magnetic one has to protect. Right on them ([`false_resonances.py`](false_resonances.py)), against the mean well beside them, looks above -40 dBsm within 1 dB and the one farthest off:
+
+| | No share | 0.01, as in GRIM | 0.004 | 0.002 |
+|---|---|---|---|---|
+| Vehicle with four canards, 1509.57 MHz | 84.3%, 23.2 dB | 99.9%, 1.1 dB | 100.0%, 1.0 dB | 100.0%, 0.9 dB |
+| 1509.73 MHz | 83.5%, 30.9 dB | 99.9%, 1.1 dB | 99.9%, 1.2 dB | 99.9%, 1.2 dB |
+| Finned rocket, 1513.94 MHz | 89.7%, 21.2 dB | 100.0%, 0.3 dB | 100.0%, 0.3 dB | 100.0%, 0.3 dB |
+| 1513.96 MHz | 91.3%, 12.3 dB | 100.0%, 0.4 dB | 100.0%, 0.4 dB | 100.0%, 0.4 dB |
+| 3001.80 MHz | 93.7%, 22.3 dB | 99.4%, 1.5 dB | 99.9%, 1.0 dB | 99.7%, 1.1 dB |
+| 3001.84 MHz | 93.2%, 24.1 dB | 98.9%, 1.5 dB | 99.7%, 1.2 dB | 100.0%, 1.0 dB |
+
+**Short bodies with coatings that absorb next to nothing.** Two disks, a tube with flat ends and a cone with a round base, 0.75 to 3 GHz, against GHOST's exact answers; 11 cases each, both with the three points of 1:
 
 | Coating in ohm | Within 3 dB, 0.1 as in GRIM | Within 3 dB, 0.3 | Within 1 dB, 0.1 | Within 1 dB, 0.3 |
 |---|---|---|---|---|
@@ -69,30 +101,104 @@ Coatings that absorb next to nothing, on two disks, a tube with flat ends and a 
 
 So short bodies stay as they are. The first coating stays GRIM's weak spot.
 
+**Finned vehicles at 1.5 and 3 GHz.** The twelve cases of [the four vehicles](../codex_full_wave/README.md), against much finer solutions, 17,376 looks:
+
+| | Full Wave as it is | Cured | Codex's solver, its normal meshes |
+|---|---|---|---|
+| Bare, 1.5 GHz, 5,792 looks | 8 missed, 98.6% within 1 dB | 6, 98.9% | 8, 98.9% |
+| Bare, 3 GHz, 5,792 looks | 39, 95.2% | 24, 97.2% | 12, 97.7% |
+| Coated, 1.5 GHz, 5,792 looks | 9, 98.4% | 13, 98.4% | 4, 98.7% |
+
+In each group at least 99.5% are within 3 dB. What is left here comes from edges and tips, and Codex's solver has more triangles there.
+
+**The finned rocket at 6 GHz.** 96 in long, 8 in across, bare metal, 1,448 looks, against the cured equations on finer triangles (112,100 instead of 53,684 unknowns):
+
+| | Missed | Near the nose | More than 3 dB off | Within 3 dB | Within 1 dB | Most |
+|---|---|---|---|---|---|---|
+| Full Wave as it is | 35 | 18 | 26 | 98.2% | 89.2% | 10.7 dB |
+| With 1 and a share of 0.004 | 17 | 3 | 8 | 99.4% | 92.4% | 4.2 dB |
+| Cured | 3 | 0 | 0 | 100.0% | 97.2% | 3.0 dB |
+
+The whole rocket with the packed matrix (below) misses 7, none near the nose. At elevation 0, drawn with [`over_azimuth.py`](over_azimuth.py):
+
+![Level and difference over azimuth for the finned rocket at 6 GHz](finned_rocket_6.png)
+
+The reference comes from the same equations, so it could share an error with them. So Codex's solver was asked as well, with its own code and its own triangles ([`referee.py`](referee.py)): mesh B of its handoff with finer fins and tips, 53,547 unknowns.
+
+| | Codex's solver as it is set | With six points in each triangle (`near_tolerance=0.01`) |
+|---|---|---|
+| Against the reference it misses | 23, 14 of them near the nose | 10, 2 of them near the nose |
+| Against it, Full Wave as it is misses | 26 | 31 |
+| Against it, Full Wave cured misses | 28 | 8 |
+| Where these two differ by more than 3 dB (36 looks), it is nearer to the cured one on | 15 | 32 |
+| Time and memory on four cores | 8.0 minutes, 7.0 GB | 15.5 minutes, 5.5 GB |
+
+As it is set, it takes the same three points for triangles that lie apart (`quadrature('three')` in its `assembly.py`). So it has the error of cause 1 near the nose and the tail, too, and is no judge of it. With six points it confirms the cures. On the long round body at 6 GHz, where the right answer is known, six points take it from 36 missed looks to 28, and from 17 to 10 near the nose. Flat triangles (cause 2) it has in both settings.
+
 ## A packed matrix
 
-**Full Wave** keeps its whole matrix in memory. That sets the highest frequency that fits. Codex's solver keeps a compressed one. [`packed_matrix.py`](packed_matrix.py) does that for GRIM's own equations, in about 200 lines of NumPy and SciPy. It cuts the body in two, and each part in two again, always where the cut meets the least skin: across the body between two sets of fins, or along the root of a wing. What the two sides of a cut do to each other is kept as the product of two thin matrices. The equations are still solved directly, so every further look costs little, and nothing is iterated.
+Full Wave keeps its whole matrix in memory. That sets the highest frequency that fits. Codex's solver keeps a compressed one. [`packed_matrix.py`](packed_matrix.py) does that for GRIM's own equations, in about 300 lines of NumPy and SciPy. It cuts the body in two, and each part in two again, always where the cut meets the least skin: across the body between two sets of fins, or along the root of a wing. What the two sides of a cut do to each other is kept as the product of two thin matrices. The equations are still solved directly, so every further look costs little, and nothing is iterated.
 
 - [`whole_body.py`](whole_body.py) has it, and the correction for the flat triangles, inside GRIM's own class `System`. It needs no mirror plane.
 - [`packed_planes.py`](packed_planes.py) uses mirror planes, too.
 
-Against the whole matrix, the same triangles, `tol=3e-4`:
+Against the whole matrix, the same triangles:
 
 | | Unknowns | Whole matrix | Packed | Farthest apart at -40 dBsm or more |
 |---|---|---|---|---|
-| The long round body, 3 GHz | 16,461 | 2.17 GB | 0.55 GB | 0.01 dB |
-| 84 in vehicle with four canards and four tail fins, 3 GHz | 17,931 | 2.57 GB | 0.62 GB | 0.02 dB |
+| The long round body, 3 GHz, `tol=3e-4` | 16,461 | 2.17 GB | 0.55 GB | 0.01 dB |
+| `tol=1e-3` | | | 0.48 GB | 0.04 dB |
+| `tol=1e-3 half` (the thin matrices in 16 bits) | | | 0.33 GB | 0.04 dB |
+| `tol=3e-3` | | | 0.42 GB | 0.15 dB |
+| 84 in vehicle with four canards and four tail fins, 3 GHz, `tol=3e-4` | 17,931 | 2.57 GB | 0.62 GB | 0.02 dB |
 
-At 6 GHz the long round body as a whole takes 1.66 GB instead of 7.65 GB (30,918 unknowns, at most 2.98 GB in use). With 1, 2 and a share of 0.004 it misses 15 of the 1,448 looks; 97.3% are within 1 dB, the farthest is 4.2 dB off.
+Whole bodies of bare metal with all cures, without any mirror plane:
+
+| | Unknowns | Whole matrix | Packed | At most in use | Missed | Within 1 dB | Most |
+|---|---|---|---|---|---|---|---|
+| The long round body, 6 GHz, `tol=3e-4` | 30,918 | 7.65 GB | 1.66 GB | 2.98 GB | 15 | 97.3% | 4.2 dB |
+| The finned rocket, 6 GHz, `tol=1e-3 half` | 51,342 | 21.09 GB | 1.90 GB | 5.46 GB | 7 | 97.0% | 2.6 dB |
+| The long round body, 10 GHz, `tol=1e-3 half` | 82,491 | 54.44 GB | 4.03 GB | 7.38 GB | 34 | 93.7% | 11.1 dB |
+
+The rocket took 6.5 minutes on four cores, with nothing else running but small tests at the lowest priority: 24 minutes of processor time, 16 of them for the rows of the matrix. Codex's solver took 8.0 minutes, 7.0 GB and several GB of disk for the same rocket with 53,547 unknowns. With the whole matrix the tab tells 23 GB and about 13 minutes for it, on three of four cores. The run at 10 GHz took 58 minutes of processor time, three quarters of it for the rows: 24 minutes on four cores, with other tests beside it for the second half.
+
+**What is left at 10 GHz** lies near the nose at elevation 0, the hardest one:
+
+![Level and difference over azimuth for the long round body at 10 GHz](round_body_10.png)
+
+In quarters and as a whole the wrong part is the same there, -31 to -33 dBsm, and the two differ from each other by only -41 to -43 dBsm. So neither the packing nor the particular triangles cause it. It is the same without any share of the magnetic equation, so it isn't a false resonance either. GHOST's own answer moves by at most 0.07 dB with twice as many elements. As Full Wave is today, the wrong part is -20 dBsm there. Runs half a percent beside 10 GHz and with finer triangles are under way.
+
+What it would take on a PC, told from the drawn skin ([`on_a_pc.py`](on_a_pc.py)). These are estimates: 32 GB with 26 GB free, 1.25 times the packed matrix and 2 GB for the rows at hand, and no finer triangles for the coating. The highest frequency in GHz, bare / coated all over:
+
+| | Whole matrix, as in GRIM | Packed | Packed, thin matrices in 16 bits |
+|---|---|---|---|
+| Finned rocket, 96 in | 6.0 / 4.1 | 10.0 / 6.0 | 12.7 / 7.6 |
+| Four canards and four tail fins, 84 in | 5.7 / 3.8 | 9.6 / 5.5 | 12.2 / 7.2 |
+| Straight wings and a tail, 96 in | 4.8 / 3.2 | 8.2 / 4.8 | 10.5 / 6.2 |
+| Mid wings and tail fins, 100 in | 4.6 / 3.1 | 7.6 / 4.4 | 9.7 / 5.7 |
+| The long round body, 84 in | 8.0 / 5.6 | 13.3 / 8.2 | 16.6 / 10.3 |
+
+The memory of the rocket at 6 GHz was on the safe side of this: 1.90 GB for the packed matrix where 2.90 GB were told.
+
+**Time.** The rows of the matrix take about two thirds of it. They, and the squeezing, grow with the square of the unknowns. Told that way from the rocket at 6 GHz, the round body at 10 GHz takes 59 minutes of processor time; 58 were measured. So a bare finned vehicle at 10 GHz should take about 50 minutes (finned rocket, 146,600 unknowns) to two hours (mid wings and tail fins, 230,100) on four cores. None of these was run.
+
+## How it would stand in GRIM
+
+1. **Accuracy.** `native/full_wave.c`: the three points of [`three_points.diff`](three_points.diff). `full_wave.py`: `_SHARE` 0.004 and `_LOSS` 0.3. The correction for the flat triangles: how far the drawn skin lies outside each triangle, at seven points, comes from `even_mesh.c`, which has the search tree for it (`nearest`); `System.fields` adds the rest from the currents (`Corrected` in [`whole_body.py`](whole_body.py)).
+2. **The packed matrix.** A module of its own, and a class beside `System` whose `fill` does nothing and whose `factor` does the work (`Compressed` in `whole_body.py`). `Plan` tells its memory from the drawn skin: how many unknowns each cut meets, times 2.3 for the rank ([`on_a_pc.py`](on_a_pc.py)). Worth it from about 12,000 unknowns on. One trap: SciPy's `lu_solve` adds one to the row numbers of the factors while it works and takes it off again. Two threads that solve with the same factors at the same time write outside their arrays, and the program ends. So each call needs its own copy of the row numbers (`lu_solved` in `packed_matrix.py`). Nothing in GRIM solves that way today.
 
 ## To repeat it
 
 ```
 git -C CHECKOUT apply three_points.diff                         # and build the library: GRIM_Backend/po/calculation/native/build.py
 python round_body.py make body.npy
-python round_body.py exact CHECKOUT 6 exact.npz
+python round_body.py exact CHECKOUT 6 exact.npz                 # coat=27.5+159j for a coated one
 python flat_triangles.py CHECKOUT body.npy 6 nose=y side=0.22 share=0.004 out=found.npz
+python packed_planes.py CHECKOUT body.npy 6 nose=y side=0.2031 coat=27.5+159j share=0.004 loss=0.3 tol=3e-4 out=coated.npz
+python whole_body.py CHECKOUT body.npy 6 nose=y share=0.004 tol=1e-3 half at_once=4 threads=4 out=whole.npz
 python round_body.py score exact.npz found.npz found_fixed.npz
+python false_resonances.py CHECKOUT ../accuracy_goal/drawings/cad_canards.npy 1.5095
+python on_a_pc.py CHECKOUT 26 ../accuracy_goal/drawings/cad_canards.npy
 ```
 
-The first takes a `main` from 2027-01-01 on. At 6 GHz the solution takes about a minute and 2 GB on four cores.
+The first takes a `main` from 2027-01-01 on. For coated skin give the side that the tab takes (`finer_for` in `full_wave.py`); `side=tab` leaves that out but for `whole_body.py`. Files named `_fixed` hold the field corrected for the flat triangles. `at_once` is how many threads of `whole_body.py` solve parts of the body side by side; run it with `OPENBLAS_NUM_THREADS=1` then.
