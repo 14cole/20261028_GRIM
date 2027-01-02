@@ -250,8 +250,9 @@ class SolverWorkspace(QWidget):
         super().__init__(parent)
         self.title, self._full = FULL_WAVE_TAB_TITLE if full_wave else PO_TAB_TITLE, full_wave
         self._methods = _FULL_WAVE if full_wave else _PO
-        self._settings = settings           # of GRIM, and the key of the last entries there
-        self._remembered = f"{'full-wave' if full_wave else 'po-solver'}/entries-v1"
+        self._settings = settings           # of GRIM, and the keys of the last entries of both tabs there
+        self._remembered, self._others = (f"{tab}/entries-v1" for tab in (
+            ("full-wave", "po-solver") if full_wave else ("po-solver", "full-wave")))
         self._solving = solving or Solving(self)
         self._solving.pages.append(self)
         self._solving.changed.connect(self._runs_changed)
@@ -425,7 +426,13 @@ class SolverWorkspace(QWidget):
         self.open_button.setToolTip(
             f"Add a saved result of the {PO_TAB_TITLE} or {FULL_WAVE_TAB_TITLE} tab to the list of runs.")
         self.open_button.clicked.connect(self._choose_result)
-        outer.addWidget(self.open_button, 0, Qt.AlignmentFlag.AlignLeft)
+        self.mimic_button = QPushButton(f"Mimic {'PO' if self._full else 'Full Wave'} tab setup", side)
+        self.mimic_button.clicked.connect(self._mimic)
+        row = QHBoxLayout()
+        row.addWidget(self.open_button)
+        row.addWidget(self.mimic_button)
+        row.addStretch(1)
+        outer.addLayout(row)
         outer.addStretch(1)
         return side
 
@@ -528,6 +535,7 @@ class SolverWorkspace(QWidget):
 
     def showEvent(self, event):
         super().showEvent(event)
+        self._offer_to_mimic()
         self._look_at_files()
         self._look_at_results()
 
@@ -570,7 +578,8 @@ class SolverWorkspace(QWidget):
         """Survey the chosen meshes, once each, while the entries are made."""
         if not self.isVisible():
             return
-        units, held, kind = self.units.currentData(), self._solving.goes_on(), FullWaveSurvey if self._full else PoSurvey
+        units, held = self.units.currentData(), self._solving.goes_on()
+        kind = FullWaveSurvey if self._full else PoSurvey
         self._survey = self._surveyed(self._survey, lambda mesh: kind(mesh, held=held), self.mesh.path())
         self._area_survey = self._surveyed(
             self._area_survey, AreaSurvey, self.mesh.path(), self.area, extra=(units,),
@@ -990,14 +999,15 @@ class SolverWorkspace(QWidget):
                     looks={key: entry.entered() for key, entry in self.axes.items()})
 
     def enter(self, entries):
-        """Enter these. Those of the other tab leave the method of this one, and its bounces, as they are."""
+        """Enter these. Those of the other tab leave the method of this one, with its bounces and whether the
+        normals are flipped, as it is."""
         self.mesh.set_path(entries["mesh"])
         self._choose_units(entries["units"])
-        self.flip_normals.setChecked(bool(entries["flip_normals"]) and not self._full)
         self._lost = ""
         if (row := self.method.findData(method_of(entries))) >= 0:
             self.method.setCurrentIndex(row)
             self.advanced.set_bounces(entries["bounces"])
+            self.flip_normals.setChecked(bool(entries["flip_normals"]))
         self.area = entries["area"]
         self.materials.use(entries["materials"])
         self._agreed = {key: file for key, file in self.materials.files.items() if file}
@@ -1015,16 +1025,44 @@ class SolverWorkspace(QWidget):
                 agreed=self._agreed, recent=self.mesh.recent, folder=self.output.chosen_folder(),
                 paint=self.materials.paint())))
 
-    def _restore(self):
-        """Enter what was entered last. A mesh that is gone is left out, with its materials."""
+    def _last(self, key):
+        """What was entered last in this tab or the other one, or nothing. A mesh that is gone is left out,
+        with its materials."""
         try:
-            last = json.loads(self._settings.value(self._remembered))
-            recent = {str(path): str(units) for path, units in last["recent"].items()}
+            last = json.loads(self._settings.value(key))
             if not Path(last["mesh"]).expanduser().is_file():
-                last.update(mesh="", flip_normals=False, area="", materials={})
+                last.update(mesh="", flip_normals=False, area="", materials={}, agreed={})
+            return last
+        except (AttributeError, KeyError, TypeError, ValueError, OSError):
+            return {}                           # nothing was kept, or by another version
+
+    def _offer_to_mimic(self):
+        """The other tab keeps its entries when it is left. Without a mesh there is no setup to take."""
+        tab = PO_TAB_TITLE if self._full else FULL_WAVE_TAB_TITLE
+        offered = bool(self._last(self._others).get("mesh"))
+        self.mimic_button.setEnabled(offered and self._waiting is None)
+        self.mimic_button.setToolTip(
+            f"Enter the mesh, units, materials and radar looks of the {tab} tab here." if offered
+            else f"There is no mesh to take from the {tab} tab.")
+
+    def _mimic(self):
+        """Enter what is entered in the other tab, but for what only one of the methods has."""
+        if not (last := self._last(self._others)).get("mesh"):
+            self._offer_to_mimic()              # it is gone since this tab was opened
+            return
+        self.enter(last)
+        self._agreed = dict(last["agreed"])
+        self._may_replace = None
+        self._look_at_files()
+        self.materials.repaint_as(last["paint"])
+
+    def _restore(self):
+        """Enter what was entered last in this tab."""
+        try:
+            last = self._last(self._remembered)
+            recent = {str(path): str(units) for path, units in last["recent"].items()}
             self.enter(last)
-            if last["mesh"]:
-                self._agreed = dict(last["agreed"])
+            self._agreed = dict(last["agreed"])
             self.mesh.use_recent(recent)
             self.materials.repaint_as(last["paint"])
             if last["folder"] and Path(last["folder"]).is_dir():
@@ -1193,6 +1231,7 @@ class SolverWorkspace(QWidget):
 
     def _show_reading(self, reading):
         self._entries.setEnabled(not reading)
+        self._offer_to_mimic()
         self.solve_button.setText("Cancel" if reading else "Solve")
 
     def _solve(self, shown, method, files=None):

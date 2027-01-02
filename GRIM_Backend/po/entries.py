@@ -567,10 +567,11 @@ class MaterialList(QWidget):
         return {"given": self._given, "picked": self._picked}
 
     def repaint_as(self, paint):
-        """Take the colors that ``paint`` gave for the materials that are entered now."""
-        self._given, self._picked = (
+        """Take the colors that ``paint`` gave for the materials that are entered now. Picked ones stay."""
+        self._given, picked = (
             {file: str(color) for file, color in paint[kind].items() if QColor(str(color)).isValid()}
             for kind in ("given", "picked"))
+        self._picked = {**picked, **self._picked}
         self._refresh()
 
     def show_line(self, key, wanted):
