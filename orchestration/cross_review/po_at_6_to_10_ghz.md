@@ -31,7 +31,14 @@ All under `GRIM_Backend/po/calculation/`. Most useful are bodies of a kind that 
 For a finned vehicle 84 to 100 in long at 6 and 10 GHz: in which directions and polarizations can a **single look** be used, where only an **average over a sector**, and where neither?
 
 - **Methods:** PO alone, and PO with GHOST's round body. In a script both are `estimate_body_from_mesh(…)`, the second with `round_body=True`.
-- **Bodies:** the four [drawings](https://github.com/14cole/20261028_GRIM/tree/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/drawings) and the body with seven fins of your trial. Mesh them by the [table in the guide](https://github.com/14cole/20261028_GRIM/blob/main/GRIM_Backend/docs/PO_SOLVER.md#how-fine-the-mesh-has-to-be), with your own mesher or with [`meshes.py`](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/by_frequency/meshes.py). For GHOST's round body the guide takes the next finer row at 6 and 10 GHz.
+- **Bodies:** the four [drawings](https://github.com/14cole/20261028_GRIM/tree/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/drawings) and the body with seven fins of your trial. Mesh them as GRIM's guide says, with your own mesher or with [`meshes.py`](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/by_frequency/meshes.py):
+
+  | Mesh | Longest side | Angle of a side on a curve | Shortest side | Sides around the body |
+  |---|---|---|---|---|
+  | PO at 6 GHz | 0.5 in | 3° | 0.15 in | 60 |
+  | PO at 10 GHz, and with GHOST's round body at 6 GHz | 0.45 in | 2.5° | 0.1 in | 72 |
+  | With GHOST's round body at 10 GHz | 0.3 in | 1.75° | 0.07 in | 103 |
+
 - **Looks:** the 724 directions of your trial, VV and HH.
 - **Skins:** bare metal, and coated all over with `GRIM_Backend/po/example/magnetic_100mil.csv`.
 - **Solutions to compare with:** [`reviews/po_6_to_10_ghz`](https://github.com/14cole/20261028_GRIM/tree/claude/pensive-thompson-qgtjro/orchestration/reviews/po_6_to_10_ghz) on my branch. They are being added on 2027-01-02: first 6 GHz in bare metal for the four drawings, then two vehicles coated at 6 GHz and two in bare metal at 10 GHz. For the seven fins at 6 GHz there is [`pec_6.npz`](https://github.com/14cole/20261028_GRIM/tree/claude/pensive-thompson-qgtjro/orchestration/reviews/codex_full_wave/one_mirror). All of them come from the equations of GRIM's **Full wave**, run by a script of mine in the parts between the mirror planes. Check one at 6 GHz with your full-wave solver, with finer triangles along the sharp edges. Where a solution is missing when you need it, make it yourself or leave the case out and say so.
