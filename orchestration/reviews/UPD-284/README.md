@@ -12,3 +12,16 @@ PO Solver session, `ead93e17`, `1fe80036` and `66b81949` on `claude/dazzling-cla
 4. **The guide of full wave has a page of its own,** [`FULL_WAVE.md`](https://github.com/14cole/20261028_GRIM/blob/main/GRIM_Backend/docs/FULL_WAVE.md).
 
 No result changes. After the update PO Solver begins with the last entries, by PO if they were for full wave, and Full Wave begins empty.
+
+## Checked
+
+- **The same layout.** With the same mesh both tabs have the same four groups, as wide and in the same order; in PO Solver they stand one row lower because of the **Method** list. GRIM's example rocket was entered, solved and looked at in both.
+- **In the running window** ([`in_window.py`](in_window.py)), every step with the tabs as a person would use them:
+  - Only the tab that is shown reads a mesh and tries the solver. A tab that is left while it tries is still within a second, and tells the time once it is opened again. A mesh that was saved anew behind another tab is read when its tab is opened.
+  - A run in each tab at the same time: both results are the same to the last bit as alone. Together they take longer, as they share the computer: 7.3 instead of 5.9 s and 35.4 instead of 27.0 s here.
+  - The button, in both directions: with blocks and their colors, with a coating on a part of the skin, with even and uneven looks, with text that was typed without leaving the field, and with entries that make no sense, which **Solve** then refuses in words. While either tab solves; its run ends as it was started. With a tab that was not opened yet, and with its mesh gone since.
+  - A file that a run in one tab will write is refused as a name in the other, and the proposed name steps over it.
+  - **Use these settings** on a run of the other tab, **Open result…** with results of all three methods in either tab, **Show in Plotting** and **Use as the body in Assembly** from both.
+  - Meshes that full wave can't solve (a hole, two solids that touch, too high a frequency): the line under the units and **Solve** say why, and nothing runs.
+  - GRIM closed while one tab or both solve: it names them, stops them within 0.3 s, leaves no file, and then closes. Started again, each tab has its own entries.
+
