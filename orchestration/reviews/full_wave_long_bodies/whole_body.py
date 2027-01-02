@@ -1,12 +1,13 @@
 """whole_body.py CHECKOUT MESH.npy GHZ [nose=z|y] [side=tab|0.22] [share=0.004] [loss=0.3] [coat=OHM] [tol=3e-4] [leaf=1024]
-[threads=4] [out=FILE.npz]: a trial, outside GRIM.
+[half] [at_once=1] [threads=4] [out=FILE.npz]: a trial, outside GRIM.
 
 GRIM's own class System on a whole body, as the tab solves it, with what the trials add to it. Every other script here solves
 quarters of a body to save memory; this one shows how the corrections would stand in GRIM.
 
 - ``Corrected`` corrects the field for the flat triangles after the solution (flat_triangles.py says how). It needs one sum per
   triangle when the mesh is made, and the currents, which ``fields`` has at hand.
-- ``Compressed`` solves the same equations without the whole matrix (packed_matrix.py). It is taken where ``tol`` is given.
+- ``Compressed`` solves the same equations without the whole matrix (packed_matrix.py). It is taken where ``tol`` is given; the
+  word half keeps its factors in half the memory, and at_once=4 solves four parts of the body at the same time.
 
 MESH.npy holds triangles in meters. 724 looks: elevations 0, 10, 20 and 30, azimuth from the nose to the tail. out=FILE.npz gets F
 of VV, HH and VH as solved, FILE_fixed.npz with the correction for the flat triangles.
@@ -83,7 +84,7 @@ class Corrected(fw.System):
 
 
 class Compressed(Corrected):
-    tol, leaf, half = 3e-4, 1024, False
+    tol, leaf, half, at_once = 3e-4, 1024, False, 1
 
     def fill(self, told=lambda share: None):
         """Nothing: the rows are made part by part while the equations are solved."""
@@ -113,14 +114,14 @@ class Compressed(Corrected):
             with lock:
                 rows[there] += found
 
-        with ThreadPoolExecutor(self.threads) as pool:
+        with ThreadPoolExecutor(max(1, self.threads // self.at_once)) as pool:
             list(pool.map(add, range(0, len(wanted), 32)))
         return rows
 
     def factor(self):
         self.factors = self.order = None
         place, side = places(self.corners, self.electric, self.magnetic)
-        self.solver = packed_matrix.Packed(place, self.rows_of, side, tol=self.tol, leaf=self.leaf, half=self.half)
+        self.solver = packed_matrix.Packed(place, self.rows_of, side, tol=self.tol, leaf=self.leaf, half=self.half, at_once=self.at_once)
 
     def solved(self, factors, order, sides):
         return self.solver.solve(sides)
@@ -158,6 +159,7 @@ def main():
     azimuth, elevation = (q.ravel() for q in np.meshgrid(np.arange(90.0, -91.0, -1.0), [0.0, 10.0, 20.0, 30.0]))
     d, v, h = (each @ frame for each in m.looks_of(azimuth, elevation))
     Compressed.tol, Compressed.leaf, Compressed.half = float(given.get("tol", 3e-4)), int(given.get("leaf", 1024)), "half" in given
+    Compressed.at_once = int(given.get("at_once", 1))
     times = [time.time()]
     even = fw.even(skin, side); times.append(time.time())
     system = (Compressed if "tol" in given else Corrected)(even, skin.triangles, side, ghz, threads, impedance); times.append(time.time())
@@ -175,7 +177,7 @@ def main():
     t = np.diff(times)
     print(f"{os.path.basename(sys.argv[2])} at {ghz:g} GHz, sides of {side / wave:.3f} wavelengths, share {fw._SHARE:g}: {len(even.faces):,} triangles, {system.size:,} unknowns, "
           f"{8e-9 * system.size ** 2:.2f} GB as a whole; triangles {t[0]:.1f}, matrix {t[2]:.1f}, solution {t[3]:.1f}, {len(d)} looks {t[4]:.1f} s; "
-          f"the correction {system.spent:.1f} s", flush=True)
+          f"the correction {system.spent:.1f} s; of the processor {time.process_time():.0f} s", flush=True)
     try:
         import resource
         most = f"at most {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.2f} GB in use"

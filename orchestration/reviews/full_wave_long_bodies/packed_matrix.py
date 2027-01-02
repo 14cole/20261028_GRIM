@@ -13,6 +13,7 @@ solver. The code is my own. It needs NumPy and SciPy only.
 """
 import copy
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from scipy.linalg import lu_factor, lu_solve, qr
@@ -109,8 +110,8 @@ def total(tree):
 
 
 class Packed:
-    def __init__(self, place, rows, near, tol=3e-4, leaf=1024, half=False, solve_now=True):
-        self.place, self.rows, self.near, self.tol, self.leaf = place, rows, near, tol, leaf
+    def __init__(self, place, rows, near, tol=3e-4, leaf=1024, half=False, at_once=1, solve_now=True):
+        self.place, self.rows, self.near, self.tol, self.leaf, self.at_once = place, rows, near, tol, leaf, at_once
         self.keep = Half if half else Full                      # the thin matrices: in half the memory, or as they are
         self.cuts = []
         self.tree, self.sorted = self._parts(np.arange(len(place)))
@@ -119,7 +120,7 @@ class Packed:
 
     def factor(self):
         self.ranks, self.seconds = [], dict(rows=0.0, squeeze=0.0, merge=0.0, join=0.0)
-        self.solver, _none = self._part(self.tree, 0, [])
+        self.solver, _none = self._part(self.tree, 0, [], self.at_once)
 
     def like(self, rows):
         """Another matrix with the same order of the unknowns."""
@@ -170,9 +171,9 @@ class Packed:
 
     # ---- the solution ----
 
-    def _part(self, tree, lo, others):
+    def _part(self, tree, lo, others, at_once=1):
         """Solve a part by itself. ``others`` are the ranges of unknowns on the other side of the cuts further up: what these do
-        to the part comes back, too, each as (u, v)."""
+        to the part comes back, too, each as (u, v). ``at_once`` parts go on at the same time, each needs the rows of a leaf."""
         n = total(tree)
         if isinstance(tree, int):
             begun = time.time()
@@ -187,8 +188,14 @@ class Packed:
             self.seconds["squeeze"] += time.time() - begun
             return node, strips
         cut = total(tree[0])
-        one, left = self._part(tree[0], lo, others + [(lo + cut, lo + n)])
-        two, right = self._part(tree[1], lo + cut, others + [(lo, lo + cut)])
+        first, second = (tree[0], lo, others + [(lo + cut, lo + n)]), (tree[1], lo + cut, others + [(lo, lo + cut)])
+        if at_once > 1:
+            with ThreadPoolExecutor(1) as beside:
+                job = beside.submit(self._part, *first, at_once // 2)
+                two, right = self._part(*second, at_once // 2)
+                one, left = job.result()
+        else:
+            (one, left), (two, right) = self._part(*first), self._part(*second)
         begun = time.time()
         (u1, v1), (u2, v2) = left.pop(), right.pop()            # the first part hears u1 v1 x2, the second one u2 v2 x1
         self.ranks.append((n, u1.shape[1], u2.shape[1]))
