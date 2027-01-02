@@ -33,7 +33,9 @@ Last updated 2027-01-02 04:07 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-283 | **PO Solver** · One "Method" list in place of the two check boxes | [`34b80492`](https://github.com/14cole/20261028_GRIM/commit/34b80492156d7a379a2c9b2f391f73207a945cb2) | Submitted | Checks |
 
 ## Skeptical review of `main`
 

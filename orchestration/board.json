@@ -4197,6 +4197,18 @@
       "base": "7ddeb487e8779178d87efbc969203eee0d201e4a",
       "merge": "67fe59bafa1b374f08eb6618e46c6e1d2104835c",
       "merged_on": "2027-01-02"
+    },
+    {
+      "id": "UPD-283",
+      "area": "PO Solver",
+      "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
+      "title": "One \"Method\" list in place of the two check boxes",
+      "branch": "claude/dazzling-clarke-601v96",
+      "sha": "34b80492156d7a379a2c9b2f391f73207a945cb2",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8298780634,
+      "base": "67fe59bafa1b374f08eb6618e46c6e1d2104835c"
     }
   ],
   "waiting": [],
@@ -4913,7 +4925,8 @@
     8290496939,
     8291995817,
     8293293700,
-    8293696644
+    8293696644,
+    8298780634
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
