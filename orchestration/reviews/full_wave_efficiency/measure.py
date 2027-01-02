@@ -20,8 +20,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DRAWN = os.path.join(HERE, "..", "accuracy_goal", "drawings")
-DIELECTRIC = {1.5: 0.14 + 31j, 3: 1.4 + 65j, 5: 12 + 123j, 6: 27.507302626905425 + 158.9681813786917j}
-MAGNETIC = {1.5: 15 + 89j, 3: 59 + 169j, 6: 220.36581203721931 + 262.09166793510531j}
+DIELECTRIC = {5: 12 + 123j}                                             # ohm, GRIM's examples of a dielectric and a magnetic coating
+MAGNETIC = {3: 59 + 169j, 6: 220.36581203721931 + 262.09166793510531j}
 SWEEP = tuple(np.round(np.linspace(1.0, 3.0, 41), 3).tolist())
 # name: (body, frequencies in GHz, impedance of the skin in ohm, looks, right field, what it is for)
 CASES = {
