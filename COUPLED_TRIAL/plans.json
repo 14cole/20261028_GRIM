@@ -1,0 +1,566 @@
+[
+  {
+    "body": "codex",
+    "GHz": 3,
+    "cad_sha256": "1154f0b117a918c4101ea4d662b7ff3c24bf085bd60e56184995067cb7e85eff",
+    "expanded": false,
+    "preflight_s": 4.4051,
+    "radius": 0.1016,
+    "belts": [
+      [
+        0.04043399,
+        0.20860777
+      ]
+    ],
+    "triangles": 3442,
+    "rim": 96,
+    "band_sizes": [
+      5211
+    ],
+    "sources": 18135,
+    "intervals": 237,
+    "outboard_triangles": 1448,
+    "outboard_sources": 5047,
+    "near_rows": 120,
+    "far_rows": 41,
+    "fw_sizes": [
+      28221
+    ],
+    "fw_rows": 28221,
+    "fw_incore": 3859379885,
+    "fw_min": 1713804284,
+    "fw_disk": 3622526282,
+    "chunk": 96,
+    "fw_compute_s": 468.17049
+  },
+  {
+    "body": "codex",
+    "GHz": 6,
+    "cad_sha256": "1154f0b117a918c4101ea4d662b7ff3c24bf085bd60e56184995067cb7e85eff",
+    "expanded": false,
+    "preflight_s": 19.6836,
+    "radius": 0.1016,
+    "belts": [
+      [
+        0.04812866,
+        0.2009131
+      ]
+    ],
+    "triangles": 9881,
+    "rim": 235,
+    "band_sizes": [
+      14939
+    ],
+    "sources": 52462,
+    "intervals": 458,
+    "outboard_triangles": 4271,
+    "outboard_sources": 17451,
+    "near_rows": 243,
+    "far_rows": 41,
+    "fw_sizes": [
+      102492
+    ],
+    "fw_rows": 102492,
+    "fw_incore": 17800953472,
+    "fw_min": 4679206800,
+    "fw_disk": 23500422471,
+    "chunk": 58,
+    "fw_compute_s": 6631.07496
+  },
+  {
+    "body": "codex",
+    "GHz": 10,
+    "cad_sha256": "1154f0b117a918c4101ea4d662b7ff3c24bf085bd60e56184995067cb7e85eff",
+    "expanded": false,
+    "preflight_s": 50.4636,
+    "radius": 0.1016,
+    "belts": [
+      [
+        0.05120653,
+        0.19783523
+      ]
+    ],
+    "triangles": 23733,
+    "rim": 351,
+    "band_sizes": [
+      35775
+    ],
+    "sources": 120087,
+    "intervals": 755,
+    "outboard_triangles": 9402,
+    "outboard_sources": 46012,
+    "near_rows": 402,
+    "far_rows": 41,
+    "fw_sizes": [
+      261495
+    ],
+    "fw_rows": 261495,
+    "fw_incore": 62316779125,
+    "fw_min": 12014068310,
+    "fw_disk": 91386645341,
+    "chunk": 22,
+    "fw_compute_s": 46068.72278
+  },
+  {
+    "body": "canards",
+    "GHz": 3,
+    "cad_sha256": "63536db77ac7cfd6d52475c04ec437d403dcf6ac24c7575eca77154ec1e6a0a4",
+    "expanded": false,
+    "preflight_s": 5.7171,
+    "radius": 0.0762,
+    "belts": [
+      [
+        0.01001065,
+        0.32018935
+      ],
+      [
+        1.66101065,
+        1.81878935
+      ]
+    ],
+    "triangles": 11414,
+    "rim": 162,
+    "band_sizes": [
+      17202
+    ],
+    "sources": 74659,
+    "intervals": 177,
+    "outboard_triangles": 7312,
+    "outboard_sources": 46450,
+    "near_rows": 232,
+    "far_rows": 82,
+    "fw_sizes": [
+      29385
+    ],
+    "fw_rows": 29385,
+    "fw_incore": 4054876722,
+    "fw_min": 1779957182,
+    "fw_disk": 3841109332,
+    "chunk": 96,
+    "fw_compute_s": 508.29527
+  },
+  {
+    "body": "canards",
+    "GHz": 6,
+    "cad_sha256": "63536db77ac7cfd6d52475c04ec437d403dcf6ac24c7575eca77154ec1e6a0a4",
+    "expanded": false,
+    "preflight_s": 22.2497,
+    "radius": 0.0762,
+    "belts": [
+      [
+        0.01770533,
+        0.31249467
+      ],
+      [
+        1.66870533,
+        1.81109467
+      ]
+    ],
+    "triangles": 36477,
+    "rim": 317,
+    "band_sizes": [
+      54874
+    ],
+    "sources": 184150,
+    "intervals": 359,
+    "outboard_triangles": 24915,
+    "outboard_sources": 119577,
+    "near_rows": 465,
+    "far_rows": 82,
+    "fw_sizes": [
+      103431
+    ],
+    "fw_rows": 103431,
+    "fw_incore": 18020918651,
+    "fw_min": 4728366787,
+    "fw_disk": 23813241200,
+    "chunk": 58,
+    "fw_compute_s": 6757.285
+  },
+  {
+    "body": "canards",
+    "GHz": 10,
+    "cad_sha256": "63536db77ac7cfd6d52475c04ec437d403dcf6ac24c7575eca77154ec1e6a0a4",
+    "expanded": true,
+    "preflight_s": 71.2878,
+    "radius": 0.0762,
+    "belts": [
+      [
+        0.0207832,
+        0.3094168
+      ],
+      [
+        1.6717832,
+        1.8080168
+      ]
+    ],
+    "triangles": 96112,
+    "rim": 474,
+    "band_sizes": [
+      144405
+    ],
+    "sources": 477346,
+    "intervals": 595,
+    "outboard_triangles": 66296,
+    "outboard_sources": 321326,
+    "near_rows": 776,
+    "far_rows": 82,
+    "fw_sizes": [
+      289848
+    ],
+    "fw_rows": 289848,
+    "fw_incore": 72686735096,
+    "fw_min": 13659596524,
+    "fw_disk": 106097970524,
+    "chunk": 20,
+    "fw_compute_s": 57011.77755
+  },
+  {
+    "body": "cruise",
+    "GHz": 3,
+    "cad_sha256": "298ab70ec6516c6686fac067b2f88ecddad39db43279ac29817eec52282975df",
+    "expanded": false,
+    "preflight_s": 6.832,
+    "radius": 0.1016,
+    "belts": [
+      [
+        0.26401065,
+        0.49798935
+      ],
+      [
+        1.15301065,
+        1.38698935
+      ]
+    ],
+    "triangles": 14048,
+    "rim": 210,
+    "band_sizes": [
+      21177
+    ],
+    "sources": 90169,
+    "intervals": 205,
+    "outboard_triangles": 9644,
+    "outboard_sources": 59341,
+    "near_rows": 250,
+    "far_rows": 123,
+    "fw_sizes": [
+      39861
+    ],
+    "fw_rows": 39861,
+    "fw_incore": 5914091534,
+    "fw_min": 2376199036,
+    "fw_disk": 5976224726,
+    "chunk": 96,
+    "fw_compute_s": 947.57246
+  },
+  {
+    "body": "cruise",
+    "GHz": 6,
+    "cad_sha256": "298ab70ec6516c6686fac067b2f88ecddad39db43279ac29817eec52282975df",
+    "expanded": false,
+    "preflight_s": 26.0676,
+    "radius": 0.1016,
+    "belts": [
+      [
+        0.27170533,
+        0.49029467
+      ],
+      [
+        1.16070533,
+        1.37929467
+      ]
+    ],
+    "triangles": 45245,
+    "rim": 403,
+    "band_sizes": [
+      68069
+    ],
+    "sources": 271349,
+    "intervals": 410,
+    "outboard_triangles": 31726,
+    "outboard_sources": 177835,
+    "near_rows": 497,
+    "far_rows": 123,
+    "fw_sizes": [
+      143214
+    ],
+    "fw_rows": 143214,
+    "fw_incore": 27457563651,
+    "fw_min": 6926620497,
+    "fw_disk": 38172157446,
+    "chunk": 41,
+    "fw_compute_s": 13247.16586
+  },
+  {
+    "body": "cruise",
+    "GHz": 10,
+    "cad_sha256": "298ab70ec6516c6686fac067b2f88ecddad39db43279ac29817eec52282975df",
+    "expanded": true,
+    "preflight_s": 101.3758,
+    "radius": 0.1016,
+    "belts": [
+      [
+        0.2747832,
+        0.4872168
+      ],
+      [
+        1.1637832,
+        1.3762168
+      ]
+    ],
+    "triangles": 120260,
+    "rim": 726,
+    "band_sizes": [
+      180753
+    ],
+    "sources": 629365,
+    "intervals": 683,
+    "outboard_triangles": 83704,
+    "outboard_sources": 397762,
+    "near_rows": 826,
+    "far_rows": 123,
+    "fw_sizes": [
+      400896
+    ],
+    "fw_rows": 400896,
+    "fw_incore": 110824484522,
+    "fw_min": 17056590259,
+    "fw_disk": 169806581150,
+    "chunk": 14,
+    "fw_compute_s": 111573.84266
+  },
+  {
+    "body": "cruciform",
+    "GHz": 3,
+    "cad_sha256": "c477f5441ae2b3119089ecda75e99635161fd649091e5261e2e34a44a6ff688c",
+    "expanded": false,
+    "preflight_s": 8.8508,
+    "radius": 0.0889,
+    "belts": [
+      [
+        0.01001065,
+        0.26938935
+      ],
+      [
+        0.94981065,
+        1.53938935
+      ]
+    ],
+    "triangles": 21543,
+    "rim": 199,
+    "band_sizes": [
+      32414
+    ],
+    "sources": 109356,
+    "intervals": 176,
+    "outboard_triangles": 13356,
+    "outboard_sources": 52054,
+    "near_rows": 236,
+    "far_rows": 82,
+    "fw_sizes": [
+      47241
+    ],
+    "fw_rows": 47241,
+    "fw_incore": 7321688755,
+    "fw_min": 2784190948,
+    "fw_disk": 7645010358,
+    "chunk": 96,
+    "fw_compute_s": 1342.66458
+  },
+  {
+    "body": "cruciform",
+    "GHz": 6,
+    "cad_sha256": "c477f5441ae2b3119089ecda75e99635161fd649091e5261e2e34a44a6ff688c",
+    "expanded": false,
+    "preflight_s": 28.5252,
+    "radius": 0.0889,
+    "belts": [
+      [
+        0.01770533,
+        0.26169467
+      ],
+      [
+        0.95750533,
+        1.53169467
+      ]
+    ],
+    "triangles": 70769,
+    "rim": 363,
+    "band_sizes": [
+      106335
+    ],
+    "sources": 294253,
+    "intervals": 356,
+    "outboard_triangles": 46430,
+    "outboard_sources": 146337,
+    "near_rows": 474,
+    "far_rows": 82,
+    "fw_sizes": [
+      160779
+    ],
+    "fw_rows": 160779,
+    "fw_incore": 32704081499,
+    "fw_min": 7993582617,
+    "fw_disk": 45143834392,
+    "chunk": 37,
+    "fw_compute_s": 16830.89876
+  },
+  {
+    "body": "cruciform",
+    "GHz": 10,
+    "cad_sha256": "c477f5441ae2b3119089ecda75e99635161fd649091e5261e2e34a44a6ff688c",
+    "expanded": true,
+    "preflight_s": 94.2548,
+    "radius": 0.0889,
+    "belts": [
+      [
+        0.0207832,
+        0.2586168
+      ],
+      [
+        0.9605832,
+        1.5286168
+      ]
+    ],
+    "triangles": 183915,
+    "rim": 557,
+    "band_sizes": [
+      276151
+    ],
+    "sources": 693482,
+    "intervals": 589,
+    "outboard_triangles": 121036,
+    "outboard_sources": 343012,
+    "near_rows": 798,
+    "far_rows": 82,
+    "fw_sizes": [
+      433659
+    ],
+    "fw_rows": 433659,
+    "fw_incore": 124465272902,
+    "fw_min": 18751044921,
+    "fw_disk": 190293239182,
+    "chunk": 13,
+    "fw_compute_s": 131273.08774
+  },
+  {
+    "body": "seven",
+    "GHz": 3,
+    "cad_sha256": "147463462700e5aa7ff868d7e09803036254efcc157899128e5f4b8853d70854",
+    "expanded": false,
+    "preflight_s": 4.3229,
+    "radius": 0.0762,
+    "belts": [
+      [
+        0.01001065,
+        0.32018935
+      ],
+      [
+        1.66101065,
+        1.81878935
+      ]
+    ],
+    "triangles": 9854,
+    "rim": 180,
+    "band_sizes": [
+      7320,
+      7551
+    ],
+    "sources": 34492,
+    "intervals": 177,
+    "outboard_triangles": 5962,
+    "outboard_sources": 20867,
+    "near_rows": 232,
+    "far_rows": 82,
+    "fw_sizes": [
+      14259,
+      15108
+    ],
+    "fw_rows": 15108,
+    "fw_incore": 2049893778,
+    "fw_min": 1217142700,
+    "fw_disk": 4171156292,
+    "chunk": 96,
+    "fw_compute_s": 247.11703
+  },
+  {
+    "body": "seven",
+    "GHz": 6,
+    "cad_sha256": "147463462700e5aa7ff868d7e09803036254efcc157899128e5f4b8853d70854",
+    "expanded": false,
+    "preflight_s": 13.836,
+    "radius": 0.0762,
+    "belts": [
+      [
+        0.01770533,
+        0.31249467
+      ],
+      [
+        1.66870533,
+        1.81109467
+      ]
+    ],
+    "triangles": 31144,
+    "rim": 346,
+    "band_sizes": [
+      23225,
+      23664
+    ],
+    "sources": 108020,
+    "intervals": 359,
+    "outboard_triangles": 19960,
+    "outboard_sources": 68868,
+    "near_rows": 465,
+    "far_rows": 82,
+    "fw_sizes": [
+      49071,
+      50769
+    ],
+    "fw_rows": 50769,
+    "fw_incore": 7598384238,
+    "fw_min": 3071205513,
+    "fw_disk": 21189698970,
+    "chunk": 60,
+    "fw_compute_s": 3002.08212
+  },
+  {
+    "body": "seven",
+    "GHz": 10,
+    "cad_sha256": "147463462700e5aa7ff868d7e09803036254efcc157899128e5f4b8853d70854",
+    "expanded": true,
+    "preflight_s": 34.8108,
+    "radius": 0.0762,
+    "belts": [
+      [
+        0.0207832,
+        0.3094168
+      ],
+      [
+        1.6717832,
+        1.8080168
+      ]
+    ],
+    "triangles": 82372,
+    "rim": 486,
+    "band_sizes": [
+      61505,
+      62296
+    ],
+    "sources": 282007,
+    "intervals": 595,
+    "outboard_triangles": 53562,
+    "outboard_sources": 181273,
+    "near_rows": 776,
+    "far_rows": 82,
+    "fw_sizes": [
+      136497,
+      138786
+    ],
+    "fw_rows": 138786,
+    "fw_incore": 26835657893,
+    "fw_min": 8216568283,
+    "fw_disk": 84831164071,
+    "chunk": 21,
+    "fw_compute_s": 24407.58812
+  }
+]
