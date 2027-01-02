@@ -158,6 +158,8 @@ def take(state, number, title, revises=None):
         for key, form in (('Commit', r'[Cc]ommit\s+`?([0-9a-f]{40})\b'), ('Branch', r'\b(claude/[\w.-]+)')):
             if key not in data and re.search(form, comment['body']) and (key == 'Commit') <= ('Branch' not in data):
                 data[key] = re.search(form, comment['body'])[1]
+        if 'Branch' not in data:    # "on top of 1fe80036, same branch"
+            data['Branch'] = next(s['branch'] for s in reversed(state['submissions']) if s['sha'][:8] in comment['body'])
         if 'Commit' not in data and not re.search(r'\b(?=\d*[a-f])[0-9a-f]{7,40}\b', data.get('Branch', '').split('`')[-1]):
             new = re.search(r'\bnew commit\s+[`*]*([0-9a-f]{7,40})\b', comment['body'])
             if new:

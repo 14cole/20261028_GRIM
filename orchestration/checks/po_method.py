@@ -1,10 +1,34 @@
 """The method of the PO Solver tab for scripts that use the window.
 
-Since UPD-283 the tab has one list, ``page.method``. Before it had two check boxes, ``page.round_body`` and
-``page.full_wave``. These functions work with both, so that a script can compare the two versions.
+Since UPD-284 Full wave has a tab of its own, and one class makes the page of either tab. UPD-283 had one
+list for all three methods, ``page.method``, and before it there were two check boxes, ``page.round_body``
+and ``page.full_wave``. These functions work with all of them, so that a script can compare two versions.
 A method is named as in the files: po, po_ghost, full_wave.
 """
 _BOXES = {"po_ghost": "round_body", "full_wave": "full_wave"}
+
+
+def new_page(method="po", settings=None, solving=None):
+    """A page that offers this method, in whichever version is loaded, without a main window."""
+    from GRIM_Backend.po import workspace
+    if hasattr(workspace, "SolverWorkspace"):
+        page = workspace.SolverWorkspace(settings=settings, full_wave=method == "full_wave", solving=solving)
+    else:
+        page = workspace.PoSolverWorkspace(settings=settings)
+    return page
+
+
+def new_tab(method="po", settings=None, solving=None):
+    """The tab that offers this method, as the main window makes it. Its page loads when it is shown."""
+    from GRIM_Backend.po import tab
+    if hasattr(tab, "SolverTab"):
+        return tab.SolverTab(settings=settings, full_wave=method == "full_wave", solving=solving)
+    return tab.PoSolverTab(settings=settings)
+
+
+def tab_in(window, method="po"):
+    """The tab of GRIM's main window that offers this method."""
+    return window.full_wave if method == "full_wave" and hasattr(window, "full_wave") else window.po_solver
 
 
 def chosen(page):
@@ -17,7 +41,10 @@ def chosen(page):
 def offered(page, method):
     """Whether the method can be chosen, and what its tooltip says."""
     if hasattr(page, "method"):
-        item = page.method.model().item(page.method.findData(method))
+        index = page.method.findData(method)
+        if index < 0:
+            return False, "another tab"
+        item = page.method.model().item(index)
         return item.isEnabled(), item.toolTip()
     if method == "po":
         return True, ""

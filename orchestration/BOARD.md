@@ -23,13 +23,15 @@ What you will notice:
 
 Earlier changes: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2027-01-02 07:56 UTC.
+Last updated 2027-01-02 08:09 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-284 | **PO Solver** · PO and Full wave in tabs of their own | [`ead93e17`](https://github.com/14cole/20261028_GRIM/commit/ead93e1700fd6c808d12cdf0f4b9f3357e953e73) | In review | Checks, and the button as a second commit |
+| UPD-284 | **PO Solver** · PO and Full wave in tabs of their own | [`ead93e17`](https://github.com/14cole/20261028_GRIM/commit/ead93e1700fd6c808d12cdf0f4b9f3357e953e73) | In review | Checks, all three together |
+| UPD-285 | **PO Solver** · A button in each tab that takes over the setup of the other | [`1fe80036`](https://github.com/14cole/20261028_GRIM/commit/1fe80036850ede314f3d755ca3eb5b5f84c5093f) | In review | Checks, all three together |
+| UPD-286 | **PO Solver** · The Mimic button takes a chosen results folder along | [`66b81949`](https://github.com/14cole/20261028_GRIM/commit/66b819494ac8fe0fa8a43630ad58cb77c143311d) | In review | Checks, all three together |
 
 ## Skeptical review of `main`
 
