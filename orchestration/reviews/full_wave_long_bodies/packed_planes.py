@@ -90,7 +90,8 @@ class PackedPlanes(f.Moved):
         place, side = places(self.corners[:self.own], *(None if each is None else each[:self.own] for each in (self.electric, self.magnetic)),
                              count=self.each)
         together = Together(self.rows_of, len(self.images))
-        order = packed_matrix.Packed(place, None, side, tol=float(given.get("tol", 3e-4)), leaf=int(given.get("leaf", 1024)), solve_now=False)
+        order = packed_matrix.Packed(place, None, side, tol=float(given.get("tol", 3e-4)), leaf=int(given.get("leaf", 1024)),
+                                     half="half" in given, solve_now=False)
         problems = [order.like(lambda numbers, s=s: together.rows(s, numbers)) for s in self.images]
         with ThreadPoolExecutor(len(problems)) as pool:
             list(pool.map(lambda each: each.factor(), problems))

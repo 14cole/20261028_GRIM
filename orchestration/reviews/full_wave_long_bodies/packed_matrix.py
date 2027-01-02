@@ -55,13 +55,63 @@ def squeeze(a, tol, first=96):
     return np.eye(m, dtype=a.dtype, order="F"), a
 
 
+class Full:
+    """A matrix (rank, n) as it is."""
+
+    def __init__(self, a):
+        self.a, self.nbytes = a, a.nbytes
+
+    def whole(self):
+        return self.a
+
+    def times(self, b):                                     # a @ b
+        return self.a @ b
+
+    def off(self, b, p):                                    # b -= a.T @ p
+        b -= self.a.T @ p
+
+
+class Half:
+    """A matrix (rank, n) in half the memory: 16 bits for each real and each imaginary part. Every 128 neighbors in a row have a
+    scale of their own, as the rows fall off quickly away from the cut. That rounds by about 4e-5, and takes about as long again
+    as the products themselves."""
+
+    def __init__(self, a):
+        rank, self.n = a.shape
+        real = np.zeros((rank, 256 * -(-self.n // 128)), np.float32)
+        real[:, :2 * self.n] = np.ascontiguousarray(a).view(np.float32)
+        real = real.reshape(rank, -(-self.n // 128), 256)
+        self.scale = np.maximum(np.abs(real).max(2, keepdims=True), 1e-30) / np.float32(32767.0)
+        real /= self.scale
+        self.small = np.rint(real, out=real).astype(np.int16)
+        self.nbytes = self.small.nbytes + self.scale.nbytes
+
+    def whole(self):
+        return self._rows(slice(None))
+
+    def _rows(self, some):
+        real = self.small[some] * self.scale[some]                  # of float32
+        return real.reshape(len(real), 256 * real.shape[1])[:, :2 * self.n].view(np.complex64)
+
+    def times(self, b):
+        found = np.empty((len(self.small), b.shape[1]), np.complex64, order="F")
+        for at in range(0, len(found), 64):
+            found[at:at + 64] = self._rows(slice(at, at + 64)) @ b
+        return found
+
+    def off(self, b, p):
+        for at in range(0, len(p), 64):
+            b -= self._rows(slice(at, at + 64)).T @ p[at:at + 64]
+
+
 def total(tree):
     return tree if isinstance(tree, int) else total(tree[0]) + total(tree[1])
 
 
 class Packed:
-    def __init__(self, place, rows, near, tol=3e-4, leaf=1024, solve_now=True):
+    def __init__(self, place, rows, near, tol=3e-4, leaf=1024, half=False, solve_now=True):
         self.place, self.rows, self.near, self.tol, self.leaf = place, rows, near, tol, leaf
+        self.keep = Half if half else Full                      # the thin matrices: in half the memory, or as they are
         self.cuts = []
         self.tree, self.sorted = self._parts(np.arange(len(place)))
         if solve_now:
@@ -129,7 +179,10 @@ class Packed:
             rows = self.rows(self.sorted[lo:lo + n])
             self.seconds["rows"] += time.time() - begun
             begun = time.time()
-            strips = [squeeze(np.asfortranarray(rows[:, self.sorted[a:b]]), 0.5 * self.tol) for a, b in others]
+            strips = []
+            for a, b in others:
+                u, v = squeeze(np.asfortranarray(rows[:, self.sorted[a:b]]), 0.5 * self.tol)
+                strips.append((u, self.keep(v)))
             node = lu_factor(np.asfortranarray(rows[:, self.sorted[lo:lo + n]]), overwrite_a=True, check_finite=False),
             self.seconds["squeeze"] += time.time() - begun
             return node, strips
@@ -138,20 +191,23 @@ class Packed:
         two, right = self._part(tree[1], lo + cut, others + [(lo, lo + cut)])
         begun = time.time()
         (u1, v1), (u2, v2) = left.pop(), right.pop()            # the first part hears u1 v1 x2, the second one u2 v2 x1
-        self.ranks.append((n, len(v1), len(v2)))
+        self.ranks.append((n, u1.shape[1], u2.shape[1]))
         y1, y2 = self._solved(one, u1), self._solved(two, u2)
         # With p = v1 x2, q = v2 x1 and c the parts solved by themselves: q + g p = v2 c1, p + f q = v1 c2.
-        f, g = v1 @ y2, v2 @ y1
+        f, g = v1.times(y2), v2.times(y1)
         small = np.asfortranarray(-(f @ g))
         small[np.arange(len(small)), np.arange(len(small))] += 1.0
+        y1, y2 = self.keep(y1.T), self.keep(y2.T)
         node = one, two, cut, y1, v1, y2, v2, f, g, lu_factor(small, overwrite_a=True, check_finite=False)
         self.seconds["join"] += time.time() - begun
         begun, strips = time.time(), []
-        for (ua, va), (ub, vb) in zip(left, right):
-            q, v = squeeze(np.asfortranarray(np.concatenate([va, vb])), 0.3 * self.tol)
-            u = np.empty((n, len(v)), va.dtype, order="F")
-            u[:cut], u[cut:] = ua @ q[:len(va)], ub @ q[len(va):]
-            strips.append((u, v))
+        for i in range(len(others)):
+            (ua, va), (ub, vb) = left[i], right[i]
+            left[i] = right[i] = None                           # each takes memory
+            q, v = squeeze(np.asfortranarray(np.concatenate([va.whole(), vb.whole()])), 0.3 * self.tol)
+            u = np.empty((n, len(v)), v.dtype, order="F")
+            u[:cut], u[cut:] = ua @ q[:ua.shape[1]], ub @ q[ua.shape[1]:]
+            strips.append((u, self.keep(v)))
         self.seconds["merge"] += time.time() - begun
         return node, strips
 
@@ -161,11 +217,11 @@ class Packed:
             return lu_solve(node[0], b, overwrite_b=True, check_finite=False)
         one, two, cut, y1, v1, y2, v2, f, g, small = node
         b[:cut], b[cut:] = self._solved(one, np.asfortranarray(b[:cut])), self._solved(two, np.asfortranarray(b[cut:]))
-        q = v2 @ b[:cut]
-        p = lu_solve(small, np.asfortranarray(v1 @ b[cut:] - f @ q), overwrite_b=True, check_finite=False)
+        q = v2.times(b[:cut])
+        p = lu_solve(small, np.asfortranarray(v1.times(b[cut:]) - f @ q), overwrite_b=True, check_finite=False)
         q -= g @ p
-        b[:cut] -= y1 @ p
-        b[cut:] -= y2 @ q
+        y1.off(b[:cut], p)
+        y2.off(b[cut:], q)
         return b
 
     def solve(self, b):

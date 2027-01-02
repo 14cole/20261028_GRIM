@@ -83,7 +83,7 @@ class Corrected(fw.System):
 
 
 class Compressed(Corrected):
-    tol, leaf = 3e-4, 1024
+    tol, leaf, half = 3e-4, 1024, False
 
     def fill(self, told=lambda share: None):
         """Nothing: the rows are made part by part while the equations are solved."""
@@ -120,7 +120,7 @@ class Compressed(Corrected):
     def factor(self):
         self.factors = self.order = None
         place, side = places(self.corners, self.electric, self.magnetic)
-        self.solver = packed_matrix.Packed(place, self.rows_of, side, tol=self.tol, leaf=self.leaf)
+        self.solver = packed_matrix.Packed(place, self.rows_of, side, tol=self.tol, leaf=self.leaf, half=self.half)
 
     def solved(self, factors, order, sides):
         return self.solver.solve(sides)
@@ -157,7 +157,7 @@ def main():
     side = size.side(ghz, finer) if given.get("side", "tab") == "tab" else float(given["side"]) * wave
     azimuth, elevation = (q.ravel() for q in np.meshgrid(np.arange(90.0, -91.0, -1.0), [0.0, 10.0, 20.0, 30.0]))
     d, v, h = (each @ frame for each in m.looks_of(azimuth, elevation))
-    Compressed.tol, Compressed.leaf = float(given.get("tol", 3e-4)), int(given.get("leaf", 1024))
+    Compressed.tol, Compressed.leaf, Compressed.half = float(given.get("tol", 3e-4)), int(given.get("leaf", 1024)), "half" in given
     times = [time.time()]
     even = fw.even(skin, side); times.append(time.time())
     system = (Compressed if "tol" in given else Corrected)(even, skin.triangles, side, ghz, threads, impedance); times.append(time.time())
