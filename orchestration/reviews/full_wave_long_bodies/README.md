@@ -8,21 +8,25 @@ All runs here use GRIM's own equations and triangles, in quarters of the body to
 
 ## What is off
 
-| Bare metal, as the tab solves it | Missed | Of these within 30° of the nose | More than 3 dB off | Within 1 dB | Most |
+| As the tab solves it | Missed | Of these within 30° of the nose | More than 3 dB off | Within 1 dB | Most |
 |---|---|---|---|---|---|
-| 3 GHz, sides of 0.179 wavelengths | 1 | 1 | 1 | 98.5% | 4.2 dB |
-| 6 GHz, 0.22 | 79 | 63 | 55 | 87.0% | 9.1 dB |
-| 10 GHz, 0.22 | 100 | 74 | 57 | 84.3% | 18.5 dB |
+| Bare metal, 3 GHz, sides of 0.179 wavelengths | 1 | 1 | 1 | 98.5% | 4.2 dB |
+| Bare metal, 6 GHz, 0.220 | 79 | 63 | 55 | 87.0% | 9.1 dB |
+| Bare metal, 10 GHz, 0.220 | 100 | 74 | 57 | 84.3% | 18.5 dB |
+| Dielectric coating all over, 5 GHz (12 + 123j ohm), 0.209 | 171 | 105 | 151 | 67.0% | 22.5 dB |
 
-GRIM's guide says about 99% within 3 dB at 3.5 to 6 GHz, from two shorter round bodies. On this one it is 95.9% at 6 GHz.
+GRIM's guide says about 99% within 3 dB at 3.5 to 6 GHz, bare and coated, from two shorter round bodies. On this one it is 95.9% bare at 6 GHz and 89.3% with the coating at 5 GHz.
 
-## Three causes
+## Four causes
 
 1. **The sums between triangles that lie apart are too coarse.** They take three points in each triangle. For a wave that runs along the skin this is wrong by a little everywhere, by the fourth power of the side, and it adds up over the length of the body. So it shows near the nose and the tail. Cure: the three points a little nearer to the middle of the triangle and a little lighter. Then the error is zero for waves that run along the skin with the speed of light ([`three_points.diff`](three_points.diff)). It costs no time.
 2. **The triangles are flat.** At 6 GHz they lie up to 0.28 mm beside the round skin. Cure: the field is corrected after the solution, to first order in that distance, with the currents that are there anyway ([`flat_triangles.py`](flat_triangles.py)). It costs next to no time or memory. The formula holds on balls of metal and of coated skin, against exact series ([`moved_ball.py`](moved_ball.py)).
 3. **The share of the magnetic equation, 0.01.** It keeps bare metal right on false resonances, but it is the less accurate equation. At 6 GHz a smaller share brings the looks closer; 10 GHz is being checked. On the false resonance of a thin closed box at 1.4 GHz a share of 0.002 protects as well as 0.01 (0.009 and 0.010 dB off).
+4. **Coatings with little loss: too little loss on the inner side of the skin.** On coated skin **Full Wave** solves an electric and a magnetic current, and it is free to choose what the skin looks like from the inside. It takes the coating's own impedance with a resistance of at least 0.1 of its size (`_LOSS` in `full_wave.py`). A coating with little loss guides a wave along the skin. With so little loss inside, the same wave also runs along the inner side, in step with the outer one, and irregular triangles let one leak into the other. Cure: a resistance of at least 0.3 of its size. That is one number. Coatings that absorb well don't change.
 
-At 6 GHz, bare metal, sides of 0.22 wavelengths:
+### Bare metal
+
+At 6 GHz, sides of 0.22 wavelengths:
 
 | | Share | Missed | Within 30° of the nose | More than 3 dB off | Within 1 dB | Most |
 |---|---|---|---|---|---|---|
@@ -32,6 +36,18 @@ At 6 GHz, bare metal, sides of 0.22 wavelengths:
 | | 0.004 | 12 | 4 | 1 | 97.4% | 4.3 dB |
 | | 0.002 | 9 | 4 | 1 | 98.4% | 3.4 dB |
 | | none | 4 | 1 | 0 | 98.4% | 2.5 dB |
+
+### Coated skin with little loss
+
+At 3 GHz with 1.4 + 65j ohm all over, cured of 1 and 2. The sides of 0.22 wavelengths are coarser than the tab's here (0.18, where only 1 look is missed), to bring the error out. 5 and 6 GHz with the tab's own sides are being checked.
+
+| Resistance inside, at least | Missed | Within 3 dB | Within 1 dB | Most |
+|---|---|---|---|---|
+| 0.1 of the size of the impedance, as in GRIM | 41 | 97.4% | 80.7% | 10.9 dB |
+| 0.2 | 9 | 99.4% | 86.8% | 8.0 dB |
+| 0.3 | 9 | 99.5% | 88.2% | 5.7 dB |
+| 0.4 | 10 | 99.4% | 88.7% | 4.3 dB |
+| 0.6 | 18 | 99.0% | 85.6% | 4.7 dB |
 
 ## To repeat it
 
