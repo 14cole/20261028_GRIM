@@ -122,11 +122,11 @@ def main():
         old = [new.parent / "version_before"]
         if not old[0].exists():
             subprocess.run([sys.executable, str(CHECKS / "checkout.py"), str(old[0]), "commit:fd2fc961b4c70cbf3449f1b1b818e4fd41cfa8ec"], check=True)
-    old = old[0]
+    old, alone = old[0], {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}       # which names one version
     with tempfile.TemporaryDirectory() as folder:
         for tree, what in ((old, "keep"), (new, "open"), (old, "back")):
             print(f"== {tree.name}: {what}", flush=True)
-            subprocess.run([sys.executable, "-W", "ignore", __file__, "work", tree, folder, what], check=True)
+            subprocess.run([sys.executable, "-W", "ignore", __file__, "work", tree, folder, what], check=True, env=alone)
 
 
 if __name__ == "__main__":
