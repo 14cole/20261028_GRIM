@@ -23,8 +23,8 @@ all its waves instead, and 99 to 100% of the single looks come within 3 dB.
    mesh is read.
 
 The tab starts with the entries of the last time. **Mimic Full Wave tab setup**, below them, enters the
-mesh, units, materials and looks of the [Full Wave tab](FULL_WAVE.md) here. The method and the bounces
-stay as they are, and so does a folder that you chose for the results.
+mesh, units, materials and looks of the [Full Wave tab](FULL_WAVE.md) here. A folder that
+you chose there for the results comes along. The method and the bounces stay as they are.
 
 To try it, take the files in [`GRIM_Backend/po/example`](../po/example/README.md): a rocket with a material
 for each of its three blocks, for the tab and for a script.
