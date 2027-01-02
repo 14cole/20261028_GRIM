@@ -4,6 +4,8 @@ For a Codex session, best the one that did the PO Solver reviews, because this s
 
 **The question.** The round skin is solved in rings, as GHOST does it, the fins and the skin around them with triangles, and currents flow across the joint. Does that give full-wave accuracy for whole vehicles up to 10 GHz, bare and coated, and is it clearly faster than a full-wave solver of the whole skin? A no is a good result, too: then the idea ends there.
 
+**10 GHz on one desktop PC is what counts.** Up to about 5 GHz GRIM has a full-wave solver for that already, and at 10 GHz it is out of memory.
+
 ## Where it stands
 
 - [PO_REVIEW_18/R4](https://github.com/14cole/20261028_GRIM/tree/codex/po-review-19-539abd95/PO_REVIEW_18/R4) and [PO_REVIEW_19](https://github.com/14cole/20261028_GRIM/tree/codex/po-review-19-539abd95/PO_REVIEW_19), with the field held at zero at 192 points inside the body: at 10 GHz every one of 864 looks is within 3 dB, on two drawings of a rocket of 96 x 8 in. About 1,100 CPU seconds and up to 5.4 GiB. Bare metal, and it uses that the four fins are alike.
@@ -23,10 +25,10 @@ Repository `14cole/20261028_GRIM`, a new branch `codex/coupled-solver-trial` fro
 
 ## Four steps, each can end the trial
 
-1. **Count first.** For every body at 3, 6 and 10 GHz: unknowns, memory and expected time of the coupled solver and of the full-wave solver. Compressed matrices for the triangles, as in the full-wave solver, are fine. If the coupled solver can't stay within 24 GB at 6 GHz on at least four of the five bodies, or can't be three times as fast there, stop and report.
+1. **Count first.** For every body at 3, 6 and 10 GHz: unknowns, memory and expected time of the coupled solver and of the full-wave solver. Compressed matrices for the triangles, as in the full-wave solver, are fine, and so are mirror planes, if both solvers use them. If the coupled solver can't stay within 24 GB at 10 GHz on at least three of the five bodies, or can't be three times as fast there, stop and report.
 2. **3 GHz, bare metal,** all five bodies.
 3. **6 and 10 GHz, bare metal,** all five. Where 10 GHz doesn't fit in 24 GB, take the highest frequency that does, and say which.
-4. **Coated** with 1.4 + 65j ohm: the seven fins all over at 3 and 6 GHz, and `cad_cruise` at 6 GHz with a coated body and bare wings and fins.
+4. **Coated** with 1.4 + 65j ohm: the seven fins all over at 3 and 6 GHz, and `cad_cruise` at 6 GHz with a coated body and bare wings and fins. Then the seven fins all over at 10 GHz, for time and memory alone.
 
 **Passed** is a step when
 
