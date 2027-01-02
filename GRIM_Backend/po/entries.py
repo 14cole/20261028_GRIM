@@ -1,4 +1,4 @@
-"""Entries of the PO solver tab: the mesh, the samples of an axis, a material for each block, and
+"""Entries of the PO Solver and Full Wave tabs: the mesh, the samples of an axis, a material for each block, and
 the name of the result."""
 from __future__ import annotations
 
@@ -274,11 +274,12 @@ class ResultName(QWidget):
         self._typed = path.name.removesuffix(".grim")
         self.edit.setText(self._typed)
 
-    def follow(self, path, proposed):
-        """Go on from this result: its folder, and its name if that is not the one ``proposed`` for it."""
+    def follow(self, path, proposed, after):
+        """Go on from this result: its folder, and its name if that is not the one ``proposed`` for it.
+        ``after`` is proposed for the next one."""
         path = Path(path)
         self.set_folder(path.parent)
-        self._proposed = proposed
+        self._proposed = after
         self._typed = "" if re.fullmatch(re.escape(proposed) + r"(_\d+)?", path.stem) else path.stem
         self.next()
 

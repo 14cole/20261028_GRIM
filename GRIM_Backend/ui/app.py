@@ -48,7 +48,7 @@ from PySide6.QtWidgets import (
 
 from GRIM_Backend.integrations.freddy import FreddyIntegrationWidget
 from GRIM_Backend.integrations.ghost import GhostIntegrationWidget, require_ghost
-from GRIM_Backend.po.tab import PO_TAB_TITLE, PoSolverTab
+from GRIM_Backend.po.tab import SolverTab, Solving
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.ui.analysis_controls import PlotAnalysisControls, PlotSliderBar
 from GRIM_Backend.ui.image_analysis import ImageAnalysisControls
@@ -284,9 +284,8 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         if callable(apply_ghost_palette):
             apply_ghost_palette(self.application_palette)
 
-        po_solver = getattr(self, "po_solver", None)
-        if po_solver is not None:
-            po_solver.apply_application_palette(self.application_palette)
+        for solver in getattr(self, "solver_tabs", ()):
+            solver.apply_application_palette(self.application_palette)
 
         assembly_workspace = getattr(self, "_assembly_workspace", None)
         apply_assembly_palette = getattr(
@@ -769,8 +768,12 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         # actionable unavailable message when its backend is not installed.
         self.ghost_integration = GhostIntegrationWidget(self, self._settings, lazy=True)
 
-        # The PO solver writes the response of a body from its mesh. It loads when opened.
-        self.po_solver = PoSolverTab(self, self._settings)
+        # Both write the response of a body from its mesh, by physical optics or in full wave.
+        # Each loads when opened.
+        solving = Solving(self)
+        self.po_solver = SolverTab(self, self._settings, solving=solving)
+        self.full_wave = SolverTab(self, self._settings, full_wave=True, solving=solving)
+        self.solver_tabs = self.po_solver, self.full_wave
 
         # FREDDY is a material/IBC design workspace, not an RCS dataset
         # producer. Keep it as an independent top-level tool tab and do not
@@ -827,7 +830,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             ("Plotting", self.tab_simple_plots, "plotting"),
             ("FREDDY", self.freddy_integration, None),
             ("GHOST", self.ghost_integration, None),
-            (PO_TAB_TITLE, self.po_solver, None),
+            *((solver.title, solver, None) for solver in self.solver_tabs),
             (ASSEMBLY_TAB_TITLE, self._assembly_placeholder, None),
             ("PPT", self.ppt_workspace, None),
             ("Python", self.tab_python, None),
@@ -874,9 +877,10 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             self._on_ghost_files_exported
         )
         self.ghost_integration.show_in_plotting.connect(self._show_solver_result)
-        self.po_solver.status_changed.connect(self.status.showMessage)
-        self.po_solver.show_in_plotting.connect(self._show_solver_result)
-        self.po_solver.use_in_assembly.connect(self._use_po_result)
+        for solver in self.solver_tabs:
+            solver.status_changed.connect(self.status.showMessage)
+            solver.show_in_plotting.connect(self._show_solver_result)
+            solver.use_in_assembly.connect(self._use_solved_body)
         freddy_attach = getattr(
             self.freddy_integration, "attach_to_ghost_requested", None
         )
@@ -2287,7 +2291,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         self._handle_files_dropped(exported)
 
     def _show_solver_result(self, shown: dict) -> None:
-        """Load results of GHOST or the PO solver as datasets, and plot the cut shown there."""
+        """Load results of GHOST, PO Solver or Full Wave as datasets, and plot the cut shown there."""
         self._plotting_handover().show(shown)
 
     def _plotting_handover(self):
@@ -2296,8 +2300,8 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             self._po_handover = PlottingHandover(self)
         return self._po_handover
 
-    def _use_po_result(self, solved: dict) -> None:
-        """Hand a result of the PO solver to Assembly, as the body of the vehicle."""
+    def _use_solved_body(self, solved: dict) -> None:
+        """Hand a result of PO Solver or Full Wave to Assembly, as the body of the vehicle."""
         try:
             panel = self.feature_assembly_panel
         except RuntimeError as exc:
@@ -2428,15 +2432,19 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             self.ghost_integration.focus_solver()
             event.ignore()
             return
-        if self.po_solver.job_is_running():
-            self.po_solver.request_cancel()
+        solving = [solver for solver in self.solver_tabs if solver.job_is_running()]
+        if solving:
+            for solver in solving:
+                solver.request_cancel()
+            names = " and ".join(solver.title for solver in solving)
             QMessageBox.warning(
                 self,
-                "PO Solver Still Running",
-                "The PO solver was told to stop. Wait a moment, then close GRIM again. "
-                "Existing output will be kept.",
+                f"{names} Still Running",
+                f"{names} {'were' if len(solving) > 1 else 'was'} told to stop. Wait a moment, "
+                "then close GRIM again. Existing output will be kept.",
             )
-            self.main_tabs.setCurrentWidget(self.po_solver)
+            if self.main_tabs.currentWidget() not in solving:
+                self.main_tabs.setCurrentWidget(solving[0])
             event.ignore()
             return
         if self.freddy_integration.job_is_running():

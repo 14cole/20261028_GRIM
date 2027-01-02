@@ -1,4 +1,4 @@
-"""The plot of the solved levels in the PO solver tab, for one run or several."""
+"""The plot of the solved levels in the PO Solver and Full Wave tabs, for one run or several."""
 from __future__ import annotations
 
 import numpy as np

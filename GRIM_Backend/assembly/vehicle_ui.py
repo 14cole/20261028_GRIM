@@ -942,10 +942,10 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
         except Exception as exc:
             self._show_error(exc)
 
-    # ---- the body from the PO solver ---------------------------------------
+    # ---- the body from PO Solver or Full Wave ------------------------------
 
     def use_solved_body(self, solved):
-        """Take a response that the PO solver wrote, and its mesh, as the vehicle's body.
+        """Take a response that PO Solver or Full Wave wrote, and its mesh, as the vehicle's body.
 
         ``solved`` holds the paths ``response`` and ``mesh``, the ``units`` of the mesh and
         ``flip_normals``. The mesh is empty when it was not found; that of another body goes then.
@@ -978,7 +978,7 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
         self.base_picker.set_path(solved["response"])
         self._base_path_changed()
         self.show_part("body")
-        self._announce(f"{name} from the PO solver is the body of this vehicle now." + (
+        self._announce(f"{name} is the body of this vehicle now." + (
             "" if self.surface_picker.path() else " Its mesh was not found. Choose it as the surface mesh."))
         return True
 
@@ -1298,7 +1298,7 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
                 misfits.append(
                     f"{name} is a 2-D response, to be expanded along a line. Use + Add part → Line expansion…, "
                     "or drop it on its line in the parts list." if flat
-                    else f"{name} is a whole body from the PO solver, not what a part adds." if target[0] == "point"
+                    else f"{name} is the response of a whole body, not what a part adds." if target[0] == "point"
                     else f"{name} is a 3-D response, for the body or a 3-D part, not for a line.")
                 continue
             if target == body:

@@ -1,4 +1,4 @@
-"""The shape in the PO solver tab, with a ring that counts the azimuth and the looks around it."""
+"""The shape in the PO Solver and Full Wave tabs, with a ring that counts the azimuth and the looks around it."""
 from __future__ import annotations
 
 import math

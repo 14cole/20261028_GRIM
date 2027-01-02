@@ -1,4 +1,4 @@
-"""Shows results of the PO solver and GHOST in Plotting: loads them, selects their cut and plots it."""
+"""Shows results of PO Solver, Full Wave and GHOST in Plotting: loads them, selects their cut and plots it."""
 from __future__ import annotations
 
 from pathlib import Path
