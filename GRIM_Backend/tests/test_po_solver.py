@@ -2339,6 +2339,81 @@ class PoSolver(BuildFiles):
             self.assertEqual(Path(settings["output_grim"]).stem, name)
             again.close()
 
+    def test_mimics_the_setup_of_the_other_tab(self):
+        """One click enters its mesh, units, materials and looks. What only one of the methods has stays."""
+        kept, ram = QSettings(str(self.dir / "kept.ini"), QSettings.IniFormat), self.dir / "ram.csv"
+        ram.write_text(RAM)
+        write_stl(self.dir / "body.stl", box((0.1, 0.3, 0.05)))
+        taken = lambda page: {key: page.entries()[key] for key in ("mesh", "units", "area", "materials", "looks")}
+        solver, full = (self.new_page(kept, full_wave=each) for each in (False, True))
+        self.assertEqual((solver.mimic_button.text(), full.mimic_button.text()),
+                         ("Mimic Full Wave tab setup", "Mimic PO tab setup"))
+
+        def leave_for(page):
+            """Show this tab in the place of the other one. Returns whether its button can be clicked."""
+            (full if page is solver else solver).hide()
+            page.show()
+            self.page = page
+            self.look()
+            return page.mimic_button.isEnabled()
+
+        self.assertFalse(leave_for(solver))         # the other tab has nothing yet
+        self.assertEqual(solver.mimic_button.toolTip(), "There is no mesh to take from the Full Wave tab.")
+        self.enter("box.stl", frequencies="2.5, 3", azimuths="0:180:15", elevations="-10, 10")
+        solver.units.setCurrentIndex(solver.units.findData("feet"))
+        self.coat(ram)
+        with mock.patch.object(QColorDialog, "getColor", return_value=QColor("#123456")):
+            solver.materials._pick("")
+        solver.advanced.set_bounces(2)
+        solver.flip_normals.setChecked(True)
+        solver.output.set_folder(self.dir / "runs")
+        self.assertTrue(leave_for(full))
+        full.mimic_button.click()
+        self.look()
+        self.assertEqual(taken(full), taken(solver))
+        self.assertEqual((full.entries()["materials"], full.materials.colors()), ({"": str(ram)}, {"": "#123456"}))
+        self.assertEqual(full.output.path(), str(self.dir / "box_full_wave_ram.grim"))
+        self.assertEqual({key: full.settings()[key] for key in ("full_wave", "bounces", "flip_normals")},
+                         {"full_wave": True, "bounces": None, "flip_normals": False})
+        # And back, with another mesh. It takes the place of what was entered.
+        self.enter("body.stl", frequencies="1")
+        self.material("", "Metal (PEC)")
+        self.assertTrue(leave_for(solver))
+        solver.axes["elevations_deg"].list.setText("no number")
+        solver.solve_button.click()
+        self.assertTrue(solver.error.isVisible())
+        solver.mimic_button.click()
+        self.look()
+        self.assertEqual(taken(solver), taken(full))
+        self.assertEqual((solver.units.currentData(), solver.entries()["materials"]), ("meters", {}))
+        self.assertEqual((solver.advanced.bounces(), solver.flip_normals.isChecked(), solver.error.isVisible()),
+                         (2, True, False))
+        self.assertEqual(solver.output.path(), str(self.dir / "runs" / "body_po.grim"))
+        self.assertRegex(solver.run_time.text(), "^Takes ")
+        # It waits while Solve reads the mesh, as the other entries do.
+        os.utime(self.dir / "body.stl", (1, 1))
+        (self.dir / "runs").mkdir()
+        solver.solve_button.click()
+        self.assertFalse(solver.mimic_button.isEnabled())
+        self.until(lambda: not solver.job_is_running())
+        self.assertTrue(solver.mimic_button.isEnabled())
+        # At the next start the other tab need not have been opened. A mesh that is gone is not taken.
+        solver.close()
+        again = self.page = self.new_page(kept, full_wave=True)
+        self.look()
+        self.enter("box.stl", frequencies="1")
+        again._tell_error("Of the mesh before.")
+        again.mimic_button.click()                  # nothing but the mesh is another one
+        self.look()
+        self.assertEqual(taken(again), taken(solver))
+        self.assertIn("0.1 \u00d7 0.3 \u00d7 0.05 m", again.mesh_size.text())
+        self.assertFalse(again.error.isVisible())
+        self.enter("box.stl")
+        (self.dir / "body.stl").unlink()
+        before = again.entries()
+        again.mimic_button.click()
+        self.assertEqual((again.entries(), again.mimic_button.isEnabled()), (before, False))
+
     def test_the_wheel_leaves_the_method(self):
         """It scrolls the entries, and does not turn the list under the pointer."""
         choice = self.page.method
