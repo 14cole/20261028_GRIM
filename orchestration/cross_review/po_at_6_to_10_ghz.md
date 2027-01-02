@@ -47,6 +47,7 @@ For a finned vehicle 84 to 100 in long at 6 and 10 GHz: in which directions and 
 
 - the share of the looks at -40 dBsm or more that are within 3 dB, and how far the worst tenth is off;
 - how far averages of the power over 5, 10 and 30 degrees of azimuth are off;
+- both again by the level that the method itself gives, in steps of 5 dB, over all directions together. Its user sees that level and not the true one, so a rule such as "PO is right where it says X dBsm or more" may serve better than a table by direction. Say which of the two holds better on the fifth vehicle;
 - the verdict: **single looks** (at least 90% of them within 3 dB), **averages** over so many degrees (at least 90% of them within 3 dB), or **neither**.
 
 The table has to hold for a vehicle that it wasn't made from: make it from four, and see whether it is right on the fifth. Say plainly where it isn't.
