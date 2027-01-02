@@ -1,4 +1,4 @@
-"""in_window.py CHECKOUT [layout;surveys;runs;names;results;mimic;handover;cannot;restart;closing]: PO Solver and Full Wave in GRIM's window.
+"""in_window.py CHECKOUT [layout;surveys;runs;names;results;mimic;part;handover;cannot;restart;closing]: PO Solver and Full Wave in GRIM's window.
 
 Uses both tabs as a person would, with GRIM's example rocket, and says for each step what the window shows.
 Lines that begin with WRONG are faults. Every part starts with a new window, so they can also run one by one.
@@ -16,7 +16,7 @@ tree = Path(sys.argv[1]).resolve()
 HERE = Path(__file__).resolve()
 sys.path[:0] = [str(tree), str(tree / "tools/GHOST"), str(tree / "GRIM_Backend/tests"),
                 str(HERE.parents[2] / "checks"), str(HERE.parents[2] / "checks/full_wave")]
-PARTS = "layout;surveys;runs;names;results;mimic;handover;cannot;restart;closing"
+PARTS = "layout;surveys;runs;names;results;mimic;part;handover;cannot;restart;closing"
 
 
 def main():
@@ -489,6 +489,69 @@ def main():
         press(po.mimic_button)
         check("  the mesh went since: nothing changes, and it turns gray", (po.entries() == now, po.mimic_button.isEnabled(), po.mimic_button.toolTip()),
               (True, False, "There is no mesh to take from the Full Wave tab."))
+        w.close()
+
+    if "part" in parts:
+        print("== a mesh of which only a part is coated, and files dropped on the Full Wave tab")
+        from PySide6.QtCore import QMimeData, QPointF, QUrl
+        from PySide6.QtGui import QDragEnterEvent, QDropEvent
+        triangles, block, names = read_surface_blocks(str(rocket))
+        whole, nose = work / "whole.stl", work / "nose.stl"
+        write_stl(str(whole), triangles)
+        write_stl(str(nose), triangles[block == names.index("nose")])
+        w = Window()
+        po = w.go("PO Solver")
+        enter(po, whole, "1", "60, 90", "0")
+        QFileDialog.getOpenFileName = staticmethod(lambda *_a, **_k: (str(nose), ""))
+        press(po.part_button)
+        QFileDialog.getOpenFileName = staticmethod(lambda *_a, **_k: (str(work / "magnetic.csv"), ""))
+        choice = po.materials.choice("")
+        choice.setCurrentIndex(choice.findText("Material file…"))
+        choice.activated.emit(choice.currentIndex())
+        seen = lambda page: (Path(page.area).name, page.area_hint.text(), {key: Path(file or "").name for key, file in page.materials.materials().items()},
+                             {key: page.entries()[key] for key in ("mesh", "units", "area", "materials", "looks")})
+        until(lambda: po._area_survey is not None and not po._area_survey.running(), 60)
+        ready(po)
+        rest(0.3)
+        full = w.go("Full Wave")
+        press(full.mimic_button)
+        until(lambda: full._area_survey is not None and not full._area_survey.running(), 60)
+        ready(full)
+        rest(0.3)
+        ready(full)
+        check("the coated part comes along", seen(full) == seen(po), True)
+        print("  ", seen(full)[:3], "|", full.run_time.text(), "|", Path(full.output.path()).name)
+        run = solve(full)
+        check("  Solve runs at once", getattr(run, "state", run), "Done")
+        print("  ", run.tip()[:330] if hasattr(run, "tip") else run)
+        press(full.whole_button)
+        ready(full)
+        w.go("PO Solver")
+        press(po.mimic_button)
+        ready(po)
+        rest(0.3)
+        check("back with the whole body coated", (po.area, seen(po) == seen(full), po.whole_button.isVisible()), ("", True, False))
+        run = solve(po)
+        check("  Solve runs at once", getattr(run, "state", run), "Done")
+
+        def drop(page, *files):
+            data = QMimeData()
+            data.setUrls([QUrl.fromLocalFile(str(file)) for file in files])
+            at = QPointF(page.width() / 2, page.height() / 2)
+            entered = QDragEnterEvent(at.toPoint(), Qt.DropAction.CopyAction, data, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+            app.sendEvent(page, entered)
+            app.sendEvent(page, QDropEvent(at, Qt.DropAction.CopyAction, data, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier))
+            return entered.isAccepted()
+
+        w.go("Full Wave")
+        other = Path(po.runs.runs[-1].path)
+        check("a mesh dropped on Full Wave", (drop(full, rocket), Path(full.mesh.path()).name), (True, "rocket.exo"))
+        ready(full)
+        count = len(full.runs.runs)
+        taken_in = drop(full, other)
+        until(lambda: len(full.runs.runs) > count, 30)
+        check("a result by PO dropped on Full Wave", (taken_in, other.name in [Path(run.path).name for run in full.runs.runs]), (True, True))
+        check("  neither went to the datasets", w.window.table.rowCount(), 0)
         w.close()
 
     if "handover" in parts:

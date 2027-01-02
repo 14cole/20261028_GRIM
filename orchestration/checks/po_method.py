@@ -35,7 +35,7 @@ def chosen(page):
     """The method that the tab shows."""
     if hasattr(page, "method"):
         return page.method.currentData()
-    return next((method for method, name in _BOXES.items() if getattr(page, name).isChecked()), "po")
+    return next((method for method, name in _BOXES.items() if hasattr(page, name) and getattr(page, name).isChecked()), "po")
 
 
 def offered(page, method):
@@ -48,8 +48,8 @@ def offered(page, method):
         return item.isEnabled(), item.toolTip()
     if method == "po":
         return True, ""
-    box = getattr(page, _BOXES[method])
-    return box.isEnabled(), box.toolTip()
+    box = getattr(page, _BOXES[method], None)           # full wave is there since UPD-274
+    return (box.isEnabled(), box.toolTip()) if box is not None else (False, "not in this version")
 
 
 def choose(page, method):
@@ -61,8 +61,8 @@ def choose(page, method):
             page.method.activated.emit(index)
     elif offered(page, method)[0]:                      # a click on a gray box does nothing, to the other one neither
         for each, name in _BOXES.items():
-            box = getattr(page, name)
-            if box.isChecked() != (each == method):
+            box = getattr(page, name, None)
+            if box is not None and box.isChecked() != (each == method):
                 box.click()
     return chosen(page)
 

@@ -208,10 +208,13 @@ def main():
     tell = lambda each: dict(size=each.mesh_size.text(), time=plain(each.run_time.text()), hint=each.mesh_hint.text() if each.mesh_hint.isVisibleTo(each) else "",
                              method=each.method.currentData(), methods=[each.method.model().item(index).isEnabled() for index in range(each.method.count())], blocks=each._block_names())
     said = []
+    idle = lambda: not any(each.job_is_running() for each in page.values())
     for name, index in (("po", PO), ("full", FULL)):
         each = page[name]
         tabs.setCurrentIndex(index)
-        if not until(lambda: quiet(each), 120.0):
+        if not idle():
+            print(f"a run goes on as {name} is opened in the end; the tab tells {each.run_time.text()!r}", flush=True)
+        if not until(lambda: idle() and quiet(each), 240.0):    # a run in the other tab holds back the time here
             wrong.append(f"{name} never quiet: look {each._look.isActive()}, thread {each._thread}, waiting {each._waiting}, runs {[run.state for run in each.runs.runs]}")
         if not Path(each.mesh.path()).exists():
             put("ball", Path(each.mesh.path()))
