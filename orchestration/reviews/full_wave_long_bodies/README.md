@@ -2,9 +2,9 @@
 
 **State, 2027-01-02: trials outside GRIM. Nothing of it is in GRIM yet. That day the owner decided that GRIM keeps its own solver, and that the PO Solver session builds both updates below into the Full Wave tab.**
 
-- On a round body 84 in long, **Full Wave** misses 5 to 12% of the looks from 5 GHz on, most of them near the nose. That holds for bare metal and for a coating that absorbs little; with one that absorbs well it is right. Four causes were found. Each one has a small cure. Together they take next to no memory, and for bare metal they save time.
+- On a round body 84 in long, **Full Wave** misses 5 to 12% of the looks from 5 GHz on, most of them near the nose. That holds for bare metal and for a coating that absorbs little; with one that absorbs well it is right. Four causes were found. Each one has a small cure. Together they take next to no memory, and the entries of the matrix take half the time for bare metal.
 - With the cures it misses at most 1.1% of them in bare metal from 3 to 10 GHz, and 1.7% with the coatings that absorb little. What is still more than 3 dB off lies below -25 dBsm in bare metal, and below -30 dBsm with coatings.
-- The matrix can be kept in packed form, with GRIM's own equations and triangles. That takes a fraction of the memory, so that 10 GHz comes within reach of a PC.
+- The matrix can be kept in packed form, with GRIM's own equations and triangles. The whole finned rocket at 10 GHz, 134,580 unknowns, took 27 minutes and at most 11.4 GB on four cores, and 4 of its 1,448 looks are missed. As a whole its matrix would need 145 GB.
 
 ## The body and the rule
 
@@ -104,6 +104,8 @@ The long round body, bare, solved in quarters, with cures 1 and 2 in both column
 | 10.01 GHz | 25, 96.3%, 18.3 dB | 16, 98.5%, 5.7 dB |
 | 10.05 GHz | 15, 96.4%, 2.8 dB | 9, 98.6%, 2.0 dB |
 
+At 10.01 GHz four looks between -40 and -30 dBsm are still more than 3 dB off.
+
 From 0.1 to 1.5 GHz both ways are at most 0.7 dB off at -40 dBsm or more.
 
 Without a share the magnetic half of the matrix isn't needed for bare metal. [`electric_only.diff`](electric_only.diff) leaves it out. That takes half the time for the rows, and the result is the same to the last bit.
@@ -170,9 +172,9 @@ As it is set, it takes the same three points for triangles that lie apart (`quad
 
 ## A packed matrix
 
-Full Wave keeps its whole matrix in memory. That sets the highest frequency that fits. Codex's solver keeps a compressed one. [`packed_matrix.py`](packed_matrix.py) does that for GRIM's own equations, in about 300 lines of NumPy and SciPy. It cuts the body in two, and each part in two again, always where the cut meets the least skin: across the body between two sets of fins, or along the root of a wing. What the two sides of a cut do to each other is kept as the product of two thin matrices. The equations are still solved directly, so every further look costs little, and nothing is iterated.
+Full Wave keeps its whole matrix in memory. That sets the highest frequency that fits. Codex's solver keeps a compressed one. [`packed_matrix.py`](packed_matrix.py) does that for GRIM's own equations, in about 330 lines of NumPy and SciPy. It cuts the body in two, and each part in two again, always where the cut meets the least skin: across the body between two sets of fins, or along the root of a wing. What the two sides of a cut do to each other is kept as the product of two thin matrices. The equations are still solved directly, so every further look costs little, and nothing is iterated.
 
-Without a share of the magnetic equation the matrix is its own transpose. On coated skin it is, too, once the magnetic rows have their signs turned. So what the two sides of a cut do to each other is computed, squeezed and kept only once. That halves the work for the rows of the matrix and the memory of the thin matrices.
+Without a share of the magnetic equation the matrix is its own transpose. On coated skin it is, too, once the magnetic rows have their signs turned. So what the two sides of a cut do to each other is computed, squeezed and kept only once. That halves the work for the rows of the matrix and the memory of the thin matrices. The quarters in the tables above were solved before that, with both halves.
 
 - [`whole_body.py`](whole_body.py) has it, and all the cures, inside GRIM's own class `System`. It needs no mirror plane.
 - [`packed_planes.py`](packed_planes.py) uses mirror planes, too.
@@ -181,22 +183,44 @@ Against the whole matrix, the same triangles:
 
 | | Unknowns | Whole matrix | Packed | Farthest apart at -40 dBsm or more |
 |---|---|---|---|---|
-| The long round body, 3 GHz, `tol=3e-4` | 16,461 | 2.17 GB | 0.55 GB | 0.01 dB |
-| `tol=1e-3` | | | 0.48 GB | 0.04 dB |
-| `tol=1e-3 half` (the thin matrices in 16 bits) | | | 0.33 GB | 0.04 dB |
-| `tol=3e-3` | | | 0.42 GB | 0.15 dB |
-| 84 in vehicle with four canards and four tail fins, 3 GHz, `tol=3e-4` | 17,931 | 2.57 GB | 0.62 GB | 0.02 dB |
+| The long round body, 3 GHz, `tol=3e-4` | 16,461 | 2.17 GB | 0.36 GB | 0.02 dB |
+| `tol=1e-3` | | | 0.32 GB | 0.07 dB |
+| `tol=1e-3 half` (the thin matrices in 16 bits) | | | 0.25 GB | 0.06 dB |
+| `tol=3e-3` | | | 0.29 GB | 0.27 dB |
+| 84 in vehicle with four canards and four tail fins, 3 GHz, `tol=3e-4` | 17,931 | 2.57 GB | 0.40 GB | 0.03 dB |
 
-These were measured before the matrix was taken as its own transpose, and are being measured again.
+What the tolerance and the storage cost, each by itself: the long round body at 6 GHz (30,918 unknowns, 7.65 GB as a whole) against the strictest solution, `tol=1e-4` in 32 bits:
+
+| Tolerance | Thin matrices | Packed | Farthest apart at -40 dBsm or more |
+|---|---|---|---|
+| 3e-4 | in 32 bits | 1.03 GB | 0.05 dB |
+| 1e-3 | in 32 bits | 0.91 GB | 0.12 dB |
+| 1e-3 | in 16 bits, as they are | 0.65 GB | 1.81 dB |
+| 1e-3 | **in 16 bits, turned** | 0.65 GB | 0.19 dB |
+
+So the thin matrices can't just be rounded to 16 bits. At 3 GHz that doesn't show (at most 0.06 dB), at 6 GHz it does. Half a closed body by itself is an open hull, and fields ring in it. That makes the matrix behind a cut many times stronger than what it does to the whole body, where the ringing cancels. `turned` in `packed_matrix.py` cures it: each thin matrix becomes one with columns at right angles and a small triangular one. Only the first is rounded; the other goes into the small matrices of the cut. That takes no more memory, and the time is about the same.
+
+The quarters in the tables above and the four runs below were made with 16 bits as they are. With the turned ones the round body at 6 GHz misses 1 look instead of 6, and the finned rocket at 6 GHz 3 instead of 5. Those at 10 GHz are being solved again.
 
 Whole bodies of bare metal with all cures, without any mirror plane, on four cores with nothing else running (`tol=1e-3 half at_once=4`):
 
 | | Unknowns | Whole matrix | Packed | At most in use | Time, 724 directions | Missed | Within 1 dB | Most |
 |---|---|---|---|---|---|---|---|---|
+| The long round body, 6 GHz | 30,918 | 7.7 GB | 0.7 GB | 2.4 GB | 1.5 min | 6 | 99.2% | 2.1 dB |
 | The finned rocket, 6 GHz | 51,342 | 21.1 GB | 1.3 GB | 3.9 GB | 3.6 min | 5 | 98.2% | 2.3 dB |
-| The long round body, 10 GHz (before the matrix was taken as its own transpose) | 82,491 | 54.4 GB | 4.0 GB | 9.0 GB | 13.9 min | 6 | 98.5% | 2.7 dB |
+| The long round body, 10 GHz | 82,491 | 54.4 GB | 2.5 GB | 6.3 GB | 10.6 min | 8 | 98.5% | 2.7 dB |
+| The finned rocket, 10 GHz | 134,580 | 144.9 GB | 5.1 GB | 11.4 GB | 27.4 min | 4 | 98.4% | 2.1 dB |
 
-The rocket is held against the cured equations on finer triangles, the round body against GHOST. The round body at 10 GHz and the whole rocket at 10 GHz are being solved with the matrix as it is now.
+The time counts from the drawn mesh to the corrected fields. The round body is held against GHOST's exact answer, the rocket at 6 GHz against the cured equations on finer triangles (112,100 unknowns), and at 10 GHz against sides of 0.15 wavelengths, solved in quarters.
+
+The finned rocket at 10 GHz, 1,448 looks, as the tab would solve it today and with everything above. Today's was solved in quarters, so that it fits:
+
+| | Missed | Near the nose | More than 3 dB off | Within 3 dB | Within 1 dB | Most |
+|---|---|---|---|---|---|---|
+| Full Wave as it is, whole matrix of 145 GB | 48 | 39 | 36 | 97.4% | 87.1% | 14.7 dB |
+| Cured and packed, 11.4 GB | 4 | 2 | 0 | 100.0% | 98.4% | 2.1 dB |
+
+![Level and difference over azimuth for the finned rocket at 10 GHz](finned_rocket_10.png)
 
 The long round body at 10 GHz, elevation 0, the hardest one:
 
@@ -204,20 +228,39 @@ The long round body at 10 GHz, elevation 0, the hardest one:
 
 For the rocket at 6 GHz the tab tells 23 GB and about 13 minutes today, on three of four cores. Codex's solver took 8.0 minutes, 7.0 GB and several GB of disk for it, with 53,547 unknowns.
 
-What it would take on a PC, told from the drawn skin ([`on_a_pc.py`](on_a_pc.py)). These are estimates: 32 GB with 26 GB free, 1.25 times the packed matrix and 2 GB for the rows at hand, and no finer triangles for the coating. The highest frequency in GHz, bare / coated all over:
+What it would take on a PC, told from the drawn skin ([`on_a_pc.py`](on_a_pc.py)). These are estimates: 32 GB with 26 GB free, four threads, and no finer triangles for the coating. A run takes 1.25 times the packed matrix, the rows of 1,024 unknowns in each thread, and 0.6 GB. That was right to 0.2 GB in all nine packed runs above. The highest frequency in GHz, bare / coated all over:
 
 | | Whole matrix, as in GRIM | Packed | Packed, thin matrices in 16 bits | Memory for 10 GHz bare, in 16 bits |
 |---|---|---|---|---|
-| Finned rocket, 96 in | 6.0 / 4.1 | 12.7 / 7.6 | 15.9 / 9.7 | 9.2 GB |
-| Four canards and four tail fins, 84 in | 5.7 / 3.8 | 12.2 / 7.2 | 15.6 / 9.3 | 9.8 GB |
-| Straight wings and a tail, 96 in | 4.8 / 3.2 | 10.5 / 6.2 | 13.1 / 7.9 | 13.9 GB |
-| Mid wings and tail fins, 100 in | 4.6 / 3.1 | 9.7 / 5.7 | 12.3 / 7.4 | 16.1 GB |
-| The long round body, 84 in | 8.0 / 5.6 | 16.6 / 10.3 | 20.7 / 12.8 | 5.4 GB |
+| Finned rocket, 96 in | 6.0 / 4.1 | 11.6 / 7.2 | 13.8 / 8.7 | 12.6 GB |
+| Four canards and four tail fins, 84 in | 5.7 / 3.8 | 11.2 / 6.7 | 13.4 / 8.2 | 13.5 GB |
+| Straight wings and a tail, 96 in | 4.8 / 3.2 | 9.6 / 5.8 | 11.3 / 7.0 | 19.7 GB |
+| Mid wings and tail fins, 100 in | 4.6 / 3.1 | 8.9 / 5.3 | 10.7 / 6.6 | 22.3 GB |
+| The long round body, 84 in | 8.0 / 5.6 | 15.2 / 9.6 | 17.8 / 11.5 | 6.9 GB |
+
+For the finned rocket at 10 GHz that is 12.6 GB told and 11.4 GB taken. It got 134,580 unknowns instead of the 146,626 told.
+
+## Why no fast multipole method (FMM)?
+
+An FMM makes the product of the matrix with a set of currents cheap, and it needs far less memory. It doesn't solve the equations. An iteration has to do that, from the start for each look and polarization. Full Wave solves directly, so every further look costs little: for the finned rocket at 10 GHz 23 minutes, and 3 more for 724 looks in both polarizations. How many steps an iteration (GMRES) needs for each of them instead ([`iteration_steps.py`](iteration_steps.py)), to a residual of 0.001, the middle of 16 and their range, with two aids:
+
+| Finned rocket | Equations | Blocks of up to 256 unknowns solved exactly | All within half a wavelength solved exactly |
+|---|---|---|---|
+| 1.5 GHz, 5,526 unknowns | the electric one, as with the cures | over 500 | 56 (33 to 118) |
+| | an even mix of electric and magnetic | 19 (17 to 22) | 8 (7 to 11) |
+| 3 GHz, 16,341 unknowns | the electric one | not tried | over 350 (89 to over 350) |
+| | an even mix of electric and magnetic | 18 (17 to 20) | 10 (9 to 13) |
+
+- With the electric equation the number of steps grows with the frequency: 56 at 1.5 GHz, more than 350 at 3 GHz. Even if 56 were enough at 10 GHz, a step could take only 0.02 s to be as fast as the direct solution. I estimate that an FMM would take several times that for 134,580 unknowns on four cores.
+- The even mix is quick, but it has the error of cause 3 at its largest. At 3 GHz, on the tab's triangles in quarters (`../accuracy_goal/mirrored.py … share=1`), 97.6% of the finned rocket's looks at -40 dBsm or more are within 3 dB of the finer reference and 73.1% within 1 dB, 13.0 dB at most. With the share of 0.01 these are 99.8%, 95.4% and 4.4 dB.
+- Codex tried a simple FMM in its solver ([its results](https://github.com/14cole/20261028_GRIM/blob/codex/full-wave-solver/tools/FULL_WAVE/results/FMM.md)). A finned rocket at 1 GHz with 64 looks took 18.3 s, and 10.1 s solved directly.
+
+It would be worth another look for bodies whose packed matrix doesn't fit, and then for few looks.
 
 ## How it would stand in GRIM
 
 1. **Accuracy.** `native/full_wave.c`: the three points of [`three_points.diff`](three_points.diff), and the electric part alone where nothing else is asked for ([`electric_only.diff`](electric_only.diff)). `full_wave.py`: no `_SHARE` any more, the ringing currents cleared on bare skin (`Cleared` in [`ringing.py`](ringing.py), made after `factor` and used in `fields`), and `_LOSS` 0.3. The correction for the flat triangles: how far the drawn skin lies outside each triangle, at seven points, comes from `even_mesh.c`, which has the search tree for it (`nearest`); `System.fields` adds the rest from the cleared currents (`Corrected` in [`whole_body.py`](whole_body.py)).
-2. **The packed matrix.** A module of its own, and a class beside `System` whose `fill` does nothing and whose `factor` does the work (`Compressed` in `whole_body.py`). `Plan` tells its memory from the drawn skin: how many unknowns each cut meets, times 2.3 for the rank ([`on_a_pc.py`](on_a_pc.py)). Worth it from about 12,000 unknowns on. It needs 1 first, because with a share the matrix isn't its own transpose. One trap: SciPy's `lu_solve` adds one to the row numbers of the factors while it works and takes it off again. Two threads that solve with the same factors at the same time write outside their arrays, and the program ends. So each call needs its own copy of the row numbers (`lu_solved` in `packed_matrix.py`). Nothing in GRIM solves that way today.
+2. **The packed matrix.** A module of its own, and a class beside `System` whose `fill` does nothing and whose `factor` does the work (`Compressed` in `whole_body.py`). `Plan` tells its memory from the drawn skin: how many unknowns each cut meets, times 2.3 for the rank ([`on_a_pc.py`](on_a_pc.py)), and what a run takes beside the packed matrix (above). Worth it from about 12,000 unknowns on. It needs 1 first, because with a share the matrix isn't its own transpose. One trap: SciPy's `lu_solve` adds one to the row numbers of the factors while it works and takes it off again. Two threads that solve with the same factors at the same time write outside their arrays, and the program ends. So each call needs its own copy of the row numbers (`lu_solved` in `packed_matrix.py`). Nothing in GRIM solves that way today.
 
 ## To repeat it
 
@@ -232,6 +275,7 @@ python round_body.py score exact.npz found.npz found_fixed.npz
 python false_resonances.py CHECKOUT ../accuracy_goal/drawings/cad_canards.npy 1.5095
 python partly_coated.py CHECKOUT disk=0.15,0.006 ghz=2.0306
 python on_a_pc.py CHECKOUT 26 ../accuracy_goal/drawings/cad_canards.npy
+python iteration_steps.py CHECKOUT ../accuracy_goal/drawings/cad_codex.npy 1.5
 ```
 
 The first takes a `main` from 2027-01-01 on. Without `tol` the matrix is kept whole and has the share of the magnetic equation that `share` gives. With `tol` it is packed, has no share, and the ringing currents are cleared. For coated skin give the side that the tab takes (`finer_for` in `full_wave.py`); `side=tab` leaves that out but for `whole_body.py`. Files named `_fixed` hold the field corrected for the flat triangles. `at_once` is how many threads of `whole_body.py` solve parts of the body side by side; run it with `OPENBLAS_NUM_THREADS=1` then.

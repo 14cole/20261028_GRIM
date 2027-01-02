@@ -3,8 +3,9 @@
 The memory that packed_matrix.py needs for a vehicle, told from the drawn skin alone, and the highest frequency that fits into GB
 of free memory, with the triangles that the tab takes. The skin is strewn with 30,000 points that stand for the unknowns, and
 they are cut as packed_matrix.py cuts the unknowns. Each cut costs ``per`` numbers for each unknown that it meets, for every unknown
-on its two sides. per=2.3 was measured at 3 and 6 GHz with tol=3e-4. A run needs 1.25 times the packed matrix and 2 GB for the
-rows at hand. MESH.npy holds triangles in meters with the nose toward +z, with :y behind it toward +y.
+on its two sides. per=2.3 was measured at 3 and 6 GHz with tol=3e-4. A run needs 1.25 times the packed matrix, the rows of
+1,024 unknowns in each of four threads, and 0.6 GB: that was right to 0.2 GB in nine runs from 3 to 10 GHz. MESH.npy holds
+triangles in meters with the nose toward +z, with :y behind it toward +y.
 """
 import os
 import sys
@@ -55,7 +56,7 @@ for each in more:
     def needs(ghz, coated):
         side = size.side(ghz, 1.0)
         n = 1.5 * size.triangles(side) * (1 + coated)
-        return n, np.array([8.0 * n * n + 0.4e9, *(1.25 * packed(points, n, side) + 2e9)])
+        return n, np.array([8.0 * n * n + 0.4e9, *(1.25 * packed(points, n, side) + 4 * 1024 * 8.0 * n + 0.6e9)])
 
     n, now = needs(10.0, 0)
     print(f"{os.path.basename(path)}: at 10 GHz bare {n:,.0f} unknowns, {now[0] / 1e9:.0f} GB with the whole matrix, {now[1] / 1e9:.1f} packed, {now[2] / 1e9:.1f} in half the memory", flush=True)

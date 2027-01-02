@@ -60,7 +60,7 @@ def main(exact, out, elevation, title, *ways, floor=-40.0):
     handles, names = axes[0, 0].get_legend_handles_labels()
     it = "reference" if told else "exact level"
     note = f"× missed: more than 3 dB off, or above {floor:g} dBsm where the {it} lies below it. No line where the {it} is below {floor:g} dBsm."
-    legend = figure.legend(handles, names, loc="outside lower center", ncols=4, frameon=False, fontsize=12, title=note, title_fontsize=11)
+    legend = figure.legend(handles, names, loc="outside lower center", ncols=3 if len(names) < 4 else 2, frameon=False, fontsize=12, title=note, title_fontsize=11)
     legend.get_title().set_color(SOFT)
     figure.savefig(out, dpi=130, facecolor="white")
 

@@ -19,7 +19,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-from scipy.linalg import lu_factor, lu_solve, qr
+from scipy.linalg import cholesky, inv, lu_factor, lu_solve, qr
+from scipy.linalg.blas import ctrsm, zherk
 from scipy.sparse import csr_matrix
 
 WAYS = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [1, -1, 0], [1, 0, 1], [1, 0, -1], [0, 1, 1], [0, 1, -1]], float)
@@ -111,6 +112,21 @@ class Half:
 def lu_solved(factor, b):
     """The solution, in the place of b. SciPy adds one to the row numbers while it works, so threads must not share them."""
     return lu_solve((factor[0], factor[1].copy()), b, overwrite_b=True, check_finite=False)
+
+
+def turned(y):
+    """(q, r) with y = q r, in the place of y: the columns of q stand at right angles to each other and have the length 1.
+
+    The factors are kept with few digits. Half a closed body by itself is an open hull, and fields can ring in it. That makes y many
+    times stronger than what it does to the whole body, where the ringing cancels. Rounded as it is, it would leave more behind than
+    the whole packing. The rounding of q counts only against the sum, q (r p)."""
+    n, k = y.shape
+    square = np.zeros((k, k), complex, order="F")
+    for at in range(0, n, 4096):
+        square += zherk(1.0, np.asfortranarray(y[at:at + 4096], dtype=complex), trans=2)
+    square[np.arange(k), np.arange(k)] += 1e-13 * np.trace(square).real
+    r = np.asfortranarray(np.triu(cholesky(square, check_finite=False)), dtype=np.complex64)
+    return ctrsm(1.0, r, y, side=1, overwrite_b=1), r
 
 
 def total(tree):
@@ -255,12 +271,16 @@ class Packed:
         u, v = left.pop()                                       # the first part hears u v x2, the second one the same transposed: v' u' x1
         self.ranks.append((n, u.shape[1], u.shape[1]))
         y1, y2 = self._shared(one, np.array(u, order="F")), self._shared(two, np.asfortranarray(v.whole().T))
-        # With p = v x2, q = u' x1 and c the parts solved by themselves: q + g p = u' c1, p + f q = v c2.
+        # With p = v x2, q = u' x1 and c the parts solved by themselves: q + g p = u' c1 = y1' b1, p + f q = v c2 = y2' b2, and then
+        # x1 = c1 - y1 p, x2 = c2 - y2 q. f and g are their own transposes.
         f, g = v.times(y2), u.T @ y1
         small = np.asfortranarray(-(f @ g))
         small[np.arange(len(small)), np.arange(len(small))] += 1.0
-        y1, y2 = self.keep(y1.T), self.keep(y2.T)
-        node = one, two, cut, y1, y2, f, g, lu_factor(small, overwrite_a=True, check_finite=False)
+        small = inv(small, overwrite_a=True, check_finite=False)
+        (y1, r1), (y2, r2) = turned(y1), turned(y2)
+        mixed = small @ r2.T                                    # with y = q r all of it is x = c - q (m (q' b))
+        m11, m12, m22 = -(r1 @ (small @ f) @ r1.T), r1 @ mixed, -(r2 @ (g @ mixed))
+        node = one, two, cut, self.keep(y1.T), self.keep(y2.T), m11, m12, m22
         self.seconds["join"] += time.time() - begun
         begun, strips = time.time(), []
         for i in range(len(others)):
@@ -286,13 +306,11 @@ class Packed:
         """The solution, in the place of b."""
         if len(node) == 1:
             return lu_solved(node[0], b)
-        one, two, cut, y1, y2, f, g, small = node
-        q, p = y1.times(b[:cut]), y2.times(b[cut:])             # u' c1 and v c2, because each part is its own transpose, too
+        one, two, cut, q1, q2, m11, m12, m22 = node
+        p1, p2 = q1.times(b[:cut]), q2.times(b[cut:])
         b[:cut], b[cut:] = self._solved(one, np.asfortranarray(b[:cut])), self._solved(two, np.asfortranarray(b[cut:]))
-        p = lu_solved(small, np.asfortranarray(p - f @ q))
-        q -= g @ p
-        y1.off(b[:cut], p)
-        y2.off(b[cut:], q)
+        q1.off(b[:cut], m11 @ p1 + m12 @ p2)
+        q2.off(b[cut:], m12.T @ p1 + m22 @ p2)
         return b
 
     def solve(self, b):
@@ -304,7 +322,7 @@ class Packed:
         node = self.solver if node is None else node
         if len(node) == 1:
             return node[0][0].nbytes
-        return self.bytes(node[0]) + self.bytes(node[1]) + sum(each.nbytes for each in node[3:7]) + node[7][0].nbytes
+        return self.bytes(node[0]) + self.bytes(node[1]) + sum(each.nbytes for each in node[3:])
 
     def told(self):
         n = len(self.place)
