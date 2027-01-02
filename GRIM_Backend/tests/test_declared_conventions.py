@@ -113,6 +113,41 @@ class CoherentSums(unittest.TestCase):
             with self.subTest(policy):
                 np.testing.assert_allclose(RcsGrid.stitch_many(*files, policy=policy).rcs_power, 1.0, rtol=1e-5)
 
+    def test_opposite_range_phase_signs_are_refused(self):
+        """Their samples are complex conjugates, as with opposite time conventions."""
+        operations = {
+            "add": lambda a, b: a.coherent_add(b), "add many": lambda a, b: a.coherent_add_many(a, b),
+            "subtract": lambda a, b: a.coherent_subtract(b), "divide": coherent_divide,
+            "mean": lambda a, b: RcsGrid.stitch_many(a, b, policy="coherent-mean")}
+        minus, plus = "S~exp(-j*2*k*R)", "S~exp(+j*2*k*R)"
+        both = {"time_convention": "exp(+jwt)"}
+        for first, second, refused in (
+                ({"range_phase_convention": minus}, {"range_phase_convention": plus}, True),
+                ({"phase_law": "exp(-j2kR)"}, {"phase_law": "exp(+j2kR)"}, True),
+                ({"range_phase_convention": plus}, {"phase_law": "negative two way range phase"}, True),
+                ({"range_phase_convention": minus, **both}, {"range_phase_convention": plus, **both}, True),
+                ({"range_phase_convention": plus}, {"phase_law": "exp(+j2kR)"}, False),
+                ({"range_phase_convention": plus}, {}, False),
+                ({"range_phase_convention": plus}, {"range_phase_convention": minus, "phase_law": plus}, False),
+                ({"range_phase_convention": plus}, both, False)):
+            for files in ((dataset(first), dataset(second)), (dataset(second), dataset(first))):
+                for name, combine in operations.items():
+                    with self.subTest(name, first=first, second=second):
+                        if refused:
+                            with self.assertRaisesRegex(ValueError, "opposite two-way range-phase signs"):
+                                combine(*files)
+                        else:
+                            self.assertTrue(np.isfinite(combine(*files).rcs_power).all())
+
+    def test_powers_need_no_range_phase_sign(self):
+        files = [dataset({"range_phase_convention": f"S~exp({sign}j*2*k*R)"}) for sign in "-+"]
+        for name, combine, expected in (
+                ("add", lambda a, b: a.incoherent_add(b), 2.0), ("subtract", lambda a, b: a.incoherent_subtract(b), 0.0),
+                ("mean", lambda a, b: RcsGrid.stitch_many(a, b, policy="power-mean"), 1.0),
+                ("priority", lambda a, b: RcsGrid.stitch_many(a, b, policy="priority-first"), 1.0)):
+            with self.subTest(name):
+                np.testing.assert_allclose(combine(*files).rcs_power, expected, atol=1e-5)
+
     def test_range_cal_data_declares_its_convention_without_a_known_phase_center(self):
         """The phase reference then says "unspecified phase center", and once counted as no declaration at all."""
         one = dataset(field=np.ones((1, 1), dtype=complex))
@@ -273,7 +308,8 @@ class RangeLaw(unittest.TestCase):
                 ("join", RcsGrid.join_many(grid.axis_crop(azimuths=TURN[:2]), grid.axis_crop(azimuths=TURN[2:4])))):
             with self.subTest(name):
                 self.assertEqual(plot_phase_conventions(result), ("+jwt", 1))
-        self.assertEqual(plot_phase_conventions(grid.coherent_add(other)), ("+jwt", None))
+        merged = RcsGrid.stitch_many(grid, other, policy="priority-first")       # A sum of the two is refused.
+        self.assertEqual(plot_phase_conventions(merged), ("+jwt", None))
         table, _header = through_csv(grid)
         self.assertEqual(plot_phase_conventions(grid.coherent_add(table)), ("+jwt", 1))
         self.assertEqual(plot_phase_conventions(grid.coherent_add(dataset({}, TURN[:4]))), (None, None))
