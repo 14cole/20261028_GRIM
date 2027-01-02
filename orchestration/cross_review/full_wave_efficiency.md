@@ -13,7 +13,7 @@ The owner wants a thorough study of what Full Wave computes and what it costs: l
 ## What may not change
 
 1. **Accuracy.** The owner's goal is every look within 3 dB down to -40 dBsm, and weaker ones below -40 dBsm.
-   - An idea that keeps the equations and the triangles: no look at -40 dBsm or more may move by more than 0.3 dB against `main`.
+   - An idea that keeps the equations and the triangles is held against a strict solution of the same triangles: the whole matrix, or the packed one at a tenth of its tolerance and with 32 bits per number. No look at -40 dBsm or more may lie more than 0.3 dB from it. Measure `main` against it, too. It scatters a little itself, and that must not count against an idea.
    - An idea that changes the triangles, the equations or the solved looks: it has to be right at least as often as `main` in every case below. That means looks missed, looks more than 3 dB off and looks within 1 dB. One or two looks can be scatter. Show that with moved triangles then.
    - Report an idea that is less accurate, but don't recommend it.
 2. **The window.** Nothing new in it. If an idea needs a choice, the solver makes it.
@@ -77,7 +77,7 @@ Read this only after you have made your own list. The numbers come from a trial 
 - **Mirror planes.** In quarters the same rocket took about 12 minutes and 5.2 GB. Meshes from CAD are often not exactly symmetric.
 - **Many looks.** Each look is solved, however close they lie.
 - **Many frequencies.** Every frequency starts from nothing.
-- **The packed matrix:** its tolerance, its cuts and parts, 16 bits per number, a rougher one with a correction afterward.
+- **The packed matrix:** its tolerance, its cuts and parts, a rougher one with a correction afterward. It keeps its thin matrices in 16 bits, and that is right only because they are turned first ([the numbers](../reviews/full_wave_long_bodies/README.md)). So test the tolerance and the storage each by itself, and on a body at 6 GHz or more: at 3 GHz the fault of the first version didn't show.
 - **The peak of the memory** is more than twice the packed matrix.
 - **The ringing currents** take a fifth of the solution at 10 GHz.
 - **Small runs:** what the start of the processes, the time estimate, the triangles and the end cost.
