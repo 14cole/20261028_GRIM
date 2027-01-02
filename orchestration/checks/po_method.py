@@ -32,11 +32,11 @@ def choose(page, method):
         if offered(page, method)[0]:
             page.method.setCurrentIndex(index)
             page.method.activated.emit(index)
-    else:
+    elif offered(page, method)[0]:                      # a click on a gray box does nothing, to the other one neither
         for each, name in _BOXES.items():
             box = getattr(page, name)
             if box.isChecked() != (each == method):
-                box.click()                             # does nothing while the box is gray
+                box.click()
     return chosen(page)
 
 

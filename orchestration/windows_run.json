@@ -12,11 +12,7 @@
  "scripts": [
   {
    "version": "UPD-283",
-   "script": "UPD-283/on_windows.py"
-  },
-  {
-   "version": "UPD-283",
-   "script": "UPD-283/on_windows.py",
+   "script": "UPD-283/picture_on_windows.py",
    "on": "windows-2025"
   }
  ]

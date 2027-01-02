@@ -1,10 +1,10 @@
-"""same_runs.py OLD NEW [entries=200]: the PO Solver tab asks for the same runs and writes the same files in two versions.
+"""same_runs.py OLD NEW [entries=200] [runs=no]: the PO Solver tab asks for the same runs and writes the same files in two versions.
 
 In each version, in a process of its own: random entries (method, mesh, units, looks, bounces, normals, coatings), for
 each what the tab hands to the solver, or the words with which it refuses; then real runs of GRIM's example rocket by
 each method, bare and with its fins coated, through the tab. OLD may have the two check boxes, NEW the "Method" list.
 Compared: every one of those entries, every array of the files to the last bit, the files' names and the words of the
-run list.
+run list. For the random entries both versions are told the same free memory, which the tab names for full wave.
 """
 import json
 import os
@@ -20,7 +20,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 CHECKS = Path(__file__).resolve().parents[2] / "checks"
 
 
-def make(tree, work, count):
+def make(tree, work, count, runs):
     sys.path[:0] = [str(tree), str(tree / "tools/GHOST"), str(CHECKS), str(CHECKS / "full_wave")]
     import numpy as np
     from unittest import mock
@@ -30,6 +30,7 @@ def make(tree, work, count):
     app = QApplication([])
     from GRIM_Backend.geometry.surface import read_surface_blocks
     from GRIM_Backend.po import workspace
+    from GRIM_Backend.po.calculation import full_wave
     assert Path(workspace.__file__).resolve().is_relative_to(tree), workspace.__file__
     os.chdir(work)                                      # both versions see the same short names
     shutil.copy(tree / "GRIM_Backend/po/example/rocket.exo", "rocket.exo")
@@ -71,6 +72,8 @@ def make(tree, work, count):
     def plain(found):
         return json.loads(json.dumps(found, default=lambda each: each.tolist() if hasattr(each, "tolist") else str(each)).replace(str(Path(work).resolve()), "."))
 
+    memory = full_wave.psutil.virtual_memory
+    full_wave.psutil.virtual_memory = lambda: mock.Mock(total=16 << 30, available=14 << 30)
     chance, told = random.Random(283), []
     for _ in range(count):
         what = chance.choice(("mesh", "method", "method", "method", "units", "looks", "bounces", "normals", "coating"))
@@ -99,6 +102,11 @@ def make(tree, work, count):
         told.append([what, chosen(page), plain(found), Path(page.output.path()).name if page.output.path() else "",
                      page.mesh_size.text(), plain(page.entries())])
     Path("entries.json").write_text(json.dumps(told))
+    full_wave.psutil.virtual_memory = memory
+    if not runs:
+        Path("runs.json").write_text("[]")
+        sys.stdout.flush()
+        os._exit(0)
 
     page.mesh._choose(str(Path("rocket.exo").resolve()))
     page._choose_units("inches")
@@ -133,7 +141,7 @@ def main():
         folders = [Path(folder, "a"), Path(folder, "b")]
         for tree, work in zip((old, new), folders):                 # one after the other, as each uses all the cores
             work.mkdir()
-            subprocess.run([sys.executable, "-W", "ignore", __file__, "make", tree, work, str(count)], check=True)
+            subprocess.run([sys.executable, "-W", "ignore", __file__, "make", tree, work, str(count), "no" if "runs=no" in sys.argv else "yes"], check=True)
         a, b = (json.loads((each / "entries.json").read_text()) for each in folders)
         wrong = [(x, y) for x, y in zip(a, b) if x != y]
         ways = {}
@@ -158,4 +166,4 @@ def main():
 
 
 if __name__ == "__main__":
-    make(Path(sys.argv[2]).resolve(), sys.argv[3], int(sys.argv[4])) if sys.argv[1] == "make" else main()
+    make(Path(sys.argv[2]).resolve(), sys.argv[3], int(sys.argv[4]), sys.argv[5] == "yes") if sys.argv[1] == "make" else main()
