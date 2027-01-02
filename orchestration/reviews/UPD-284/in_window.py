@@ -1,14 +1,18 @@
 """in_window.py CHECKOUT [layout;surveys;runs;names;results;mimic;part;handover;cannot;restart;closing]: PO Solver and Full Wave in GRIM's window.
 
 Uses both tabs as a person would, with GRIM's example rocket, and says for each step what the window shows.
-Lines that begin with WRONG are faults. Every part starts with a new window, so they can also run one by one.
+Lines that begin with WRONG are faults. Without parts it runs each one in a program and a folder of its own, two at a time:
+in one folder a part would find the results of the part before it. A program that stands still shows where after 15 minutes.
 """
+import faulthandler
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -131,7 +135,7 @@ def main():
         with np.load(path, allow_pickle=False) as held:
             return {key: held[key].tobytes() for key in held.files if key not in ("history", "component_provenance_json")}
 
-    parts = (sys.argv[2] if len(sys.argv) > 2 else PARTS).split(";")
+    parts = sys.argv[2].split(";")
 
     if "layout" in parts:
         print("== layout")
@@ -673,5 +677,25 @@ def main():
     os._exit(bool(wrong))
 
 
+def each_part():
+    def run(part):
+        done = subprocess.run([sys.executable, "-W", "ignore", __file__, str(tree), part], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        return part, done.returncode, done.stdout.decode("utf-8", "replace")
+
+    wrong = []
+    with ThreadPoolExecutor(2) as pool:
+        for part, code, said in pool.map(run, PARTS.split(";")):
+            lines = [line.rstrip() for line in said.splitlines() if not any(each in line for each in ("findfont", "propagateSizeHints", "does not support"))]
+            right = bool(lines) and lines[-1] == "=== all right"
+            wrong.extend([] if right else [f"{part} (it ended with {code})"])
+            print("\n".join(lines[:-1] if right else lines), flush=True)
+    print("=== WRONG:" if wrong else "=== all right", *wrong)
+    return bool(wrong)
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 2:
+        faulthandler.dump_traceback_later(900, exit=True)
+        main()
+    else:
+        raise SystemExit(each_part())

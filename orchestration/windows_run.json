@@ -11,23 +11,13 @@
  },
  "scripts": [
   {
-   "version": "main",
-   "script": "UPD-284/ends_after_cancel.py",
+   "version": "UPD-286",
+   "script": "UPD-284/in_window.py",
    "on": "windows-2022"
   },
   {
    "version": "UPD-286",
-   "script": "UPD-284/ends_after_cancel.py",
-   "on": "windows-2022"
-  },
-  {
-   "version": "main",
-   "script": "UPD-284/ends_after_cancel.py",
-   "on": "windows-2025"
-  },
-  {
-   "version": "UPD-286",
-   "script": "UPD-284/ends_after_cancel.py",
+   "script": "UPD-284/in_window.py",
    "on": "windows-2025"
   }
  ]
