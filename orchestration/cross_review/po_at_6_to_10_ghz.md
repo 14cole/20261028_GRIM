@@ -2,12 +2,12 @@
 
 ## Outcome, 2027-01-02
 
-[Codex's report](https://github.com/14cole/20261028_GRIM/blob/codex/po-at-6-to-10-ghz/PO_6_TO_10/REPORT.md) is in, and the orchestrator's own count gives the same. [The page with the rule, all counts, the solutions and two pictures](../reviews/po_6_to_10_ghz/README.md).
+[Codex's report](https://github.com/14cole/20261028_GRIM/blob/codex/po-at-6-to-10-ghz/PO_6_TO_10/REPORT.md) is in, and the orchestrator's own count gives the same. [The page with the rule, all counts, the solutions and three pictures](../reviews/po_6_to_10_ghz/README.md).
 
-- **Where PO can be believed hangs on the level that it shows, not on the direction.** On bare metal at 6 GHz at least 90% of its values are within 3 dB from these levels on: single looks from 0 dBsm, averages over 5 or 10 degrees of azimuth from -5 dBsm, over 30 degrees from -10 dBsm. With the magnetic coating it can be believed much further down.
-- **Near the nose** no bare vehicle reaches these levels at 6 GHz. PO is mostly too low there.
+- **Where PO can be believed hangs on the level that it shows, not on the direction.** On bare metal at 6 GHz at least 90% of its values are within 3 dB from these levels on: single looks from 0 dBsm, averages over 5 or 10 degrees of azimuth from -5 dBsm, over 30 degrees from -10 dBsm. At 10 GHz the levels are +5, 0, -5 and -15 dBsm, and at 6 GHz with a magnetic coating all over -15, -30, -35 and -40 dBsm, each for single looks and averages over 5, 10 and 30 degrees.
+- **Near the nose** bare vehicles hardly ever reach these levels. PO is often too low there.
 - PO with GHOST's round body has nearly the same limits. It helps right at the nose.
-- At 10 GHz the limits look 5 to 15 dB lower, but so far only on the two vehicles without large wings. The other two are being solved.
+- Vehicles with large wings are the hardest. Without them the levels at 10 GHz would have been 10 to 15 dB lower.
 - **The seven updates:** one fault, and it is older than they are. Two solids whose outer skin changes eight times or more from one to the other are refused with GHOST's round body. Repeated and passed on to the PO Solver session.
 
 What GRIM's guide says about it is the owner's decision.
