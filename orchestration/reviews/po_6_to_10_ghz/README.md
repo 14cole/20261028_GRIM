@@ -8,13 +8,13 @@ For the [check of PO at 6 to 10 GHz](../../cross_review/po_at_6_to_10_ghz.md): w
 
 | Vehicle ([drawings](../accuracy_goal/drawings)) | 6 GHz, bare | 6 GHz, coated all over | 10 GHz, bare |
 |---|---|---|---|
-| Finned rocket, `cad_codex` | [`codex_6.npz`](codex_6.npz) | being made | being made |
+| Finned rocket, `cad_codex` | [`codex_6.npz`](codex_6.npz) | [`codex_6_coated.npz`](codex_6_coated.npz) | being made |
 | Four canards, `cad_canards` | [`canards_6.npz`](canards_6.npz) | being made | being made |
 | Straight wings and a tail, `cad_cruise` | [`cruise_6.npz`](cruise_6.npz) | – | – |
 | Mid wings and tail fins, `cad_cruciform` | [`cruciform_6.npz`](cruciform_6.npz) | – | – |
 | Seven fins (one tail fin missing) | [`pec_6.npz`](../codex_full_wave/one_mirror) | – | – |
 
-The coating is GRIM's example `magnetic_100mil.csv`. A dash: too large for the machine that I have here (16 GB).
+The coating is GRIM's example `magnetic_100mil.csv`, 220.4+262.1j ohm at 6 GHz. A dash: too large for the machine that I have here (16 GB).
 
 **How far to trust them:** they use the settings of GRIM's **Full wave** (sides of 0.22 wavelengths, finer along sharp edges). At 1.5 and 3 GHz 99.5 to 99.9% of the looks above -40 dBsm were within 3 dB of much finer solutions with these settings ([UPD-278](../UPD-278/README.md), [UPD-279](../UPD-279/README.md)). At 6 GHz Codex's own solver agrees with the one of the seven fins in 98.1% of the looks, and in every look of -20 dBsm or more ([page](../codex_full_wave/README.md)).
 
