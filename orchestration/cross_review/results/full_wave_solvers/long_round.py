@@ -1,7 +1,8 @@
 """long_round.py CHECKOUT FOLDER make|exact|score …: round bodies as long as the vehicles (84 in), with an exact answer.
 
 make                          writes BODY.npy for each body: closed triangles in meters, nose at +y as in the tab
-exact BODY GHZ SKIN [per=12]  GHOST's solution, BODY_GHZ_SKIN_exact[_PER].npz. SKIN is pec or all (1.4+65j ohm)
+exact BODY GHZ SKIN [per=12] [inset=0]  GHOST's solution, BODY_GHZ_SKIN_exact[_PER].npz. SKIN is pec or all (1.4+65j ohm).
+                              inset=2.5e-4 makes the circles as small as the drawing's polygons of 120 sides are on average
 score BODY GHZ SKIN FILE…     the looks of FILE (F: look, [VV, HH]) against it
 
 The corners stand at uneven angles on the true circles, so that no solver can use the roundness. One mirror plane, x = 0, is
@@ -82,7 +83,8 @@ if __name__ == "__main__":
         from GRIM_Backend.po.calculation import mesh_estimate, round_body
         from ghost_backend.assembly.line_expansion import _pol_unit_vectors
         name, ghz, skin, *more = rest
-        per = int(more[0][4:]) if more else 12
+        more = dict(m.split("=") for m in more)
+        per, inset = int(more.get("per", 12)), float(more.get("inset", 0))
         round_body._PER_WAVELENGTH = per
         a, e = np.radians(AZ), np.radians(EL)
         r = np.stack([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)], 1)
@@ -90,14 +92,14 @@ if __name__ == "__main__":
         v = np.cross(h, r)
         frame = mesh_estimate.to_axis_frame(np.eye(3))
         own = np.stack([np.asarray(p) @ frame.T for p in _pol_unit_vectors(r @ frame)])
-        line = outline(name)
+        line = [(r * (1 - inset), y) for r, y in outline(name)]
         coat = skin != "pec"
         body = round_body.RoundBody(np.array([0., 0., 1.]), np.zeros(3), np.array(line, float), np.full(len(line) - 1, int(coat)), 1., 0., 72)
         begun = time.time()
         f = round_body.solved_fields(body, r @ frame, [float(ghz)], impedance=np.array([[0j], [SKINS[skin]]]) if coat else None)
         turn = np.einsum('aix,bix->iab', own, np.stack([v, h]))
         full = np.einsum('iac,icd,ibd->iab', turn, f[:, 0][:, [0, 2, 2, 1]].reshape(-1, 2, 2), turn)
-        out = folder / f"{name}_{ghz}_{skin}_exact{'' if per == 12 else '_%d' % per}.npz"
+        out = folder / f"{name}_{ghz}_{skin}_exact{'' if per == 12 else '_%d' % per}{'_inset' if inset else ''}.npz"
         np.savez(out, F=full[:, [0, 1], [0, 1]], VH=full[:, 0, 1])
         x = level(full[:, [0, 1], [0, 1]])
         print(out.name, f"{time.time() - begun:.0f} s, strongest {x.max():.1f}, median {np.median(x):.1f}, {(x < -40).sum()} looks below -40 dBsm", flush=True)
