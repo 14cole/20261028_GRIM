@@ -4975,7 +4975,8 @@
     8302072476,
     8302166700,
     8302290576,
-    8302395143
+    8302395143,
+    8314237583
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
@@ -5065,7 +5066,7 @@
       "area": "PO at 6 to 10 GHz: where can single looks be trusted, where only averages? And a second look at seven updates",
       "brief": "po_at_6_to_10_ghz.md",
       "reviewer": "Codex",
-      "state": "Ready to start. One report with a fixed end. It comes on this issue."
+      "state": "Report in and checked on 2027-01-02 ([report](https://github.com/14cole/20261028_GRIM/blob/codex/po-at-6-to-10-ghz/PO_6_TO_10/REPORT.md), [my own count, the rule and pictures](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/po_6_to_10_ghz/README.md)). Both counts give the same: PO can be believed by the level that it shows, not by the direction. On bare metal at 6 GHz that means single looks from 0 dBsm on, averages over 5 or 10 degrees from -5 dBsm on, over 30 degrees from -10 dBsm on. Near the nose no bare vehicle reaches that. At 10 GHz two vehicles are still being solved. In the seven updates one fault, older than they are, passed on to the PO Solver session."
     },
     {
       "area": "PO Solver, third to nineteenth time, on c7edff98, 596312f7, 41aabfea and 153e3a44",
