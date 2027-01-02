@@ -1,4 +1,4 @@
-"""in_window.py CHECKOUT [mouse;keys;taken;use;restart;anew;during]: the "Method" list of the PO Solver tab, used as a person would.
+"""in_window.py CHECKOUT [mouse;keys;taken;use;line;restart;anew;during]: the "Method" list of the PO Solver tab, used as a person would.
 
 GRIM's example rocket, the same rocket with a hole, and a slab with a hole, which has no round body and, as it is open,
 no full wave. The parts "use", "restart", "anew" and "during" also run on a version with the two check
@@ -29,7 +29,7 @@ def main():
     from GRIM_Backend.geometry.surface import read_surface_blocks
     from GRIM_Backend.po import workspace
     assert Path(workspace.__file__).resolve().is_relative_to(tree), workspace.__file__
-    parts = sys.argv[2].split(";") if len(sys.argv) > 2 else ["mouse", "keys", "taken", "use", "restart", "anew", "during"]
+    parts = sys.argv[2].split(";") if len(sys.argv) > 2 else ["mouse", "keys", "taken", "use", "line", "restart", "anew", "during"]
     work, wrong = Path(tempfile.mkdtemp()), []
     rocket, hole, slab = work / "rocket.exo", work / "rocket_hole.stl", work / "slab.stl"
     shutil.copy(tree / "GRIM_Backend/po/example/rocket.exo", rocket)
@@ -204,6 +204,21 @@ def main():
                 ready(page)
                 check(f"{mesh.name} open, Use on the run by {method}", (chosen(page), Path(page.mesh.path()).name), (method, "rocket.exo"))
         choose(page, "full_wave")
+
+    if "line" in parts:
+        print("== Use on a run by PO of the mesh that took the method away")
+        enter(page, hole)
+        choose(page, "po")
+        solve(page)
+        by_po = page.runs.runs[-1]
+        enter(page, rocket)
+        choose(page, "full_wave")
+        enter(page, hole)
+        check("the line stands", (chosen(page), "now PO" in page.mesh_hint.text()), ("po", True))
+        page.runs.select(by_po)
+        page.runs.use_button.click()
+        ready(page)
+        check("it ends with Use, although the list stands on PO already", (chosen(page), page.mesh_hint.text()), ("po", "The mesh has holes. A closed one is safer."))
 
     if "restart" in parts:
         print("== GRIM starts again")

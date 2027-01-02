@@ -48,7 +48,7 @@ def main():
         shutil.copy(store / "ball.stl", mesh)
 
     sys.path.insert(1, str(Path(__file__).resolve().parents[2] / "checks"))
-    from po_method import with_boxes
+    from po_method import choose, with_boxes
 
     def new_tab():
         tab = PoSolverTab()
@@ -167,6 +167,9 @@ def main():
     tell = lambda page: dict(size=page.mesh_size.text(), time=plain(page.run_time.text()), hint=page.mesh_hint.text() if page.mesh_hint.isVisibleTo(page) else "",
                              full=(page.full_wave.isEnabled(), page.full_wave.isChecked()), round=(page.round_body.isEnabled(), page.round_body.isChecked()),
                              tip=page.full_wave.toolTip(), blocks=page._block_names())
+    if getattr(page, "_lost", ""):              # "The method is now PO." stays until a choice, and a new tab can't know of it
+        print("the line of the method that was lost:", page.mesh_hint.text())
+        choose(page, "po")
     here = tell(page)
     fresh_tab, fresh = new_tab()
     for key, text in entered.items():
