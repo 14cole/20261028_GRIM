@@ -1,5 +1,7 @@
 # Two full-wave solvers: which one should GRIM keep?
 
+**Outcome, 2027-01-02:** the owner decided that GRIM keeps its own **Full Wave**, as the [report](results/full_wave_solvers/README.md) recommends and I do. Codex's solver stays out. Two updates follow, built by the PO Solver session: corrections for long bodies, then a compressed matrix ([causes, cures and measurements](../reviews/full_wave_long_bodies/README.md)). What stands below is the brief as the review got it.
+
 For the new session that reviews Codex's solver. The owner wants to keep one in the end, and decides which. Your report is what they decide from.
 
 | | Where | Version |
