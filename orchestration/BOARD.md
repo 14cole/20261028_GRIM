@@ -30,7 +30,7 @@ What you will notice:
 
 Earlier changes: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2027-01-02 06:40 UTC.
+Last updated 2027-01-02 06:51 UTC.
 
 ## Submissions
 
@@ -163,7 +163,7 @@ None.
 - **PO Solver, smaller share of the second equation in Full wave** (2027-01-01): the PO Solver session lowers it from 0.05 to 0.01, as a small update after the finer edges, with nothing new in the window ([measurements](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/full_wave.md)).
 - **PO Solver, how fine a mesh has to be** (2027-01-01): the tab always shows up to which frequency the loaded mesh is fine enough, and the PO Solver guide gets the table of mesh size and angle by frequency with its picture. Nothing else new in the window ([measurements](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/mesh_fineness.md)).
 - **PO Solver, one Method list** (2027-01-02): one list in place of the two check boxes, with PO, PO with GHOST's round body, and Full wave. GRIM keeps one full-wave solver: once it is picked, it is compared once with SENTRi, and after that only faults are fixed
-- **PO Solver and Full Wave, a tab each** (2027-01-02): the same layout in both, each with its own methods and options. The **PO Solver** tab keeps its **Method** list, with PO and PO with GHOST's round body.
+- **PO Solver and Full Wave, a tab each** (2027-01-02): the same layout in both, each with its own methods and options. The **PO Solver** tab keeps its **Method** list, with PO and PO with GHOST's round body. One simple button in each tab, such as **Mimic PO tab setup**, enters what stands in the other.
 
 ## Enrolled sessions
 
