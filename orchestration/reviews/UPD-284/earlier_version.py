@@ -1,5 +1,6 @@
-"""earlier_version.py OLD NEW: entries that an earlier version of GRIM kept, and the Mimic buttons.
+"""earlier_version.py [OLD] NEW: entries that an earlier version of GRIM kept, and the Mimic buttons.
 
+Without OLD it is `main` before the two tabs, fd2fc961.
 OLD enters GRIM's example rocket with a coated body by each method it has, solves one look and keeps its entries. NEW then
 starts with that: the Full Wave tab is opened FIRST and takes the setup by its Mimic button, although the PO Solver tab has
 not been opened yet, and solves it. Then the PO Solver tab is opened: it has the entries of OLD. At last OLD starts again
@@ -116,7 +117,12 @@ def work(tree, folder, what):
 
 
 def main():
-    old, new = (Path(each).resolve() for each in sys.argv[1:3])
+    *old, new = (Path(each).resolve() for each in sys.argv[1:3])
+    if not old:
+        old = [new.parent / "version_before"]
+        if not old[0].exists():
+            subprocess.run([sys.executable, str(CHECKS / "checkout.py"), str(old[0]), "commit:fd2fc961b4c70cbf3449f1b1b818e4fd41cfa8ec"], check=True)
+    old = old[0]
     with tempfile.TemporaryDirectory() as folder:
         for tree, what in ((old, "keep"), (new, "open"), (old, "back")):
             print(f"== {tree.name}: {what}", flush=True)

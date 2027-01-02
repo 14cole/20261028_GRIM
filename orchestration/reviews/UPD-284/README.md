@@ -13,6 +13,10 @@ PO Solver session, `ead93e17`, `1fe80036` and `66b81949` on `claude/dazzling-cla
 
 No result changes. After the update PO Solver begins with the last entries, by PO if they were for full wave, and Full Wave begins empty.
 
+![The Full Wave tab on Windows, with the setup that one click on Mimic PO tab setup took from the PO Solver tab](full_wave_tab.png)
+
+![The PO Solver tab on Windows, with the same mesh, materials and looks](po_solver_tab.png)
+
 ## Checked
 
 - **The same layout.** With the same mesh both tabs have the same four groups, as wide and in the same order; in PO Solver they stand one row lower because of the **Method** list. GRIM's example rocket was entered, solved and looked at in both.
@@ -24,4 +28,6 @@ No result changes. After the update PO Solver begins with the last entries, by P
   - **Use these settings** on a run of the other tab, **Open result…** with results of all three methods in either tab, **Show in Plotting** and **Use as the body in Assembly** from both.
   - Meshes that full wave can't solve (a hole, two solids that touch, too high a frequency): the line under the units and **Solve** say why, and nothing runs.
   - GRIM closed while one tab or both solve: it names them, stops them within 0.3 s, leaves no file, and then closes. Started again, each tab has its own entries.
-
+- **Entries that earlier versions kept** ([`earlier_version.py`](earlier_version.py)): made by `main` fd2fc961 and by the version that was last checked on the owner's PC, cc7573ce. With Full Wave opened first its button takes the setup all the same, and PO Solver begins with it. The earlier versions also understand what this one keeps.
+- **Back and forth at random** ([`switching.py`](switching.py)): four runs with 919 actions in all, 220 of them changes between the two tabs and 52 setups taken over by the buttons, with meshes saved anew, deleted and brought back, runs begun and canceled. Nothing is tried behind another tab or beside a run, and in the end each tab tells the same as a new one with its entries.
+- **On a real Windows screen** ([`picture_on_windows.py`](picture_on_windows.py)), Server 2025, with the real mouse: the two pictures above.
