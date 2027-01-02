@@ -2,10 +2,11 @@
 
 one_mirror.py po CHECKOUT SEVEN.npy GHZ OUT.npz            PO of GRIM on the same drawing
 one_mirror.py table OWN.npz CASE                           Codex's two meshes against OWN.npz; CASE such as pec-6 or all-3
+one_mirror.py same OWN.npz CASE COARSE.npz                 is the miss of Codex's finer mesh the one that my coarse triangles give?
 one_mirror.py plot OWN.npz CASE PO.npz OUT.png TITLE       level and difference over azimuth at elevation 0
 
 ``seven_fins.py`` draws SEVEN.npy. OWN.npz comes from ``accuracy_goal/mirrored.py``, which solves with the equations of GRIM's
-"Full wave" on triangles of its own. All fields: 724 looks, elevations 0, 10, 20 and 30, each from the nose to the tail; VV, HH.
+"Full wave" on triangles of its own; mine lie in ``one_mirror/``. All fields: 724 looks, elevations 0, 10, 20 and 30, each from the nose to the tail; VV, HH.
 """
 import os
 import pathlib
@@ -43,6 +44,17 @@ def table(own, case):
     a, b = (level(large[f"seven-{case}-{g}"][:, :2]) for g in "AB")
     both = missed(a, right) & missed(b, right)
     print(f"{case}: both meshes miss {both.sum()} of them together; levels there {np.sort(right[both]).round(1)[::-1][:12]}")
+
+
+def same(own, case, coarse):
+    fine, mine, his = np.load(own)["F"], np.load(coarse)["F"], codex("pairs")[f"seven-{case}-B"][:, :2]
+    right, a, b = (level(f) for f in (fine, mine, his))
+    print(f"{case}, my coarse triangles against my fine ones: {told(a, right)}")
+    print(f"{case}, Codex's finer mesh against my fine ones:  {told(b, right)}")
+    print(f"{case}, Codex's finer mesh against my coarse one: {told(b, a)}")
+    x, y = (mine - fine).ravel(), (his - fine).ravel()
+    print(f"missed by both: {(missed(a, right) & missed(b, right)).sum()}; the two errors as complex fields: "
+          f"{abs(np.vdot(x, y)) / np.sqrt(np.vdot(x, x).real * np.vdot(y, y).real):.2f} alike (1 = the same)")
 
 
 def plot(own, case, po_file, out, title, floor=-40.0):
@@ -86,7 +98,5 @@ if __name__ == "__main__":
     what, given = sys.argv[1], sys.argv[2:]
     if what == "po":
         po(pathlib.Path(given[0]).resolve(), given[1], float(given[2]), os.path.abspath(given[3]))
-    elif what == "table":
-        table(*given)
     else:
-        plot(*given)
+        {"table": table, "same": same, "plot": plot}[what](*given)

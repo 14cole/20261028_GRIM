@@ -2,7 +2,7 @@
 
 **State: Codex finished on 2027-01-01** (`a1811dae` on `codex/full-wave-solver`, [handoff](https://github.com/14cole/20261028_GRIM/blob/a1811dae6320b2eb417298e8dfd7bee7c9331fcb/tools/FULL_WAVE/HANDOFF.md)). This page is no review: a new session does that ([brief](../../cross_review/full_wave_solvers.md)), and then the owner decides which solver GRIM keeps. I didn't run Codex's solver. I recomputed the tables of its handoff from its saved fields and held GRIM's own **Full wave** against the same solutions by the same rule ([`handoff.py`](handoff.py)).
 
-**In short:** Codex did what was asked. Its tables are right. On the four test vehicles it is more accurate than **Full wave**, and it goes on to 10 GHz on a PC with 32 GB, where **Full wave** ends at 4.5 to 6 GHz. Whether its levels at 10 GHz are right, nobody has checked yet.
+**In short:** Codex did what was asked. Its tables are right. On the four test vehicles it is more accurate than **Full wave**, and it goes on to 10 GHz on a PC with 32 GB, where **Full wave** ends at 4.5 to 6 GHz. But its large runs used triangles that are too coarse along the sharp edges. Against a separate solution they miss 24 to 46 of 1,448 looks at 3 and 6 GHz, nearly all of them weaker than -20 dBsm. At 10 GHz there is no separate solution yet.
 
 ## Four finned vehicles, 84 to 100 in long
 
@@ -35,6 +35,25 @@ The vehicle with four canards with one tail fin removed ([`seven_fins.py`](seven
 
 Two meshes that agree can still share an error. These have sides of 0.24 and 0.208 wavelengths without finer triangles at the edges, coarser than on the four vehicles.
 
+## The large runs against a separate solution
+
+I solved the same vehicle with GRIM's equations on triangles of my own ([`mirrored.py`](../accuracy_goal/mirrored.py)): at 3 GHz as finely as our references, coated at 3 GHz a little coarser, and at 6 GHz with triangles like those of **Full wave**. This is how Codex's finer mesh compares ([`one_mirror.py`](one_mirror.py), my fields in [`one_mirror/`](one_mirror)):
+
+| | Missed, of 1,448 | Within 3 dB | Within 1 dB | Largest difference | Misses that show when its two meshes are compared |
+| --- | --- | --- | --- | --- | --- |
+| 3 GHz, bare | 46 | 97.0% | 80.3% | 17.1 dB | 6 |
+| 6 GHz, bare | 31 | 98.1% | 86.3% | 13.6 dB | 5 |
+| 3 GHz, coated all over | 24 | 98.4% | 87.4% | 9.3 dB | 7 |
+
+![Level and difference over azimuth at 6 GHz](one_mirror/6_GHz.png)
+
+- **Strong looks are right.** At -20 dBsm or more, every look is within 3 dB at 6 GHz and with the coating. At 3 GHz in bare metal 3 of 1,213 aren't, by up to 4.3 dB.
+- **The cause is the mesh, not the equations.** When I make my own triangles as coarse, 0.208 wavelengths and nothing finer at the edges, I miss 48 looks at 3 GHz. 37 of them are Codex's misses, and that solution differs from Codex's on only 7 looks.
+- **Finer triangles along the sharp edges cure it.** With one cut there I miss 5 looks instead of 48, for 16% more unknowns.
+- **Codex's solver said so itself.** All twelve runs carry the warning "Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. Try fin_refine=true and compare a finer mesh". They used the setting `survey`, meant for a first look.
+- **So the times above are those of a first look.** On the four vehicles Codex had finer edges and smaller triangles. What a run with finer edges takes at 6 and 10 GHz is open, and is now the first point of the [brief](../../cross_review/full_wave_solvers.md).
+- My own solution at 6 GHz is not exact either. At 5 GHz, against finer ones, such triangles were more than 3 dB off on 1 of 1,444 looks above -40 dBsm on the vehicle with all four tail fins, and on 13 of 1,422 on the finned rocket.
+
 ## A published aircraft, calculated and measured by others
 
 Codex also solved the metal aircraft of UT Austin's benchmark, 361 azimuths in VV and HH ([its page](https://github.com/14cole/20261028_GRIM/blob/a1811dae6320b2eb417298e8dfd7bee7c9331fcb/tools/FULL_WAVE/results/PRIME.md), its own numbers, not repeated). Looks more than 3 dB off the published calculation, counted down to 40 dB below the peak, with its normal mesh:
@@ -56,7 +75,7 @@ Both solve the currents on the whole skin with nearly the same equations: the el
 | --- | --- | --- |
 | Where | a check box in the PO Solver tab, in `main` | a program of its own on a branch, run from a terminal or Python; it writes `.grim` files |
 | The matrix | kept whole in memory | compressed, split by mirror planes and equal fins, partly on disk |
-| Highest frequency with 32 GB, bare metal | 4.5 to 6 GHz | 10 GHz was the highest tried |
+| Highest frequency with 32 GB, bare metal | 4.5 to 6 GHz | 10 GHz was the highest tried, with coarse triangles |
 | Materials | bare metal, coatings as impedance tables | those, and uniform dielectric and magnetic layers and bodies; graded and directional ones as a trial |
 | Shapes | closed solids that don't touch each other | also touching solids and open sheets |
 | Size | 1,800 lines | 23,800 lines, and 233 MB of records on its branch |
