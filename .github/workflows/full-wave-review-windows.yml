@@ -1,0 +1,46 @@
+# For the review of the two full-wave solvers only; not meant for main.
+name: Full-wave review on Windows
+on:
+  push:
+    branches: [claude/full-wave-solver-review]
+    paths: [.github/workflows/full-wave-review-windows.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [behavior, window, same]
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '4'
+      PYTHONUTF8: '1'
+      D: mine/orchestration/cross_review/results/full_wave_solvers
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: mine, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {path: main, ref: 7ddeb487e8779178d87efbc969203eee0d201e4a, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {path: codex, ref: a1811dae6320b2eb417298e8dfd7bee7c9331fcb, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {path: board, ref: claude/pensive-thompson-qgtjro, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', architecture: x64}
+      - run: python -m pip install -q -r main/requirements.txt manifold3d
+      - run: |
+          python board/orchestration/reviews/codex_full_wave/seven_fins.py seven_cad.npy
+          python -c "import numpy as n; n.save('seven.npy', n.load('seven_cad.npy')[:, :, [1, 2, 0]])"
+      - if: matrix.part == 'behavior'
+        run: python $env:D/behavior.py codex/tools/FULL_WAVE seven.npy 3 scratch
+      - if: matrix.part == 'window'
+        env: {QT_QPA_PLATFORM: offscreen}
+        run: python board/orchestration/reviews/UPD-274/in_window.py main out
+      - if: matrix.part == 'same'
+        run: |
+          python $env:D/run_full_wave.py main seven.npy 3 fw.npz
+          cd codex/tools/FULL_WAVE
+          python ../../../$env:D/run_codex.py ../../../seven.npy 3 ../../../cx.npz like=default
+          python ../../../$env:D/run_codex.py ../../../seven.npy 3 ../../../cxb.npz like=B
