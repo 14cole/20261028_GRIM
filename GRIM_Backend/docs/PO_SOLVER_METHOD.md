@@ -478,7 +478,7 @@ And on a finned rocket, 96 in long and 8 in wide, in bare metal against a much f
 By the table, a vehicle with four canards, one with straight wings and a tail, and one with mid wings and tail fins
 have 99.7, 99.7 and 99.4% within 3 dB at 3 GHz, and 96.8, 96.9 and 94.7% within 1 dB.
 
-The same limit serves the other ways of solving. **Solve the round body with GHOST** has 95.4% within 3 dB on a plain
+The same limit serves the other ways of solving. **PO with GHOST's round body** has 95.4% within 3 dB on a plain
 round body at 10 GHz from a mesh that reads 10 GHz, 97.7 to 98.2% by the table, and 99.7 to 99.8% by its next row, all
 from irregular triangles. Up to 4 GHz the table's own row gives 99% or more, as shown under
 [Round body](#round-body).
