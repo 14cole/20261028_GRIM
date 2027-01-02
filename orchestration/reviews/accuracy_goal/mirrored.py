@@ -312,6 +312,7 @@ class Mirrored(fw.System):
                 self.factors = None
             solved = time.time()
             result = result + self._far(factors, *looks)
+            factors = None                                  # or the next matrix would stand beside it
             spent += (middle - begun, solved - middle, time.time() - solved)
             told(spent)
         return result * (-1j * self.k / (4.0 * math.pi * len(self.images))), spent
