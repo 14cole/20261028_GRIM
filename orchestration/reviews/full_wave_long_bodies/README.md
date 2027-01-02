@@ -39,7 +39,7 @@ At 6 GHz, sides of 0.22 wavelengths:
 
 ### Coated skin with little loss
 
-At 3 GHz with 1.4 + 65j ohm all over, cured of 1 and 2. The sides of 0.22 wavelengths are coarser than the tab's here (0.18, where only 1 look is missed), to bring the error out. 5 and 6 GHz with the tab's own sides are being checked.
+At 3 GHz with 1.4 + 65j ohm all over, cured of 1 and 2. The sides of 0.22 wavelengths are coarser than the tab's here (0.18, where only 1 look is missed), to bring the error out.
 
 | Resistance inside, at least | Missed | Within 3 dB | Within 1 dB | Most |
 |---|---|---|---|---|
@@ -48,6 +48,14 @@ At 3 GHz with 1.4 + 65j ohm all over, cured of 1 and 2. The sides of 0.22 wavele
 | 0.3 | 9 | 99.5% | 88.2% | 5.7 dB |
 | 0.4 | 10 | 99.4% | 88.7% | 4.3 dB |
 | 0.6 | 18 | 99.0% | 85.6% | 4.7 dB |
+
+With the dielectric coating at 5 GHz (12 + 123j ohm) and the tab's own sides (0.209 wavelengths):
+
+| | Missed | Within 30° of the nose | More than 3 dB off | Within 3 dB | Within 1 dB | Most |
+|---|---|---|---|---|---|---|
+| As the tab solves it | 171 | 105 | 151 | 89.3% | 67.0% | 22.5 dB |
+| With 1 and 2 | 182 | 108 | 159 | 88.7% | 66.5% | 10.3 dB |
+| With 1, 2 and more loss inside (a resistance of 0.35 of the size) | 24 | 17 | 16 | 98.9% | 92.6% | 16.7 dB |
 
 ## To repeat it
 
