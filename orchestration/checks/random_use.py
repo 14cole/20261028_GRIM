@@ -59,7 +59,7 @@ from PySide6.QtTest import QTest
 from shiboken6 import isValid
 from GRIM_Backend.datasets.grid import RcsGrid
 
-if only.startswith('PO'):               # what a person does there, from the reviews of that tab
+if only.startswith(('PO', 'Full')):     # what a person does there, from the reviews of the PO Solver tab
     sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'reviews', 'UPD-073'))
     import hand
 
