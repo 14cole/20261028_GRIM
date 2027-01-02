@@ -289,7 +289,10 @@ def main():
         shutil.copy(rocket, new)
         po.mesh._choose(str(new))
         until(lambda: not po._reading())
-        rest(1.0)
+        said = po.run_time.text()
+        took = until(lambda: not po._survey.running(), 60)
+        rest(0.3)
+        print(f"   the line for the time as the mesh is read: {said!r}, {took:.1f} s later: {po.run_time.text()!r}")
         goes_on = full.goes_on()
         check("a new mesh in PO Solver while Full Wave solves: it is read, and no time yet",
               (goes_on, po.mesh_size.text().startswith("12.9 × 60"), po.run_time.text(), len(po._survey.speeds)), (True, True, "", 0))
@@ -358,10 +361,10 @@ def main():
         ready(full)
         entries = full.entries()
         check("Use these settings on a run by GHOST's round body, in Full Wave",
-              (Path(entries["mesh"]).name, entries["units"], [full.axes[k].list.text() for k in full.axes], entries["full_wave"], entries["round_body"], entries["bounces"], Path(full.output.path()).stem),
+              (Path(entries["mesh"]).name, entries["units"], [", ".join(f"{x:g}" for x in full._entered(k)) for k in full.axes], entries["full_wave"], entries["round_body"], entries["bounces"], Path(full.output.path()).stem),
               ("rocket.exo", "inches", ["1", "0, 30, 60, 90", "0, 10"], True, False, None, "rocket_full_wave_2"))
         run = solve(full)
-        check("it solves that in full wave", (run.state, run.looks()), ("Done", "1 GHz, el 0 to 10°, full wave"))
+        check("it solves that in full wave", (run.state, run.looks()), ("Done", "1 GHz, el 0 to 10°, az 0 to 90°, full wave"))
         w.go("PO Solver")
         po.open_result(by_full.path)
         ready(po)
@@ -374,7 +377,7 @@ def main():
         ready(po)
         entries = po.entries()
         check("Use these settings on a run in full wave, in PO Solver: bounces, flipped normals and method stay",
-              (Path(entries["mesh"]).name, entries["units"], [po.axes[k].list.text() for k in po.axes], po.method.currentData(), entries["bounces"], entries["flip_normals"], Path(po.output.path()).stem),
+              (Path(entries["mesh"]).name, entries["units"], [", ".join(f"{x:g}" for x in po._entered(k)) for k in po.axes], po.method.currentData(), entries["bounces"], entries["flip_normals"], Path(po.output.path()).stem),
               ("rocket.exo", "inches", ["1.5", "0, 20, 40", "5"], "po", 3, True, "rocket_po_2"))
         po.method.setCurrentIndex(1)
         po.runs.select(po.runs.runs[-1])
@@ -465,6 +468,9 @@ def main():
         until(lambda: not po._reading())
         check("while Full Wave solves", (full.job_is_running(), taken(po) == taken(full), po.error.isVisible()), (True, True, False))
         quick = solve(po, wait=False)
+        if isinstance(quick, str):                          # as in the other tab: coatings of blocks that came back with the mesh
+            print("   Solve asks:", repr(quick), "|", po.area_hint.text(), "| agreed", po._agreed, "| lines", po._coated_lines(), "| there", full._agreed, full._coated_lines())
+            quick = solve(po, wait=False)
         w.go("Full Wave")
         enter(full, slab, "3", "1", "1", "feet")
         press(full.mimic_button)
@@ -525,7 +531,8 @@ def main():
         enter(full, rocket, "60")
         line = full.mesh_hint.text()
         print("   60 GHz:", repr(line))
-        check("  Solve says it as well", solve(full, wait=False) if "GB" in line else line, line)
+        said = solve(full, wait=False) if "GB" in line else line
+        check("  Solve says why it can't, without the word on the mesh", ("GB of memory" in said, line.endswith(said)), (True, True))
         # Solve while the mesh is still read
         other = work / "other.stl"
         shutil.copy(hole, other)
@@ -557,7 +564,7 @@ def main():
         ready(full)
         again.go("PO Solver")
         ready(po)
-        tell = lambda page: (Path(page.mesh.path()).name, page.units.currentData(), [page.axes[k].list.text() for k in page.axes], page.method.currentData(), page.entries()["bounces"], [Path(m).name for m in page.mesh.recent])
+        tell = lambda page: (Path(page.mesh.path()).name, page.units.currentData(), [", ".join(f"{x:g}" for x in page._entered(k)) for k in page.axes], page.method.currentData(), page.entries()["bounces"], [Path(m).name for m in page.mesh.recent])
         check("PO Solver has its own entries again", tell(po), ("rocket.exo", "inches", ["1, 2", "0, 10", "5"], "po_ghost", 2, ["rocket.exo"]))
         check("Full Wave, too", tell(full), ("slab.stl", "feet", ["1.5", "20, 40", "0"], "full_wave", None, ["slab.stl"]))
         again.close()
@@ -592,7 +599,7 @@ def main():
             took = until(lambda: not any(page.job_is_running() for page in pages.values()), 60)
             states = [run.state for page in pages.values() for run in page.runs.runs]
             left = [p.name for p in work.glob("closed_*")]
-            check("  both stop, no file is left", (states, left), (["Canceled"] * len(running), []))
+            check("  all stop and leave the list, no file is left", (states, left), ([], []))
             said.clear()
             check("  then it closes", (w.window.close(), said), (True, []))
             print(f"   stopped within {took:.2f} s")

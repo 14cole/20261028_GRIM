@@ -311,7 +311,7 @@ with p.step('open the GHOST tab'):
         for index in sorted(range(tabs.count()), key=lambda i: names[i] != 'GHOST'):
             tabs.setCurrentIndex(index)
             p.pump()
-            found = [w for w in window.findChildren(QtWidgets.QWidget) if type(w).__name__ == kind]
+            found = [w for w in tabs.widget(index).findChildren(QtWidgets.QWidget) if type(w).__name__ == kind]
             if found:
                 return found[0]
         raise LookupError(f'{kind} is not in any tab')

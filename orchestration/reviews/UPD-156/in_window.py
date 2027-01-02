@@ -17,7 +17,7 @@ from pathlib import Path
 
 faulthandler.dump_traceback_later(float(os.environ.get('AT_MOST', 420)), exit=True)
 HERE = Path(__file__).resolve().parent
-sys.path[1:1] = [str(HERE.parent / 'UPD-073'), str(HERE.parent / 'UPD-063'), str(HERE.parent / 'UPD-024_to_028')]
+sys.path[1:1] = [str(HERE.parent / 'UPD-073'), str(HERE.parent / 'UPD-063'), str(HERE.parent / 'UPD-024_to_028'), str(HERE.parents[1] / 'checks')]
 MINE = Path(tempfile.mkdtemp(prefix='temporary-', dir=os.environ['WORK']))      # so that what a run leaves behind can be seen
 tempfile.tempdir = str(MINE)
 os.environ.update(TMPDIR=str(MINE), TEMP=str(MINE), TMP=str(MINE))
@@ -26,6 +26,7 @@ import psutil
 from PySide6.QtWidgets import QMessageBox
 from by_hand import coat, looks
 from hand import browse, drop, pause, read, rows
+from po_method import with_boxes
 from window import add, app, noise, open_window, settle, work
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.po.calculation import look_workers
@@ -298,7 +299,7 @@ def times():
 
 window = open_window(1500, 950); settle(window, .2)
 window.main_tabs.setCurrentWidget(window.po_solver); settle(window, .3)
-page = window.po_solver.workspace
+page = with_boxes(window.po_solver.workspace)
 sys.path.insert(1, str(Path(__file__).resolve().parents[2] / 'checks'))
 from po_method import with_boxes
 with_boxes(page)             # the "Method" list, since UPD-283
