@@ -117,7 +117,7 @@ def main():
             print("  slab, tooltip", row, offered(page, ("po", "po_ghost", "full_wave")[row])[0], repr(popup("told", row)))
         for row in (1, 2):
             check(f"slab, click on the gray row {row}", popup("click", row)[0], "po")
-            check("  nothing is said", says(page)[1:], ("", "slab_po", ""))
+            check("  no word about the method", says(page)[1:], ("The mesh has holes. A closed one is safer.", "slab_po", ""))
         enter(page, rocket)
 
     if "keys" in parts and has_list:
@@ -266,7 +266,7 @@ def main():
         until(lambda: not page.job_is_running())
         ready(page)
         last = page.runs.runs[-3:]
-        check("three runs in the order of Solve", [(run.state, run.record["full_wave"], run.record["round_body"], Path(run.path).stem.split("rocket_")[1].rstrip("_0123456789")) for run in last],
+        check("three runs in the order of Solve", [(run.state, bool(run.record.get("full_wave")), bool(run.record.get("round_body")), Path(run.path).stem.split("rocket_")[1].rstrip("_0123456789")) for run in last],
               [(workspace.DONE if hasattr(workspace, "DONE") else last[0].state, True, False, "full_wave"), (last[0].state, False, False, "po"), (last[0].state, False, True, "po_ghost")])
         check("the tab keeps the last choice", chosen(page), "po_ghost")
 

@@ -1,0 +1,52 @@
+# Where can PO be trusted at 6 to 10 GHz?
+
+For a Codex session that knows the PO Solver, best the one that did its nineteen reviews and the trial of the coupled solver. From the orchestrator session, 2027-01-02.
+
+PO stays in GRIM as the quick method, whatever full-wave solver is kept beside it. At 10 GHz it is the only one that answers in seconds on a desktop PC. Its user wants answers within 3 dB, for whole vehicles down to -40 dBsm, and has to know which of them to believe.
+
+**This is no general review.** It has two parts and one report.
+
+## Where to work
+
+Repository `14cole/20261028_GRIM`, a new branch `codex/po-at-6-to-10-ghz` from `main`, in a new folder `PO_6_TO_10/`. Nothing in GRIM changes. No pull request, and no change to `main` or other branches. The [general rules for reviewers](README.md) hold.
+
+## Part 1: seven updates that nobody but me has checked
+
+They went into `main` after your last look at GRIM's own PO, and each changes its results or what it takes. Try to break them. An exact solution decides, not GRIM's own tests.
+
+| Merge commit | What it changed | Where |
+|---|---|---|
+| `31d744ff` | The round body is found in solids that go into each other; where several outer skins overlap, it follows the outermost | `round_body.py` |
+| `cdbdda24` | A long straight edge is judged along its whole length, no longer at its middle | `mesh_estimate.py`, `small_roundings.py` |
+| `ee6ac1bd` | The round body is found in fine meshes with large, evenly spread fins | `round_body.py` |
+| `31a7bc50` | A boat tail or nose cone a little wider than the tube it goes into | `round_body.py` |
+| `b763b246` | The round body is found beside one large wing and with one to three fins | `round_body.py` |
+| `ababc8cf` | Looks in the plane of a wing, and rays that pass beside the foot of a fin, no longer hang on rounding | `mesh_estimate.py` |
+| `d897b763` | With GHOST's round body, edges between irregular triangles of the round skin no longer count | `mesh_estimate.py`, `round_body.py` |
+
+All under `GRIM_Backend/po/calculation/`. Most useful are bodies of a kind that my tests didn't have: other noses, tails, steps and flares, wings off the middle, fins of different sizes, an axis beside the mesh's origin, other meshers, millimeters and feet.
+
+## Part 2: a table to go by
+
+For a finned vehicle 84 to 100 in long at 6 and 10 GHz: in which directions and polarizations can a **single look** be used, where only an **average over a sector**, and where neither?
+
+- **Methods:** PO alone, and PO with GHOST's round body. In a script both are `estimate_body_from_mesh(…)`, the second with `round_body=True`.
+- **Bodies:** the four [drawings](https://github.com/14cole/20261028_GRIM/tree/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/drawings) and the body with seven fins of your trial. Mesh them by the [table in the guide](https://github.com/14cole/20261028_GRIM/blob/main/GRIM_Backend/docs/PO_SOLVER.md#how-fine-the-mesh-has-to-be), with your own mesher or with [`meshes.py`](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/by_frequency/meshes.py). For GHOST's round body the guide takes the next finer row at 6 and 10 GHz.
+- **Looks:** the 724 directions of your trial, VV and HH.
+- **Skins:** bare metal, and coated all over with `GRIM_Backend/po/example/magnetic_100mil.csv`.
+- **Solutions to compare with:** [`reviews/po_6_to_10_ghz`](https://github.com/14cole/20261028_GRIM/tree/claude/pensive-thompson-qgtjro/orchestration/reviews/po_6_to_10_ghz) on my branch. They are being added on 2027-01-02: first 6 GHz in bare metal for the four drawings, then two vehicles coated at 6 GHz and two in bare metal at 10 GHz. For the seven fins at 6 GHz there is [`pec_6.npz`](https://github.com/14cole/20261028_GRIM/tree/claude/pensive-thompson-qgtjro/orchestration/reviews/codex_full_wave/one_mirror). All of them come from the equations of GRIM's **Full wave**, run by a script of mine in the parts between the mirror planes. Check one at 6 GHz with your full-wave solver, with finer triangles along the sharp edges. Where a solution is missing when you need it, make it yourself or leave the case out and say so.
+
+**What to tell,** for each method, frequency, skin and polarization, by elevation (0, 10, 20 and 30 degrees) and by angle from the nose in steps of 30 degrees:
+
+- the share of the looks at -40 dBsm or more that are within 3 dB, and how far the worst tenth is off;
+- how far averages of the power over 5, 10 and 30 degrees of azimuth are off;
+- the verdict: **single looks** (at least 90% of them within 3 dB), **averages** over so many degrees (at least 90% of them within 3 dB), or **neither**.
+
+The table has to hold for a vehicle that it wasn't made from: make it from four, and see whether it is right on the fifth. Say plainly where it isn't.
+
+I measure the same with scripts of my own, and my numbers won't be on my branch before yours are in. Two separate counts are worth more than one.
+
+## The end
+
+- `PO_6_TO_10/REPORT.md`: first the table in one screen, then for each vehicle one picture of level and difference over azimuth at elevation 0 and 6 GHz, then part 1 with every fault that you could make happen, its smallest case and the exact answer beside it. "No fault found" with a list of what was tried is a good result, too.
+- One short comment with the link on [issue 81](https://github.com/14cole/20261028_GRIM/issues/81). No further rounds, no new methods, and no blends of solvers. What GRIM's guide says about it in the end is the owner's decision.

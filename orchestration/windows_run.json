@@ -1,37 +1,23 @@
 {
   "suite": {
-    "include": [
-      {
-        "version": "UPD-283",
-        "part": "tests",
-        "only": "1/3"
-      },
-      {
-        "version": "UPD-283",
-        "part": "tests",
-        "only": "2/3"
-      },
-      {
-        "version": "UPD-283",
-        "part": "tests",
-        "only": "3/3"
-      },
-      {
-        "version": "UPD-283",
-        "part": "probes"
-      }
-    ]
+    "include": []
   },
   "ghost": {
     "version": []
   },
   "random": {
-    "version": [
-      "UPD-283"
-    ],
-    "seed": [
-      6758
-    ]
+    "version": [],
+    "seed": []
   },
-  "scripts": []
+  "scripts": [
+    {
+      "version": "UPD-283",
+      "script": "UPD-283/on_windows.py"
+    },
+    {
+      "version": "UPD-283",
+      "script": "UPD-283/on_windows.py",
+      "on": "windows-2025"
+    }
+  ]
 }
