@@ -5,8 +5,10 @@ least skin: across the body between two sets of fins, or along the root of a win
 is of low rank. So it is kept as the product of two thin matrices, with an error of at most ``tol`` of the block. The small
 parts at the end are solved as usual, and joined two by two. Nothing is iterated, so every further look costs little.
 
-    solver = Packed(place, rows, near)      place (n, 3); rows(numbers) -> those rows of the matrix, (len(numbers), n)
+    solver = Packed(place, rows, near)      place (n, 3); rows(numbers, columns) -> that part of the matrix
     x = solver.solve(b)                         b (n, right sides)
+
+The matrix has to be its own transpose. So what one side of a cut does to the other is made, squeezed and kept only once.
 
 ``near`` is the side of the triangles: a cut "meets" the unknowns that lie no further from it. The idea is the one of Codex's
 solver. The code is my own. It needs NumPy and SciPy only.
@@ -139,7 +141,7 @@ class Packed:
             cut = lo + total(tree[0])
             above[lo, cut] = above[cut, lo + n] = lo, cut, lo + n, others
             plan(tree[0], lo, others + [(cut, lo + n)])
-            plan(tree[1], cut, others + [(lo, cut)])
+            plan(tree[1], cut, others)                          # what the first part does to it is the same, transposed
 
         plan(self.tree, 0, [])
         small.reverse()
@@ -225,7 +227,7 @@ class Packed:
                 leaves += tree ** 2
             else:
                 todo += tree
-        return 8.0 * (leaves + 2.0 * per_met * sum(n * met for n, _cut, met in self.cuts))
+        return 8.0 * (leaves + per_met * sum(n * met for n, _cut, met in self.cuts))
 
     # ---- the solution ----
 
@@ -233,14 +235,16 @@ class Packed:
         """Solve a small part by itself. ``others`` are the ranges of unknowns on the other side of the cuts further up: what these
         do to the part comes back, too, each as (u, v)."""
         begun = time.time()
-        rows = self.rows(self.sorted[lo:hi])
+        rows = self.rows(self.sorted[lo:hi], np.concatenate([self.sorted[a:b] for a, b in [(lo, hi)] + others]))
         self.seconds["rows"] += time.time() - begun
         begun = time.time()
-        strips = []
+        strips, at = [], hi - lo
         for a, b in others:
-            u, v = squeeze(np.asfortranarray(rows[:, self.sorted[a:b]]), 0.5 * self.tol)
+            u, v = squeeze(np.asfortranarray(rows[:, at:at + b - a]), 0.5 * self.tol)
             strips.append((u, self.keep(v)))
-        node = lu_factor(np.asfortranarray(rows[:, self.sorted[lo:hi]]), overwrite_a=True, check_finite=False),
+            at += b - a
+        own = rows[:, :hi - lo]
+        node = lu_factor(np.asfortranarray(0.5 * (own + own.T)), overwrite_a=True, check_finite=False),
         self.seconds["squeeze"] += time.time() - begun
         return node, strips
 
@@ -248,15 +252,15 @@ class Packed:
         """Two parts that are solved by themselves, as one."""
         (one, left), (two, right) = first, second
         begun = time.time()
-        (u1, v1), (u2, v2) = left.pop(), right.pop()            # the first part hears u1 v1 x2, the second one u2 v2 x1
-        self.ranks.append((n, u1.shape[1], u2.shape[1]))
-        y1, y2 = self._shared(one, u1), self._shared(two, u2)
-        # With p = v1 x2, q = v2 x1 and c the parts solved by themselves: q + g p = v2 c1, p + f q = v1 c2.
-        f, g = v1.times(y2), v2.times(y1)
+        u, v = left.pop()                                       # the first part hears u v x2, the second one the same transposed: v' u' x1
+        self.ranks.append((n, u.shape[1], u.shape[1]))
+        y1, y2 = self._shared(one, np.array(u, order="F")), self._shared(two, np.asfortranarray(v.whole().T))
+        # With p = v x2, q = u' x1 and c the parts solved by themselves: q + g p = u' c1, p + f q = v c2.
+        f, g = v.times(y2), u.T @ y1
         small = np.asfortranarray(-(f @ g))
         small[np.arange(len(small)), np.arange(len(small))] += 1.0
         y1, y2 = self.keep(y1.T), self.keep(y2.T)
-        node = one, two, cut, y1, v1, y2, v2, f, g, lu_factor(small, overwrite_a=True, check_finite=False)
+        node = one, two, cut, y1, y2, f, g, lu_factor(small, overwrite_a=True, check_finite=False)
         self.seconds["join"] += time.time() - begun
         begun, strips = time.time(), []
         for i in range(len(others)):
@@ -282,10 +286,10 @@ class Packed:
         """The solution, in the place of b."""
         if len(node) == 1:
             return lu_solved(node[0], b)
-        one, two, cut, y1, v1, y2, v2, f, g, small = node
+        one, two, cut, y1, y2, f, g, small = node
+        q, p = y1.times(b[:cut]), y2.times(b[cut:])             # u' c1 and v c2, because each part is its own transpose, too
         b[:cut], b[cut:] = self._solved(one, np.asfortranarray(b[:cut])), self._solved(two, np.asfortranarray(b[cut:]))
-        q = v2.times(b[:cut])
-        p = lu_solved(small, np.asfortranarray(v1.times(b[cut:]) - f @ q))
+        p = lu_solved(small, np.asfortranarray(p - f @ q))
         q -= g @ p
         y1.off(b[:cut], p)
         y2.off(b[cut:], q)
@@ -300,7 +304,7 @@ class Packed:
         node = self.solver if node is None else node
         if len(node) == 1:
             return node[0][0].nbytes
-        return self.bytes(node[0]) + self.bytes(node[1]) + sum(each.nbytes for each in node[3:9]) + node[9][0].nbytes
+        return self.bytes(node[0]) + self.bytes(node[1]) + sum(each.nbytes for each in node[3:7]) + node[7][0].nbytes
 
     def told(self):
         n = len(self.place)

@@ -1,0 +1,108 @@
+diff --git a/GRIM_Backend/po/calculation/native/full_wave.c b/GRIM_Backend/po/calculation/native/full_wave.c
+index 927f49a..e79a364 100644
+--- a/GRIM_Backend/po/calculation/native/full_wave.c
++++ b/GRIM_Backend/po/calculation/native/full_wave.c
+@@ -244,14 +244,62 @@ how static void name(const double *r, const double *points, int64_t count, doubl
+ DEFINE_FAR(far_plain, )
+ DEFINE_FAR(far_wide, __attribute__((target("avx2,fma"))))
+ 
++/* The same without d, for bare metal without the magnetic equation: out has the first 8 rows. */
++#define DEFINE_FEW(name, how) \
++how static void name(const double *r, const double *points, int64_t count, double k, double *restrict out) \
++{ \
++    memset(out, 0, (size_t)(8*count) * sizeof *out); \
++    for (int b = 0; b < 3; b++) { \
++        const double *restrict x = points + 6*b*count, *restrict y = x + count, *restrict z = y + count; \
++        const double *restrict u = z + count, *restrict v = u + count, *restrict w = v + count; \
++        double *restrict o = out; const int64_t n = count; \
++        for (int64_t q = 0; q < n; q++) { \
++            double dx = r[0] - x[q], dy = r[1] - y[q], dz = r[2] - z[q]; \
++            double R = sqrt(dx*dx + dy*dy + dz*dz), over = 1.0/R, t = k*R; \
++            double turns = t*(0.5/PI) + 6755399441055744.0; turns -= 6755399441055744.0; \
++            double s = 0.5*(t - turns*(2.0*PI)), s2 = s*s; \
++            double si = s*(1 + s2*(-1/6. + s2*(1/120. + s2*(-1/5040. + s2*(1/362880. + s2*(-1/39916800. + s2/6227020800.)))))); \
++            double co = 1 + s2*(-1/2. + s2*(1/24. + s2*(-1/720. + s2*(1/40320. + s2*(-1/3628800. + s2*(1/479001600. - s2/87178291200.)))))); \
++            double gr = (1 - 2*si*si)*over, gi = -2*si*co*over; \
++            o[q] += gr; o[q+n] += gi; \
++            o[q+2*n] += gr*u[q]; o[q+3*n] += gi*u[q]; o[q+4*n] += gr*v[q]; o[q+5*n] += gi*v[q]; \
++            o[q+6*n] += gr*w[q]; o[q+7*n] += gi*w[q]; \
++        } \
++    } \
++}
++DEFINE_FEW(few_plain, )
++DEFINE_FEW(few_wide, __attribute__((target("avx2,fma"))))
++
++/* The electric part of a pair that lies apart, for the three currents of each: out (3, 3, 2). */
++static void electric_only(const Side *p, const Side *q, const double *f, int64_t count, double (*u)[3], double k, double out[3][3][2])
++{
++    const double weight = p->weight*q->weight/9., k2 = 1.0/(k*k), share = k/(4.0*PI);
++    for (int part = 0; part < 2; part++) {
++        double g = 0, guw = 0, gw[3] = {0, 0, 0}, gu[3] = {0, 0, 0};
++        for (int b = 0; b < 3; b++) {
++            const double *h = f + 8*b*count + part*count, G = h[0], W[3] = {h[2*count], h[4*count], h[6*count]};
++            g += G; guw += dot(W, u[b]);
++            for (int c = 0; c < 3; c++) {gw[c] += W[c]; gu[c] += G*u[b][c];}
++        }
++        for (int i = 0; i < 3; i++) {
++            const double *a = p->own[i]; double first = guw - dot(gw, a), turn[3];
++            for (int c = 0; c < 3; c++) turn[c] = a[c]*g - gu[c];
++            for (int j = 0; j < 3; j++) out[i][j][part] = weight*(0.25*(first + dot(turn, q->own[j])) - k2*g);
++        }
++    }
++    for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) {       /* times j k over 4 pi */
++        const double re = out[i][j][0]; out[i][j][0] = -share*out[i][j][1]; out[i][j][1] = share*re;
++    }
++}
++
+ /* Four numbers at once where the processor and the system have it. */
+-static Far far_of_this_machine(void)
++static Far far_of_this_machine(int few)
+ {
+     unsigned a, b, c, d, low, high;
+-    if (!__get_cpuid(1, &a, &b, &c, &d) || (~c & (1u << 12 | 1u << 27 | 1u << 28))) return far_plain;
++    if (!__get_cpuid(1, &a, &b, &c, &d) || (~c & (1u << 12 | 1u << 27 | 1u << 28))) return few ? few_plain : far_plain;
+     __asm__ volatile ("xgetbv" : "=a"(low), "=d"(high) : "c"(0));
+-    if ((low & 6) != 6 || !__get_cpuid_count(7, 0, &a, &b, &c, &d) || !(b & 1u << 5)) return far_plain;
+-    return far_wide;
++    if ((low & 6) != 6 || !__get_cpuid_count(7, 0, &a, &b, &c, &d) || !(b & 1u << 5)) return few ? few_plain : far_plain;
++    return few ? few_wide : far_wide;
+ }
+ 
+ typedef struct {float re, im;} Single;
+@@ -278,7 +326,8 @@ EXPORT int fw_rows(const double *corners, int64_t count, const int32_t *electric
+             points[(6*b + c)*count + q] = s->middle[c] + w; points[(6*b + 3 + c)*count + q] = w;
+         }
+     }
+-    Far far = far_of_this_machine();
++    const int few = !magnetic && share == 0.0;      /* nothing of the magnetic part is asked for */
++    Far far = far_of_this_machine(few);
+     for (int64_t a = 0; a < some; a++) {
+         const int64_t at = wanted[a];
+         const Side *p = sides + at;
+@@ -291,13 +340,25 @@ EXPORT int fw_rows(const double *corners, int64_t count, const int32_t *electric
+                 u[b][c] = p->part*p->own[b][c];
+                 r[c] = p->middle[c] + u[b][c];
+             }
+-            far(r, points, count, k, found + 14*b*count);
++            far(r, points, count, k, found + (few ? 8 : 14)*b*count);
+         }
+         for (int64_t q = 0; q < count; q++) {
+             const Side *s = sides + q;
+             double x[3] = {p->middle[0] - s->middle[0], p->middle[1] - s->middle[1], p->middle[2] - s->middle[2]};
+             double off = sqrt(dot(x, x)), size = p->reach + s->reach;
+             Means m;
++            if (few && off >= NEAR*size) {
++                double pair[3][3][2];
++                electric_only(p, s, found + q, count, u, k, pair);
++                for (int i = 0; i < 3; i++) {
++                    const int re = row_e[3*a + i], se = electric[3*at + i] < 0 ? -1 : 1;
++                    if (re >= 0) for (int j = 0; j < 3; j++) {
++                        const int ce = electric[3*q + j];
++                        if (ce) put(out + (int64_t)re*columns, abs(ce) - 1, ce < 0 ? -se : se, pair[i][j][0], pair[i][j][1]);
++                    }
++                }
++                continue;
++            }
+             if (off < NEAR*size) near_means(p, s, k, off < TOUCH*size, &m);
+             else {
+                 memset(&m, 0, sizeof m);

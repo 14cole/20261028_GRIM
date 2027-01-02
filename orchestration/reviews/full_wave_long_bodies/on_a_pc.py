@@ -2,7 +2,7 @@
 
 The memory that packed_matrix.py needs for a vehicle, told from the drawn skin alone, and the highest frequency that fits into GB
 of free memory, with the triangles that the tab takes. The skin is strewn with 30,000 points that stand for the unknowns, and
-they are cut as packed_matrix.py cuts the unknowns. Each cut costs ``per`` times the unknowns that it meets, for every unknown
+they are cut as packed_matrix.py cuts the unknowns. Each cut costs ``per`` numbers for each unknown that it meets, for every unknown
 on its two sides. per=2.3 was measured at 3 and 6 GHz with tol=3e-4. A run needs 1.25 times the packed matrix and 2 GB for the
 rows at hand. MESH.npy holds triangles in meters with the nose toward +z, with :y behind it toward +y.
 """
@@ -40,7 +40,7 @@ def packed(points, unknowns, side, leaf=1024):
             leaves += part ** 2
         else:
             todo += part
-    thin = 2 * PER * sum(n * met for n, _cut, met in tree.cuts)
+    thin = PER * sum(n * met for n, _cut, met in tree.cuts)
     return np.array([8.0 * each ** 2 * (leaves + thin), 8.0 * each ** 2 * (leaves + 0.5 * thin)])
 
 
